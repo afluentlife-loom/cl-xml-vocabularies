@@ -64,6 +64,8 @@ copies no content bytes.
 - `:result-sink` — `:tree` (cxml-stp) or `:pieces` (the piece table). The
   output is byte-identical either way (`tools/piece-differential.lisp`
   checks it), so the choice is a cost profile, not a semantic one.
+  `transform` alone also takes a sink you made, such as `make-octet-sink`'s
+  over a stream ([README's streams example](../README.md#examples)).
 - `:enable-dynamic-evaluation` (on `transform`) — `xsl:evaluate` is off unless this is true
   ([SECURITY.md](../SECURITY.md)).
 

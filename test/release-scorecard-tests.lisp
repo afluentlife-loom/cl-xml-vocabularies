@@ -23,6 +23,14 @@
 ;;;;             data/release-scorecard.sexp's; every relative link of it and
 ;;;;             of its docs/ pages resolving in the published tree. Each judge
 ;;;;             proved first on planted texts.
+;;;;   docs/techniques/  (internal record plan-0710) every section with its stable id, its
+;;;;             prior art, its code and its measurement; every file and
+;;;;             definition it names existing; its links with README's.
+;;;;   ONBOARDING (internal record plan-0713) README's and docs/usage.md's Lisp examples run
+;;;;             as they are printed, by exported names; what README says of
+;;;;             another SBCL and of Saxon's source, CONTRIBUTING.md's clean
+;;;;             room, and docs/techniques/README.md naming every record given
+;;;;             sections of the functional description.
 ;;;; Known-bad: each repair removed alone reddens its cells here
 ;;;; (internal record plan-0647/s3-falsify.txt).
 
@@ -124,12 +132,22 @@
               (remove-if-not (lambda (c) (or (alphanumericp c) (member c '(#\Space #\- #\_))))
                              (string-downcase (string-trim " " heading)))))
 
-(defun heading-slugs (text)
-  "The anchors of TEXT's Markdown headings."
+(defun section-ids (text)
+  "The ids TEXT, a Markdown page, gives its sections: each line that is
+   `<a id=\"ID\"></a>' and nothing else (internal record plan-0710), in order."
   (loop for line in (lines-of text)
-        for hashes = (position #\Space line)
-        when (and hashes (plusp hashes) (every (lambda (c) (char= c #\#)) (subseq line 0 hashes)))
-          collect (github-slug (subseq line hashes))))
+        when (and (eql 0 (search "<a id=\"" line))
+                  (> (length line) 13)
+                  (eql (- (length line) 6) (search "\"></a>" line)))
+          collect (subseq line 7 (- (length line) 6))))
+
+(defun heading-slugs (text)
+  "The anchors of TEXT's Markdown headings, and its (SECTION-IDS)."
+  (append (loop for line in (lines-of text)
+                for hashes = (position #\Space line)
+                when (and hashes (plusp hashes) (every (lambda (c) (char= c #\#)) (subseq line 0 hashes)))
+                  collect (github-slug (subseq line hashes)))
+          (section-ids text)))
 
 (defun readme-shape-problems (text description)
   "What README TEXT fails of the shape internal record plan-0707 gave it: the title line
@@ -204,10 +222,81 @@
                                 problems)))))))
     (nreverse problems)))
 
+(defun technique-pages ()
+  "docs/techniques/'s pages (internal record plan-0710), its README.md left out, as paths
+   from the repository's root."
+  (sort (loop for file in (uiop:directory-files (path "docs/techniques/") "*.md")
+              unless (string= (pathname-name file) "README")
+                collect (format nil "docs/techniques/~a.md" (pathname-name file)))
+        #'string<))
+
 (defun readme-pages ()
-  "README.md and the docs/ pages its reference and explanation moved to
-   (internal record plan-0707), whose links README-CELLS holds."
-  '("README.md" "docs/usage.md" "docs/systems.md" "docs/testing.md" "docs/status.md" "docs/extensions.md"))
+  "README.md, the docs/ pages its reference and explanation moved to
+   (internal record plan-0707) and docs/techniques/ (internal record plan-0710), whose links README-CELLS
+   holds."
+  (append '("README.md" "docs/usage.md" "docs/systems.md" "docs/testing.md" "docs/status.md" "docs/extensions.md"
+            "docs/techniques/README.md")
+          (technique-pages)))
+
+(defun names-p (text name)
+  "Is NAME in TEXT, Lisp source, as a whole token, in either case?"
+  (flet ((constituent (i)
+           (and (< -1 i (length text))
+                (let ((c (char text i)))
+                  (or (alphanumericp c) (find c "-*+%/<>=!?&$_."))))))
+    (loop for at = (search name text :test #'char-equal)
+            then (search name text :start2 (1+ at) :test #'char-equal)
+          while at
+            thereis (not (or (constituent (1- at)) (constituent (+ at (length name))))))))
+
+(defun technique-row-problems (row)
+  "What is wrong with ROW, a `Where it is' line: - `FILE': `NAME', ... — a
+   file that does not exist, or a name its text does not hold."
+  (let* ((ticks (loop for (nil quoted) on (uiop:split-string row :separator '(#\`)) by #'cddr
+                      when quoted collect quoted))
+         (file (path (first ticks))))
+    (if (probe-file file)
+        (let ((code (slurp file)))
+          (loop for name in (rest ticks)
+                unless (names-p code name)
+                  collect (format nil "~a does not name ~a" (first ticks) name)))
+        (list (format nil "no file ~a" (first ticks))))))
+
+(defun technique-problems (text)
+  "What TEXT, a docs/techniques/ page, fails of its form (internal record plan-0710): every
+   level-two heading directly under its id, no id used twice, each section
+   holding Prior art, Where it is and Measured, and every file and name under
+   Where it is existing (TECHNIQUE-ROW-PROBLEMS). A list of strings."
+  (let ((ids (section-ids text))
+        (problems '())
+        (previous "")
+        (parts '())
+        (rows 0)
+        (section nil))
+    (labels ((note (control &rest args)
+               (push (format nil "~@[#~a: ~]~?" section control args) problems))
+             (close-section ()
+               (when section
+                 (dolist (part '("### Prior art" "### Where it is" "### Measured"))
+                   (unless (member part parts :test #'string=) (note "no ~a" part)))
+                 (when (zerop rows) (note "names no file")))
+               (setf parts '() rows 0)))
+      (unless (= (length ids) (length (remove-duplicates ids :test #'string=)))
+        (note "an id is used twice"))
+      (dolist (line (lines-of text))
+        (cond ((section-ids line)
+               (close-section)
+               (setf section (first (section-ids line))))
+              ((and (eql 0 (search "## " line)) (not (section-ids previous)))
+               (note "~a has no id above it" line))
+              ((eql 0 (search "### " line)) (push line parts))
+              ((and (eql 0 (search "- `" line)) (equal (first parts) "### Where it is"))
+               (incf rows)
+               (dolist (p (technique-row-problems line)) (note "~a" p))))
+        (setf previous line))
+      (close-section)
+      (unless ids (note "no section")))
+    (nreverse problems)))
 
 (defun remove-line (text line)
   "TEXT without its occurrences of LINE (a whole line)."
@@ -262,6 +351,171 @@
                     append (if (probe-file file) (link-problems (slurp file) file) (list (format nil "no ~a" page))))))
        (list "every relative link of README.md and its docs/ pages resolves in the published tree" (null p) p)))))
 
+(defun technique-cells ()
+  "docs/techniques/ (internal record plan-0710): TECHNIQUE-PROBLEMS proved on planted pages,
+   then asked of every page, and each page in its README's table. (NAME OK
+   DETAIL) per cell."
+  (let* ((good (format nil "# T~%~%<a id=\"a\"></a>~%## A~%~%### Prior art~%~%### Where it is~%~%- `src/dom/scaffold.lisp`: `scaffold-parse`~%~%### Measured~%"))
+         (index (path "docs/techniques/README.md"))
+         (table (if (probe-file index) (slurp index) "")))
+    (flet ((planted (from to)
+             (let ((at (search from good)))
+               (technique-problems (concatenate 'string (subseq good 0 at) to (subseq good (+ at (length from))))))))
+      (list
+       (let ((p (technique-problems good)))
+         (list "a technique page in form, naming code that exists, passes" (null p) p))
+       (let ((p (list (planted "`scaffold-parse`" "`scaffold-pars`")
+                      (planted "scaffold.lisp" "no-such-file.lisp")
+                      (planted "### Measured" "### Elsewhere")
+                      (planted "</a>" (format nil "</a>~%"))
+                      (technique-problems (concatenate 'string good (subseq good (search "<a id" good)))))))
+         (list "a name that is not there, a missing file, a missing part, a heading without its id and an id used twice are each caught"
+               (every (lambda (x) (= 1 (length x))) p) p))
+       (let ((p (loop for page in (technique-pages)
+                      append (mapcar (lambda (x) (format nil "~a ~a" page x)) (technique-problems (slurp (path page)))))))
+         (list "every docs/techniques/ section has its id, its three parts, and names files and definitions that exist"
+               (and (>= (length (technique-pages)) 5) (null p)) p))
+       (let ((p (remove-if (lambda (page) (search (format nil "](~a)" (subseq page (length "docs/techniques/"))) table))
+                           (technique-pages))))
+         (list "every docs/techniques/ page is in its README's table" (null p) p))))))
+
+(defun lisp-blocks (text)
+  "The fenced Lisp blocks of TEXT, a Markdown page, each a string, in order."
+  (let ((blocks '()) (inside nil) (lines '()))
+    (dolist (line (lines-of text) (nreverse blocks))
+      (let ((bare (string-trim " " line)))
+        (cond ((and inside (string= bare "```"))
+               (push (format nil "~{~a~%~}" (nreverse lines)) blocks)
+               (setf inside nil lines '()))
+              (inside (push line lines))
+              ((string= bare "```lisp") (setf inside t)))))))
+
+(defun internal-names (code)
+  "The PACKAGE::NAME spellings in CODE, Lisp text, whose PACKAGE exists: a
+   published example uses exported names only (internal record plan-0713). An XPath axis
+   (child::) names no package."
+  (flet ((constituent (c) (or (alphanumericp c) (find c "-/.+*%"))))
+    (loop for at = (search "::" code) then (search "::" code :start2 (+ at 2))
+          while at
+          for start = (let ((p (position-if-not #'constituent code :end at :from-end t))) (if p (1+ p) 0))
+          for end = (or (position-if-not #'constituent code :start (+ at 2)) (length code))
+          when (and (< start at) (find-package (string-upcase (subseq code start at))))
+            collect (subseq code start end))))
+
+(defun example-problems (text)
+  "What goes wrong when the Lisp blocks of TEXT, a Markdown page, are typed
+   in order at one prompt, as they are printed (internal record plan-0713): an INTERNAL-NAMES
+   spelling, a form that does not read or signals, or a form whose printed
+   values are not the `;; => TEXT' that follows it. The load line, (ql:quickload
+   :SYSTEM), is not run: SYSTEM must be loaded already. The forms are read in
+   a package of their own that uses CL alone, files are written to a
+   directory of their own, and both are deleted. (values PROBLEMS RESULTS),
+   RESULTS the number of `;; =>' compared."
+  (let* ((lines (loop for block in (lisp-blocks text) append (lines-of block)))
+         (load-line "(ql:quickload :")
+         (code (format nil "~{~a~%~}" (remove-if (lambda (l) (eql 0 (search load-line l))) lines)))
+         (problems (mapcar (lambda (n) (format nil "the internal name ~a" n)) (internal-names code)))
+         (results 0)
+         (id (format nil "readme-examples-~d-~d" (get-universal-time) (random 1000000)))
+         (package (make-package (string-upcase id) :use '(#:common-lisp)))
+         (dir (uiop:ensure-directory-pathname (merge-pathnames id (uiop:temporary-directory)))))
+    (flet ((note (control &rest args)
+             (setf problems (append problems (list (apply #'format nil control args))))))
+      (dolist (l lines)
+        (when (eql 0 (search load-line l))
+          (let ((system (string-right-trim ")" (subseq l (length load-line)))))
+            (unless (member system (asdf:already-loaded-systems) :test #'string-equal)
+              (note "~a is not loaded" system)))))
+      (ensure-directories-exist dir)
+      (unwind-protect
+           (let ((*package* package)
+                 (*default-pathname-defaults* dir)
+                 (*print-pretty* nil)
+                 (position 0))
+             (handler-case
+                 (loop
+                   (multiple-value-bind (form next) (read-from-string code nil code :start position)
+                     (when (eq form code) (return))
+                     (let* ((printed (format nil "~{~s~^, ~}" (multiple-value-list (eval form))))
+                            (after (position-if-not (lambda (c) (member c '(#\Space #\Newline))) code :start next))
+                            (line (and after (subseq code after (position #\Newline code :start after)))))
+                       (when (eql 0 (and line (search ";; =>" line)))
+                         (incf results)
+                         (let ((want (string-trim " " (subseq line 5))))
+                           (unless (string= want printed)
+                             (note "a form printed ~a where the page says ~a" printed want)))))
+                     (setf position next)))
+               (error (e) (note "the form at character ~d signalled ~a: ~a" position (type-of e) e))))
+        (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)
+        (delete-package package)))
+    (values problems results)))
+
+(defun undisclosed-records (records page not-given)
+  "The ids of RECORDS, each (ID . TEXT), whose TEXT names the functional
+   description (of Saxon-HE 13's techniques, internal record plan-0653) and which neither
+   PAGE, docs/techniques/README.md's text, names nor NOT-GIVEN lists: a plan
+   given sections of it and not disclosed (internal record plan-0713, decision 1222)."
+  (loop for (id . text) in records
+        for words = (remove "" (uiop:split-string (string-downcase text) :separator '(#\Space #\Newline #\Tab))
+                            :test #'string=)
+        when (and (or (search "functional description" (format nil "~{~a~^ ~}" words))
+                      (search "functional-description" text))
+                  (not (search id page))
+                  (not (member id not-given :test #'string=)))
+          collect id))
+
+(defun onboarding-cells ()
+  "The point update of internal record plan-0713: README.md's and docs/usage.md's Lisp
+   examples run as printed (EXAMPLE-PROBLEMS), README's showing the doors
+   decision 1216 asked for; what README says of another SBCL and of Saxon's
+   source, and CONTRIBUTING.md of the clean room; every record given sections
+   of the functional description named in docs/techniques/README.md
+   (UNDISCLOSED-RECORDS). Each judge proved first on planted texts. (NAME OK
+   DETAIL) per cell."
+  (let* ((readme (slurp (path "README.md")))
+         (readme-code (format nil "~{~a~}" (lisp-blocks readme)))
+         (records (loop for file in (uiop:directory-files (path "docs/investigations/") "*.xml")
+                        for name = (pathname-name file)
+                        for dash = (position #\- name)
+                        collect (cons (subseq name 0 (and dash (position #\- name :start (1+ dash)))) (slurp file)))))
+    (flet ((page (code &optional (load "(ql:quickload :cl-xml-vocabularies)"))
+             (format nil "# T~%~%```lisp~%~a~%```~%~%text~%~%```lisp~%~a~%```~%" load code))
+           (squash (text)
+             (format nil "~{~a~^ ~}" (remove "" (uiop:split-string text :separator '(#\Space #\Newline #\Tab)) :test #'string=))))
+      (list
+       (multiple-value-bind (p n) (example-problems (page (format nil "(defparameter *a* 2)~%~%(values (1+ *a*) \"b\")~%;; => 3, \"b\"")))
+         (list "a page whose examples print what it says passes" (and (null p) (= n 1)) (list p n)))
+       (let ((p (list (example-problems (page (format nil "(+ 1 1)~%;; => 3")))
+                      (example-problems (page "(error \"no\")"))
+                      (example-problems (page "(+ 1 1"))
+                      (example-problems (page "(uiop::list 1)"))
+                      (example-problems (page "(+ 1 1)" "(ql:quickload :no-such-system)")))))
+         (list "a wrong result, an error, a form that does not read, an internal name and a load line naming no system are each caught"
+               (every #'consp p) p))
+       (multiple-value-bind (p n) (example-problems readme)
+         (list (format nil "README.md's Lisp examples run as printed, ~d results compared" n) (and (null p) (>= n 6)) (list p n)))
+       (let ((p (remove-if (lambda (name) (search name readme-code))
+                           '("dom:parse-xml" "eval:evaluate-xpath" "xslt:transform" ":parameters" ":document-resolver"
+                             "dom:make-octet-sink"))))
+         (list "README.md's examples show a tree in and out, parameters, a document resolver and a stream" (null p) p))
+       (multiple-value-bind (p n) (example-problems (slurp (path "docs/usage.md")))
+         (list (format nil "docs/usage.md's Lisp examples run as printed, ~d results compared" n) (and (null p) (>= n 3)) (list p n)))
+       (let ((p (loop for (file says) in '(("README.md" "an internal name that is missing stops the load at the file that reads it, with an error that names it")
+                                           ("README.md" "Its source was read for this project once")
+                                           ("CONTRIBUTING.md" "never from Saxon's source"))
+                      unless (search says (squash (slurp (path file))))
+                        collect (format nil "~a does not say ~s" file says))))
+         (list "README.md says what happens on another SBCL and that Saxon's source was read once; CONTRIBUTING.md has the clean room" (null p) p))
+       (let ((p (undisclosed-records '(("plan-1" . "the Functional
+ description, section 4") ("plan-2" . "functional description") ("plan-3" . "functional description") ("plan-4" . "no"))
+                                     "| plan-2 |" '("plan-3"))))
+         (list "a record naming the functional description and not disclosed is caught" (equal p '("plan-1")) p))
+       ;; not given any: internal record plan-0653 wrote it; internal record plan-0656 says none was released
+       ;; to it; internal record plan-0713 is this disclosure
+       (let ((p (undisclosed-records records (slurp (path "docs/techniques/README.md"))
+                                     '("plan-0653" "plan-0656" "plan-0713"))))
+         (list "docs/techniques/README.md names every record given sections of the functional description" (null p) p))))))
+
 (defun check ()
   "The suite: (values PASS FAIL)."
   (unless (find-package "RELEASE-SCORECARD")
@@ -308,8 +562,8 @@
       (dolist (page '("docs/release-scorecard.md" "docs/compatibility-matrix.md"))
         (cell (format nil "~a's first twelve lines claim no generator" page)
               (head-clean-p (slurp (path page)))))
-      ;; README.md (internal record plan-0707): shape, numbers, links
-      (loop for (name ok detail) in (readme-cells)
+      ;; README.md (internal record plan-0707): shape, numbers, links; docs/techniques/ (internal record plan-0710)
+      (loop for (name ok detail) in (append (readme-cells) (technique-cells) (onboarding-cells))
             do (cell name ok)
                (unless ok (format t "~&     ~s~%" detail))))
     (values pass fail)))

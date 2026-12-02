@@ -45,6 +45,18 @@
 ;;;; cl-xml-vocabularies-contrib.asd reaches lwcells (GPLv3+, its author's),
 ;;;; by a walk of the .asd definitions proved first on a planted graph.
 ;;;;
+;;;; SBCL ITSELF (internal record plan-0706, decision 1205): the census of every SBCL name
+;;;; the trees use (data/sbcl-dependence.sexp, tools/sbcl-dependence.lisp,
+;;;; docs/sbcl-dependence.md) — the running SBCL's version against its pin,
+;;;; reported, never failed; every census name resolving in this image, a
+;;;; missing one failed with the files that read it; the census against
+;;;; the trees and the document against its rendering
+;;;; (SBCL-DEPENDENCE-CELLS).
+;;;;
+;;;; THE BOOTSTRAP (internal record plan-0713, decision 1216): tools/bootstrap.sh run over
+;;;; planted repositories, and its table, data/published-siblings.txt, held
+;;;; to the siblings pinned here (BOOTSTRAP-CELLS).
+;;;;
 ;;;;   (load "test/dependency-pins.lisp")
 ;;;;   (cl-xml-vocabularies/dependency-pins:run)   ; => (values PASS FAIL SKIP)
 
@@ -844,6 +856,120 @@
               (list "FIRST RUN: cl-xml-vocabularies.asd's :homepage is HOME/cl-xml-vocabularies, its :source-control the same .git"
                     (null p) p))))))
 
+(defun published-sibling-problems (text expected)
+  "What TEXT, data/published-siblings.txt, fails of the form
+   tools/bootstrap.sh reads (internal record plan-0713): a line NAME COMMIT for each of
+   EXPECTED (system names) and for nothing else, COMMIT 40 hex digits, every
+   other line a comment from column 0. A list of strings; NIL when it
+   holds. Whether the commit is published is read by cloning it: the gate
+   does not."
+  (let ((problems '()) (names '()))
+    (dolist (line (uiop:split-string (string-right-trim '(#\Newline) text) :separator '(#\Newline)))
+      (unless (eql 0 (position #\# line))
+        (destructuring-bind (name &optional commit &rest more) (uiop:split-string line :separator " ")
+          (push name names)
+          (unless (and commit (null more) (= 40 (length commit)) (every (lambda (c) (digit-char-p c 16)) commit))
+            (push (format nil "not a name and a 40-hex commit: ~s" line) problems)))))
+    (dolist (s expected)
+      (unless (= 1 (count s names :test #'string=))
+        (push (format nil "~a is named ~d times" s (count s names :test #'string=)) problems)))
+    (dolist (n names (nreverse problems))
+      (unless (member n expected :test #'string=)
+        (push (format nil "~s is not a sibling data/dependency-pins.sexp pins" n) problems)))))
+
+(defun bootstrap-cells (scratch pins)
+  "tools/bootstrap.sh (internal record plan-0713, decision 1216): its table
+   (PUBLISHED-SIBLING-PROBLEMS) proved on planted texts and then read
+   against PINS' siblings, README running it, and the script itself run, a
+   copy of it in the directory SCRATCH beside a planted table and .asd whose
+   home is two repositories made there, each pinned one commit behind its
+   newest: it clones each at its commit; it refuses, changing nothing, where
+   one library is there, and where all are; a commit that does not exist
+   leaves the directory empty; a directory that does not exist is refused.
+   No network. (LABEL OK DETAIL) per cell."
+  (let* ((root (asdf:system-source-directory :cl-xml-vocabularies))
+         (base (merge-pathnames "bootstrap/" scratch))
+         (expected (remove-if (lambda (s) (member s (third-party-systems) :test #'string-equal)) (mapcar #'car pins)))
+         (commit "0123456789abcdef0123456789abcdef01234567"))
+    (labels ((in (relative) (merge-pathnames relative base))
+             (put (relative control &rest args)
+               (ensure-directories-exist (in relative))
+               (with-open-file (out (in relative) :direction :output :if-exists :supersede)
+                 (apply #'format out control args)))
+             (git (repo &rest args)
+               (string-trim '(#\Newline)
+                            (uiop:run-program (list* "git" "-C" (namestring repo)
+                                                     "-c" "core.hooksPath=/dev/null" "-c" "commit.gpgsign=false"
+                                                     "-c" "user.name=dependency-pins" "-c" "user.email=dependency-pins@invalid"
+                                                     args)
+                                              :output :string :error-output :string)))
+             (library (name)
+               ;; its first commit, one behind its newest
+               (let ((repo (in (format nil "home/~a/" name))))
+                 (put (format nil "home/~a/a.lisp" name) "1")
+                 (git repo "init" "-q")
+                 (git repo "add" "-A")
+                 (git repo "commit" "-q" "--no-verify" "-m" "first")
+                 (prog1 (git repo "rev-parse" "HEAD")
+                   (put (format nil "home/~a/a.lisp" name) "2")
+                   (git repo "commit" "-q" "--no-verify" "-a" "-m" "second"))))
+             (entries (dir)
+               (uiop:run-program (list "ls" "-A" (namestring (in dir))) :output :lines))
+             (bootstrap (dir)
+               ;; its exit code and all it printed
+               (multiple-value-bind (out err code)
+                   (uiop:run-program (list "sh" (namestring (in "engine/tools/bootstrap.sh")) (namestring (in dir)))
+                                     :output :string :error-output :output :ignore-error-status t)
+                 (declare (ignore err))
+                 (values code out))))
+      (put "engine/cl-xml-vocabularies.asd" "  :homepage \"~ahome/cl-xml-vocabularies\"~%" (namestring base))
+      (ensure-directories-exist (in "engine/tools/"))
+      (uiop:copy-file (merge-pathnames "tools/bootstrap.sh" root) (in "engine/tools/bootstrap.sh"))
+      (dolist (dir '("fresh/" "one-there/" "bad-commit/")) (ensure-directories-exist (in dir)))
+      (put "one-there/two/mine" "mine")
+      (let ((one (library "one")) (two (library "two")))
+        (put "engine/data/published-siblings.txt" "# planted~%one ~a~%two ~a~%" one two)
+        (append
+         (list
+          (let ((p (published-sibling-problems (format nil "# c~%a ~a~%b ~a~%" commit commit) '("a" "b"))))
+            (list "a table naming each sibling and its commit passes" (null p) p))
+          (let ((p (list (published-sibling-problems (format nil "a ~a~%" commit) '("a" "b"))
+                         (published-sibling-problems (format nil "a ~a~%c ~a~%" commit commit) '("a"))
+                         (published-sibling-problems (format nil "a ~a~%" (subseq commit 1)) '("a")))))
+            (list "a table leaving a sibling out, naming another, or with a short commit is caught"
+                  (every (lambda (x) (= 1 (length x))) p) p))
+          (multiple-value-bind (code out) (bootstrap "fresh/")
+            (list "bootstrap.sh clones each library at its table's commit, not its newest"
+                  (and (eql code 0) (equal '("one" "two") (entries "fresh/"))
+                       (equal one (git (in "fresh/one/") "rev-parse" "HEAD"))
+                       (equal two (git (in "fresh/two/") "rev-parse" "HEAD")))
+                  (list code out)))
+          (multiple-value-bind (code out) (bootstrap "fresh/")
+            (list "bootstrap.sh run again refuses, naming what is there"
+                  (and (eql code 2) (search "nothing cloned: one two" out) (equal '("one" "two") (entries "fresh/")) t)
+                  (list code out)))
+          (multiple-value-bind (code out) (bootstrap "one-there/")
+            (list "bootstrap.sh refuses where one library is there, and leaves it alone"
+                  (and (eql code 2) (search "nothing cloned: two" out)
+                       (equal '("two") (entries "one-there/")) (equal '("mine") (entries "one-there/two/")))
+                  (list code out)))
+          (multiple-value-bind (code out) (bootstrap "no-such-directory/")
+            (list "bootstrap.sh refuses a directory that does not exist" (eql code 2) (list code out))))
+         (progn
+           (put "engine/data/published-siblings.txt" "one ~a~%two ~a~%" one commit)
+           (multiple-value-bind (code out) (bootstrap "bad-commit/")
+             (list (list "bootstrap.sh keeps nothing when one library's commit cannot be checked out"
+                         (and (eql code 1) (null (entries "bad-commit/")))
+                         (list code out)))))
+         (list
+          (let ((p (published-sibling-problems (uiop:read-file-string (merge-pathnames "data/published-siblings.txt" root))
+                                               expected)))
+            (list (format nil "BOOTSTRAP: data/published-siblings.txt gives a commit for each of ~{~a~^ ~}" expected) (null p) p))
+          (list "BOOTSTRAP: README's install runs tools/bootstrap.sh"
+                (and (search "sh cl-xml-vocabularies/tools/bootstrap.sh" (uiop:read-file-string (merge-pathnames "README.md" root)))
+                     t)
+                nil)))))))
+
 (defun readme-first-run-cells (pin pins)
   "README's first run (internal record plan-0684): the install it gives names the dist and
    version PIN (data/quicklisp-pin.sexp) holds, so a pin moved without
@@ -872,6 +998,23 @@
                   (and dist version (null p)) p))
           (readme-sibling-cells pins text))))
 
+(defun sbcl-dependence-cells ()
+  "SBCL itself, pinned (internal record plan-0706, decision 1205): the cells of
+   tools/sbcl-dependence.lisp, loaded from the tree being gated — the
+   running SBCL's version against data/sbcl-dependence.sexp's pin (another
+   version a NOTE, never a failure), every census name against this image
+   (a missing one FAILS, naming the files that read it), the census
+   against the trees and docs/sbcl-dependence.md against its rendering.
+   (KEY VERDICT MESSAGE) each; a tool that does not run is one failure."
+  (let ((tool (merge-pathnames "tools/sbcl-dependence.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+    (handler-case
+        (progn (load tool)
+               (funcall (find-symbol "CELLS" "CL-XML-VOCABULARIES/SBCL-DEPENDENCE")))
+      (error (c)
+        (list (list "sbcl-dependence" :fail
+                    (format nil "~a did not run: ~a" (namestring tool) c)))))))
+
 (defun run (&key (file (pins-file)) (quicklisp-file (quicklisp-pin-file)) (stream *standard-output*))
   "The gate suite dependency-pins: the judge's own cells (planted verdicts,
    planted pin files, a scratch git repository, planted head files, the
@@ -890,7 +1033,8 @@
     (unwind-protect
          (dolist (c (append (planted-verdict-cells) (planted-file-cells scratch)
                             (scratch-repository-cells scratch) (head-file-cells scratch)
-                            (quicklisp-pin-cells scratch) (gpl-boundary-cells)))
+                            (quicklisp-pin-cells scratch) (gpl-boundary-cells)
+                            (bootstrap-cells scratch (read-pins file))))
            (destructuring-bind (label ok detail) c
              (if ok
                  (incf pass)
@@ -937,5 +1081,14 @@
                    (:pass (incf pass) (format stream "~&  ~a~%" message))
                    (:skip (incf skip) (format stream "~&  dependency-pins SKIP ~a~%" message))
                    (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))))
+    ;; SBCL itself (internal record plan-0706): the version line always printed, a NOTE
+    ;; counted a pass, a failure naming the files that read the name
+    (loop for (key verdict message) in (sbcl-dependence-cells)
+          do (ecase verdict
+               (:pass (incf pass)
+                (when (equal key "sbcl-version") (format stream "~&  ~a~%" message)))
+               (:note (incf pass) (format stream "~&  dependency-pins NOTE ~a~%" message))
+               (:skip (incf skip) (format stream "~&  dependency-pins SKIP ~a~%" message))
+               (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))
     (format stream "~&  dependency-pins: ~d pass, ~d fail, ~d skip~%" pass fail skip)
     (values pass fail skip)))

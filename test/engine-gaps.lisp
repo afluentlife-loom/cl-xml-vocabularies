@@ -18750,6 +18750,124 @@ line two	tabbed")
       (check "R3 every string the base's FORMAT path writes, over the seeded sample (100,000 doubles' bit patterns, 20,000 doubles near the window, 50,000 floats, 10,000 integers, 10,000 ratios, 10,000 decimals)"
              '() differing :test #'equal))))
 
+(defun test-gap-xpath-ir-closures ()
+  "internal record plan-0703 (decision 1204): the XPath IR compiled once per expression
+   into closures, beside the interpreter. MECHANISM: an XSLT expression
+   evaluated again (`. != 'x'' at each of 200 items of a for-each) is
+   evaluated by its closures: the interpreter's comparison arm
+   (EVAL-GENERAL-COMPARISON-IR) is called at none of the 200 (at the base,
+   at each). WATCHED:
+   with EVAL-XPATH-IR encapsulated (advice, a trace) the transform enters it
+   as often as with compilation off — the one watching sees every
+   evaluation. ANSWERS, each the
+   interpreter's: through the XPath door with every expression compiled
+   (XEVAL::*COMPILE-XPATH-IR* :ALWAYS) and with none (NIL), the value — or
+   the refusal's message, its code with it — of expressions of every
+   compiled kind (a filter and its predicates, a for, a call's arguments,
+   the general comparisons, a variable, the context item, literals) and of
+   the refusals they reach (XPTY0004, XPST0008, XPDY0002); the meter's step
+   count, the least :STEPS quota the evaluation completes under, the same
+   both ways; and an XSLT transform with 1.0-compatible and 2.0 templates,
+   a default element namespace and a namespace prefix, character for
+   character. At the base, which has no switch, both readings are the
+   interpreter's."
+  (format t "~&--- the XPath IR compiled to closures (internal record plan-0703) ---~%")
+  (let ((switch (find-symbol "*COMPILE-XPATH-IR*" "CL-XML-VOCABULARIES/EVAL")))
+    (labels ((under (mode thunk)
+               ;; THUNK with compilation MODE (no switch: the interpreter)
+               (if switch
+                   (progv (list switch) (list mode) (funcall thunk))
+                   (funcall thunk)))
+             (outcome (thunk)
+               (handler-case (let ((v (funcall thunk))) (format nil "~s" v))
+                 (error (c) (format nil "ERROR ~a" c))))
+             (completes-p (thunk k)
+               (handler-case
+                   (cl-xml-vocabularies/dom:with-evaluation-quota (:steps k)
+                     (funcall thunk) t)
+                 (cl-xml-vocabularies/dom:quota-exceeded () nil)
+                 (error () t)))
+             (steps (thunk)
+               ;; the least quota THUNK completes under: its step count
+               (let ((lo 1) (hi 1))
+                 (loop until (completes-p thunk hi) do (setf lo hi hi (* 2 hi)))
+                 (loop while (< lo hi)
+                       do (let ((mid (floor (+ lo hi) 2)))
+                            (if (completes-p thunk mid) (setf hi mid) (setf lo (1+ mid)))))
+                 hi))
+             (calls (fn thunk)
+               ;; full calls of FN during THUNK
+               (let ((n 0))
+                 (sb-ext:without-package-locks
+                   (sb-int:encapsulate fn 'plan-0703-count
+                                       (lambda (f &rest args) (incf n) (apply f args))))
+                 (unwind-protect (funcall thunk)
+                   (sb-ext:without-package-locks
+                     (sb-int:unencapsulate fn 'plan-0703-count)))
+                 n)))
+      ;; MECHANISM, and the interpreter kept for one watching it
+      (flet ((runner (n)
+               ;; a thunk of one transform evaluating `. != 'x'' at each of N items
+               (let ((compiled (xslt::compile-stylesheet
+                                (nav:parse-xml "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output method='text'/><xsl:template match='/'><xsl:for-each select='r/e'><xsl:value-of select=\". != 'x'\"/></xsl:for-each></xsl:template></xsl:stylesheet>")))
+                     (doc (nav:scaffold-parse (format nil "<r>~{~a~}</r>" (make-list n :initial-element "<e>y</e>")))))
+                 (lambda () (xslt:transform-prepared compiled doc)))))
+        (let ((run (runner 200)) (k 0))
+          (funcall run)
+          ;; the interpreter's comparison arm, whose calls a compiled
+          ;; comparison makes none of (it calls the arm's tail itself)
+          (sb-ext:without-package-locks
+            (sb-int:encapsulate 'xeval::eval-general-comparison-ir 'plan-0703-count
+                                (lambda (f &rest args) (incf k) (apply f args))))
+          (unwind-protect (funcall run)
+            (sb-ext:without-package-locks
+              (sb-int:unencapsulate 'xeval::eval-general-comparison-ir 'plan-0703-count)))
+          (check "internal record plan-0703 an expression evaluated again is evaluated by its closures: none of 200 comparisons by the interpreter's arm"
+                 0 k))
+        (let ((run (runner 200)))
+          (funcall run)
+          (check "internal record plan-0703 with EVAL-XPATH-IR watched (encapsulated), it is entered as often as with compilation off"
+                 (under nil (lambda () (calls 'xeval:eval-xpath-ir run)))
+                 (under :hot (lambda () (calls 'xeval:eval-xpath-ir run))))))
+      ;; ANSWERS through the XPath door
+      (let ((env (xeval:make-environment :variables (list (cons "v" 5) (cons "s" (list 3 1 2))))))
+        (dolist (text '("for $i in 1 to 3 return (10, 20, 30)[$i][1]"
+                        "sum(for $i in 1 to 4 return (1, 1, 1, 1)[$i][1])"
+                        "tokenize('a b  c', ' ')[. != '']"
+                        "count((1, 2, 3, 2)[. = 2])"
+                        "(1 to 6)[. mod 2 = 0][2]"
+                        "$s[. > 1]" "$s[2]" "$s[$v - 3]" "$v + 1"
+                        "'a' = ('b', 'a')" "(1, 2) < (0, 1)" "(1, 2) <= 1" "3 >= (4, 5)" "2 > 1.5"
+                        "() = 1" "1 != ()" "()[1]" "xs:untypedAtomic('1') = 1" "1.0 = 1"
+                        "string-length('abc')" "concat('a', 'b', 'c')" "substring('hello', 2, 3)"
+                        "'a' = 1" "(1, 'a')[. = 1]" "$undefined" "." "$s[.]" "$s[. = 'x']"))
+          (let ((ir-text text))
+            (flet ((door () (xeval:evaluate-xpath ir-text :environment env)))
+              (let ((answer (under nil (lambda () (outcome #'door))))
+                    (count (under nil (lambda () (steps #'door)))))
+                (format t "~&     ~a  =>  ~a; ~d steps~%" text
+                        (subseq answer 0 (min 90 (length answer))) count)
+                (check (format nil "internal record plan-0703 compiled and interpreted answer alike: ~a" text)
+                       answer (under :always (lambda () (outcome #'door)))
+                       :test #'equal)
+                (check (format nil "internal record plan-0703 compiled and interpreted take the same steps: ~a" text)
+                       count (under :always (lambda () (steps #'door)))))))))
+      ;; ANSWERS through the XSLT door
+      (let ((sheet "<xsl:stylesheet version='2.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:p='urn:p' xmlns:err='http://www.w3.org/2005/xqt-errors' xpath-default-namespace='urn:d'>
+<xsl:output method='text'/>
+<xsl:variable name='x' select='(3, 1, 2)'/>
+<xsl:template match='/'>[<xsl:value-of select=\"count(r/e)\"/>|<xsl:value-of select=\"r/e[. != 'b']\"/>|<xsl:value-of select=\"for $i in 1 to 3 return $x[$i][1]\"/>|<xsl:value-of select=\"$x[. >= 2]\"/>|<xsl:value-of select=\"count(r/p:q)\"/>]<xsl:apply-templates select='r/e' mode='one'/><xsl:apply-templates select='r/e[1]' mode='err'/></xsl:template>
+<xsl:template match='e' mode='one' version='1.0'>(<xsl:value-of select=\"'2' = 2.0\"/>,<xsl:value-of select=\"true() = 'abc'\"/>,<xsl:value-of select=\"substring(., 1, 1) = 'a'\"/>,<xsl:value-of select=\". != 'x'\"/>)</xsl:template>
+<xsl:template match='e' mode='err' version='3.0'><xsl:try><xsl:value-of select=\"'a' = 1\"/><xsl:catch errors='*'>{<xsl:value-of select='$err:code'/>}</xsl:catch></xsl:try></xsl:template>
+</xsl:stylesheet>")
+            (source "<r xmlns='urn:d' xmlns:p='urn:p'><e>a</e><e>b</e><p:q/></r>"))
+        (flet ((transform () (outcome (lambda () (xslt:transform-string sheet source)))))
+          (check "internal record plan-0703 the XSLT answers: 1.0-compatible and 2.0 templates, a default element namespace, a prefix"
+                 "\"[2|a|3 1 2|3 2|1](true,true,true,true)(true,true,false,true){err:XPTY0004}\""
+                 (under nil #'transform) :test #'equal)
+          (check "internal record plan-0703 the XSLT answers compiled, as interpreted"
+                 (under nil #'transform) (under :hot #'transform) :test #'equal))))))
+
 (defun test-gap-prefix-table-by-registry ()
   "internal record plan-0395 (decision 652; internal record plan-0383 R2): the environment's prefix table,
    and SPARQL's copy of it, hold a function namespace's URI, and
@@ -22420,6 +22538,7 @@ line two	tabbed")
     (test-gap-transform-round-three)
     (test-gap-transform-round-four)
     (test-gap-transform-round-five)
+    (test-gap-xpath-ir-closures)
     (test-gap-prefix-table-by-registry)
     (test-gap-compiled-unit-pins-home)
     (test-gap-assert-parse-uri)

@@ -235,6 +235,61 @@
   (or (not (consp ir))
       (member (car ir) '(:seq-type :kind-test))))
 
+(defun %stream-merged-filter (ir)
+  "IR, a filter (:filter BASE P…) whose BASE — parentheses peeled — is
+   itself a filter (:filter B Q…), as the one filter (:filter B Q… P…);
+   any other IR as it is. XPath 3.1 §3.2.1 Filter Expressions:
+   `PostfixExpr ::= PrimaryExpr (Predicate | ArgumentList | Lookup)*' —
+   each predicate filters `the items returned by the base expression …
+   applying the predicate to each item in turn', so (E[q])[p] is E[q][p],
+   predicates the walk decides one after another (G12, P3). A lookup among
+   either's postfixes is left alone: it is no predicate. fn:head, fn:tail
+   and fn:subsequence written as their filters made `head(P)[p]' one
+   (internal record plan-0712: until then `a filter of a filter', the whole-document
+   snapshot)."
+  (let ((base (and (consp ir) (eq (car ir) :filter) (second ir))))
+    (loop while (and (consp base) (eq (car base) :paren) (= (length base) 2))
+          do (setf base (second base)))
+    (flet ((lookup-free-p (postfixes)
+             (notany (lambda (p) (and (consp p) (eq (car p) :lookup-op))) postfixes)))
+      (if (and (consp base) (eq (car base) :filter) (cddr base)
+               (lookup-free-p (cddr base)) (lookup-free-p (cddr ir)))
+          (%stream-merged-filter (list* :filter (second base) (append (cddr base) (cddr ir))))
+          ir))))
+
+(defun %stream-binding-map (ir)
+  "The simple map IR equals when IR is `for $x in S return R', `some $x
+   in S satisfies C' or `every $x in S satisfies C' with one binding, S
+   GROUNDED over a streamed node (%STREAM-MAP-OPERAND-TYPE) and R or C
+   reading nothing of the focus (%STREAM-OUTER-FOCUS-FREE-P) — else NIL. XPath 3.1 §3.9 For Expressions evaluates R once
+   per item of S with $x bound to it and concatenates the results in
+   order, as XPath 3.1 §3.15 Simple map operator (!) does `S ! (let $x :=
+   . return R)', where R, reading no focus, cannot tell the two apart;
+   XPath 3.1 §3.13 Quantified Expressions: `some' is true when C is for
+   some item, `every' when it is for each — exists((S ! (let $x := .
+   return boolean(C)))[.]) and empty((…)[not(.)]). XSLT 3.0 §19.8.8.1 and
+   §19.8.8.2 type S under usage navigation and R or C as higher-order
+   operands, so S must be grounded and R or C motionless: the cases this
+   rewrite takes (internal record plan-0712 H6: until then FIND-STREAM-KERNEL could not see
+   into a binding, `no single consuming kernel under for …', the
+   whole-document snapshot)."
+  (when (and (consp ir) (member (car ir) '(:for :some :every))
+             (= (length ir) 3) (consp (second ir)) (null (cdr (second ir))))
+    (destructuring-bind (head (binding) body) ir
+      (when (and (consp binding) (eq (car binding) :binding) (= (length binding) 3)
+                 (consp (third binding))
+                 (eq (%stream-map-operand-type (third binding)) :grounded)
+                 (%stream-outer-focus-free-p body))
+        (let* ((var (second binding))
+               (map (list :simple-map (third binding)
+                          (list :let (list (list :binding var '(:context-item)))
+                                (if (eq head :for) body (xeval:make-call-ir "boolean" body))))))
+          (ecase head
+            (:for map)
+            (:some (xeval:make-call-ir "exists" (list :filter map '(:context-item))))
+            (:every (xeval:make-call-ir "empty"
+                                        (list :filter map (xeval:make-call-ir "not" '(:context-item)))))))))))
+
 (defun %stream-normalize-focus-calls (ir)
   "IR rewritten so its consuming kernel is a sub-expression the walk can
    stand on: each bare `string()'-family call given its `.' argument
@@ -261,6 +316,10 @@
           ;; `[M1, …, Mn]?*' as the comma it equals (A1)
           ((%stream-square-lookup-sequence ir)
            (%stream-normalize-focus-calls (%stream-square-lookup-sequence ir)))
+          ;; a for or quantified expression over a grounded binding as the
+          ;; simple map it is (internal record plan-0712 H6)
+          ((%stream-binding-map ir)
+           (%stream-normalize-focus-calls (%stream-binding-map ir)))
           (call-p
            (apply #'xeval:make-call-ir name
                   (mapcar #'%stream-normalize-focus-calls args)))
@@ -276,14 +335,16 @@
           ;; which came back as (:child :call "bullet") and refused
           ;; every streamed kernel it touched (gate 11, 2026-09-17).
           ;; A path ending in an atomic step is then the map it equals
-          ;; (%STREAM-PATH-AS-MAP, G4).
-          (t (%stream-path-as-map
-              (cons (%stream-normalize-focus-calls (car ir))
-                    (loop with tail = (cdr ir)
-                          while (consp tail)
-                          collect (%stream-normalize-focus-calls (car tail)) into elements
-                          do (setf tail (cdr tail))
-                          finally (return (if tail (nconc elements tail) elements)))))))))
+          ;; (%STREAM-PATH-AS-MAP, G4); a filter of a filter the one
+          ;; filter it is (%STREAM-MERGED-FILTER, internal record plan-0712).
+          (t (%stream-merged-filter
+              (%stream-path-as-map
+               (cons (%stream-normalize-focus-calls (car ir))
+                     (loop with tail = (cdr ir)
+                           while (consp tail)
+                           collect (%stream-normalize-focus-calls (car tail)) into elements
+                           do (setf tail (cdr tail))
+                           finally (return (if tail (nconc elements tail) elements))))))))))
 
 (defun %stream-position-filter-call (name args)
   "The positional FILTER the call NAME(ARGS) is, its sequence operand
@@ -301,11 +362,18 @@
           ((and (equal name "subsequence") (member (length args) '(2 3))
                 (every (lambda (a) (and (consp a) (eq (car a) :number) (integerp (second a))))
                        (rest args)))
+           ;; two predicates, the second counting what the first kept
+           ;; (XPath 3.1 §3.2.1; %STREAM-FILTERED-CONSUMER): the items from
+           ;; position START on, then the first START + LEN - max(START, 1)
+           ;; of them — those below START + LEN. Until internal record plan-0712 the second
+           ;; read `position() < START + LEN', right only while one count
+           ;; served both
            (let ((start (second (second args)))
                  (len (and (third args) (second (third args)))))
              (list* :filter (%stream-normalize-kernel-operand (first args))
                     (list :>= position-call (list :number start))
-                    (and len (list (list :< position-call (list :number (+ start len)))))))))))
+                    (and len (list (list :<= position-call
+                                         (list :number (- (+ start len) (max start 1))))))))))))
 
 (defun %stream-square-lookup-sequence (ir)
   "The comma IR equals when IR is a filter whose base is a square array
@@ -730,11 +798,17 @@
    G14), or as a path's or filter's grounded head (T2), where what follows
    reads the copies — `snapshot(K)/..' the ancestors fn:snapshot keeps
    (XSLT 3.0 §18.4), which K's own copies lack. Split out of its caller
-   to keep that under the CC ratchet (T2, 2026-10-25)."
+   to keep that under the CC ratchet (T2, 2026-10-25). Or as a square
+   array constructor's member, which keeps the value whole (XPath 3.1
+   §3.11.2.1 Array Constructors: `each member contains the value of the
+   corresponding argument expression'), sorting nothing across operands:
+   walked as K, then copied, fn:snapshot's copies lost their ancestors
+   (internal record plan-0712 H7, sx-square-array-019)."
   (and (%stream-copy-of-arg node)
        (null (stream-kernel-unsupported node))
        (or (null parent)
            (and (member (car parent) '(:path :filter)) (eql index 1))
+           (eq (car parent) :square-array)
            (member (stream-kernel-usage parent index) '(:absorption :inspection :copy)))
        t))
 
@@ -1358,6 +1432,31 @@
                 (or args (and (stringp name) (member name '("position" "true" "false") :test #'string=)))
                 (every #'%stream-focus-free-p args))))
         (t (every #'%stream-focus-free-p (cdr ir)))))
+
+(defun %stream-outer-focus-free-p (ir)
+  "Does IR read nothing of the focus it is evaluated under — no `.', axis
+   step, `/', named function reference, zero-argument call but fn:true and
+   fn:false (fn:position and fn:last read it too), no call on
+   +STREAM-FOCUS-READING-FUNCTIONS+ — looking only where that focus
+   reaches? A simple map's later operands, a filter's predicates and a
+   path's later steps have their own focus (XPath 3.1 §3.15 Simple map
+   operator, XPath 3.1 §3.2.1 Filter Expressions, XPath 3.1 §3.3.1.1 Path
+   operator), so only the first operand, the base, the first step is read
+   (`tokenize($x) ! xs:decimal(.)' reads none of it). Conservative as
+   %STREAM-FOCUS-FREE-P: a NO may be wrong, a YES is sound."
+  (cond ((%stream-opaque-ir-p ir) t)
+        ((not (consp ir)) t)
+        ((member (car ir) '(:simple-map :filter :path)) (%stream-outer-focus-free-p (second ir)))
+        ((or (equal ir '(:context-item))
+             (member (car ir) xeval::+axis-heads+)
+             (member (car ir) '(:root :named-fn-ref)))
+         nil)
+        ((xeval:call-ir-p ir)
+         (let ((name (xeval:call-name ir)) (args (xeval:call-args ir)))
+           (and (not (and (stringp name) (member name +stream-focus-reading-functions+ :test #'string=)))
+                (or args (and (stringp name) (member name '("true" "false") :test #'string=)))
+                (every #'%stream-outer-focus-free-p args))))
+        (t (every #'%stream-outer-focus-free-p (cdr ir)))))
 
 (defun %stream-position-only-predicate-p (pred)
   "Is PRED, a predicate of a filter over a walked kernel, one whose value
@@ -2378,19 +2477,26 @@
 
 (defun %stream-filtered-consumer (fn filter-preds env)
   "FN behind a FILTER's predicates, over every delivery in order: a
-   positional predicate decides by the delivery count, any other on the
-   item (motionless, by the tree evaluator); what passes is renumbered
-   for FN. `(E)[p1][p2]' — the base is walked, this sees each result."
-  (let ((seen 0) (passed 0))
+   positional predicate decides by its own count, any other on the item
+   (motionless, by the tree evaluator); what passes is renumbered for FN.
+   `(E)[p1][p2]' — the base is walked, this sees each result. Each
+   predicate's position is the count of the deliveries the predicates
+   before it kept, as %SW-PREDS-OK counts a step's (P3): XPath 3.1 §3.2.1
+   Filter Expressions filters `the items returned by the base expression
+   … applying the predicate to each item in turn', each predicate over
+   the one before's result. Until internal record plan-0712 one count, the base's, served
+   every predicate, and `tail(P)[position() mod 2 = 0]' — merged into one
+   filter (%STREAM-MERGED-FILTER) — kept the base's even positions."
+  (let ((counts (make-array (length filter-preds) :initial-element 0)) (passed 0))
     (lambda (item pos)
       (declare (ignore pos))
-      (incf seen)
-      (when (every (lambda (p)
-                     (let ((v (%stream-position-predicate-value p seen)))
-                       (if (eq v :unknown)
-                           (%stream-eval-predicate p item env seen -1)
-                           v)))
-                   filter-preds)
+      (when (loop for p in filter-preds
+                  for j from 0
+                  always (let* ((n (incf (aref counts j)))
+                                (v (%stream-position-predicate-value p n)))
+                           (if (eq v :unknown)
+                               (%stream-eval-predicate p item env n -1)
+                               v)))
         (funcall fn item (incf passed))))))
 
 (defun %stream-mapped-consumer (fn maps ctx)
@@ -3688,13 +3794,63 @@
       (%stream-items-value items)
       (%stream-splice-eval (sk-rewritten plan) (sk-var plan) (%stream-items-value items) node ctx)))
 
+(defun %stream-map-ctor-door (ir ctx)
+  "(values VALUE T) when IR is a map constructor whose keys and values are
+   each motionless, or consuming and — a value — grounded, and the
+   consuming ones can be computed in one pass (STREAM-PRECOMPUTE, the
+   fan-out's): the constructor evaluated with each of those bound to its
+   value. Else NIL, and the ordinary door decides. XSLT 3.0 §19.8.8.17
+   Streamability of Map Constructors: the posture and sweep of `the
+   equivalent xsl:map instruction'; XSLT 3.0 §19.8.4.23 Streamability of
+   xsl:map: `grounded and the widest sweep of the xsl:map-entry children'
+   — `it is possible to compute multiple map entries in a single pass of
+   the streamed input document'; XSLT 3.0 §19.8.4.24 Streamability of
+   xsl:map-entry: the key's usage absorption, the select's navigation, so
+   a consuming value must be grounded. Until internal record plan-0712 H8 a constructor
+   with more than one consuming entry had no single consuming kernel: the
+   whole-document snapshot."
+  (let ((m (%stream-unwrap ir)) (consuming '()))
+    (when (and (consp m) (eq (car m) :map-ctor) (cdr m) (every #'consp (cdr m)))
+      (loop for (k . v) in (cdr m)
+            do (loop for (part . usage) in (list (cons k :absorption) (cons v :copy))
+                     do (case (stream-sweep part ctx)
+                          (:motionless)
+                          (:consuming
+                           (if (or (eq usage :absorption) (eq (stream-posture part ctx) :grounded))
+                               (push (cons part usage) consuming)
+                               (return-from %stream-map-ctor-door nil)))
+                          (t (return-from %stream-map-ctor-door nil)))))
+      (when consuming
+        (let ((ops (mapcar (lambda (p) (cons (%stream-restamped-node ir (car p) (car p)) (cdr p)))
+                           (reverse consuming)))
+              (parts (mapcar #'car (reverse consuming))))
+          (multiple-value-bind (table reason) (stream-precompute ops ctx)
+            (unless reason
+              (note-stream-door :map-ctor)
+              (let* ((vars (mapcar (lambda (p) (declare (ignore p)) (make-symbol "STREAM-MAP-ENTRY")) parts))
+                     ;; one pass: %STREAM-REWRITE-IR copies every cons, so
+                     ;; a second would find no part EQ to its original
+                     (rewritten (labels ((rw (x)
+                                           (let ((i (position x parts :test #'eq)))
+                                             (cond (i (list :variable (nth i vars)))
+                                                   ((consp x) (cons (rw (car x)) (rw (cdr x))))
+                                                   (t x)))))
+                                  (rw ir)))
+                     (bindings (mapcar (lambda (op var) (cons var (gethash (car op) table))) ops vars)))
+                (values (%stream-splice-eval rewritten (car (first bindings)) (cdr (first bindings))
+                                             (transform-context-context-node ctx) ctx (rest bindings))
+                        t)))))))))
+
 (defun streamed-eval-xpath (ir ctx)
   "IR, whose sweep is consuming, over CTX's open streamed context node:
    the kernel's values through the usage its parent gives them, spliced
    into the rest of the expression as a variable; a kernel that IS the
    whole expression answers through the caller's declared usage
    (*STREAM-USAGE*). Any shape or usage this file does not stream takes
-   the counted snapshot."
+   the counted snapshot. A map constructor whose consuming entries are
+   computed in one pass answers first (%STREAM-MAP-CTOR-DOOR, internal record plan-0712)."
+  (multiple-value-bind (value ok) (%stream-map-ctor-door ir ctx)
+    (when ok (return-from streamed-eval-xpath value)))
   (let* ((node (transform-context-context-node ctx))
          (plan (stream-kernel-plan ir ctx))
          (usage (cond ((sk-parent plan) (sk-usage plan))
@@ -3768,19 +3924,30 @@
    document'. A parent that absorbs or inspects its kernel delivers
    atomic values or new nodes; one that copies it delivers what it builds
    from the copies, except fn:copy-of and fn:snapshot, which deliver the
-   copies (%STREAM-COPY-RETURNING-PARENT-P)."
+   copies (%STREAM-COPY-RETURNING-PARENT-P). Any other parent — one that
+   navigates, as a square array constructor's member does (XSLT 3.0
+   §19.8.1's table, `[N, N, …]') — is answered by the select's own posture:
+   grounded, the typing kernel's (STREAM-POSTURE), when what it delivers
+   holds no streamed node, so a member's copies kept in an array are
+   (internal record plan-0712 H7: until then `shape square-array', the whole-document
+   snapshot)."
   (let ((plan (stream-kernel-plan select-ir ctx)))
     (and (null (sk-reason plan))
          (if (sk-parent plan)
              ;; the usage the PARENT gives: a grounded kernel's own
              ;; (%STREAM-PLAN-USAGE, L1) says nothing of what a parent
              ;; that navigates delivers — its other operands' nodes
-             (and (member (stream-kernel-usage (sk-parent plan) (sk-index plan))
-                          '(:absorption :inspection :copy))
-                  (not (%stream-copy-returning-parent-p plan)))
+             (and (not (%stream-copy-returning-parent-p plan))
+                  (or (member (stream-kernel-usage (sk-parent plan) (sk-index plan))
+                              '(:absorption :inspection :copy))
+                      ;; ... which the select's own posture answers (H7)
+                      (and (member (sk-usage plan) '(:absorption :inspection :copy))
+                           (eq (stream-posture select-ir ctx) :grounded))))
              ;; the whole selection a kernel delivering fn:copy-of's
              ;; copies (G13)
-             (%stream-kernel-copies-p (sk-kernel plan))))))
+             (%stream-kernel-copies-p (sk-kernel plan)))
+         ;; a boolean, not MEMBER's tail (G3's pins read T)
+         t)))
 
 (defun %stream-kernel-copies-p (kernel)
   "Does KERNEL, one the walk takes, deliver fn:copy-of's copies and
@@ -4146,7 +4313,7 @@
                         (%make-stream-group-capture :builder b))))))
     (when (%stream-group-member-selected-p (second instr) item (incf (sgc-seen st)) ctx)
       (let ((nav:*sink* (sgc-builder st)))
-        (%stream-run-instruction-on-item instr item (incf (sgc-count st)) (sg-key group) ctx)))))
+        (%stream-run-instruction-on-item instr item (incf (sgc-count st)) (sg-binding group) ctx)))))
 
 (defun %stream-group-capture-output (st)
   "The group's output of a per-member instruction whose state is ST (NIL:
@@ -4461,11 +4628,13 @@
         cl-xml-vocabularies/collation:*default-collation*)))
 
 (defstruct (stream-group (:conc-name sg-) (:constructor %make-stream-group))
-  "One group of a streamed xsl:for-each-group: its KEY and HASH, its
-   ITEMS (pushed, so reversed) and CELLS — one list per body operand
+  "One group of a streamed xsl:for-each-group: its KEY and HASH, the
+   current grouping key its body sees (BINDING: the KEY, or a composite
+   key as the tree path binds it, %GROUPING-KEY-BINDING), its ITEMS
+   (pushed, so reversed) and CELLS — one list per body operand
    (STREAM-FOR-EACH-GROUP's plans, in order), each the operand's
    deliveries so far, pushed."
-  key hash (items '()) (cells nil))
+  key hash binding (items '()) (cells nil))
 
 (defun %stream-path-kernel-p (plan)
   "Is PLAN's kernel a path — `current-group()/steps' walked from each
@@ -4560,36 +4729,44 @@
                                :kind :for-each-group))
          (table (make-hash-table :test 'eq))
          (cells (sg-cells group)))
-    (loop for (op plan) in plans
-          for i from 0
-          do (if (eq plan :instruction)
-                 ;; a per-member instruction's output, keyed by its select,
-                 ;; which MAP-SELECTED-ITEMS answers with it
-                 (progn (note-stream-door :group-member-instruction)
-                        (setf (gethash (second (car op)) table)
-                              (%stream-group-capture-output (and cells (aref cells i)))))
-                 (setf (gethash (car op) table)
-                       (%stream-splice plan
-                                       (%stream-group-path-items
-                                        plan (and cells (reverse (aref cells i))))
-                                       first sub))))
-    (let ((*stream-precomputed* table))
-      (cl-xml-vocabularies/fn:with-xpath-context
-          (:xslt-current-node first
-           :current-group items
-           :current-grouping-key (sg-key group))
+    ;; the group's focus binds the splices too: the rest of an operand
+    ;; around its kernel (`current-grouping-key(), avg(current-group()/@p)')
+    ;; reads it, and computed outside it read the key as absent, XTDE1071
+    ;; (internal record plan-0712, si-group-060)
+    (cl-xml-vocabularies/fn:with-xpath-context
+        (:xslt-current-node first
+         :current-group items
+         :current-grouping-key (sg-binding group))
+      (loop for (op plan) in plans
+            for i from 0
+            do (if (eq plan :instruction)
+                   ;; a per-member instruction's output, keyed by its select,
+                   ;; which MAP-SELECTED-ITEMS answers with it
+                   (progn (note-stream-door :group-member-instruction)
+                          (setf (gethash (second (car op)) table)
+                                (%stream-group-capture-output (and cells (aref cells i)))))
+                   (setf (gethash (car op) table)
+                         (%stream-splice plan
+                                         (%stream-group-path-items
+                                          plan (and cells (reverse (aref cells i))))
+                                         first sub))))
+      (let ((*stream-precomputed* table))
         (execute-body body sub)))))
 
 (defstruct (stream-grouping (:conc-name sgs-) (:constructor %make-stream-grouping))
   "The state of one streamed xsl:for-each-group: its MODE and grouping
-   SPEC (key expression or pattern), the body's PLANS, the BODY, the
-   instruction's CTX and ENV, the open GROUPS (pushed; the current one
-   first) and the INDEX of the last group run."
-  mode spec plans body ctx env (groups '()) (index 0))
+   SPEC (key expression or pattern), whether its key is COMPOSITE, the
+   body's PLANS, the BODY, the instruction's CTX and ENV, the open GROUPS
+   (pushed; the current one first) and the INDEX of the last group run."
+  mode spec composite plans body ctx env (groups '()) (index 0))
 
 (defun %sgs-open (st key hash)
-  "A new group with KEY and HASH, now the current one."
-  (let ((g (%make-stream-group :key key :hash hash)))
+  "A new group with KEY and HASH, now the current one; a composite KEY
+   bound for its body as the tree path binds it."
+  (let ((g (%make-stream-group :key key :hash hash
+                               :binding (if (sgs-composite st)
+                                            (%grouping-key-binding (sgs-mode st) key)
+                                            key))))
     (push g (sgs-groups st))
     g))
 
@@ -4628,40 +4805,48 @@
    group's; group-starting-with opens a group at a pattern match;
    group-ending-with closes one after it; group-by puts it in every
    group its keys name, opening the new ones — the subtree read once,
-   its deliveries into every one of them."
-  (let ((spec (sgs-spec st)) (ctx (sgs-ctx st)) (env (sgs-env st)))
-    (ecase (sgs-mode st)
-      (:group-adjacent
-       (let* ((k (eval-grouping-key spec item ctx :position pos :size -1))
-              (h (key-to-hash-key k))
-              (current (first (sgs-groups st))))
-         ;; Same key = §14.1's deep-equal through the bucket
-         ;; (GROUPING-KEYS-SAME-P), as the tree path decides it.
-         (%sgs-join-or-open st item (and current (grouping-keys-same-p k (sg-key current))) k h)))
-      (:group-starting-with
-       (%sgs-join-or-open st item (not (pattern-matches-p spec item env)) nil nil))
-      (:group-ending-with
-       (%sgs-join-or-open st item t nil nil)
-       (when (pattern-matches-p spec item env)
-         (%sgs-run st (first (sgs-groups st)))
-         (setf (sgs-groups st) '())))
-      (:group-by
-       (let ((mine '()) (new '()))
-         (dolist (k (%stream-group-by-keys
-                     (eval-grouping-key spec item ctx :position pos :size -1)))
-           (let* ((h (key-to-hash-key k))
-                  (g (find-if (lambda (g) (grouping-keys-same-p k (sg-key g)))
-                               (sgs-groups st))))
-             (unless g (setf g (%sgs-open st k h)) (push g new))
-             (unless (member g mine) (push g mine))))
-         (%stream-group-feed item (sgs-plans st) (nreverse mine) (nreverse new) ctx))))))
+   its deliveries into every one of them. A COMPOSITE key is one key, the
+   whole atomized sequence (COMPOSITE-GROUPING-KEY), compared by
+   fn:deep-equal (COMPOSITE-KEYS-SAME-P) — XSLT 3.0 §14.1, as the tree path
+   groups it (internal record plan-0712)."
+  (let* ((spec (sgs-spec st)) (ctx (sgs-ctx st)) (env (sgs-env st))
+         (composite (sgs-composite st))
+         (same-p (if composite #'composite-keys-same-p #'grouping-keys-same-p)))
+    (flet ((key-of ()
+             (if composite
+                 (composite-grouping-key spec item ctx :position pos :size -1)
+                 (eval-grouping-key spec item ctx :position pos :size -1))))
+      (ecase (sgs-mode st)
+        (:group-adjacent
+         (let* ((k (key-of))
+                (h (and (not composite) (key-to-hash-key k)))
+                (current (first (sgs-groups st))))
+           ;; Same key = §14.1's deep-equal through the bucket
+           ;; (GROUPING-KEYS-SAME-P), as the tree path decides it.
+           (%sgs-join-or-open st item (and current (funcall same-p k (sg-key current))) k h)))
+        (:group-starting-with
+         (%sgs-join-or-open st item (not (pattern-matches-p spec item env)) nil nil))
+        (:group-ending-with
+         (%sgs-join-or-open st item t nil nil)
+         (when (pattern-matches-p spec item env)
+           (%sgs-run st (first (sgs-groups st)))
+           (setf (sgs-groups st) '())))
+        (:group-by
+         (let ((mine '()) (new '()))
+           (dolist (k (if composite (list (key-of)) (%stream-group-by-keys (key-of))))
+             (let* ((h (and (not composite) (key-to-hash-key k)))
+                    (g (find-if (lambda (g) (funcall same-p k (sg-key g)))
+                                (sgs-groups st))))
+               (unless g (setf g (%sgs-open st k h)) (push g new))
+               (unless (member g mine) (push g mine))))
+           (%stream-group-feed item (sgs-plans st) (nreverse mine) (nreverse new) ctx)))))))
 
 (defun %stream-population-grounded-p (select ctx)
   "Is a streamed xsl:for-each-group's SELECT grounded (XSLT 3.0 §19.7) —
    members that are copies or atomic values, no streamed node among them?"
   (eq (stream-posture select ctx) :grounded))
 
-(defun stream-for-each-group (select mode spec body collation ctx tree-fn)
+(defun stream-for-each-group (select mode spec body collation ctx tree-fn &optional composite)
   "xsl:for-each-group over a STREAMED population (XSLT 3.0 §19.8.4.19):
    the population arrives open, one item at a time, through the
    transmission door; the grouping key or pattern is decided on the OPEN
@@ -4694,7 +4879,8 @@
         (funcall tree-fn (stream-degrade-context ctx reason))))
     (note-stream-door :for-each-group)
     (let ((cl-xml-vocabularies/collation:*default-collation* (%stream-group-collation collation ctx))
-          (st (%make-stream-grouping :mode mode :spec spec :plans plans :body body :ctx ctx
+          (st (%make-stream-grouping :mode mode :spec spec :composite composite
+                                     :plans plans :body body :ctx ctx
                                      :env (xpath-env-from-context ctx))))
       (stream-select-items
        select ctx

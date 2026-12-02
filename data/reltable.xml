@@ -386,6 +386,7 @@
     <component xlink:type="locator" xlink:href="src/eval/ir-shape.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/environment.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/eval.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/closures.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/fn40-element-map.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/tz.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/fn40-datetime.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -1759,17 +1760,18 @@
     <component xlink:type="locator" xlink:href="src/eval/ir-shape.lisp" xlink:label="n8" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/environment.lisp" xlink:label="n9" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/eval/eval.lisp" xlink:label="n10" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/fn40-element-map.lisp" xlink:label="n11" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/tz.lisp" xlink:label="n12" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/fn40-datetime.lisp" xlink:label="n13" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/fn40-names.lisp" xlink:label="n14" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/fn40-schema-types.lisp" xlink:label="n15" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/fn40-system-properties.lisp" xlink:label="n16" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/static-type.lisp" xlink:label="n17" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/stream-usages-derived.lisp" xlink:label="n18" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/stream-usages-40-derived.lisp" xlink:label="n19" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/stream-type.lisp" xlink:label="n20" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/eval/syntax.lisp" xlink:label="n21" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/closures.lisp" xlink:label="n11" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/fn40-element-map.lisp" xlink:label="n12" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/tz.lisp" xlink:label="n13" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/fn40-datetime.lisp" xlink:label="n14" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/fn40-names.lisp" xlink:label="n15" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/fn40-schema-types.lisp" xlink:label="n16" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/fn40-system-properties.lisp" xlink:label="n17" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/static-type.lisp" xlink:label="n18" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/stream-usages-derived.lisp" xlink:label="n19" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/stream-usages-40-derived.lisp" xlink:label="n20" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/stream-type.lisp" xlink:label="n21" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/eval/syntax.lisp" xlink:label="n22" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
@@ -1790,6 +1792,7 @@
     <arc xlink:type="arc" xlink:from="n19" xlink:to="n18" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n20" xlink:to="n19" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n21" xlink:to="n20" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n22" xlink:to="n21" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
   </load-order>
   <load-order xlink:type="extended" system="cl-xml-vocabularies/xpath-stream">
     <component xlink:type="locator" xlink:href="src/xpath-stream/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -2560,6 +2563,7 @@
   </package>
   <package xlink:type="extended" name="cl-xml-vocabularies/eval">
     <definition xlink:type="locator" xlink:href="src/eval/package.lisp#package(cl-xml-vocabularies/eval)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+    <reader xlink:type="locator" xlink:href="src/eval/closures.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/eval/environment.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/eval/eval.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/eval/fn-records-40-derived.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>

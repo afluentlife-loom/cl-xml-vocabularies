@@ -48,6 +48,9 @@
    ;; The function-call head's accessors (ir-manifest.lisp, 2026-09-17).
    #:call-ir-p #:call-name #:call-args #:make-call-ir
    #:eval-ir-with-environment
+   ;; the doors' evaluation: an expression's compiled closures, or the
+   ;; interpreter (closures.lisp, internal record plan-0703)
+   #:evaluate-ir #:*compile-xpath-ir*
    #:non-positional-predicate-p   ; a predicate that can never select by position (patterns use it)
    ;; Fresh lists joined front to back through a tail pointer (afl-ps,
    ;; 2026-10-10): a step's per-origin selections, the XQuery PEG's

@@ -266,7 +266,13 @@
     "<xsl:copy select='account/t[1]/n'><xsl:value-of select='string-length(.)'/></xsl:copy>"
     "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><g><xsl:for-each select='current-group()'><xsl:if test=\"n = 'row 7'\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each></g></xsl:for-each-group>"
     "<xsl:for-each-group select='account/t/copy-of()' group-adjacent='(position() - 1) idiv 1000'><xsl:for-each select=\"current-group()[n = 'row 7']\"><xsl:value-of select='@v'/></xsl:for-each></xsl:for-each-group>"
-    "<xsl:element name='o'><xsl:sequence select=\"account/t[@v = '7.07']/m/data()\"/><xsl:on-empty>none</xsl:on-empty></xsl:element>")
+    "<xsl:element name='o'><xsl:sequence select=\"account/t[@v = '7.07']/m/data()\"/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
+    "<xsl:for-each-group select='account/t' group-adjacent=\"(position() - 1) idiv 1000, 'k'\" composite='yes'><xsl:value-of select='current-grouping-key()[1], count(current-group())' separator=':'/>;</xsl:for-each-group>"
+    "count(tail(account/t)[position() mod 2 = 0])"
+    "sum(for $x in account/t/@v/data() return $x * 2)"
+    "<xsl:copy-of select=\"count([copy-of(account/t[@v = '7.07']), 0]?1)\"/>"
+    "<xsl:for-each select=\"account/t\"><xsl:variable name=\"m\" select=\"map{'n': string(n), 'v': string(@v)}\"/><xsl:if test=\"$m?n = 'row 7'\"><xsl:value-of select=\"$m?v\"/></xsl:if></xsl:for-each>"
+    "<xsl:copy-of select=\"account/t[@v = '7.07']\" validation=\"lax\"/>")
   "The constructs the memory gate holds bounded: the stream's floor (a
    filtered path), F1's simple map with a motionless and a consuming
    operand, and G2's folds — a sum compacted by chunks, a count, an
@@ -318,8 +324,16 @@
    node's subtree and the rest of the selection read on to its end, and
    CS2's group body: an xsl:for-each over current-group() run on each
    member as it passes, a grounded population (copies, a group's worth
-   held), and xsl:sequence collected over a grounded select. Each runs
-   streamed with no degrade.")
+   held), and xsl:sequence collected over a grounded select, and
+   internal record plan-0712's composite grouping key, the group door's own (until then
+   the tree path: a whole-document snapshot), and internal record plan-0712's filter of a
+   filter, the one filter it is, and its for expression over a grounded
+   binding, the simple map it is, and its grounded selection over a square
+   array constructor, the copies kept in a member — the members are
+   HELD, as the array asks; counted here, they hold one row at a time —
+   and its map constructor with two consuming entries, computed in one
+   pass per item, and its validated xsl:copy-of, each node's copy
+   validated as it arrives. Each runs streamed with no degrade.")
 
 (defparameter *gate-claims*
   '((:claim "F2" :control-sizes (20 40)

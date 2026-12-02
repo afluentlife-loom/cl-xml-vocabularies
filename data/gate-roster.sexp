@@ -170,6 +170,7 @@
  "spec-continuity"
  "spec-corpus"
  "spec-licence"
+ "spec-links"   ; internal record plan-0708, 2026-12-02: the public link and the durable key agree
  "spec-queries"
  "spec-rule-conformance"
  "specials-census"

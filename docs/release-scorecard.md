@@ -2,9 +2,9 @@
 
 Every number on this page is read from one gate's results stream (its
 grammar is tools/gate-results/gate-results.rnc), none written by hand.
-The gate ran commit e269c07708ad590573cf4310efced6e78d876a5d
-(SBCL 2.6.9), starting 2026-11-29T18:49:09Z; the stream is i372-results.xml, 8,186,138 bytes,
-SHA-256 73cdea25d96cda57ecab48335a5ad09e1dc6408748d21acb163ba91512563e6f.
+The gate ran commit 575d76a7282fce6cd7aa851bc859271397cdf73f
+(SBCL 2.6.9), starting 2026-12-02T09:02:12Z; the stream is i394-results.xml, 8,462,835 bytes,
+SHA-256 cc446376c549d8d75ed947f5776fcac9b01d84b9672bc56e0ec75b05e2f860cb.
 
 tools/release-scorecard.lisp reads the stream (READ-STREAM) into
 data/release-scorecard.sexp and renders this page from it
@@ -18,7 +18,7 @@ suite counts its own unit — a corpus driver its cases, a guard its checks.
 
 | pass | fail | skip | booked | status |
 |---:|---:|---:|---:|---|
-| 454,019 | 0 | 8,032 | 588 | GREEN |
+| 466,668 | 0 | 8,043 | 584 | GREEN |
 
 ## The four W3C test corpora, case by case
 
@@ -31,9 +31,9 @@ gate ran (a QT4 case a QT3 band ran is not run in QT4 and not declined).
 | corpus | cases | pass | fail | not run | declined |
 |---|---:|---:|---:|---:|---:|
 | qt3 | 31,821 | 31,505 | 5 | 311 | 311 |
-| qt4 | 50,156 | 48,247 | 323 | 1,586 | 1,090 |
-| xslt30 | 11,720 | 11,512 | 31 | 177 | 177 |
-| xslt40 | 13,793 | 13,334 | 248 | 211 | 211 |
+| qt4 | 50,156 | 48,246 | 324 | 1,586 | 1,090 |
+| xslt30 | 11,720 | 11,505 | 38 | 177 | 177 |
+| xslt40 | 13,793 | 13,339 | 243 | 211 | 211 |
 
 ## The corpora's suites
 
@@ -44,13 +44,13 @@ The gate labels that run each upstream suite, with their own counts.
 | QT3 (XPath and XQuery 3.1) | qt3-implemented (the XPath band) | 25,538 | 0 | 3,822 | — |
 | QT3 (XPath and XQuery 3.1) | qt3-xquery-band-booked (the XQuery band) | 5,760 | 0 | 163 | 3 |
 | QT3 (XPath and XQuery 3.1) | qt3-misc-band | 209 | 0 | 137 | — |
-| QT4 (XPath and XQuery 4.0 drafts) | qt4-gate | 48,178 | 0 | 1,660 | 319 |
+| QT4 (XPath and XQuery 4.0 drafts) | qt4-gate | 48,177 | 0 | 1,660 | 320 |
 | QT4 (XPath and XQuery 4.0 drafts) | qt4-31-band (QT4's 3.1-only cases at 3.1) | 70 | 0 | 507 | 4 |
-| XSLT 3.0 | xslt30-ceilings | 11,409 | 0 | — | — |
+| XSLT 3.0 | xslt30-ceilings | 11,402 | 0 | — | — |
 | XSLT 3.0 | xslt30-conformance | 1,729 | 0 | 7 | — |
 | XSLT 3.0 | xslt30-10-band | 10 | 0 | 0 | 12 |
-| XSLT 4.0 (draft) | xslt40-gate | 12,274 | 0 | 1,292 | 227 |
-| XSLT 4.0 (draft) | xslt40-30-band | 79 | 0 | 0 | 19 |
+| XSLT 4.0 (draft) | xslt40-gate | 12,264 | 0 | 1,292 | 237 |
+| XSLT 4.0 (draft) | xslt40-30-band | 94 | 0 | 0 | 4 |
 | XSLT 4.0 (draft) | xslt40-regex20-band | 981 | 0 | 4 | 2 |
 | W3C XML Conformance Test Suite | xmlconf-ceilings | 2,239 | 0 | 327 | — |
 | RDF 1.1 syntaxes | rdfxml-conformance | 166 | 0 | 0 | — |
@@ -63,11 +63,11 @@ The gate labels that run each upstream suite, with their own counts.
 | ISO Schematron | schematron-conformance | 48 | 0 | — | — |
 | ISO Schematron | schematron-2025 | 31 | 0 | — | — |
 | ISO Schematron | schematron-edition-deltas | 43 | 0 | — | — |
-| XLink, XPointer, XInclude | xlink-conformance | 158 | 0 | 0 | — |
+| XLink, XPointer, XInclude | xlink-conformance | 161 | 0 | 0 | — |
 | XLink, XPointer, XInclude | xpointer-conformance | 13 | 0 | — | — |
 | XLink, XPointer, XInclude | xinclude-conformance | 42 | 0 | — | — |
 | XForms 1.1 | xforms | 2,278 | 0 | 0 | — |
-| SCXML 1.0 | scxml | 316 | 0 | — | — |
+| SCXML 1.0 | scxml | 350 | 0 | — | — |
 
 ## What the gate declines, per corpus
 
@@ -93,11 +93,11 @@ In the stream's order.
 |---|---:|---:|---:|---:|
 | reader-test | 65 | 0 | — | — |
 | reader-migration-test | 95 | 0 | — | — |
-| xsd-test | 775 | 0 | — | — |
+| xsd-test | 936 | 0 | — | — |
 | xsd-migration-test | 237 | 0 | — | — |
 | coercion-tests | 55 | 0 | — | — |
 | streamed-execution | 166 | 0 | — | — |
-| engine-gap-regressions | 5,978 | 0 | — | — |
+| engine-gap-regressions | 6,234 | 0 | — | — |
 | expected-file-ratchet | 645 | 0 | 0 | — |
 | scaffold-differential | 284 | 0 | — | — |
 | saxon-differential | 70 | 0 | — | — |
@@ -109,7 +109,7 @@ In the stream's order.
 | records-guard | 12 | 0 | — | — |
 | records-dev-mode | 10 | 0 | — | — |
 | grammar-conflict-guard | 3 | 0 | — | — |
-| fuzz-ledger | 27 | 0 | 0 | — |
+| fuzz-ledger | 17 | 0 | 10 | — |
 | type-annotation-guard | 10 | 0 | — | — |
 | import-schema-guard | 7 | 0 | — | — |
 | validation-guard | 10 | 0 | — | — |
@@ -122,16 +122,16 @@ In the stream's order.
 | sequence-result-guard | 65 | 0 | — | — |
 | document-order-index | 1 | 0 | — | — |
 | result-text-runs | 1 | 0 | — | — |
-| result-delivery | 38 | 0 | — | — |
+| result-delivery | 39 | 0 | — | — |
 | xquery-tests | 96 | 0 | 0 | — |
-| xqueryx-tests | 31,955 | 0 | 0 | — |
+| xqueryx-tests | 32,289 | 0 | 0 | — |
 | clos-navigator | 5 | 0 | — | — |
 | navigator-name-symbols | 190 | 0 | 0 | 1 |
 | foreign-doors | 45 | 0 | 0 | 1 |
-| qt4-extension-pins | 1,571 | 0 | — | — |
+| qt4-extension-pins | 1,574 | 0 | — | — |
 | dependents-smoke | 11 | 0 | 1 | 0 |
 | xforms | 2,278 | 0 | 0 | — |
-| scxml | 316 | 0 | — | — |
+| scxml | 350 | 0 | — | — |
 | xslt-vocab-conformance | 1 | 0 | — | — |
 | fn-signature-conformance | 1 | 0 | — | — |
 | static-typing-guard | 1 | 0 | — | — |
@@ -159,8 +159,8 @@ In the stream's order.
 | xmlconf-ceilings | 2,239 | 0 | 327 | — |
 | docx-splice | 10 | 0 | — | — |
 | dependency-guard | 31 | 0 | — | — |
-| dependency-pins | 22 | 0 | 0 | — |
-| cold-compile-guard | 298 | 0 | — | — |
+| dependency-pins | 356 | 0 | 1 | — |
+| cold-compile-guard | 305 | 0 | — | — |
 | navigator-conformance | 34 | 0 | — | — |
 | numeric-fast-path-guard | 80,271 | 0 | — | — |
 | source-blit-guard | 32 | 0 | — | — |
@@ -169,19 +169,19 @@ In the stream's order.
 | spec-corpus | 232 | 0 | 0 | — |
 | html5-navigator | 59 | 0 | 3 | — |
 | section-anchors | 218 | 0 | 0 | — |
-| spec-queries | 623 | 0 | 0 | — |
+| spec-queries | 624 | 0 | 0 | — |
 | spec-continuity | 21 | 0 | 0 | — |
 | code-document | 100 | 0 | 0 | — |
 | code-dom-builder | 65 | 0 | — | — |
 | code-dom-schema | 8 | 0 | — | — |
-| gate-results | 82 | 0 | — | — |
+| gate-results | 83 | 0 | — | — |
 | code-dom-lossless | 24 | 0 | 3 | — |
 | code-dom-transform | 10 | 0 | — | — |
 | code-dom-lazy | 10 | 0 | — | — |
 | code-dom-owners | 6 | 0 | — | — |
 | form-address | 50 | 0 | 33 | — |
 | lossless-edit | 35 | 0 | 0 | — |
-| xlink-conformance | 158 | 0 | 0 | — |
+| xlink-conformance | 161 | 0 | 0 | — |
 | relaxng-spectest | 966 | 0 | — | — |
 | relaxng-compacttest | 87 | 0 | — | — |
 | schematron-conformance | 48 | 0 | — | — |
@@ -196,25 +196,29 @@ In the stream's order.
 | typed-id | 14 | 0 | — | — |
 | iri | 31 | 0 | — | — |
 | reference | 34 | 0 | — | — |
-| source-parse | 1,778 | 0 | — | — |
+| source-parse | 2,218 | 0 | — | — |
+| literate-server | 35 | 0 | — | — |
 | literate-schema | 32 | 0 | — | — |
 | ontology-freshness | 23 | 0 | 38 | — |
+| spec-links | 839 | 0 | 0 | — |
 | xslt30-conformance | 1,729 | 0 | 7 | — |
-| xslt30-ceilings | 11,409 | 0 | — | — |
+| xslt30-ceilings | 11,402 | 0 | — | — |
 | xslt30-consing-ceilings | 212 | 0 | 0 | — |
 | xslt30-skip-ceilings | 212 | 0 | 0 | — |
+| case-register-xslt30 | 367 | 0 | 0 | — |
 | xslt30-ir-shape-conformance | 126 | 0 | 15 | — |
 | xslt30-10-band | 10 | 0 | 0 | 12 |
-| xslt40-gate | 12,274 | 0 | 1,292 | 227 |
-| xslt40-30-band | 79 | 0 | 0 | 19 |
+| xslt40-gate | 12,264 | 0 | 1,292 | 237 |
+| xslt40-30-band | 94 | 0 | 0 | 4 |
 | xslt40-regex20-band | 981 | 0 | 4 | 2 |
 | accumulator-parity | 7 | 0 | — | — |
 | validated-stream-differential | 4 | 0 | — | — |
+| schema-compiled-differential | 11 | 0 | — | — |
 | validation-differentials | 15 | 0 | — | — |
-| streaming-memory | 196 | 0 | — | — |
-| streaming-census | 134 | 0 | — | — |
+| streaming-memory | 214 | 0 | — | — |
+| streaming-census | 90 | 0 | — | — |
 | streaming-done | 0 | 0 | 1 | — |
-| discipline-guards | 819 | 0 | — | — |
+| discipline-guards | 825 | 0 | — | — |
 | xquery-context-table | 28 | 0 | — | — |
 | xquery-context-accessors | 37 | 0 | — | — |
 | xquery-scope-oracle | 10 | 0 | — | — |
@@ -241,7 +245,7 @@ In the stream's order.
 | m2-channel-coverage | 1 | 0 | — | — |
 | boundary-control | 1 | 0 | — | — |
 | code-graph-roots | 14 | 0 | — | — |
-| release-scorecard | 14 | 0 | — | — |
+| release-scorecard | 29 | 0 | — | — |
 | m1-derivation-clones | 1 | 0 | — | — |
 | m3-provenance | 1 | 0 | — | — |
 | membrane-coverage | 1 | 0 | — | — |
@@ -256,18 +260,19 @@ In the stream's order.
 | qt3-assert-ledger | 1 | 0 | — | — |
 | qt3-xquery-band-booked | 5,760 | 0 | 163 | 3 |
 | qt3-misc-band | 209 | 0 | 137 | — |
-| qt4-gate | 48,178 | 0 | 1,660 | 319 |
+| qt4-gate | 48,177 | 0 | 1,660 | 320 |
 | qt4-31-band | 70 | 0 | 507 | 4 |
 | qt-skips-itemised | 9 | 0 | 0 | — |
 | declined-features | 4 | 0 | 0 | — |
 | qt3-applicability-pins | 75 | 0 | — | — |
 | static-argument-differential | 277 | 0 | 0 | — |
 | qt3-gap-anchors | 12 | 0 | 0 | — |
-| cause-classes | 9,727 | 0 | — | — |
+| cause-classes | 10,192 | 0 | — | — |
+| case-register | 9,365 | 0 | 0 | — |
 | partial-validation-differential | 2 | 0 | — | — |
 | partial-rejudge-differential | 2 | 0 | — | — |
 | advisory-cap | 1 | 0 | — | — |
-| gate-shards | 233 | 0 | — | — |
+| gate-shards | 238 | 0 | — | — |
 | system-reloads | 1 | 0 | — | — |
-| suite-roster | 200 | 0 | — | — |
-| **179 suites** | **454,019** | **0** | **8,032** | **588** |
+| suite-roster | 205 | 0 | — | — |
+| **184 suites** | **466,668** | **0** | **8,043** | **584** |

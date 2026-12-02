@@ -87,12 +87,36 @@
   '((cl-xml-vocabularies/dom:open-stream-document . :opened)
     (cl-xml-vocabularies/dom:stream-add-fold-tap . :tap)
     (cl-xml-vocabularies/xsd:validate-instance . :tree-validations)
-    (cl-xml-vocabularies/xslt::stream-degrade-context . :degrade))
+    (cl-xml-vocabularies/xslt::stream-degrade-context . :degrade)
+    (cl-xml-vocabularies/xslt::stream-snapshot . :snapshot)
+    (cl-xml-vocabularies/xslt::%sw-new-capture . :capture))
   "What the census counts, by the function that does it. A degrade's
    snapshot whose context is the document node or the document element
    (depth 0 or 1) holds the whole document: :WHOLE-DOCUMENT (FR,
    2026-10-21; XSLT 3.0 §19.10's test, memory `for practical purposes
-   independent of the size of the source document').")
+   independent of the size of the source document'). The walk's OWN copies
+   of the document node or element — a snapshot of the context node taken
+   as a kernel's copy, outside any degrade, and a capture of a copied
+   element — hold it too, with no degrade: :WHOLE-COPY (internal record plan-0712 S1, the
+   blind spot of docs/backlog/full-streaming.xhtml S1: a variable bound to
+   snapshot(/) held the whole document unseen).")
+
+(defvar *census-in-degrade* nil
+  "True inside a degrade (STREAM-DEGRADE-CONTEXT): its snapshot is counted
+   as :WHOLE-DOCUMENT, not again as :WHOLE-COPY.")
+
+(defun %census-whole-copy-kind (key args)
+  ":WHOLE-COPY when the call ARGS of the :SNAPSHOT or :CAPTURE function is
+   the walk's own copy of the document node or the document element — a
+   stream node at depth 0 or 1 — outside a degrade; a capture under
+   absorption (a string value, not a copy) is not one. Else NIL."
+  (flet ((shallow-p (node) (and (nav:stream-node-p node) (<= (nav:stn-depth node) 1))))
+    (and (not *census-in-degrade*)
+         (ecase key
+           (:snapshot (shallow-p (first args)))
+           (:capture (and (not (eq (cl-xml-vocabularies/xslt::sw-usage (first args)) :absorption))
+                          (shallow-p (second args)))))
+         :whole-copy)))
 
 (defun call-with-census-counting (thunk)
   "THUNK with +CENSUS-ENCAPSULATIONS+ in place, removed whatever happens."
@@ -107,9 +131,12 @@
                          (let ((k (case key
                                     (:tap (%census-tap-kind (second args)))
                                     (:degrade (%census-degrade-kind (first args)))
+                                    ((:snapshot :capture) (%census-whole-copy-kind key args))
                                     (t key))))
                            (when k (incf (getf *census-counts* k 0)))))
-                       (apply f args)))))
+                       (if (eq key :degrade)
+                           (let ((*census-in-degrade* t)) (apply f args))
+                           (apply f args))))))
          (funcall thunk))
     (loop for (fn) in +census-encapsulations+
           do (sb-int:unencapsulate fn 'streaming-census))))
@@ -183,7 +210,8 @@
           :xsd-stream (getf *census-counts* :xsd-stream 0)
           :dtd-stream (getf *census-counts* :dtd-stream 0)
           :tree-validations (getf *census-counts* :tree-validations 0)
-          :whole-document (getf *census-counts* :whole-document 0))))
+          :whole-document (getf *census-counts* :whole-document 0)
+          :whole-copy (getf *census-counts* :whole-copy 0))))
 
 (defun measure-streaming-census (&key sets)
   "The census rows for every streaming case (or those of the set names
@@ -259,6 +287,8 @@
                        (and (plusp (n r :whole-document))
                             (some (lambda (group) (member (first r) (rest group) :test #'string=))
                                   +census-spec-held-cases+))))
+          ;; the walk's own copies of the document, no degrade (internal record plan-0712)
+          :whole-copy (count-if* (lambda (r) (plusp (n r :whole-copy))))
           :validation
           (list :xsd-stream (count-if* (lambda (r) (plusp (n r :xsd-stream))))
                 :dtd-stream (count-if* (lambda (r) (plusp (n r :dtd-stream))))
@@ -364,6 +394,23 @@
           (push (list (<= n cap) "ceiling: cases snapshotting the whole document"
                       (format nil "~d/~d" n cap))
                 findings))))
+    ;; the walk's own whole-document copies (internal record plan-0712): a ceiling, and the
+    ;; column still SEES each case booked in it — a counter that went blind
+    ;; reads 0 everywhere and would pass the ceiling alone
+    (let ((cap (getf (getf booked :summary) :whole-copy)))
+      (when cap
+        (let ((n (getf (census-summary rows) :whole-copy))
+              (unseen (loop for b in (getf booked :cases)
+                            for m = (find (first b) rows :key #'first :test #'string=)
+                            when (and m (plusp (or (getf (cdr b) :whole-copy) 0))
+                                      (zerop (or (getf (cdr m) :whole-copy) 0)))
+                              collect (first b))))
+          (push (list (<= n cap) "ceiling: cases the walk copies the whole document in"
+                      (format nil "~d/~d" n cap))
+                findings)
+          (push (list (null unseen) "booked whole-copy cases still counted"
+                      (format nil "~d unseen~@[: ~{~a~^ ~}~]" (length unseen) unseen))
+                findings))))
     (nreverse findings)))
 
 (defun run-streaming-census-gate (&key (rows nil rows-p) (booked (read-streaming-census)) verbose)
@@ -428,7 +475,13 @@
     ("CS1" :select "<xsl:copy select='account'><xsl:value-of select='count(t)'/></xsl:copy>")
     ("CS2" :select "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><g><xsl:for-each select='current-group()'><xsl:if test=\"n = 'row 7'\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each></g></xsl:for-each-group>")
     ("CS2g" :select "<xsl:for-each-group select='account/t/copy-of()' group-adjacent='(position() - 1) idiv 1000'><xsl:for-each select=\"current-group()[n = 'row 7']\"><xsl:value-of select='@v'/></xsl:for-each></xsl:for-each-group>")
-    ("CS2s" :select "<xsl:element name='o'><xsl:sequence select=\"account/t[@v = '7.07']/m/data()\"/><xsl:on-empty>none</xsl:on-empty></xsl:element>"))
+    ("CS2s" :select "<xsl:element name='o'><xsl:sequence select=\"account/t[@v = '7.07']/m/data()\"/><xsl:on-empty>none</xsl:on-empty></xsl:element>")
+    ("STC1" :select "<xsl:for-each-group select='account/t' group-adjacent=\"(position() - 1) idiv 1000, 'k'\" composite='yes'><xsl:value-of select='current-grouping-key()[1], count(current-group())' separator=':'/>;</xsl:for-each-group>")
+    ("STC2" :select "count(tail(account/t)[position() mod 2 = 0])")
+    ("STC3" :select "sum(for $x in account/t/@v/data() return $x * 2)")
+    ("STC4" :select "<xsl:copy-of select=\"count([copy-of(account/t[@v = '7.07']), 0]?1)\"/>")
+    ("STC5" :select "<xsl:for-each select=\"account/t\"><xsl:variable name=\"m\" select=\"map{'n': string(n), 'v': string(@v)}\"/><xsl:if test=\"$m?n = 'row 7'\"><xsl:value-of select=\"$m?v\"/></xsl:if></xsl:for-each>")
+    ("STC6" :select "<xsl:copy-of select=\"account/t[@v = '7.07']\" validation=\"lax\"/>"))
   "Every drained construct of docs/backlog/full-streaming.xhtml whose proof
    is bounded memory, with the memory gate's evidence for it
    (tools/streaming-memory.lisp): a :SELECT of *GATE-SELECTS*, written

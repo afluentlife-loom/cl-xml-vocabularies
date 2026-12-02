@@ -402,7 +402,7 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
    explicit instead. Wrapped in IGNORE-ERRORS because a closed or
    broken pipe (`| head`) must not turn a successful run into a crash."
   (sb-ext:disable-debugger)
-  (setf sb-impl::*default-external-format* :utf-8)
+  (setf sb-ext:*default-external-format* :utf-8)
   (let ((code (main (rest sb-ext:*posix-argv*))))
     (ignore-errors (finish-output *standard-output*))
     (ignore-errors (finish-output *error-output*))

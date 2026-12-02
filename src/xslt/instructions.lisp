@@ -765,8 +765,10 @@
                 ;; an evaluation (internal record plan-0685 R9)
                 (let ((env (xpath-env-from-context ctx))
                       (rt cl-xml-vocabularies/fn:*xpath-runtime*))
+                  ;; by its compiled closures from its second evaluation
+                  ;; (XEVAL:EVALUATE-IR, internal record plan-0703)
                   (if (%runtime-holds-focus-p rt ctx)
-                      (xeval:eval-xpath-ir ir env)
+                      (xeval:evaluate-ir ir env)
                       (cl-xml-vocabularies/fn:with-xpath-context
                           (:context-item node
                            :context-position (transform-context-position ctx)
@@ -776,7 +778,7 @@
                            :xslt-current-node
                              (or (cl-xml-vocabularies/fn:xpath-runtime-xslt-current-node rt)
                                  node))
-                        (xeval:eval-xpath-ir ir env))))))))
+                        (xeval:evaluate-ir ir env))))))))
       (declare (inline evaluate))
       ;; the CURRENT transform context, for fn:apply-templates
       ;; (FN::*XSLT-CURRENT-CONTEXT*), bound for the streamed doors too —
@@ -5305,6 +5307,25 @@
         (cl-xml-vocabularies/fn::refuse-namespace-sensitive-copy
          item *copy-namespaces*)))))
 
+(defun %copy-of-streamed-validated (instr builder ctx)
+  "A typed or validated xsl:copy-of (INSTR) over a streamed selection, into
+   the tree sink BUILDER: each selected node, as it arrives, its piece copy
+   (the walk under :COPY) validated and appended as EXEC-COPY-OF's tree
+   path does it (COPY-OF-VALIDATED-COPY) — one subtree held at a time.
+   XSLT 3.0 §11.9.2 Deep Copy validates the copy of each selected node;
+   XSLT 3.0 §19.8.4.13 Streamability of xsl:copy-of gives the select usage
+   absorption whatever the validation (internal record plan-0712 H9: until then the counted
+   whole-document snapshot)."
+  (let ((type (fourth instr)) (validation (fifth instr)))
+    (stream-select-items (second instr) ctx
+                         (lambda (item pos size)
+                           (declare (ignore pos size))
+                           (%refuse-preserved-namespace-sensitive (list item) type validation)
+                           (if (nav:node-p item)
+                               (append-copy-of builder (copy-of-validated-copy item type validation nil ctx))
+                               (emit-result-sequence builder (list item))))
+                         :usage :copy)))
+
 (defun %copy-of-streamed (instr builder ctx)
   "EXEC-COPY-OF over a STREAMED context node whose select yields streamed
    nodes (STREAMED-NODES-SELECT-P): (values DONE CTX). Into a tree sink,
@@ -5324,6 +5345,15 @@
                                   (declare (ignore pos size))
                                   (stream-copy-item item builder))
                                 :usage :copy)
+           (values t ctx))
+          ;; typed or validated, no copy-accumulators: each node's copy
+          ;; validated as it arrives, into a tree or collected
+          ;; (COPY-OF-RESULT-ITEMS) (internal record plan-0712 H9)
+          ((not (sixth instr))
+           (if (nav:sink-collecting-items-p builder)
+               (dolist (item (copy-of-result-items instr ctx))
+                 (append-item builder item))
+               (%copy-of-streamed-validated instr builder ctx))
            (values t ctx))
           ((not (stream-grounded-select-p select ctx))
            (values nil (stream-degrade-context
@@ -5701,11 +5731,12 @@
          ;; copies, delivered as the walk reads them. A snapshot here read
          ;; the CONTEXT node's whole subtree out from under an enclosing
          ;; for-each's walk (streamable-030: `.//*' then copy-of @* inside
-         ;; a variable saw 6 nodes of 72, 2026-09-09). Validated, typed or
-         ;; accumulator-carrying copies are VALUES the stream cannot hand
-         ;; over: those still take the counted snapshot.
-         (streamed (and (streamed-nodes-select-p select ctx)
-                        (not effective-type) (not effective-validation) (not (sixth instr))))
+         ;; a variable saw 6 nodes of 72, 2026-09-09). Validated or typed,
+         ;; each piece copy is validated below, as the tree path's nodes
+         ;; are (internal record plan-0712 H9); accumulator-carrying copies must answer
+         ;; with their origins' values (XSLT 3.0 §18.2.5), which a piece
+         ;; copy has not: those still take the counted snapshot.
+         (streamed (and (streamed-nodes-select-p select ctx) (not (sixth instr))))
          ;; a grounded selection is the expression door's value (G3)
          (ctx (if (and (not streamed) (streamed-nodes-kept-p select ctx))
                   (stream-degrade-context ctx "xsl:copy-of collected, validated or with accumulators")
@@ -7788,11 +7819,12 @@
   (destructuring-bind (tag select-ir mode spec sorts body &optional collation composite) instr
     (declare (ignore tag))
     (flet ((tree (c) (%for-each-group-tree select-ir mode spec sorts body collation c composite)))
-      ;; composite keys take the tree path: the streamed door groups by
-      ;; single keys; so does XSLT 4.0's split-when, which it does not know
-      (if (and (null sorts) (not composite) (not (eq mode :split-when))
+      ;; XSLT 4.0's split-when takes the tree path: the streamed door does
+      ;; not know it. Composite keys stream (internal record plan-0712): XSLT 3.0
+      ;; §19.8.4.19 gives the key one operand role, composite or not
+      (if (and (null sorts) (not (eq mode :split-when))
                (consuming-select-p select-ir ctx))
-          (stream-for-each-group select-ir mode spec body collation ctx #'tree)
+          (stream-for-each-group select-ir mode spec body collation ctx #'tree composite)
           (tree ctx)))))
 
 (defun %for-each-group-tree (select-ir mode spec sorts body collation ctx &optional composite)
@@ -8004,6 +8036,23 @@
       (push (cons current-key (nreverse current-group)) result))
     (nreverse result)))
 
+(defun composite-grouping-key (key-ir item ctx &key position size)
+  "ITEM's grouping key under composite=\"yes\": XSLT 3.0 §14.1 `If
+   composite=\"yes\" is specified, there is a single grouping key whose
+   value is the resulting sequence' — the key expression's value atomized,
+   as a list, possibly empty. The one owner of the composite key, asked by
+   the tree path (GROUP-COMPOSITE) and the streamed group door
+   (%STREAM-GROUP-ARRIVAL) alike."
+  (let ((raw (eval-grouping-key key-ir item ctx :position position :size size)))
+    (mapcar (lambda (v) (if (and v (nav:node-p v)) (cl-xml-vocabularies/eval::atomize v) v))
+            (cond ((null raw) '()) ((consp raw) raw) (t (list raw))))))
+
+(defun composite-keys-same-p (a b)
+  "Are two composite grouping keys (COMPOSITE-GROUPING-KEY's lists) one?
+   XSLT 3.0 §14.1: `Grouping keys are compared using the rules for the
+   deep-equal function' — fn:deep-equal over the two sequences."
+  (eq :true (fn-ns:|deep-equal| a b)))
+
 (defun group-composite (items key-ir ctx adjacent-p)
   "composite=\"yes\" (XSLT 3.0 §14.1): each item's grouping key is the
    whole ATOMIZED key sequence — possibly empty — and two keys are one
@@ -8011,22 +8060,19 @@
    of first appearance; group-adjacent: a new group at each change. The
    key a group reports (current-grouping-key()) is that sequence.
    SaxonJ-HE 13.0: `group-by=\"(@k, 'z')\" composite=\"yes\"' groups by
-   the pair (2026-09-19); until then composite was not read."
+   the pair (2026-09-19); until then composite was not read. The key and
+   its comparison are COMPOSITE-GROUPING-KEY's and COMPOSITE-KEYS-SAME-P's,
+   which the streamed group door asks too (internal record plan-0712)."
   (let ((groups '()) (size (length items)))
-    (flet ((key-of (item pos)
-             (let ((raw (eval-grouping-key key-ir item ctx :position pos :size size)))
-               (mapcar (lambda (v) (if (and v (nav:node-p v)) (cl-xml-vocabularies/eval::atomize v) v))
-                       (cond ((null raw) '()) ((consp raw) raw) (t (list raw))))))
-           (same-p (a b) (eq :true (fn-ns:|deep-equal| a b))))
-      (loop for item in items
-            for pos from 1
-            do (let* ((key (key-of item pos))
-                      (g (if adjacent-p
-                             (and groups (same-p (car (first groups)) key) (first groups))
-                             (find-if (lambda (g) (same-p (car g) key)) groups))))
-                 (if g
-                     (push item (cdr g))
-                     (push (list key item) groups)))))
+    (loop for item in items
+          for pos from 1
+          do (let* ((key (composite-grouping-key key-ir item ctx :position pos :size size))
+                    (g (if adjacent-p
+                           (and groups (composite-keys-same-p (car (first groups)) key) (first groups))
+                           (find-if (lambda (g) (composite-keys-same-p (car g) key)) groups))))
+               (if g
+                   (push item (cdr g))
+                   (push (list key item) groups))))
     (mapcar (lambda (g) (cons (car g) (reverse (cdr g)))) (nreverse groups))))
 
 (defun group-starting-with (items pattern ctx)

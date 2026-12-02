@@ -152,7 +152,9 @@
       ;; phase", which is why the call precedes EVAL-XPATH-IR rather
       ;; than wrapping it.
       (static-check-ir ir)
-      (eval-xpath-ir ir *environment*))))
+      ;; by its compiled closures once it is evaluated again (EVALUATE-IR,
+      ;; closures.lisp; internal record plan-0703)
+      (evaluate-ir ir *environment*))))
 
 (defparameter +fn-namespace-uri+ "http://www.w3.org/2005/xpath-functions"
   "The standard function namespace, where F&O 4.0's built-in record types
@@ -7831,11 +7833,25 @@
               (cdr (setf (call-site-extension-memo site)
                          (cons table (extension-function-p (call-site-fn-sym site))))))))))
 
-(defun eval-resolved-call (site name arg-irs env)
+(defmacro %evaluate-child (evaluate ir env)
+  "IR evaluated in ENV by EVALUATE when the arm was handed one — a compiled
+   tree's evaluator of its children (closures.lisp, internal record plan-0703) — else by
+   EVAL-XPATH-IR, a direct call as before the arms took one: a default of
+   #'EVAL-XPATH-IR called through FUNCALL cost the interpreter 3.0% of
+   micro-subscripting-40000 (internal record plan-0703 S3)."
+  (let ((e (gensym "EVALUATE")))
+    `(let ((,e ,evaluate))
+       (if ,e
+           (funcall (the function ,e) ,ir ,env)
+           (eval-xpath-ir ,ir ,env)))))
+
+(defun eval-resolved-call (site name arg-irs env &optional evaluate)
   "EVAL-FUNCTION-CALL's built-in arm over a resolved CALL-SITE: the same
    steps in the same order as the uncached arm — the expression
    shortcut, the arity refusal, the context-item check, arguments left
-   to right, conversion, apply — reading what the site already knows."
+   to right, conversion, apply — reading what the site already knows.
+   The arguments are evaluated by EVALUATE when given (a compiled tree's
+   evaluator of them, internal record plan-0703), else by EVAL-XPATH-IR (%EVALUATE-CHILD)."
   (when (call-site-shortcut-p site)
     (multiple-value-bind (shortcut-val applied-p)
         (try-for-expression-shortcut name arg-irs env)
@@ -7851,7 +7867,7 @@
     ;; the context item the call does not write, over the site's plan
     (check-fn-context-plan (call-site-context-plan site) env display)
     (let ((args (bind-empty-defaults
-                 fn-sym (loop for arg in arg-irs collect (eval-xpath-ir arg env)) env))
+                 fn-sym (loop for arg in arg-irs collect (%evaluate-child evaluate arg env)) env))
           (octet-fn (call-site-octet-fn site))
           (extension-p (call-site-extension-p site)))
       (multiple-value-bind (octets start end node)
@@ -8472,7 +8488,7 @@
         (eval-partial-application name arguments env hole-order)
         (eval-function-call (cons name arguments) env))))
 
-(defun eval-function-call (ir env)
+(defun eval-function-call (ir env &optional evaluate)
   "Evaluate a function call IR form.
 
    Resolution order:
@@ -8504,14 +8520,18 @@
    only look up, so asking it ahead of the other two arms changes no
    answer — and a declared call never pays for a memo it has no entry
    in. Measured on the perf-ratchet rows: the two scans cost fn-strings
-   ~7% and fn-string ~8%, the keyword one being Y2's whole step."
+   ~7% and fn-string ~8%, the keyword one being Y2's whole step.
+
+   EVALUATE, when given, evaluates a memoised site's arguments
+   (EVAL-RESOLVED-CALL): a compiled tree's evaluator of them (internal record plan-0703);
+   every other arm, and a call given none, keeps EVAL-XPATH-IR."
   (let* ((name (car ir))
          (arg-irs (cdr ir)))
     (multiple-value-bind (declared-fn applier found-p)
         (resolve-declared-function name (length arg-irs))
       (let ((site (and (not found-p) (call-site-memo-hit ir env))))
         (if site
-            (eval-resolved-call site name arg-irs env)
+            (eval-resolved-call site name arg-irs env evaluate)
             (case (call-argument-form arg-irs)
               (:keyword (eval-keyword-call name arg-irs env))
               (:placeholder
@@ -13700,11 +13720,19 @@
                     (bind-quantified-variable env value-name second value-type)
                     env))))))))
 
-(defun eval-for (bindings body env)
+(declaim (inline %eval-for))
+
+(defun %eval-for (bindings body env evaluate)
   "Evaluate for-expression bindings, collecting body results.
-   Results are flattened into a proper XPath sequence."
+   Results are flattened into a proper XPath sequence. Each binding's
+   sequence and the body are evaluated by EVALUATE when given (a compiled
+   tree's evaluator of its children, internal record plan-0703), else by EVAL-XPATH-IR.
+   INLINE, the body of two entries: EVAL-FOR, the interpreter's, whose
+   constant NIL folds the evaluator's branches away (carried through its
+   calls, they cost the interpreter 0.4% of micro-subscripting, internal record plan-0703
+   S3), and EVAL-FOR-BY, a compiled tree's."
   (if (null bindings)
-      (eval-xpath-ir body env)
+      (%evaluate-child evaluate body env)
       (let* ((binding (car bindings))
              ;; RESOLVED, matching :VARIABLE's own reference-side
              ;; resolution (this file, EVAL-XPATH-IR) — a `for $p:x`
@@ -13719,7 +13747,7 @@
                          (nav:resolve-lexical-qname (second binding))))
              ;; items, or the members / entries of a `for member' / `for
              ;; key' binding (FOR-BINDING-ITEMS, 2026-10-14)
-             (items (for-binding-items binding (eval-xpath-ir (third binding) env)))
+             (items (for-binding-items binding (%evaluate-child evaluate (third binding) env)))
              ;; how each item binds, decided once for the binding
              ;; (FOR-BINDING-BINDER: its declared type, its :OVER)
              (bind (for-binding-binder binding var-name))
@@ -13727,7 +13755,9 @@
              (name *for-expression-name*))
         (mapcan (lambda (item)
                   (let ((result (flatten-xpath-sequence
-                                 (eval-for (cdr bindings) body (funcall bind env item)))))
+                                 (if evaluate
+                                     (eval-for-by (cdr bindings) body (funcall bind env item) evaluate)
+                                     (eval-for (cdr bindings) body (funcall bind env item))))))
                     ;; the innermost binding's results are what the for holds
                     ;; (MAPCAN splices them): asked there, before they are
                     ;; held (internal record plan-0506, decision 827)
@@ -13735,6 +13765,16 @@
                       (nav:meter-ask (* +ledger-item+ (length result)) name))
                     result))
                 items))))
+
+(defun eval-for (bindings body env)
+  "Evaluate for-expression bindings, collecting body results, every
+   expression by EVAL-XPATH-IR (%EVAL-FOR)."
+  (%eval-for bindings body env nil))
+
+(defun eval-for-by (bindings body env evaluate)
+  "EVAL-FOR with each binding's sequence and the body evaluated by EVALUATE,
+   a compiled tree's evaluator of its children (closures.lisp, internal record plan-0703)."
+  (%eval-for bindings body env evaluate))
 
 (defun make-items-stepper (seq-val)
   "Wrap an evaluated binding sequence as a stepper closure: each
@@ -19592,28 +19632,38 @@
          (values (some (lambda (b) (xpath-value-compare op e b t)) bs) t)))
       (t (values nil nil)))))
 
-(defun eval-general-comparison-ir (ir env)
-  "IR, a general comparison (:= :/= :< :<= :> :>=; XPath 3.1 §3.7.2),
-   evaluated: both operands through EVAL-XPATH-IR, left then right, and
-   compared by XPATH-GENERAL-COMPARE — with an operand the predicate hoist
-   lifted out of the candidate loop handed over already atomized
-   (%HOISTED-OPERAND-ATOMS; internal record plan-0651 R1). Every operand is still
-   evaluated, so the evaluation's meter counts what it counted. A
+(declaim (inline %general-comparison-of))
+
+(defun %general-comparison-of (ir a b)
+  "The general comparison IR (:= :/= :< :<= :> :>=; XPath 3.1 §3.7.2) of
+   its operands' values A and B, left and right: XPATH-GENERAL-COMPARE,
+   handed an operand's atoms already made when it is one the predicate
+   hoist lifted (a (:LITERAL VALUE CELL) form, %HOISTED-OPERAND-ATOMS). A
    comparison with no lifted operand — the common case, `.!=''' over each
-   of a tokenize's tokens — asks only whether either operand is one
-   (a (:LITERAL VALUE CELL) form): the atoms' door cost map-wordmap1 4.8%
-   of its transform when every comparison took it."
-  (let* ((op (case (car ir)
-               (:= :eq) (:/= :ne) (:< :lt) (:<= :le) (:> :gt) (t :ge)))
-         (x (second ir))
-         (y (third ir))
-         (a (eval-xpath-ir x env))
-         (b (eval-xpath-ir y env)))
+   of a tokenize's tokens — asks only whether either operand is one: the
+   atoms' door cost map-wordmap1 4.8% of its transform when every
+   comparison took it. The one tail of the interpreter's arm
+   (EVAL-GENERAL-COMPARISON-IR) and of a compiled comparison (internal record plan-0703)."
+  (let ((op (case (car ir)
+              (:= :eq) (:/= :ne) (:< :lt) (:<= :le) (:> :gt) (t :ge)))
+        (x (second ir))
+        (y (third ir)))
     (xt:xpath-bool
      (if (or (and (consp x) (cddr x) (eq (car x) :literal))
              (and (consp y) (cddr y) (eq (car y) :literal)))
          (xpath-general-compare op a b (%hoisted-operand-atoms x a) (%hoisted-operand-atoms y b))
          (xpath-general-compare op a b)))))
+
+(defun eval-general-comparison-ir (ir env)
+  "IR, a general comparison (:= :/= :< :<= :> :>=; XPath 3.1 §3.7.2),
+   evaluated: both operands through EVAL-XPATH-IR, left then right, and
+   compared by %GENERAL-COMPARISON-OF (XPATH-GENERAL-COMPARE) — with an
+   operand the predicate hoist lifted out of the candidate loop handed over
+   already atomized (%HOISTED-OPERAND-ATOMS; internal record plan-0651 R1). Every operand
+   is still evaluated, so the evaluation's meter counts what it counted. A
+   compiled comparison (closures.lisp, internal record plan-0703) evaluates its operands by
+   their closures and calls the same %GENERAL-COMPARISON-OF."
+  (%general-comparison-of ir (eval-xpath-ir (second ir) env) (eval-xpath-ir (third ir) env)))
 
 (defun xpath-general-compare (op a b &optional (a-atoms :unknown) (b-atoms :unknown))
   "XPath 2.0 general comparison (§3.5.1) — A and B may be sequences.
@@ -22016,8 +22066,10 @@
             ((:= :eq)   (if (<= 1 k size) (values k k) (values 1 0)))
             (t nil)))))))
 
-(defun apply-predicate (nodes predicate-ir env &key single-origin)
-  "Filter NODES by evaluating PREDICATE-IR for each node.
+(defun apply-predicate (nodes predicate-ir env &key single-origin evaluate)
+  "Filter NODES by evaluating PREDICATE-IR for each node, by EVALUATE when
+   given (a compiled tree's evaluator of it, internal record plan-0703), else by
+   EVAL-XPATH-IR.
    A numeric result selects by position; boolean filters normally.
 
    Item-independent positional predicates are answered without the
@@ -22042,13 +22094,13 @@
              (and (eq invariance :document) single-origin
                   (nav:node-p (first nodes))))
     (let* ((value (if (eq invariance :free)
-                      (eval-xpath-ir predicate-ir env)
+                      (%evaluate-child evaluate predicate-ir env)
                       (let ((first (first nodes)))
                         (cl-xml-vocabularies/fn:with-xpath-context
                             (:context-item first :context-position 1
                              :context-size (length nodes))
-                          (eval-xpath-ir predicate-ir
-                                         (env-with-context-item env first)))))))
+                          (%evaluate-child evaluate predicate-ir
+                                           (env-with-context-item env first)))))))
       (return-from apply-predicate (free-predicate-selection nodes value)))))
   (let ((size (length nodes)))
     (let ((fixed (item-independent-position predicate-ir size)))
@@ -22096,7 +22148,7 @@
                             :variables (environment-variables env)
                             :context-item node
                             :static (environment-static env)))
-                 (pred-val (eval-xpath-ir predicate-ir pred-env)))
+                 (pred-val (%evaluate-child evaluate predicate-ir pred-env)))
             (when (predicate-value-selects-p pred-val pos)
               (push node result))))))
     (nreverse result)))
@@ -22652,11 +22704,13 @@
     (nav:meter-ask (* (length items) (+ +ledger-item+ +ledger-member+)) "array{}")
     (coerce items 'vector)))
 
+(declaim (inline %filter-by-predicate))
+
 ;;; ===================================================================
 ;;; Filter expression evaluation
 ;;; ===================================================================
 
-(defun %filter-by-predicate (current op env)
+(defun %filter-by-predicate (current op env &optional evaluate)
   "CURRENT filtered by the predicate OP, EVAL-FILTER's predicate arm. A
    SUBSCRIPT — a variable reference or a literal, `$x[$i]', `[1]' — over a
    nonempty sequence is applied by position from its one value
@@ -22666,18 +22720,30 @@
    arithmetic and the general path around it were about 520 instructions a
    subscript, 35% of XT-Speedo micro-subscripting (internal record plan-0685 F6). An empty
    sequence, and every other predicate, takes APPLY-PREDICATE, which
-   evaluates no predicate for an empty one."
+   evaluates no predicate for an empty one. OP is evaluated by EVALUATE
+   when given (EVAL-FILTER's), else by EVAL-XPATH-IR; APPLY-PREDICATE is
+   handed no keyword without one, as before."
   (let ((items (as-sequence current)))
-    (if (and items (consp op) (trivially-invariant-head-p (car op)))
-        (free-predicate-selection items (eval-xpath-ir op env))
-        (apply-predicate items op env))))
+    (cond ((and items (consp op) (trivially-invariant-head-p (car op)))
+           (free-predicate-selection items (%evaluate-child evaluate op env)))
+          (evaluate (apply-predicate items op env :evaluate evaluate))
+          (t (apply-predicate items op env)))))
 
-(defun eval-filter (ir env)
+(declaim (inline %eval-filter))
+
+(defun %eval-filter (ir env evaluate)
   "Evaluate a filter/postfix expression (:filter primary &rest postfix-ops).
    Each postfix-op is one of:
      - XPath 2.0 predicate (any IR that is not a marker form below)
      - XPath 3.1 lookup `(:lookup-op key-spec)`
-     - XPath 3.1 dynamic function call `(:dynamic-call args...)`"
+     - XPath 3.1 dynamic function call `(:dynamic-call args...)`
+   The primary and each predicate are evaluated by EVALUATE when given (a
+   compiled tree's evaluator of its children, internal record plan-0703), else by
+   EVAL-XPATH-IR. INLINE, the body of two entries: EVAL-FILTER, the
+   interpreter's, whose constant NIL folds the evaluator's branches away
+   (with %FILTER-BY-PREDICATE's: carried through, they cost the interpreter
+   0.7% of micro-subscripting, internal record plan-0703 S3), and EVAL-FILTER-BY, a compiled
+   tree's."
   (let* ((primary-ir (second ir))
          (ops (cddr ir))
          ;; Positional short-circuit: `(for ...)[N]` with constant N
@@ -22702,7 +22768,7 @@
                                         (third primary-ir)
                                         env take-n))
                         (generate-n (eval-generate-prefix primary-ir env generate-n))
-                        (t (eval-xpath-ir primary-ir env)))))
+                        (t (%evaluate-child evaluate primary-ir env)))))
     (dolist (op ops)
       (cond
         ;; XPath 3.1 lookup postfix
@@ -22718,15 +22784,25 @@
         ((and (seq:range-carrier-p current)
               (plusp (seq:count current))
               (eq (predicate-invariance op) :free))
-         (setf current (free-predicate-selection current (eval-xpath-ir op env))))
+         (setf current (free-predicate-selection current (%evaluate-child evaluate op env))))
         ;; …and any other through %FILTER-BY-PREDICATE: a subscript by
         ;; position, the rest by APPLY-PREDICATE (internal record plan-0695 R2)
         (t
-         (setf current (%filter-by-predicate current op env)))))
+         (setf current (%filter-by-predicate current op env evaluate)))))
     ;; Return single item if the result is a singleton list
     (if (and (consp current) (null (cdr current)))
         (car current)
         current)))
+
+(defun eval-filter (ir env)
+  "Evaluate a filter/postfix expression, its primary and predicates by
+   EVAL-XPATH-IR (%EVAL-FILTER)."
+  (%eval-filter ir env nil))
+
+(defun eval-filter-by (ir env evaluate)
+  "EVAL-FILTER with the primary and each predicate evaluated by EVALUATE, a
+   compiled tree's evaluator of its children (closures.lisp, internal record plan-0703)."
+  (%eval-filter ir env evaluate))
 
 (defun %dynamic-call-targets (target)
   "TARGET, a dynamic function call's base value, with every JNode in it

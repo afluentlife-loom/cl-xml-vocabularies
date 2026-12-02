@@ -1006,6 +1006,9 @@ classes."
                  (:file "ir-shape")
                  (:file "environment")
                  (:file "eval")
+                 ;; the XPath IR compiled to closures beside the interpreter,
+                 ;; the doors' evaluation (internal record plan-0703)
+                 (:file "closures")
                  ;; F&O 4.0 §14.6, the element-to-map family (2026-10-12).
                  ;; Here and not in src/fn because a conversion plan's
                  ;; types go through CAST-VALUE, eval's one cast pipeline.

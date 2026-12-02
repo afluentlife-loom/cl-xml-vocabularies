@@ -2074,7 +2074,7 @@ says. Read into fn:serialize's keyword plist."
    EUC-JP are SBCL's alone)."
   (let ((key (intern (string-upcase (xsl-trim name)) :keyword)))
     (or (ignore-errors (babel-encodings:get-character-encoding key))
-        (ignore-errors (sb-impl::get-external-format key)))))
+        (ignore-errors (sb-int:get-external-format key)))))
 
 (defun %decimal-version (s)
   "S, a version as written (`4.01', ` 5 '), as a rational, or NIL when

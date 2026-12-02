@@ -149,7 +149,8 @@
   "source-parse"
   "literate-schema"
   "ontology-freshness"
-  "literate-server")   ; internal record plan-0674: the literate code server's cells
+  "literate-server"   ; internal record plan-0674: the literate code server's cells
+  "spec-links")       ; internal record plan-0708: each verified quote's public link against its durable key
  ("xslt30"
   "xslt30-conformance"
   "xslt30-ceilings"

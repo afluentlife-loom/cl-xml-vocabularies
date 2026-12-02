@@ -409,10 +409,10 @@
 
 (defun %stack-pointer ()
   "This thread's control stack pointer, as an integer."
-  (sb-sys:sap-int (sb-vm::current-sp)))
+  (sb-sys:sap-int (sb-kernel:current-sp)))
 
 (defconstant +control-stack-grows-downward+
-  (and (member :stack-grows-downward-not-upward sb-impl::+internal-features+) t)
+  (and (member :stack-grows-downward-not-upward sb-impl:+internal-features+) t)
   "Whether SBCL's control stack grows DOWNWARD on this build — x86-64 yes,
    arm64 no. SBCL 2.6 keeps this among its INTERNAL features, not in
    *FEATURES*: the reader conditional `#+stack-grows-downward-not-upward'
@@ -459,7 +459,7 @@
    bound, in the direction the stack grows (upward on the arm64 build,
    downward on x86-64: +CONTROL-STACK-GROWS-DOWNWARD+). XSLT's
    RECURSION-STACK-EXHAUSTED-P read it in place until internal record plan-0596."
-  (let ((sp (sb-sys:sap-int (sb-vm::current-sp))))
+  (let ((sp (sb-sys:sap-int (sb-kernel:current-sp))))
     (if +control-stack-grows-downward+
         (- sp (sb-sys:sap-int (sb-vm::current-thread-offset-sap
                                sb-vm::thread-control-stack-start-slot)))

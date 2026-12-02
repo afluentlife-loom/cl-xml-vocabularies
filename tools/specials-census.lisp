@@ -297,6 +297,8 @@
     ("*octet-input-enabled*"    :configuration "Whether a built-in in *OCTET-INPUT-FUNCTIONS* is handed a node argument's octets; NIL atomizes every argument, for a test to hold the two against each other.")
     ("*string-value-arguments-enabled*" :configuration "Whether CONVERT-FN-ARGS hands one unvalidated node to a string parameter its string value directly; NIL converts every argument the long way, for a test to hold the two against each other.")
     ("*warn-on-non-xsd-typed-operand*" :configuration "A type-leak tripwire warning.")
+    ("*compile-xpath-ir*"       :configuration "Whether the XPath doors evaluate an expression by its compiled closures (:HOT from its second evaluation, :ALWAYS, NIL never); a differential binds it (closures.lisp, internal record plan-0703).")
+    ("*interpreter*"            :configuration "EVAL-XPATH-IR's definition when closures.lisp was loaded; a door compiles only while it is still in force, so advice or a trace sees every evaluation (internal record plan-0703).")
     ;; --- :extension-seam — kernel imports ------------------------------
     ("*declared-function-providers*" :extension-seam "Host languages contributing declared functions, in registration order.")
     ("*extension-function-providers*" :extension-seam "Optional extensions' functions no built-in names (XQUF's fn:put), asked only once a call resolves to no built-in (afl-pt P1, 2026-10-24).")
@@ -360,6 +362,7 @@
     ("*globals-in-own-scope*"   :declared-table "A global declaration's compiled source → T where XSLT 4.0 puts the global in scope within itself, filed by the compiler with the declaration; the static check and the dependency walk read it (afl-q4c Q1c, 2026-10-22).")
     ("*sequence-vector-last*"   :memo "The last list SEQUENCE-ITEM-AT read and its vector, both weak: *SEQUENCE-VECTOR-MEMO*'s one-entry front, replaced whole (internal record plan-0656 R1).")
     ("*interned-variables-last*" :memo "The last variable alist %INTERNED-VARIABLES found to hold symbols alone, held weakly: a later walk stops at it; replaced whole (internal record plan-0685 R4).")
+    ("*compiled-ir-front*"      :memo "*COMPILED-IR-MEMO*'s 256-slot front, indexed by an IR's address, each (IR . CLOSURE) entry replaced whole (closures.lisp, internal record plan-0703).")
     ("*stream-group-plans*"     :memo "Group body IR → plan; a cache keyed on IR, precomputed in the compiled tier.")
     ("*stream-kernel-plans*"    :memo "IR → stream-kernel plan; likewise.")
     ("*builtin-record-references*" :memo "Expanded name → the one NAMED-RECORD-TYPE of each built-in record type, made once; its identity is the type's (#20 call 1, PR #33).")

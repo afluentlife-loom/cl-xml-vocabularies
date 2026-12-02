@@ -3149,5 +3149,61 @@
     subtree), down from 282 at bd24bf92, plus whatever the variable-binding blind spot hides. Memory, FV and the
     §27.5 feature condition are done as M3 computes them; what remains is the census. The nearest work is the
     CS1 shape at xsl:for-each-group's select (12 cases: 7 child, 5 path).</p>
+
+    <h2>internal record plan-0712: the census re-judged, the blind spot measured, seven classes drained (measured 2026-12-02, M5)</h2>
+    <p>Record: <code>docs/investigations/plan-0712-streaming-conformance.xml</code> (decision 1215), base 8089b83ec
+    (the integration i392). Every census cold on the M5 (SBCL 2.6.9 arm64, 3,072 MB); every A/B the case's result
+    and the md5 of its result as the assertions saw it.</p>
+    <ul>
+      <li><strong>The census re-taken at the base equals the booking</strong> (2,900 / 2,896 pass / 2,609 streamed /
+      246 degrading / 194 whole-document / 15 spec-held; the judge 0 red).</li>
+      <li><strong>The blind spot is a column now.</strong> <code>:WHOLE-COPY</code> counts the walk's own copies of
+      the document node or element outside any degrade (<code>STREAM-SNAPSHOT</code> on a root kernel under
+      <code>:COPY</code>, <code>%SW-NEW-CAPTURE</code> of the document element). 73 cases at the base,
+      sf-snapshot-0101a among them; each read from its stylesheet and correct by XSLT 3.0 §18.4 fn:snapshot,
+      XSLT 3.0 §18.3 fn:copy-of or XSLT 3.0 §11.9.2 Deep Copy: a value that is the document, or a copy into the
+      result as large as the output (which a serializing route, plan-0699, would not hold). Booked as a ceiling
+      with a cell that every booked case is still seen.</li>
+      <li><strong>The 194 judged</strong> (internal record plan-0712/s1-judgment.txt) against XSLT 3.0 §19.10 (a guaranteed-streamable
+      construct `must be processed using streaming') and XSLT 3.0 §27.5: (a) 15, the booked spec-held; (b) 179. Of
+      the 246 degrading cases only si-fork-953's expected result admits XTSE3430 (a corpus defect by M2), so the
+      catalogue holds every other one guaranteed-streamable.</li>
+    </ul>
+    <p><strong>The classes drained</strong>, each registered before its code, with its pins (STC1 … STC6 in
+    test/xqueryx-tests.lisp), its memory-gate select and the census re-printed:</p>
+    <ul>
+      <li><strong>H2, composite grouping keys</strong> (XSLT 3.0 §19.8.4.19, §14.1): EXEC-FOR-EACH-GROUP sent
+      composite="yes" to the tree path. Now the streamed group door keys members by COMPOSITE-GROUPING-KEY (one owner
+      for both paths), and the group's focus binds its body's splices (current-grouping-key() read absent there,
+      XTDE1071). 7 of 13 clean; 5 show the body-level classes the refusal hid. Held 2.76 / 2.72 MB at 50 / 100 MB
+      (the old route 51.7 → 100.7 MB at 5 → 10 MB).</li>
+      <li><strong>H5, a filter of a filter</strong> (XPath 3.1 §3.2.1): merged into one filter; each predicate now
+      counts what the ones before it kept (%STREAM-FILTERED-CONSUMER had one count for all), and fn:subsequence's
+      second bound is written for that count. 6 clean.</li>
+      <li><strong>H6, for / some / every over a grounded binding</strong> (XSLT 3.0 §19.8.8.1, §19.8.8.2; XPath 3.1
+      §3.9, §3.13, §3.15): the simple map each is, when the body reads no outer focus. 39 clean.</li>
+      <li><strong>H7, a grounded selection over a navigating parent</strong> (XSLT 3.0 §19.7): STREAM-GROUNDED-SELECT-P
+      also answers by the select's own posture; fn:copy-of / fn:snapshot as a square array's member is the kernel.
+      20 clean (sx-square-array, sf-fold-left-003 … -007, sf-fold-right-003). sx-square-array-141's output moves
+      between the two orders its any-of admits.</li>
+      <li><strong>H8, map constructors</strong> (XSLT 3.0 §19.8.8.17, §19.8.4.23): consuming entries computed in one
+      pass by the fan-out's STREAM-PRECOMPUTE. 4 clean; -002 -004 -005 meet the fan-out's tee limit.</li>
+      <li><strong>H9, validated or typed xsl:copy-of</strong> (XSLT 3.0 §11.9.2, §19.8.4.13): each node's piece copy
+      validated as it arrives, into a tree or collected. 20 leave the degrade column; 14 of them are the spec-held
+      si-copy-of copies of the document, now the walk's (the whole-copy column, 73 → 87).</li>
+    </ul>
+    <h2>Distance to done (measured 2026-12-02 at internal record plan-0712's head)</h2>
+    <p>Census: 2,900 cases, 2,896 pass, 4 fail (the same four, each arbitrated); 2,609 streamed; <strong>150
+    degrading</strong> (246 at the base), <strong>105 whole-document</strong> (194), 1 of them spec-held
+    (sf-snapshot-0311); 87 with a whole-copy, every one (a). M3's census condition: work 149 (231). Memory, FV and the
+    XSLT 3.0 §27.5 feature condition hold as before. <strong>STREAMING-DONE: NOT MET, 3 of 4</strong>; supports-streaming
+    stays "no", and README and docs/status.md stay as they are (decision 1215: changed only when the check reads 4 of
+    4).</p>
+    <p><strong>What is left</strong>, by class (internal record plan-0712/s2-judgment.txt has every case): the fan-out's tee (a kernel
+    delivering items beside another, 6, and sx-MapExpr-002 -004 -005); streamed group bodies with fork, copy,
+    iterate, map, apply-templates, call-template, a map constructor or a simple map (about 25 in si-group / si-fork);
+    xsl:sequence into a collecting sink (6) or collected per item (4); stylesheet functions by category (the su-* and
+    function-50nn shapes, about 25); fn:insert-before as a step (4); set operators under navigation (8); and some
+    thirty single cases. Each is (b): guaranteed-streamable by the catalogue's own expected results.</p>
   </body>
 </html>

@@ -661,7 +661,7 @@ testing (see tools/code-pgraph.lisp).")
                           (let ((name (caller-node-name (sb-kernel:%simple-fun-name (sb-kernel:%closure-fun x)))))
                             (when (and name (symbol-package name) (funcall graph-symbol-p name))
                               (pushnew name acc)))
-                          (sb-impl::do-closure-values (v x) (walk v (1+ depth))))
+                          (sb-kernel:do-closure-values (v x) (walk v (1+ depth))))
                          ((functionp x)
                           (dolist (s (%entry-targets x))
                             (when (funcall graph-symbol-p s) (pushnew s acc)))))))
@@ -1509,11 +1509,11 @@ of (short-name . count), a count being distinct callers over the edges
    class slot's initargs, MAKE-INSTANCE and the class's MAKE-NAME function
    when there is one (a demoted structure keeps it). NIL when ACCESSOR reads
    no slot."
-  (let ((info (and (symbolp accessor) (ignore-errors (sb-kernel::structure-instance-accessor-p accessor)))))
+  (let ((info (and (symbolp accessor) (ignore-errors (sb-kernel:structure-instance-accessor-p accessor)))))
     (cond
-      ((and (consp info) (typep (cdr info) 'sb-kernel::defstruct-slot-description))
-       (values (list (intern (symbol-name (sb-kernel::dsd-name (cdr info))) :keyword))
-               (remove nil (mapcar #'car (sb-kernel::dd-constructors (car info))))))
+      ((and (consp info) (typep (cdr info) 'sb-kernel:defstruct-slot-description))
+       (values (list (intern (symbol-name (sb-kernel:dsd-name (cdr info))) :keyword))
+               (remove nil (mapcar #'car (sb-kernel:dd-constructors (car info))))))
       ((and (symbolp accessor) (fboundp accessor) (typep (fdefinition accessor) 'generic-function))
        (let ((initargs '()) (constructors (list 'make-instance)))
          (dolist (m (sb-mop:generic-function-methods (fdefinition accessor)))

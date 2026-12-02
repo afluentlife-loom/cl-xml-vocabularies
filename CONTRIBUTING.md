@@ -14,3 +14,14 @@ Also settled:
 
 - The licence is MIT (`LICENSE`); a contribution would be under it.
 - Security problems are not reported in public: see `SECURITY.md`.
+
+## The clean room
+
+Code here is written from the W3C specifications, the published literature
+([`docs/techniques/`](docs/techniques/README.md)) and this project's own
+sources and measurements, and never from Saxon's source. Running Saxon and
+comparing its output with this engine's is allowed. So a change must not be
+written with Saxon's source open, or from memory of it: if you have read the
+part of Saxon that does what you would change, leave that part to someone
+else. The README's [Background](README.md#background) says how Saxon's source
+was read for this project once, and by whom.

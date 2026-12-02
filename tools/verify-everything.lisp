@@ -1791,6 +1791,26 @@
               (length sessions)))
     sessions))
 
+(defun preflight-sbcl-dependence (&key (stream *standard-output*))
+  "Ask, before anything loads, whether every SBCL name the trees use
+   resolves in this SBCL (tools/sbcl-dependence.lisp's PREFLIGHT, internal record plan-0706,
+   decision 1205): prints `SBCL-DEPENDENCE:' with the running version, and
+   one line for each census name that does not resolve, with the files that
+   read it — the files whose load fails next, and the suites behind them
+   (i389). A report, never a refusal: the dependency-pins label fails on
+   the same names. Returns the number of names that do not resolve."
+  (let ((tool (merge-pathnames "tools/sbcl-dependence.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+    (if (probe-file tool)
+        (handler-case
+            (progn (load tool)
+                   (funcall (find-symbol "PREFLIGHT" "CL-XML-VOCABULARIES/SBCL-DEPENDENCE")
+                            :stream stream))
+          (error (c)
+            (format stream "~&SBCL-DEPENDENCE: the pre-flight could not run: ~a~%" c)
+            1))
+        0)))
+
 (defun suite-boundary (label)
   "What RUN-SUITE-FN does after an outermost suite: the suite-scoped caches
    emptied (CLEAR-SUITE-SCOPED-CACHES), then the RETAINED line
@@ -2454,6 +2474,10 @@ exec git \"$@\"
                   :shard shard)))))
   (when (and include-qt3 (check-heap-for-qt3))
     (return-from run-all (values 0 1 0)))
+  ;; SBCL's names before anything loads (internal record plan-0706): an upgrade that
+  ;; dropped one is named here, with the files that read it, ahead of the
+  ;; load failures and the missing suites it causes (i389)
+  (preflight-sbcl-dependence)
   ;; The umbrella in a second ASDF session (and more while one reloads)
   ;; before anything else loads, so a cold cache's cascade comes here,
   ;; before the reload census's first reading (decision 353, internal record plan-0225;
@@ -4806,6 +4830,27 @@ exec git \"$@\"
                             (find-symbol "CHECK" "ONTOLOGY-FRESHNESS"))))
           (when checker
             (push (run-suite-fn "ontology-freshness"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- spec-links: the public link and the durable key agree ----
+    ;;
+    ;; internal record plan-0708 (decision 1207): data/spec-links.sexp holds, per verified
+    ;; quote, a durable key (copy digest, XPath, quote hash) and a public
+    ;; link (canonical URL, #id, text directive); every row is re-judged
+    ;; against the tracked copy and the citations. A row whose copy this
+    ;; tree lacks skips by copy name (internal record plan-0683).
+    (let ((sl (merge-pathnames "test/spec-links-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file sl)
+        (handler-case (load-without-reload:load-without-reload "cl-xml-vocabularies/spec-cohesion")
+          (error () nil))
+        (handler-case (load sl) (error () nil))
+        (let ((checker (and (find-package "SPEC-LINKS-TESTS")
+                            (find-symbol "CHECK" "SPEC-LINKS-TESTS"))))
+          (when checker
+            (push (run-suite-fn "spec-links"
                     (lambda ()
                       (multiple-value-bind (p f s) (funcall checker :verbose nil)
                         (values p f s))))

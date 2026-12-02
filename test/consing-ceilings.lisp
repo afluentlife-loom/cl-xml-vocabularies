@@ -146,7 +146,7 @@
     ("current" . 2097152) ; 1.0 MB measured
     ("current-output-uri" . 5242880) ; 3.2 MB measured
     ("data-manipulation" . 6291456) ; 4.0 MB measured in gate order, internal record plan-0178 (re-booked 2026-11-10 from 8.0 MB)
-    ("date" . 998244352) ; 634.5 MB measured in gate order, internal record plan-0178 (re-booked 2026-11-10 from 1053.0 MB)
+    ("date" . 737148928) ; 468.6 MB in gate i392 (plans 0702, 0703), 1.5x up to the MB; re-booked 2026-12-02 from 952.0 MB, lowering only (decision 1181)
     ("declared-modes" . 3145728) ; 1.7 MB measured in gate order, internal record plan-0178 (re-booked 2026-11-10 from 4.0 MB)
     ("deep-equal" . 2097152) ; 1.1 MB measured
     ;; Re-booked 2026-10-06 by hand: disabling_output_escaping left

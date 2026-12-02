@@ -8,8 +8,9 @@ types, RELAX NG, ISO Schematron, XLink, XPointer, XInclude, RDF 1.1 and
 SPARQL 1.1. XML namespaces map to Lisp packages and schema types to CLOS
 classes.
 
-Its newest recorded gate run, at commit `e269c077`, passed 454,019 checks
-and failed none, with 588 known failures booked by name; among them,
+Its newest recorded gate run, at commit `575d76a7`, passed 466,668 checks
+with no unexpected failure: 584 known failures are booked by name, each
+with its reason, and none is counted as a pass. Among the suites,
 31,505 of the 31,821 cases of W3C's XPath and XQuery 3.1 test suite pass
 ([Conformance, measured](#conformance-measured)).
 
@@ -21,8 +22,11 @@ line loads the engine:
 (ql:quickload :cl-xml-vocabularies/impl)
 ```
 
+[Four short examples](#examples) of the Lisp API come first below.
+
 ## Table of Contents
 
+- [Examples](#examples)
 - [Background](#background)
 - [Install](#install)
 - [Usage](#usage)
@@ -34,6 +38,102 @@ line loads the engine:
 - [Maintainers](#maintainers)
 - [Contributing](#contributing)
 - [License](#license)
+
+## Examples
+
+Type these in order at one SBCL prompt, after the load line above. The
+comment after a form is what it returns. The gate runs every one as it is
+printed here. [`docs/usage.md`](docs/usage.md) has the rest.
+
+**Trees in, trees out.** Parse once, ask XPath of the tree, transform it,
+and ask XPath of the result, with no text in between:
+
+```lisp
+(defparameter *order*
+  (cl-xml-vocabularies/dom:parse-xml
+   "<order><item price='3'>tea</item><item price='4'>cake</item></order>"))
+
+(defun xpath (expression node)
+  (cl-xml-vocabularies/eval:evaluate-xpath
+   expression
+   :environment (cl-xml-vocabularies/eval:make-environment :context-item node)))
+
+(xpath "sum(/order/item/@price)" *order*)
+;; => 7.0d0
+
+(defparameter *bill-sheet*
+  (cl-xml-vocabularies/dom:parse-xml
+   "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'>
+      <xsl:param name='currency' select='\"AUD\"'/>
+      <xsl:template match='/order'>
+        <bill currency='{$currency}'><xsl:value-of select='sum(item/@price)'/></bill>
+      </xsl:template>
+    </xsl:stylesheet>"))
+
+(defparameter *bill*
+  (cl-xml-vocabularies/xslt:transform *bill-sheet* *order*))
+
+(xpath "string(/bill/@currency)" *bill*)
+;; => "AUD"
+```
+
+**Parameters.** An alist from the name of an `xsl:param` to its value, a
+string or a number for instance:
+
+```lisp
+(cl-xml-vocabularies/xslt:transform-to-string
+ *bill-sheet* *order* :parameters '(("currency" . "EUR")))
+;; => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><bill currency=\"EUR\">7</bill>"
+```
+
+**Your own documents.** A function that `doc()` and `document()` ask first.
+It is given the URI and returns a parsed document, or `nil` to let the
+engine look for it:
+
+```lisp
+(defun my-documents (uri)
+  (when (string= uri "shop:rates")
+    (cl-xml-vocabularies/dom:parse-xml "<rates><eur>0.6</eur></rates>")))
+
+(cl-xml-vocabularies/xslt:transform-to-string
+ (cl-xml-vocabularies/dom:parse-xml
+  "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'>
+     <xsl:template match='/'>
+       <eur><xsl:value-of select='sum(//@price) * doc(\"shop:rates\")/rates/eur'/></eur>
+     </xsl:template>
+   </xsl:stylesheet>")
+ *order*
+ :document-resolver #'my-documents)
+;; => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><eur>4.2</eur>"
+```
+
+**Streams.** The result is written to a binary stream as the transform makes
+it; `octet-sink-finish` writes the last bytes and leaves the stream open. No
+function takes an input stream, so the source's bytes are read from the
+stream first, to its end. The stylesheet's `xsl:output` is not consulted
+here: the sink's own arguments say how to write.
+
+```lisp
+(defun bill-stream (in out)
+  (let ((sink (cl-xml-vocabularies/dom:make-octet-sink :out out)))
+    (cl-xml-vocabularies/xslt:transform
+     *bill-sheet*
+     (cl-xml-vocabularies/dom:parse-xml
+      (alexandria:read-stream-content-into-byte-vector in))
+     :result-sink sink)
+    (cl-xml-vocabularies/dom:octet-sink-finish sink)))
+
+(with-open-file (o "order.xml" :direction :output :if-exists :supersede)
+  (write-string "<order><item price='5'>jam</item></order>" o))
+
+(with-open-file (in "order.xml" :element-type '(unsigned-byte 8))
+  (with-open-file (out "bill.xml" :element-type '(unsigned-byte 8)
+                                  :direction :output :if-exists :supersede)
+    (bill-stream in out)))
+
+(uiop:read-file-string "bill.xml")
+;; => "<bill currency=\"AUD\">5</bill>"
+```
 
 ## Background
 
@@ -48,6 +148,20 @@ Comments and documents cite the project's process records, where each
 change was planned, measured and falsified. Those records are not
 published: a citation names the record behind a change, not a page you
 can open.
+
+**Saxon.** Saxon-HE is open source under the MPL-2.0, and none of it is copied
+here. It is run as a black box, its outputs and times compared with this
+engine's. Its source was read for this project once: in November 2026 one agent
+session, which wrote no engine code, read Saxon-HE 13's source and
+described in ordinary terms, with no code and no names from it, which general
+techniques it uses. A script checked the description against the source's
+names and comments, and it was reviewed and approved before any implementer
+saw it. Parts of it were given to work on the joins, sorting, copying, the
+parse and the transform
+([`docs/techniques/`](docs/techniques/README.md#where-saxons-technique-was-an-input)
+says which); the description itself is not published. Whoever writes code here,
+person or agent, never opens, searches for or copies Saxon's source. Whether
+an AI model met it in training is not something this project can know.
 
 ## Install
 
@@ -67,10 +181,19 @@ below start from an empty home directory.
   `sb-unix`, for example array storage, raw float bits, float trap modes,
   the control stack, system calls and function encapsulation), and some
   behaviour differs by platform (on arm64 the float-mode switch compiles
-  inline; on x86-64 it is a call). A newer SBCL will usually work, but an
-  upgrade is a change to check, not a given: load the systems, then run
-  the whole gate ([`docs/testing.md`](docs/testing.md)) on each platform
-  before relying on it.
+  inline; on x86-64 it is a call). No other version is gated, so an upgrade
+  is a change to check. On another SBCL, an internal name that is missing
+  stops the load at the file that reads it, with an error that names it; a
+  load that finishes does not show that the answers are right, so run the
+  gate before relying on it.
+  [`docs/sbcl-dependence.md`](docs/sbcl-dependence.md) is the census of
+  every SBCL name the code uses — what each is for, whether SBCL exports
+  it, its sites and its alternative — with the upgrade's steps in order and
+  what each failure means; the gate's dependency-pins label holds the
+  census against the running SBCL and reports a version other than 2.6.9.
+  To move to another SBCL, follow those steps, then run the whole gate
+  ([`docs/testing.md`](docs/testing.md)) on each platform before relying
+  on it.
 - **Quicklisp, at its 2026-01-01 dist**, for the third-party libraries
   (alexandria, cl-ppcre, cxml, fxml, ironclad and others). The release of
   each that the gate runs against is pinned in
@@ -116,13 +239,27 @@ below start from an empty home directory.
 2. **This repository and the six libraries** in
    `~/quicklisp/local-projects/`, where Quicklisp finds them. Clone this
    repository there as `cl-xml-vocabularies` (put its URL, the one you are
-   reading this at, for `REPOSITORY-URL`); the next line reads the home
-   from its `.asd`, and the loop clones each library from that home by
-   its system's name:
+   reading this at, for `REPOSITORY-URL`); its script
+   [`tools/bootstrap.sh`](tools/bootstrap.sh) clones the six:
 
    ```bash
    cd ~/quicklisp/local-projects
    git clone REPOSITORY-URL cl-xml-vocabularies
+   sh cl-xml-vocabularies/tools/bootstrap.sh
+   ```
+
+   The script takes each library at the commit
+   [`data/published-siblings.txt`](data/published-siblings.txt) names, which
+   holds the same source files as the one the gate runs against. It
+   overwrites nothing: if any of the six is already there it names it and
+   clones none; move that one aside and run the script again. If your Quicklisp is elsewhere, give the script its
+   `local-projects` directory as an argument.
+
+   To clone them by hand instead, each at its newest commit, run this in
+   place of the script. It reads the home from this repository's `.asd`:
+
+   ```bash
+   cd ~/quicklisp/local-projects
    home=$(sed -n 's|^ *:homepage "\(.*\)/cl-xml-vocabularies"$|\1|p' cl-xml-vocabularies/cl-xml-vocabularies.asd)
    for s in heddle cl-xml-xmlns cl-xmlns-svg cl-xmlns-mathml cl-xmlns-xhtml5 cl-xmlns-xlink; do
      git clone "$home/$s" "$s"
@@ -182,7 +319,7 @@ cat out.xml
 
 ## Conformance, measured
 
-From the newest gate run the tree records: commit `e269c077`, 2026-11-29,
+From the newest gate run the tree records: commit `575d76a7`, 2026-12-02,
 SBCL 2.6.9. Each number is read from that run's results
 stream, not written by hand; [`docs/release-scorecard.md`](docs/release-scorecard.md)
 has every suite, the stream's SHA-256 and how the page is made.
@@ -192,10 +329,10 @@ it passes while they stand and a new failure turns it red:
 
 | the gate | pass | fail | skip | booked |
 |---|---:|---:|---:|---:|
-| every suite, check by check | 454,019 | 0 | 8,032 | 588 |
+| every suite, check by check | 466,668 | 0 | 8,043 | 584 |
 | `qt3-implemented` (QT3's XPath band) | 25,538 | 0 | 3,822 | — |
 | `qt3-xquery-band-booked` (QT3's XQuery band) | 5,760 | 0 | 163 | 3 |
-| `qt4-gate` (QT4: XPath and XQuery 4.0 drafts) | 48,178 | 0 | 1,660 | 319 |
+| `qt4-gate` (QT4: XPath and XQuery 4.0 drafts) | 48,177 | 0 | 1,660 | 320 |
 
 The four W3C test corpora case by case. A corpus row counts each case
 once, whatever suites ran it (the bands above are the suites that run a
@@ -208,9 +345,9 @@ case by case with the reason, in
 | corpus | cases | pass | fail | not run |
 |---|---:|---:|---:|---:|
 | QT3 (XPath and XQuery 3.1) | 31,821 | 31,505 | 5 | 311 |
-| QT4 (XPath and XQuery 4.0 drafts) | 50,156 | 48,247 | 323 | 1,586 |
-| XSLT 3.0 | 11,720 | 11,512 | 31 | 177 |
-| XSLT 4.0 (draft) | 13,793 | 13,334 | 248 | 211 |
+| QT4 (XPath and XQuery 4.0 drafts) | 50,156 | 48,246 | 324 | 1,586 |
+| XSLT 3.0 | 11,720 | 11,505 | 38 | 177 |
+| XSLT 4.0 (draft) | 13,793 | 13,339 | 243 | 211 |
 
 The same page counts the other upstream suites the gate runs: the W3C XML
 Conformance Test Suite, the RDF 1.1 syntaxes, SPARQL 1.1, James Clark's
@@ -227,8 +364,9 @@ on OpenJDK 27.0.1 and SaxonC-HE 12.9.0 all ran correctly. At commit
 `00fa49b6` (2026-12-01) this engine's time end to end — compile, parse,
 transform, serialise — was 1.247 times Saxon-HE 13.0's (this engine
 slower), as the geometric mean of the per-case ratios, best of 5 runs each
-(internal record plan-0644, internal record plan-0686); SaxonC-HE's ratio at that commit is not quoted
-here. It has not been measured at a later commit. The harness that
+(internal record plan-0644, internal record plan-0686); in the same run SaxonC-HE 12.9.0 took 1.205 times
+Saxon-HE 13.0's time, so this engine was slower than both. It has not
+been measured at a later commit. The harness that
 runs every engine is not in this tree (plan-0705);
 [`tools/xt-speedo.lisp`](tools/xt-speedo.lisp) runs this
 engine's side.
@@ -243,9 +381,12 @@ engine's side.
   [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md) (feature
   by feature; [`docs/declined-features.md`](docs/declined-features.md)
   counts the cases).
-- **Streaming as XSLT 3.0 defines it.** `xsl:supports-streaming` answers
-  "no": the streamed route runs, but some of the XSLT 3.0 suite's
-  streaming cases still read the whole document into memory
+- **The streaming feature claim.** Streamed processing itself is
+  supported and runs: most of the XSLT 3.0 suite's streaming cases take
+  the streamed route. What is not claimed is XSLT 3.0's streaming
+  *feature*, which promises bounded memory for every guaranteed-streamable
+  construct: some streaming cases still read the whole document into
+  memory, so `xsl:supports-streaming` answers "no"
   ([`docs/status.md`](docs/status.md) counts them).
 - **Untrusted input.** The engine is not hardened for untrusted
   stylesheets, queries or documents: see [`SECURITY.md`](SECURITY.md).
@@ -268,6 +409,8 @@ rules: [`docs/extensions.md`](docs/extensions.md).
 - [`docs/release-scorecard.md`](docs/release-scorecard.md),
   [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md) — the
   numbers above, suite by suite, and what is declined.
+- [`docs/techniques/`](docs/techniques/README.md) — the techniques the engine
+  rests on: the prior art, the code and the measurement for each.
 - [`docs/how-this-is-built.md`](docs/how-this-is-built.md) — the way of
   working.
 

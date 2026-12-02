@@ -277,9 +277,9 @@
                           (cond ((and (symbolp y) (member y +door-operators+))
                                  (pushnew (cons y (render x)) found :test #'equal))
                                 ((consp y) (walk y))
-                                ((comma-p y) (walk (list (sb-impl::comma-expr y))))))
+                                ((comma-p y) (walk (list (sb-int:comma-expr y))))))
                         (setf x (cdr x)))
-               (when (comma-p x) (walk (list (sb-impl::comma-expr x))))))
+               (when (comma-p x) (walk (list (sb-int:comma-expr x))))))
       (walk (list form)))
     (nreverse found)))
 
