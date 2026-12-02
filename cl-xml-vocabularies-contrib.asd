@@ -2,8 +2,9 @@
 ;;;; external dependencies the user surface does not carry: the Clack endpoint
 ;;;; (clack, lack, usocket, swank) and the CLOS navigator and its transform DSL
 ;;;; (lwcells — GPLv3+, not in the Quicklisp dist — named-closure,
-;;;; damn-fast-priority-queue), and the form schema. Loaded, as definitions
-;;;; only, by cl-xml-vocabularies.asd; see cl-xml-vocabularies-tools.asd's
+;;;; damn-fast-priority-queue), and the form schema. Read, as definitions
+;;;; only, by cl-xml-vocabularies.asd the first time one of its systems is
+;;;; asked for (internal record plan-0711); see cl-xml-vocabularies-tools.asd's
 ;;;; header for why each system names that file as its :SOURCE-FILE.
 
 ;;; CLOS-instance navigator for schema-derived complex-type instances.
@@ -111,6 +112,7 @@
 (asdf:defsystem #:cl-xml-vocabularies/web
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
   :description "XPointer-aware HTTP fragment endpoint over Clack."
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies/impl  ; provides the archive module + zip
                #:clack

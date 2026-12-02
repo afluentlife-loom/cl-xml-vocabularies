@@ -127,7 +127,10 @@
    Read from ASDF's registry rather than by parsing the file: loading a
    .asd evaluates all of its DEFSYSTEM forms, so every system in it is
    registered, and SYSTEM-SOURCE-FILE is what says which ones came from
-   ours rather than from a dependency."
+   ours rather than from a dependency. The tier files (-tools.asd,
+   -contrib.asd) are read only when one of their systems is first asked for
+   (internal record plan-0711), so one is asked for here before the registry is read."
+  (asdf:find-system "cl-xml-vocabularies/test" nil)
   (let ((asd (ignore-errors
               (truename (merge-pathnames
                          "cl-xml-vocabularies.asd"

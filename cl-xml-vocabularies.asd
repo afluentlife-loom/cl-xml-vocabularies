@@ -536,6 +536,7 @@ classes."
 ;;; depends on that one system.
 
 (asdf:defsystem #:cl-xml-vocabularies/dom-stp
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Navigator backend over cxml-stp, plus the piece→STP exit and the STP canonicaliser. Optional."
   :depends-on (#:cl-xml-vocabularies/dom #:cxml-stp)
@@ -543,6 +544,7 @@ classes."
                 :components ((:file "stp-navigator")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/dom-fxml
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Navigator backend over fxml's DOM (fxml.dom / rune-dom). Optional."
   :depends-on (#:cl-xml-vocabularies/dom #:fxml)
@@ -550,6 +552,7 @@ classes."
                 :components ((:file "fxml-navigator")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/dom-cxml
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Navigator backend over cxml's DOM. Optional."
   :depends-on (#:cl-xml-vocabularies/dom #:cxml)
@@ -564,6 +567,7 @@ classes."
 ;;; core and on its library, never on another backend.
 
 (asdf:defsystem #:cl-xml-vocabularies/dom-html5
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Navigator backend over cl-html5-parser's DOM, plus PARSE-HTML. Optional."
   :depends-on (#:cl-xml-vocabularies/dom #:cl-html5-parser)
@@ -574,6 +578,7 @@ classes."
 
 (asdf:defsystem #:cl-xml-vocabularies/issues
   :description "Guard-set issue harvesting (fail-slow validation): a value/document is a guard SET; harvest ALL violations rather than fail-fast on the first. Zero deps; shared by the engine (XSD validation) and the code-tools."
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :pathname "src"
   :components ((:file "issue-collector")))
@@ -1198,6 +1203,7 @@ classes."
                  (:file "fn-transform")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/http
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "An OPTIONAL http: / https: scheme handler for the shared resolver, through the system curl. Loading registers nothing; (cl-xml-vocabularies/http:install) does. Loaded by nothing in the default graph, so no gate run touches the network."
   :depends-on (#:cl-xml-vocabularies/xpath-fn #:cl-xml-vocabularies/dom #:uiop)
@@ -1205,6 +1211,7 @@ classes."
                 :components ((:file "http-scheme")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/expath-binary
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "OPTIONAL: EXPath Binary 1.0 (http://expath.org/ns/binary) — loading it registers the module's 26 functions in the static context (eval:register-function-library); not loaded, a call is XPST0017 naming this system. Loaded by nothing in the default graph (docs/backlog/expath-extensions.xhtml)."
   :depends-on (#:cl-xml-vocabularies/xpath #:babel)
@@ -1212,6 +1219,7 @@ classes."
                 :components ((:file "binary")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/expath-file
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "OPTIONAL, BEHIND TRUST: EXPath File 1.0 (http://expath.org/ns/file) — loading it registers the module's 35 functions in the static context, but each refuses (FODC0016) until cl-xml-vocabularies/dom:*trust-expath-file* is T or a sandbox directory; not loaded, a call is XPST0017 naming this system. Loaded by nothing in the default graph (docs/backlog/expath-extensions.xhtml)."
   :depends-on (#:cl-xml-vocabularies/xpath
@@ -1221,6 +1229,7 @@ classes."
                 :components ((:file "file")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/xslt-stp
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The cxml-stp result SINK for XSLT and its fxml sax-proxy SERIALISER — an stp:document built under nav:*sink*, serialised through the proxy chain. Optional: loaded by nothing in the default graph. `:result-sink :tree` asks for it and refuses if it is absent."
   :depends-on (#:cl-xml-vocabularies/xslt #:cl-xml-vocabularies/dom-stp #:cxml-stp #:fxml)
@@ -1672,6 +1681,7 @@ classes."
                ))
 
 (asdf:defsystem #:cl-xml-vocabularies/relaxng
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "RELAX NG validation (OASIS Committee Specification, 3 December
    2001; specs/relaxng-spec-20011203.xml): §4 simplification and §7
@@ -1690,6 +1700,7 @@ classes."
                              (:file "compact")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/schematron
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "ISO Schematron: a schema compiled to an XSLT 3.0 stylesheet by
    three stylesheets (include, expand, compile) run on this engine; the
@@ -1705,6 +1716,7 @@ classes."
                              (:static-file "compile.xsl")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/source-parse
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Lisp source as TEXT: the standard syntax parsed lexically,
    never interning and never consulting a package, so the result is a
@@ -1717,6 +1729,7 @@ classes."
                              (:file "parse")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/corpora
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The external test corpora as a service: CORPUS-ROOT
    resolves a corpus named in data/corpora.sexp to its digest-checked,
@@ -1726,6 +1739,7 @@ classes."
                 :components ((:file "corpus-cache")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/spec-copies
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Is this tree's copy of a specification here? SPEC-COPIES:
    COPY-PRESENT-P, by spec-cache key (data/spec-cache.sexp), the one
@@ -1742,6 +1756,7 @@ classes."
 ;;; cl-html5-parser backend. Loaded by default through the XPath facade
 ;;; (cl-xml-vocabularies/xpath) since the H2 queue.
 (asdf:defsystem #:cl-xml-vocabularies/html
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "fn:parse-html and fn:html-doc over the HTML-parser seam. Part of the XPath facade."
   :depends-on (#:cl-xml-vocabularies/xpath-fn #:cl-xml-vocabularies/xpath-eval
@@ -1751,6 +1766,7 @@ classes."
 
 ;;; Umbrella system — loads all known XML vocabularies
 (asdf:defsystem #:cl-xml-vocabularies/all
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "All registered XML vocabularies: XPath/XSchema + SVG, XHTML5, MathML"
   :depends-on (#:cl-xml-vocabularies
@@ -1765,9 +1781,39 @@ classes."
 ;;; file is the USER SURFACE. The development tooling (tests, the gate's
 ;;; instruments, the code and citation tools, the graph oracle harness) and
 ;;; the optional CONTRIB systems (the Clack endpoint, the lwcells navigator,
-;;; the form schema) are defined in the two files below, loaded HERE so that
-;;; every cl-xml-vocabularies/X name still resolves through this file.
+;;; the form schema) are defined in the two files below, so that every
+;;; cl-xml-vocabularies/X name still resolves through this file.
 ;;; Definitions only: nothing in them is loaded, and none of their
 ;;; dependencies is needed, until one of their systems is asked for.
-(dolist (tier '("cl-xml-vocabularies-tools.asd" "cl-xml-vocabularies-contrib.asd"))
-  (asdf:load-asd (merge-pathnames tier (or *load-truename* *compile-file-truename*))))
+;;;
+;;; READ ON DEMAND, NOT AS THIS FILE IS READ (internal record plan-0711, decision 1213). A
+;;; dist indexes a repository by reading each .asd and keeping the systems
+;;; registered while it is read whose primary name is the file's name
+;;; (Ultralisp's quickdist, GET-SYSTEMS): read from here eagerly, the 35 tier
+;;; systems were offered by the dist beside the user surface. So the tier
+;;; files are read the first time ASDF is asked for a secondary
+;;; cl-xml-vocabularies/X it has not registered — the search function below
+;;; (the ASDF manual, "Controlling where ASDF searches for systems") — every
+;;; name unchanged, and (asdf:load-system "cl-xml-vocabularies/test") works
+;;; as before. docs/dist-readiness.md says what each dist sees.
+(defparameter *cl-xml-vocabularies-tier-files*
+  (mapcar (lambda (tier) (merge-pathnames tier (or *load-truename* *compile-file-truename*)))
+          '("cl-xml-vocabularies-tools.asd" "cl-xml-vocabularies-contrib.asd")))
+
+(defun cl-xml-vocabularies-tier-search (name)
+  "ASDF search function: asked for a secondary cl-xml-vocabularies/X that is
+   not registered, read the tier files (once: cl-xml-vocabularies/test, a
+   tools-tier system, registered says they were read) and answer X's system
+   if they define it. Anything else is NIL, and ASDF's other searches go on."
+  (let ((name (asdf:coerce-name name)))
+    (when (and (string= (asdf:primary-system-name name) "cl-xml-vocabularies")
+               (string/= name "cl-xml-vocabularies")
+               (not (asdf:registered-system name))
+               (not (asdf:registered-system "cl-xml-vocabularies/test")))
+      (dolist (tier *cl-xml-vocabularies-tier-files*)
+        (asdf:load-asd tier))
+      (asdf:registered-system name))))
+
+;;; FIRST in the list: ASDF's own searches answer a secondary name with its
+;;; primary's .asd (this file), which defines no tier system, and stop there.
+(pushnew 'cl-xml-vocabularies-tier-search asdf:*system-definition-search-functions*)

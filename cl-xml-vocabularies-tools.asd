@@ -8,7 +8,10 @@
 ;;;; cl-xml-vocabularies.asd is the user surface; this file and
 ;;;; cl-xml-vocabularies-contrib.asd hold the rest, every system NAME unchanged.
 ;;;; ASDF finds cl-xml-vocabularies/X by loading cl-xml-vocabularies.asd, which
-;;;; loads this file; each system here names that file as its :SOURCE-FILE, so
+;;;; reads this file the first time a name not yet registered is asked for (its
+;;;; search function, internal record plan-0711: a dist's index, which reads each .asd alone,
+;;;; then sees none of these systems); each system here names that file as its
+;;;; :SOURCE-FILE, so
 ;;;; ASDF treats it as defined there. Measured 2026-10-22: without :SOURCE-FILE
 ;;;; ASDF warns BAD-SYSTEM-NAME on every definition and, finding the name's
 ;;;; .asd different from the recorded one, RE-READS both files on every lookup
@@ -21,6 +24,7 @@
 ;;; the module is developable in isolation from XPath / XSLT.
 (asdf:defsystem #:cl-xml-vocabularies/xsd-test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Standalone tests for the XSD type registry and built-ins."
   ;; corpora: CORPUS-ROOT, where the W3C xsdtests schemas idC017a and
@@ -82,6 +86,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/literate
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Literate XHTML as the source of a .lisp file: WEAVE,
    TANGLE (tools/literate/tangle.xsl, run by this engine), PARITY and
@@ -97,6 +102,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/rev-uri
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Revision URIs — rev:<repo>@<commit>/<path>#<xpointer>: a file at a
    commit, and a Lisp definition in it by namespace (function(), variable(),
@@ -115,6 +121,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/changeset
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Definition-level changesets between sessions: the definitions
    that changed between two commits as an XLink linkbase of commit-pinned
@@ -126,6 +133,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/reltable
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Every source file's related links — the systems that name it,
    the defpackage of the package it is read in — as an XLink 1.1 linkbase laid
@@ -140,6 +148,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/reltable-complete
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The COMPLETE reltable, on demand: data/reltable.xml (what the
    .asd and the sources declare) with the DERIVED rows — each definition's
@@ -157,6 +166,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/citation-document
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "One source file's spec citations as an XML document, each
    inside the definition that holds it — by containment in the
@@ -175,6 +185,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/literate-server
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The code as literate views on localhost (internal record plan-0674, decision
    1151): a file as literate XHTML, the system map as a DITA map, a form's
@@ -202,6 +213,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/citation-graph
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The spec-citation graph built on demand from the citation
    documents: each document read back into edges (XPath), written as Turtle
@@ -218,6 +230,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/citation-hook
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "What an edit did to a file's spec citations, told at the
    edit: ai-interact-mcp's post-edit protocol calls CITATION-HOOK:REPORT,
@@ -233,6 +246,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/form-address
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Addresses for top-level Lisp forms, for ai-interact-mcp's
    structure editors: a revision-URI pointer or an XPath over the code
@@ -245,6 +259,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/lossless-edit
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The structure editors' checks over the lossless code DOM:
    an edit that changes the NESTING of existing code (a moved delimiter) is
@@ -266,6 +281,7 @@
 ;;; line in one file.
 (asdf:defsystem #:cl-xml-vocabularies/editor-protocols
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Every handler cl-xml-vocabularies registers with
    ai-interact-mcp's structure editors: the post-edit citation report
@@ -279,6 +295,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Test suite for XPath function implementations"
   :depends-on (#:cl-xml-vocabularies/impl
@@ -369,6 +386,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/iri
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "ONE place an IRI is minted for what this project names: a file
    or a definition (a relative reference path#pointer, or an IRI
@@ -380,6 +398,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/reference
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "#R\"path#pointer\" — a reference to a Lisp definition, read with
    its package qualifiers expanded to package names (rev-uri's canonical
@@ -434,6 +453,7 @@
 
 (asdf:defsystem #:cl-xml-vocabularies/sparql-dawg
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "DAWG conformance harness for cl-xml-vocabularies/sparql v0.1"
   :depends-on (#:cl-xml-vocabularies/impl #:cl-xml-vocabularies/corpora)
@@ -452,6 +472,7 @@
 ;;; corpora (DAWG, QT3) which test results, not invariants.
 (asdf:defsystem #:cl-xml-vocabularies/type-closure-test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Invariant audit: do XPath operations close over the XSD type system?"
   :depends-on (#:cl-xml-vocabularies/impl)
@@ -469,6 +490,7 @@
 ;;; graph-isomorphism for eval comparison.
 (asdf:defsystem #:cl-xml-vocabularies/rdf-suite
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "W3C RDF 1.1 parser conformance harness."
   :depends-on (#:cl-xml-vocabularies/sparql-dawg)
@@ -484,6 +506,7 @@
 ;;; reader is developable in isolation from the full stack.
 (asdf:defsystem #:cl-xml-vocabularies/reader-test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Standalone tests for the typed-reader module."
   :depends-on (#:cl-xml-vocabularies/reader)
@@ -505,6 +528,7 @@
 ;;; callers live there).
 (asdf:defsystem #:cl-xml-vocabularies/reader-migration-test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Pinning tests for each legacy caller migrated to read-typed."
   :depends-on (#:cl-xml-vocabularies/impl)
@@ -533,6 +557,7 @@
 ;;; /reader-migration-test depending on /impl + /reader.
 (asdf:defsystem #:cl-xml-vocabularies/xsd-migration-test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Pinning tests for each XPath caller migrated to the XSD facet machinery."
   :depends-on (#:cl-xml-vocabularies/impl
@@ -573,6 +598,7 @@
 (asdf:defsystem #:cl-xml-vocabularies/code-tools
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
   :description "RDF/SPARQL code-mapping tools over the live image: call graph (cg), type/dispatch graph (tgraph), source-text package/def graph (sm)."
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies/impl   ; provides the rdf + sparql packages
                #:cl-xml-vocabularies/graph  ; pgraph substrate + native query core (ADR-0001)
@@ -597,6 +623,7 @@
 (asdf:defsystem #:cl-xml-vocabularies/code-tools/differential
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
   :description "Bridge cg's call graph into the pgraph and differential-test native queries vs a Neo4j oracle and vs cg."
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies/code-tools
                #:cl-xml-vocabularies/graph
@@ -658,6 +685,7 @@
 ;;; tools/verify-everything.lisp so the gate always exercises the graph.
 (asdf:defsystem #:cl-xml-vocabularies/graph-test
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "Unit tests for the property-graph substrate (query algebra, projections, fact log)."
   :depends-on (#:cl-xml-vocabularies/graph)

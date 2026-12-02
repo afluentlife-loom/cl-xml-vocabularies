@@ -1015,6 +1015,23 @@
         (list (list "sbcl-dependence" :fail
                     (format nil "~a did not run: ~a" (namestring tool) c)))))))
 
+(defun dist-readiness-cells ()
+  "What a dist built from this repository indexes (internal record plan-0711, decision
+   1213): the cells of tools/dist-readiness.lisp, loaded from the tree being
+   gated — the index reproduction on planted trees, then this tree read as
+   Ultralisp's check reads it (each .asd attributed its own systems only,
+   every one with :author, :description and :license) and a tier system
+   found by name from an empty registry. (KEY VERDICT MESSAGE) each; a tool
+   that does not run is one failure."
+  (let ((tool (merge-pathnames "tools/dist-readiness.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+    (handler-case
+        (progn (load tool)
+               (funcall (find-symbol "CELLS" "CL-XML-VOCABULARIES/DIST-READINESS")))
+      (error (c)
+        (list (list "dist-readiness" :fail
+                    (format nil "~a did not run: ~a" (namestring tool) c)))))))
+
 (defun run (&key (file (pins-file)) (quicklisp-file (quicklisp-pin-file)) (stream *standard-output*))
   "The gate suite dependency-pins: the judge's own cells (planted verdicts,
    planted pin files, a scratch git repository, planted head files, the
@@ -1089,6 +1106,12 @@
                 (when (equal key "sbcl-version") (format stream "~&  ~a~%" message)))
                (:note (incf pass) (format stream "~&  dependency-pins NOTE ~a~%" message))
                (:skip (incf skip) (format stream "~&  dependency-pins SKIP ~a~%" message))
+               (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))
+    ;; what a dist indexes (internal record plan-0711): the index line always printed
+    (loop for (key verdict message) in (dist-readiness-cells)
+          do (ecase verdict
+               (:pass (incf pass)
+                (when (equal key "dist-index") (format stream "~&  ~a~%" message)))
                (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))
     (format stream "~&  dependency-pins: ~d pass, ~d fail, ~d skip~%" pass fail skip)
     (values pass fail skip)))
