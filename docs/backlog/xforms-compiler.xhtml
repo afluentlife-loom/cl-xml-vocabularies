@@ -1,0 +1,2193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>An XForms compiler: one model contract, many surfaces, and tree editing in the Swift scaffold</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-15"/>
+    <link rel="about" href="specs/xforms-rec11.xml"/>
+    <link rel="about" href="specs/xforms-20.xml"/>
+    <link rel="about" href="src/code-dom/code-dom.rnc"/>
+    <link rel="about" href="src/code-dom/projection.lisp"/>
+    <link rel="about" href="src/code-dom/splice.lisp"/>
+    <link rel="about" href="src/code-dom/edit.lisp"/>
+    <link rel="about" href="tools/lossless-edit.lisp"/>
+    <link rel="about" href="src/eval/static-type.lisp"/>
+    <link rel="about" href="src/eval/eval.lisp"/>
+    <link rel="about" href="src/eval/ir-shape.lisp"/>
+    <link rel="about" href="src/xquery/xqueryx-emit.lisp"/>
+    <link rel="about" href="xforms/src/xqueryx-function.lisp"/>
+    <link rel="about" href="xforms/xsl/lens.xsl"/>
+    <link rel="about" href="xforms/xsl/hints.xsl"/>
+    <link rel="about" href="xforms/xsl/substrate.rnc"/>
+    <link rel="about" href="xforms/substrate/html.xml"/>
+    <link rel="about" href="src/xslt/compiler.lisp"/>
+    <link rel="about" href="src/dom/mutation.lisp"/>
+    <link rel="about" href="docs/backlog/scaffold-mutation.xhtml"/>
+    <link rel="about" href="docs/backlog/code-dom-lossless.xhtml"/>
+    <link rel="about" href="docs/backlog/node-handle-representation.xhtml"/>
+    <link rel="about" href="docs/design-observation-boundaries.md"/>
+    <link rel="about" href="tools/spec-licence-check.lisp"/>
+  </head>
+  <body>
+    <h1>An XForms compiler: one model contract, many surfaces, and tree editing in the Swift scaffold</h1>
+
+    <p><strong>Design only, no code</strong> (intel-xf queue, 2026-10-15).
+    It was measured on 4850574f. The note answers David's question of
+    2026-10-14/15: how should an <em>editor for .asd files</em> in his
+    Xcode app be built? He proposed three pieces:</p>
+    <ul>
+      <li>an XForms compiler that emits <code>.xib</code>,
+      <code>.storyboard</code>, an HTML form "or other code as we
+      desire";</li>
+      <li>controller objects "with defined semantics", so the calculation
+      can happen "in a lisp image, api, natively or other system";</li>
+      <li>"protocols across the board", with "a contract for a remote
+      backend". He added: "Our Swift scaffold probably needs to learn how
+      to edit a tree."</li>
+    </ul>
+    <p>David's decisions of 2026-10-15 are taken as given:</p>
+    <ul>
+      <li><strong>XForms 1.1 first.</strong> The design honours a form's
+      declared version through ONE seam where 2.0 would later be
+      selected.</li>
+      <li><strong>The compiler is written in XSLT/XQuery.</strong> It runs
+      in this engine today and in the Swift and Rust implementations
+      later.</li>
+    </ul>
+    <p>Two standing rules shape every section:</p>
+    <ul>
+      <li><strong>One named seam per choice</strong>, so that each decision
+      can be changed later.</li>
+      <li><strong>A binding is a REFERENCE</strong> to a live,
+      identity-bearing location. It is never a second value holder that
+      merely starts out equal to that location.</li>
+    </ul>
+
+    <h2>0. How this was measured</h2>
+    <ul>
+      <li><strong>The specs.</strong> Both XForms documents were converted
+      into <code>specs/</code> (provenance in §1.1). They were read by
+      XPath over the tracked copies, with the engine's evaluator, never by
+      a text search over their markup. The scripts are
+      <code>state/intel-xf/scripts/q.lisp</code> with
+      <code>q8.sexp</code>, plus the first session's
+      <code>q3</code>/<code>q4</code>/<code>q6</code>. The XQuery and
+      XSLT sentences on comments came from
+      <code>tools/spec-queries.lisp</code>.</li>
+      <li><strong>The .asd example.</strong> The code-dom of
+      <code>cl-xml-vocabularies.asd</code> was built by
+      <code>code-dom::file-document</code> in a pinned cold SBCL and
+      queried with XPath (<code>scripts/asd2.lisp</code>,
+      <code>q9.sexp</code>, <code>q10.sexp</code>). Every count in §5
+      comes from those runs.</li>
+      <li><strong>XQueryX emission.</strong> Twelve representative bind
+      expressions went through <code>parse-xpath</code> and through the
+      XQuery reader, then through <code>emit-xqueryx</code>
+      (<code>scripts/xqx.lisp</code>).</li>
+      <li><strong>Apple's documentation.</strong> Fetched on 2026-10-15
+      from developer.apple.com. The current reference pages came through
+      their JSON endpoints and the Cocoa Bindings guides from the
+      documentation archive. The URLs are listed in §3.5.</li>
+      <li><strong>The .xib format.</strong> Read from Xcode 13.4.1's own
+      templates on this machine, and from one <code>.xib</code> that
+      carries <code>&lt;binding&gt;</code> elements. That file is in
+      David's archive and derives from Apple's TextEdit sample.</li>
+      <li><strong>The engine.</strong> The static-analysis layer, the
+      code-dom editors and the backlog notes were read in this worktree.
+      The Swift package's checkout is <em>not on this machine</em>, so
+      every claim about it is second-hand, taken from the brief and from
+      the engine's own notes. Each such claim is marked
+      <strong>(second-hand)</strong>.</li>
+    </ul>
+
+    <h2>Summary</h2>
+    <ol>
+      <li><strong>Standard.</strong> Use XForms 1.1 semantics. Evaluate
+      expressions with this engine's XPath 3.1 under its existing
+      <code>*xpath-1.0-compat*</code> mode, which is the 1.1 "profile".
+      One function selects the profile from the default model's
+      <code>@version</code>. 2.0 is a second profile behind that same
+      door (§1.4).</li>
+      <li><strong>First slice.</strong> The model (instance, bind and six
+      of the seven MIPs), the core value controls, group, repeat (nested),
+      and the setvalue / insert / delete / setindex actions are IN.
+      Submission, switch, p3ptype, external schemas and multiple models
+      are OUT; §1.5 gives the reason for each.</li>
+      <li><strong>Protocols.</strong> There are three:
+        <ul>
+          <li><code>FormModel</code> is the processing model: get/set by
+          bind, MIP state, validate, a change feed and undo.</li>
+          <li><code>FormBackend</code> is the remote contract: ordering,
+          push, a synchronous-read mirror, error transport, item identity
+          and undo.</li>
+          <li><code>ValueLens</code> is how a bound node's value is read
+          and written. For code-dom it is NOT plain XForms setvalue
+          (§5.3).</li>
+        </ul>
+      </li>
+      <li><strong>AppKit.</strong> Cocoa Bindings cover value, editable,
+      hidden/enabled, selection and the to-one dependent keys. They
+      cannot express the following, and the adapter must drive these from
+      the change feed instead:
+        <ul>
+          <li>to-many dependencies (Apple: "You cannot set up dependencies
+          on to-many relationships");</li>
+          <li>revalidation caused by OTHER nodes;</li>
+          <li>XForms required (there is no binding for it);</li>
+          <li>actions.</li>
+        </ul>
+        Interface Builder and the runtime confirmed the binding shapes on
+        2026-10-18 (Q1, §3.6), and named ten rules the emitter must keep.
+        One: a foreign attribute does not survive a re-save, so the
+        compiled form's metadata travels in a sidecar, never in the
+        .xib.
+      </li>
+      <li><strong>Compiler.</strong> XSLT 3.0 with no 4.0 dependency and no
+      optional features. Its passes are read+version, normalize, depend,
+      graph, and one emitter per target. The dependency pass is pure XSLT
+      over <strong>XQueryX</strong>, the W3C XML form of an expression. The
+      engine already emits XQueryX for all 12 measured bind expressions,
+      identically from both of its front ends. What is missing:
+        <ul>
+          <li>a way for a stylesheet to CALL the emitter. Today the XSLT
+          host never extends its function namespaces.</li>
+          <li>a portable fallback: a sidecar document computed before the
+          transform.</li>
+          <li>the path-collecting pass itself, which exists nowhere in the
+          engine.</li>
+        </ul>
+      </li>
+      <li><strong>The .asd editor.</strong> The code-dom is MIXED CONTENT.
+      Its text and comment nodes concatenate to the file exactly (108,973
+      characters, measured TRUE). A value lives in <code>@value</code> or
+      <code>@name</code> AND in token text. Comments sit INSIDE the atom
+      they trail (70 symbols hold one). XForms setvalue on an element
+      would destroy that, so the bound value is the atom's attribute,
+      written through a lens that re-renders only the token. Two
+      structural irregularities need handling:
+        <ul>
+          <li><code>:depends-on</code> projects as <code>call</code> in 69
+          of 70 systems: its first dependency is the call's
+          <code>head</code>.</li>
+          <li>14 of the file's 813 comments are not legal XDM comments, so
+          the code-dom does not survive serialization as XML.</li>
+        </ul>
+      </li>
+      <li><strong>Tree editing in Swift.</strong> The order is:
+        <ol>
+          <li>identity handles;</li>
+          <li>an atom-set lens with a re-read check;</li>
+          <li>the change feed;</li>
+          <li>an undo journal of inverse splices;</li>
+          <li>sibling insert/delete in lists;</li>
+          <li>parity with <code>tools/lossless-edit.lisp</code> on the Lisp
+          side.</li>
+        </ol>
+        The invariants are listed in §6.3.
+      </li>
+    </ol>
+
+    <h2>1. The standards (F1)</h2>
+
+    <h3>1.1 What is in specs/, and from where</h3>
+    <table>
+      <tr><th>File</th><th>Source</th><th>Version / identity</th><th>Licence</th></tr>
+      <tr><td><code>specs/xforms-rec11.xml</code></td>
+          <td>https://www.w3.org/TR/2009/REC-xforms-20091020/ (the undated
+          /TR/xforms11/ served the same bytes)</td>
+          <td>XForms 1.1, W3C Recommendation 20 October 2009. Retrieved
+          2026-10-15; 780,415 bytes; sha256 ee420226…3db2d. Converted by
+          <code>tools/spec-convert.lisp</code> (HTML 4.01, pure ASCII, read
+          as its declared ISO-8859-1), 0 characters dropped.</td>
+          <td>W3C Document License. Row added to
+          <code>tools/spec-licence-check.lisp</code> as
+          <code>:w3c-document</code>; copyright, original and status all
+          found (1/1/1).</td></tr>
+      <tr><td><code>specs/xforms-20.xml</code></td>
+          <td>https://www.w3.org/community/xformsusers/wiki/XForms_2.0</td>
+          <td>XForms 2.0, the XForms Users Community Group's LIVE WIKI
+          draft, MediaWiki revision 2856, "last edited on 2 April 2026".
+          Permanent link …?title=XForms_2.0&amp;oldid=2856. Retrieved
+          2026-10-15. Not a Recommendation and not frozen; its status reads
+          "This is a live wiki document".</td>
+          <td>W3C document notice ("W3C liability, trademark and document
+          use rules apply"). A wiki page has no "This version" row and no
+          Status h2, so it gets a new licence key,
+          <code>:w3c-community-group-wiki</code>. Its requirements are the
+          copyright paragraph, the permanent link in the print footer, and
+          the status div. All three were found (1/1/1).</td></tr>
+      <tr><td><code>specs/retrieved/xforms-20-xpath-module.html</code> (git-ignored)</td>
+          <td>https://www.w3.org/community/xformsusers/wiki/XPath_Expressions_Module</td>
+          <td>Retrieved 2026-10-15. Kept as reference and not converted:
+          nothing in the note depends on it beyond what the main 2.0 page
+          says.</td><td>As above.</td></tr>
+      <tr><td><code>specs/retrieved/xforms11-testsuite/</code> (git-ignored)</td>
+          <td>https://www.w3.org/MarkUp/Forms/Test/XForms1.1/Edition1/zip/TestCases11.zip</td>
+          <td>Served Last-Modified 2 Nov 2011; 544,185 bytes; sha256
+          c577ad19…5024b; retrieved 2026-10-15. It holds 460 XHTML cases:
+          Ch2 4, Ch3 37, Ch4 67, Ch5 15, Ch6 11, Ch7 62, Ch8 59, Ch9 24,
+          Ch10 70, Ch11 84, Appendix 27. It also holds the driver pages and
+          per-chapter results files.</td>
+          <td>No licence file in the zip. Cached outside the tracked tree
+          and not redistributed.</td></tr>
+    </table>
+    <p>The test suite is <strong>judged by a human</strong>. Case
+    6.1.4.a, for example, reads: "You must only be able to enter a value
+    into the Last Name input field. The Title and First Name input fields
+    must be hidden or unavailable." It is an oracle for a person, not for
+    a gate. §7 queues an item to turn the model-level chapters (4, 6, 7
+    and 10) into machine checks by stating each case's expected instance
+    and MIP state.</p>
+
+    <h3>1.2 The model, by query</h3>
+    <p>XForms 1.1 §6.1 gives, for each model item property (MIP), whether
+    it is computed, its default and its inheritance:</p>
+    <table>
+      <tr><th>MIP</th><th>Computed</th><th>Default</th><th>Inheritance (§6.1.x)</th><th>Effect</th></tr>
+      <tr><td>type</td><td>No (a QName)</td><td>xsd:string</td><td>does not inherit</td>
+          <td>validity. "is not applied to instance nodes that contain
+          child elements"</td></tr>
+      <tr><td>readonly</td><td>Yes</td><td>false(), "unless a calculate is
+          specified for the value property, then true()"</td>
+          <td>"If any ancestor node evaluates to true, this value is treated
+          as true"</td>
+          <td>no change from controls or actions</td></tr>
+      <tr><td>required</td><td>Yes</td><td>false()</td><td>does not inherit</td>
+          <td>"a non-empty instance data node is required before a
+          submission"; "An XForms Processor must provide an indication that
+          a form control is required"</td></tr>
+      <tr><td>relevant</td><td>Yes</td><td>true()</td>
+          <td>"If any ancestor node evaluates to XPath false, this value is
+          treated as false"</td>
+          <td>controls "must be made unavailable, removed from the
+          navigation order, and not allowed focus"</td></tr>
+      <tr><td>calculate</td><td>Yes</td><td>none</td><td>does not inherit</td>
+          <td>the value is "converted to a string with the XPath string()
+          function, and stored as the value content"</td></tr>
+      <tr><td>constraint</td><td>Yes</td><td>true()</td><td>does not inherit</td>
+          <td>"When evaluating to XPath false, the associated model item is
+          not valid"</td></tr>
+      <tr><td>p3ptype</td><td>No</td><td>none</td><td>does not inherit</td>
+          <td>a P3P data-kind hint. Optional at the Model level (§12.4.1)
+          and <em>removed</em> in 2.0.</td></tr>
+    </table>
+    <p>Two further rules from §6.1. Binds are processed "in document
+    order", and setting one MIP twice on one node is an error (1.1 only:
+    the 2.0 difference list says "Multiple MIPs of the same property
+    allowed on one node"). The type MIP and the constraint MIP both say
+    that they do "not prevent form controls and XForms actions from setting
+    invalid values into data nodes". So validity is a STATE that the model
+    reports, not a gate on writes. This matters for §3: KVC validation is
+    a gate.</p>
+
+    <p><strong>The cycle.</strong> §4.3.1–4.3.4 define
+    rebuild → recalculate → revalidate → refresh:</p>
+    <ul>
+      <li><strong>Rebuild</strong> processes binds and rebuilds "the
+      computational dependency data structures". It then sets the change
+      list L to every node with a computed expression, "so that a full
+      recalculation is performed".</li>
+      <li><strong>Recalculate</strong> requires that "An XForms Processor
+      must perform only a single recalculation of each compute that is
+      computationally dependent on one or more of the elements in L", and
+      that it "must recalculate a compute C after recalculating all
+      computes of instance nodes on which C is computationally dependent".
+      MIP changes are <em>marked</em> for refresh to dispatch as the
+      paired events: xforms-required/optional, readonly/readwrite,
+      enabled/disabled.</li>
+    </ul>
+    <p>Appendix C gives a sample algorithm, which processors "are free (and
+    encouraged)" to optimize:</p>
+    <ul>
+      <li>a master dependency digraph, one vertex per (instance node,
+      aspect);</li>
+      <li>a pertinent subgraph reached by depth-first search from the
+      changed vertices;</li>
+      <li>Kahn's topological order over that subgraph. "If the pertinent
+      dependency subgraph contains vertices, but none have an inDegree of
+      0, then the calculation structure of the form has a loop, and an
+      exception (4.5.2 The xforms-compute-exception Event) must be
+      thrown".</li>
+    </ul>
+    <p>A self-reference is excluded: "Vertex v is excluded from its own
+    depList".</p>
+
+    <p><strong>A reference is DYNAMIC (§7.3), and this governs §4.</strong>
+    "An XPath expression references a node of instance data if the node is
+    selected during the evaluation of the expression". A filtered-out node
+    is still referenced: "a node is considered to be referenced even if a
+    filter expression subsequently excludes the node". The note says this
+    was "a deliberate design decision that creates more references than
+    necessary". The engine does not rebuild references on value changes;
+    the insert and delete actions "set a rebuild flag". The functions
+    <code>id()</code>, <code>instance()</code> and <code>index()</code>
+    "can establish dynamic dependencies that can necessitate invoking a
+    rebuild". So the spec's graph is <em>per instance node, discovered by
+    evaluating</em>. A compile-time analysis can only produce a
+    path-level over-approximation of it. §4.3 builds the static part and
+    leaves the per-node refinement to the runtime model.</p>
+
+    <h3>1.3 UI, actions, submission (headings by query)</h3>
+    <ul>
+      <li><strong>Controls (§8).</strong> Core form controls, common
+      support elements, selection markup.</li>
+      <li><strong>Containers (§9).</strong> group (§9.1), switch (§9.2),
+      repeat (§9.3: repeat, nested repeats, repeat processing, itemset,
+      copy). A repeat "defines a UI mapping over a node-set … called a
+      repeat collection". Its processing can be viewed as "unrolling",
+      i.e. <code>ref="/cart/items/item[1]"</code> and so on.</li>
+      <li><strong>Actions (§10.1–10.19).</strong> action, setvalue,
+      insert, delete, setindex, toggle, setfocus, dispatch, rebuild,
+      recalculate, revalidate, refresh, reset, load, send, message,
+      conditional execution, iteration.</li>
+      <li><strong>setvalue (§10.2).</strong> It "has no effect if … a
+      readonly instance data node is selected". "An xforms-binding-exception
+      occurs if the Single Node Binding indicates a node whose content is
+      not simpleContent". For an element, "the string becomes the new
+      content of the element". §5.3 shows why that last rule is wrong for
+      code-dom.</li>
+      <li><strong>Submission (§11.1–11.11).</strong> resource,
+      method, serialization, replace (all / instance / text / none), and
+      so on.</li>
+    </ul>
+
+    <h3>1.4 1.1 or 2.0, and the version seam</h3>
+    <p>What the specs say about versions and expression languages:</p>
+    <ul>
+      <li><strong>Version declaration.</strong> XForms 1.1 §3.3.1:
+      <code>model/@version</code> is a <code>versionList</code>, for
+      example "1.0 1.1". "If one or more versions are indicated by this
+      attribute on the default model, then an XForms Processor must support
+      at least one of the listed language versions … Otherwise, the XForms
+      Processor must terminate processing after dispatching the event
+      xforms-version-exception". An empty value lets the processor choose.
+      A non-default model whose version is incompatible with the choice is
+      the same exception.</li>
+      <li><strong>Expressions in 1.1.</strong> XForms 1.1 §12.4.1: "The
+      processor must fully support [XPath 1.0], including all XForms
+      extension functions".</li>
+      <li><strong>Expressions in 2.0.</strong> The draft "moves to using
+      XPath 2.0 and higher". Its Expressions section says: "only one is
+      used in XForms 2.0, XPath 2.0 as defined in XForms 2.0: XPath
+      Expressions Module". It adds typed values ("The XForms processor
+      should therefore provide the typed values of nodes to the expression
+      evaluator"), AVTs, custom functions and variables, JSON/CSV
+      instances, <code>@ref</code> everywhere, MIPs on controls, and an
+      <code>update</code> action. It drops p3ptype and deprecates the
+      cycle events "in favour of the respective actions".</li>
+    </ul>
+    <p><strong>Recommendation: implement 1.1 semantics now, as David
+    decided, and run its expressions on this engine's XPath 3.1 under XPath
+    1.0 compatibility mode.</strong> The engine already has this mode:</p>
+    <ul>
+      <li><code>*xpath-1.0-compat*</code> (<code>src/eval/eval.lisp</code>,
+      defvar at line 2297);</li>
+      <li>the IR wrapper <code>(:xpath-1.0-compat ir)</code>, whose shape
+      is declared in <code>src/eval/ir-shape.lisp</code>.</li>
+    </ul>
+    <p>That makes the 1.1 profile a <em>wrapping</em> of each compiled
+    expression, not a second evaluator. Whether compat mode is a faithful
+    XPath 1.0 for the expressions forms actually use (node-set
+    comparisons, <code>number()</code> of non-numbers) was <strong>not
+    measured here</strong>; §7 queued it as an item. <em>Measured by Q2
+    (2026-10-15):</em> the mode agrees with XPath 1.0 on every idiom tried,
+    except where XPath 3.1 Appendix H.3.1 or F&amp;O 3.0 Appendix F.1 lists
+    an incompatibility. Four of those reach forms, and they become 1.1
+    profile items for Q4:</p>
+    <ul>
+      <li><code>sum()</code> over a node whose value is not a number
+      (an empty field) raises FORG0001, where XPath 1.0 gives NaN;</li>
+      <li><code>string()</code> of a number outside 1e-6..1e6 uses
+      exponent form (<code>1.0E6</code>), and infinity is
+      <code>INF</code>; a <code>calculate</code> stores that string;</li>
+      <li><code>number()</code> accepts <code>+1</code> and
+      <code>1e3</code>;</li>
+      <li>a boolean against a number compares as booleans
+      (<code>true() &lt; 2</code> is false).</li>
+    </ul>
+    <p>Of the thirty XForms functions:</p>
+    <ul>
+      <li>eight resolve to <code>fn:</code> functions of the same name.
+      Five of them have other semantics: <code>avg</code>,
+      <code>min</code>, <code>max</code>,
+      <code>seconds-from-dateTime</code> and
+      <code>adjust-dateTime-to-timezone</code>. Three answer simple cases
+      as XForms does: <code>compare</code>, <code>id</code> and
+      <code>current</code>.</li>
+      <li><code>if()</code> is a syntax error (XForms 1.1 itself deprecates
+      it for <code>choose()</code>);</li>
+      <li>the other 21 are unknown (XPST0017).</li>
+    </ul>
+    <p>Q2 found one defect in the mode itself, and fixed it at its owner,
+    <code>coerce-fn-arg-bc</code>. A string passed where a date, time or
+    duration is declared reached the implementation unchecked and failed
+    with a Lisp error. Per XPath 3.1 §3.1.5.2 it is now XPTY0004. The
+    state report's Q2 section has the tables.</p>
+    <p><strong>The seam</strong> copies the XSLT side's door,
+    <code>xslt-40-compile-p</code> (<code>src/xslt/compiler.lisp</code>).
+    The compiler has ONE function that reads the default model's
+    <code>@version</code> and returns a profile:</p>
+    <ul>
+      <li><code>xfc:profile($model) as xs:string</code>: "1.1" or, later,
+      "2.0".</li>
+      <li>Every version-dependent behaviour asks
+      <code>xfc:xforms-20-p()</code>. Nothing else reads
+      <code>@version</code>. This is the discipline that
+      <code>test-guard-xslt-40-door</code> enforces on the XSLT side, and
+      the compiler should get the same guard.</li>
+      <li>The 1.1 profile selects XPath-1.0-compat wrapping, 1.1 setvalue
+      rules, and the duplicate-MIP error. A "2.0"-only <code>@version</code>
+      raises <code>xforms-version-exception</code> until the 2.0 profile
+      exists.</li>
+    </ul>
+    <p>The <code>FormModel</code> handshake (§2) reports the profile, so
+    a remote backend and a native one cannot silently disagree about
+    it.</p>
+
+    <h3>1.5 The first slice: in, out, and why</h3>
+    <table>
+      <tr><th>Piece</th><th>Slice 1</th><th>Why</th></tr>
+      <tr><td>model, instance (inline, one per model)</td><td>IN</td>
+          <td>The instance IS the code-dom of the file being edited
+          (§5).</td></tr>
+      <tr><td>bind with ref/nodeset; calculate, constraint, relevant,
+          readonly, required</td><td>IN</td>
+          <td>These are what the .asd editor needs, and they are what the
+          dependency analysis exists for.</td></tr>
+      <tr><td>type, XSD built-in types only</td><td>IN</td>
+          <td>It is the cheapest validity and it drives control choice
+          (boolean → checkbox). The engine has the built-in types.</td></tr>
+      <tr><td>type from author schemas; <code>model/@schema</code></td><td>OUT</td>
+          <td>Needs XSD loading in every runtime, including Swift. Nothing
+          in the .asd editor needs it.</td></tr>
+      <tr><td>p3ptype</td><td>OUT</td><td>Optional at Model level and
+          removed in 2.0.</td></tr>
+      <tr><td>input, textarea, output, select1, select, trigger; label,
+          hint, alert</td><td>IN</td><td>The .asd editor needs them, and
+          each maps to every target (§3, §5).</td></tr>
+      <tr><td>group; repeat, including nested; <code>index()</code>,
+          setindex</td><td>IN</td>
+          <td>Nested repeat is the hard case for every target
+          (NSTreeController), so it must be in the first slice or the
+          design is untested.</td></tr>
+      <tr><td>switch / case / toggle</td><td>OUT</td>
+          <td>Presentation-only state. It adds a protocol surface (case
+          selection) with no model consequence. Next slice.</td></tr>
+      <tr><td>actions setvalue, insert, delete; action; events
+          DOMActivate, xforms-value-changed</td><td>IN</td>
+          <td>Add/remove a dependency or a component.</td></tr>
+      <tr><td>load, send, message, setfocus, dispatch, reset; the
+          rebuild…refresh actions</td><td>OUT</td>
+          <td>The cycle is the model's business behind
+          <code>FormModel</code>. The rest are UI conveniences.</td></tr>
+      <tr><td>submission</td><td>OUT, REPLACED</td>
+          <td>In this design "submit" is <code>FormModel.commit</code>:
+          a lossless write-back of the edited file (§6). The remote
+          contract replaces HTTP submission as the transport. An HTML
+          target that needs real submission comes with the HTML
+          emitter.</td></tr>
+      <tr><td>multiple models; <code>instance()</code> across
+          instances</td><td>OUT, ONE EXCEPTION</td>
+          <td>A second <em>read-only</em> instance for choice lists, such
+          as the known systems for <code>:depends-on</code>, is IN, because
+          select1 needs one.</td></tr>
+    </table>
+
+    <h2>2. The model contract as protocols (F2)</h2>
+    <p>Each protocol below is a <strong>seam</strong>. The compiler emits
+    code against the protocols and never against an implementation. The
+    names are proposals; the requirements are the substance.</p>
+
+    <h3>2.1 FormModel: the processing model, platform-free</h3>
+    <dl>
+      <dt>Identity</dt>
+      <dd>
+        <ul>
+          <li><code>NodeRef</code> is an opaque, stable handle to an
+          instance node. It is never a position and never an XPath
+          string. It survives any edit that does not delete its
+          node.</li>
+          <li><code>BindKey</code> is the compiler-minted key of a bind
+          (§4.4). <code>ItemRef</code> is a repeat item's NodeRef.</li>
+          <li><code>Revision</code> is a monotonic integer per model.</li>
+        </ul>
+      </dd>
+      <dt>Handshake</dt>
+      <dd><code>describe() → {profile: "1.1", compilerHash, revision,
+      binds: [BindKey]}</code>. A mismatch with the generated code's
+      compiler hash refuses rather than guessing.</dd>
+      <dt>Read (synchronous; never blocks on I/O)</dt>
+      <dd>
+        <ul>
+          <li><code>value(BindKey, in: ItemRef?) → String</code></li>
+          <li><code>items(BindKey, in: ItemRef?) → [ItemRef]</code> (a
+          repeat collection)</li>
+          <li><code>state(BindKey, in: ItemRef?) → MIPState</code>, where
+          <code>MIPState</code> is <code>{relevant, readonly, required,
+          valid, type}</code>. Each is the INHERITED value where §6.1
+          defines inheritance; the protocol never exposes local
+          values.</li>
+          <li><code>index(RepeatKey) → Int</code></li>
+        </ul>
+      </dd>
+      <dt>Write</dt>
+      <dd>
+        <ul>
+          <li><code>setValue(String, BindKey, in: ItemRef?) → Result&lt;Revision,
+          ModelError&gt;</code>. Readonly means "no effect" (§10.2), reported
+          as <code>.ignoredReadonly</code>, not thrown.</li>
+          <li><code>insert(RepeatKey, after: ItemRef?, template: TemplateKey)
+          → Result&lt;(Revision, ItemRef), ModelError&gt;</code></li>
+          <li><code>delete(ItemRef)</code></li>
+          <li><code>setIndex(RepeatKey, Int)</code></li>
+          <li><code>perform { … }</code> groups writes into ONE action
+          sequence. Rebuild, recalculate and revalidate run once at its end,
+          which is XForms' deferred update, and it yields ONE change
+          batch and ONE undo step.</li>
+        </ul>
+      </dd>
+      <dt>Validate</dt>
+      <dd><code>validate() → [Diagnostic]</code>, where a
+      <code>Diagnostic</code> is <code>{ItemRef?, BindKey, kind:
+      required|constraint|type, message}</code>. This is the state that
+      the 1.1 submission check would read.</dd>
+      <dt>Change feed</dt>
+      <dd><code>changes() → AsyncSequence&lt;ChangeBatch&gt;</code>.
+      <code>ChangeBatch = {revision, values: [(BindKey, ItemRef?)], states:
+      [(BindKey, ItemRef?, MIP, new)], inserted: [(RepeatKey, ItemRef,
+      after)], deleted: [ItemRef], rebuilt: Bool}</code>. One batch per
+      <code>perform</code>. The fields are XForms' refresh notifications
+      as data: xforms-value-changed, the six MIP events, xforms-insert,
+      xforms-delete.</dd>
+      <dt>Undo</dt>
+      <dd>
+        <ul>
+          <li><code>undo() / redo() → Revision?</code>. An undo is a NEW
+          revision that applies the inverse batch; revisions never go
+          backward.</li>
+          <li>The undo unit is one <code>perform</code>.</li>
+          <li>A batch the model made itself (a calculate result) is not an
+          undo unit; it is recomputed.</li>
+        </ul>
+      </dd>
+      <dt>Commit</dt>
+      <dd><code>commit() → Result&lt;Artifact, ModelError&gt;</code>
+      writes the instance back to its source. For code-dom that is the
+      lossless text (§6). It refuses while <code>validate()</code> holds a
+      required/constraint diagnostic, unless forced.</dd>
+    </dl>
+
+    <h3>2.2 FormBackend: the remote contract's requirements</h3>
+    <p>A remote model (a Lisp image behind an API, or any other server)
+    satisfies <code>FormModel</code> through a client object. That client
+    is the same type for every server; it speaks
+    <code>FormBackend</code> to the server. The requirements:</p>
+    <ol>
+      <li><strong>Total order.</strong> Every server response and every
+      pushed batch carries its <code>Revision</code>. The client applies
+      batches in revision order. A gap (it holds R and receives R+2) makes
+      the client fetch <code>snapshot(since: R)</code>; it never
+      interpolates.</li>
+      <li><strong>Push.</strong> The server pushes <code>ChangeBatch</code>es
+      over a stream (SSE or WebSocket; the transport is another seam). It
+      may coalesce batches, but only whole action sequences. A batch is
+      never split across the deferred-update boundary, so a client never
+      shows a state the model never had.</li>
+      <li><strong>Caching for a synchronous reader.</strong> AppKit reads
+      through KVC on the main thread and cannot await. So the client keeps
+      a <strong>mirror</strong>: the last snapshot plus the applied
+      batches. Every read answers from the mirror at its revision.
+        <ul>
+          <li>A write is applied to a <em>pending overlay</em> at once,
+          which keeps the edited field responsive, and sent with the base
+          revision it was made against.</li>
+          <li>The server's batch for that write retires the overlay entry.
+          A rejection rolls it back and surfaces the error.</li>
+          <li>Calculated values and MIP states come ONLY from the server.
+          The client never evaluates XPath in remote mode, so the two can
+          never disagree about semantics.</li>
+          <li>The rule for staleness: a read may be at most one round trip
+          behind, and it is never behind its own pending writes.</li>
+        </ul>
+      </li>
+      <li><strong>Error transport.</strong> Errors are typed, and they
+      carry the XForms event they stand for, so every target reports them
+      the same way:
+        <ul>
+          <li>binding exception (xforms-binding-exception);</li>
+          <li>compute exception, i.e. a cycle (xforms-compute-exception);</li>
+          <li>version exception;</li>
+          <li><code>ignoredReadonly</code>;</li>
+          <li><code>staleBase(revision)</code>, a write made against a
+          revision the server has superseded in a conflicting way;</li>
+          <li><code>lensRefused(reason)</code>, the tree editor's refusals
+          of §6;</li>
+          <li><code>transport</code>, kept separate from all of the
+          above.</li>
+        </ul>
+        Each carries <code>{BindKey?, ItemRef?, message}</code>.
+        Invalidity is NOT an error: it is a state in the feed.</li>
+      <li><strong>Identity of a repeat item across edits.</strong> The
+      SERVER mints an <code>ItemRef</code> for every node a repeat can
+      return. An insert returns the new item's ref. A deleted ref is
+      tombstoned and never reused in the session.
+        <ul>
+          <li>The repeat index is derived from refs (position of the
+          selected ref), never stored as the identity.</li>
+          <li>For code-dom the ref is the node's handle in the server's
+          document (§6.2). After a rebuild, refs for nodes the edit did not
+          touch must be unchanged; this is the invariant the Lisp side's
+          splice-based editing already gives.</li>
+        </ul>
+      </li>
+      <li><strong>Undo.</strong> The server keeps the journal of inverse
+      batches. <code>undo</code> is a server operation that produces a new
+      revision. Two clients of one model share one history; whether that
+      is wanted is David's call (§7).</li>
+      <li><strong>Session.</strong> <code>open(document, form) →
+      describe()</code>; <code>close</code>; a lease if two clients may
+      edit one file. The engine's own lease idiom, which names the
+      holder, is the model to copy.</li>
+    </ol>
+
+    <h3>2.3 Two implementations, in prose and signatures</h3>
+    <p><strong>Native (Swift), <code>NativeFormModel: FormModel</code>
+    (second-hand on the Swift API names).</strong></p>
+    <ul>
+      <li>It is constructed from <code>(document: PieceDocument, form:
+      CompiledForm)</code>.</li>
+      <li><code>CompiledForm</code> is generated Swift: the bind table
+      (keys, nodeset XPaths, MIP XPaths, static dependency edges), the
+      repeat table, the templates and the compiler hash.</li>
+      <li>It evaluates with the package's XPath evaluator over the piece
+      document. It keeps the Appendix C graph per node, seeded from the
+      static edges and refined at rebuild by recording the nodes an
+      evaluation selects. That needs an evaluator hook: "notify me of each
+      node a NodeTest accepts". This is the one evaluator change the
+      native model needs.</li>
+      <li>It publishes the change feed from the document's dirty set. The
+      card table is the dirty set, as
+      <code>docs/design-observation-boundaries.md</code> recommends:
+      notify "at the store, not the node".</li>
+      <li>Its observable face is an <code>@Observable</code> store.
+      <strong>Platform check:</strong> Observation is iOS 17 / macOS 14
+      (Apple's metadata), and the package floor is iOS 16 / macOS 13 per
+      that same note. So the store is availability-gated, or the floor
+      rises. That is David's decision.</li>
+    </ul>
+    <p><strong>Remote (Lisp image behind an API): server
+    <code>xforms-server</code>, client
+    <code>RemoteFormModel: FormModel</code>.</strong></p>
+    <ul>
+      <li>The server opens a file as a code-dom
+      (<code>file-document</code>) and loads the compiled form. Its
+      compiled IR is the same XML document the emitters consume (§4.4),
+      so it needs no Swift.</li>
+      <li>It evaluates binds with the engine's evaluator under the profile
+      wrapper. It writes through the same lens as Swift, on the Lisp side:
+      <code>lossless-edit:edit-text</code> with <code>:replace-in</code> on
+      the token, refusing on damage.</li>
+      <li>Its endpoints are <code>POST /open</code>, <code>POST
+      /perform</code> (a list of writes plus a base revision),
+      <code>GET /snapshot?since=R</code>, <code>GET /changes</code> (a
+      stream), <code>POST /undo</code>, <code>POST /commit</code>.</li>
+      <li>The client is the mirror and overlay of §2.2. It is the ONE
+      place in Swift that knows about the network.</li>
+    </ul>
+    <p>The two implementations meet in a <strong>parity suite</strong>: one
+    script of writes run against both, comparing their change feeds batch
+    by batch. This is the reader-vs-translator differential idea, applied
+    to models.</p>
+
+    <h3>2.4 The seams, named</h3>
+    <table>
+      <tr><th>Choice</th><th>Seam</th><th>Swappable for</th></tr>
+      <tr><td>where the semantics run</td><td><code>FormModel</code></td><td>native / remote / a future Rust model</td></tr>
+      <tr><td>how the remote end is reached</td><td><code>FormBackend</code> transport</td><td>HTTP+SSE / WebSocket / in-process</td></tr>
+      <tr><td>which XForms version</td><td><code>xfc:profile</code> / <code>xforms-20-p</code></td><td>1.1 → 2.0</td></tr>
+      <tr><td>how a bound value is read and written</td><td><code>ValueLens</code></td><td>plain XML text / code-dom atom / JSON (2.0)</td></tr>
+      <tr><td>where dependencies come from</td><td><code>DependencySource</code></td><td>static (compiler) / dynamic (runtime refinement) / both</td></tr>
+      <tr><td>which surface is generated</td><td>one emitter stylesheet per target</td><td>xib / SwiftUI / HTML / JSON / docx</td></tr>
+      <tr><td>how an expression is made into XML for the compiler</td><td><code>xfc:xqueryx</code> (§4.3)</td><td>engine extension / sidecar / native parser in Swift or Rust</td></tr>
+    </table>
+
+    <h2>3. The AppKit target (F3)</h2>
+
+    <h3>3.1 The adapter</h3>
+    <p>Cocoa Bindings bind a view to a <em>controller</em> through a key
+    path, and the controller's content must be KVC/KVO compliant. Apple's
+    guide states the limit plainly: "Cocoa bindings is available to Cocoa
+    Objective-C applications". So the adapter is an
+    <code>NSObject</code> subclass that the generated code instantiates
+    per form. It has three properties:</p>
+    <ul>
+      <li>It is generic: <code>FormKVCAdapter(model: FormModel, item:
+      ItemRef?)</code>.</li>
+      <li>It answers <code>value(forKey:)</code> and
+      <code>setValue(_:forKey:)</code> for the bind keys by calling
+      <code>FormModel</code>. It reads through the mirror, so it answers
+      synchronously.</li>
+      <li>It turns each <code>ChangeBatch</code> into
+      <code>willChangeValue(forKey:)</code> /
+      <code>didChangeValue(forKey:)</code> on the affected adapters.</li>
+    </ul>
+    <p>Two choices are open. The generic form serves keys through the
+    undefined-key path, which keeps the adapter one class. The
+    alternative is a generated subclass with <code>@objc dynamic</code>
+    properties per bind. Whether manual KVO on undefined keys behaves
+    correctly under Bindings is <strong>not verified</strong>: it needs a
+    build, and builds on the M5 were out of bounds. The generated subclass
+    is the safe fallback, and it is also what makes
+    <code>keyPathsForValuesAffecting&lt;Key&gt;</code> class methods
+    possible. §3.7 compares the two against what Q1 found (2026-10-18), and
+    names the one probe that would settle the unverified half. The probe
+    passed, and decision 3 took neither option as written: the adapter
+    stays one generic class, and each form gets thin subclasses of it,
+    registered by Lisp at run time (§3.7, 2026-10-19).</p>
+
+    <h3>3.2 The mapping table</h3>
+    <table>
+      <tr><th>XForms</th><th>Cocoa</th><th>Notes (each checked against the page cited)</th></tr>
+      <tr><td>control <code>ref</code> / <code>bind</code></td>
+          <td><code>value</code> binding to
+          <code>NSObjectController.selection.&lt;key&gt;</code></td>
+          <td>NSTextField <code>value</code>: "An NSString or NSNumber that
+          is displayed as the content of the NSTextField". The key is the
+          compiler-minted bind key (§4.4): KVC keys are identifiers, so an
+          XPath can never be a key.</td></tr>
+      <tr><td>relevant</td>
+          <td><code>hidden</code> with <code>NSNegateBoolean</code>, or
+          <code>enabled</code> bound directly</td>
+          <td><code>hidden</code> is "A multiple-value binding … hidden if a
+          logical OR operation on all the hidden bindings results in …
+          YES". <code>enabled</code> uses AND. NSNegateBoolean "negates a
+          boolean value" and "is reversible". The spec allows either
+          rendering: "non-relevant user interface content is not presented,
+          or it may be styled as disabled". Bind the INHERITED relevance;
+          do not rebuild inheritance from hidden2…hiddenN.</td></tr>
+      <tr><td>readonly</td><td><code>editable</code></td>
+          <td>"editable if a logical AND operation on all the editable
+          bindings results in … YES". Also set the controller option
+          <code>Conditionally Sets Editable</code> where the controller
+          offers it.</td></tr>
+      <tr><td>type, constraint (on the edited node)</td>
+          <td>KVC validation: <code>validateValue:forKeyPath:error:</code>
+          with the option <code>Validates Immediately</code></td>
+          <td>In the message flow, "The view attempts to validate the value
+          … by invoking validateValue:forKeyPath:error: on the controller",
+          which forwards to the model. <strong>But</strong> KVC validation
+          GATES the write, and XForms explicitly does not (§1.2). So the
+          adapter's validate method must ACCEPT the value. It reports
+          invalidity through a separate observable <code>&lt;key&gt;Valid</code>
+          key (bound to a warning view's <code>hidden</code>) and refuses
+          only values that cannot be stored at all.</td></tr>
+      <tr><td>constraint involving OTHER nodes (<code>. &gt; ../from</code>)</td>
+          <td>the <code>&lt;key&gt;Valid</code> key, driven from the change
+          feed</td>
+          <td>KVC validation runs only when THIS field is edited. A change
+          to <code>from</code> must still revalidate <code>to</code>. Bindings
+          cannot express that; the feed can.</td></tr>
+      <tr><td>required</td><td>no binding exists</td>
+          <td>Surface it as an observable <code>&lt;key&gt;Required</code> key
+          bound to a marker view's <code>hidden</code> (negated). Enforce
+          it at <code>commit()</code>, as 1.1 enforces it at submission.
+          §6.1.3 requires "an indication that a form control is
+          required".</td></tr>
+      <tr><td>calculate</td>
+          <td>read-only key; generated <code>+keyPathsForValuesAffecting&lt;Key&gt;</code>
+          for to-one dependencies</td>
+          <td>"key-value observing itself automatically observes all of the
+          key paths for the same instance". It is generated from the static
+          graph (§4.3), restricted to dependencies that are to-one key
+          paths within one adapter. <strong>Cannot express</strong>
+          aggregates over a repeat: "You cannot set up dependencies on
+          to-many relationships by implementing
+          keyPathsForValuesAffectingValueForKey:. Instead, you must observe
+          the appropriate attribute of each of the objects in the to-many
+          collection". The feed does that observing. In REMOTE mode every
+          value arrives by the feed, so the generated method is a
+          native-mode optimization and a cross-check, never the source of
+          truth.</td></tr>
+      <tr><td>repeat</td>
+          <td><code>NSArrayController</code> (<code>contentArray</code> →
+          the adapter's array key of item adapters) + view-based
+          <code>NSTableView</code> (<code>content</code>,
+          <code>selectionIndexes</code>) or a stack</td>
+          <td>NSTableView <code>content</code>: "An NSArrayController
+          instance that provides the content". <code>selectionIndexes</code>:
+          "the indices of the selected rows". The repeat index is the
+          selection, synced both ways with <code>setIndex</code>. Add and
+          remove must reach <code>FormModel.insert/delete</code>, either by
+          the adapter's indexed accessors (the array key's
+          insert/remove-at-index) or by binding the buttons to adapter
+          actions rather than the controller's <code>add:</code>.</td></tr>
+      <tr><td>nested repeat</td>
+          <td><code>NSTreeController</code> + <code>NSOutlineView</code></td>
+          <td>The tree controller "requires that you describe how the tree
+          of objects is traversed by specifying the key-path for child
+          objects specified by childrenKeyPath". It takes
+          <code>countKeyPath</code> and <code>leafKeyPath</code> too, and
+          "All child objects for the tree must be key-value coding
+          compliant for the same child key path". So heterogeneous levels
+          (modules holding files) need ONE child key on every item adapter,
+          which the compiler generates as the union of the inner repeats.
+          <code>contentArray</code> is "An indexed collection".</td></tr>
+      <tr><td>select1 (itemset)</td>
+          <td>NSPopUpButton <code>content</code> + <code>contentValues</code>
+          + <code>selectedObject</code> (or <code>selectedValue</code>)</td>
+          <td><code>contentValues</code>: "An array of strings that are
+          displayed as the items". <code>selectedObject</code>: "This is the
+          object in the content that corresponds to the currently selected
+          item. The selectedObject binding is only available when the
+          content binding is bound". A free-text select1 is a combo
+          box.</td></tr>
+      <tr><td>trigger + action</td>
+          <td>target/action to a generated adapter method</td>
+          <td>Bindings have no actions. The method calls
+          <code>model.perform { … }</code>.</td></tr>
+      <tr><td>uncommitted edits</td>
+          <td><code>NSEditorRegistration</code></td>
+          <td>"enable an editor view to inform the controller when it has
+          uncommitted changes". <code>commit()</code> must first ask the
+          controllers to <code>commitEditing</code>.</td></tr>
+    </table>
+
+    <h3>3.3 The .xib XML, as read</h3>
+    <p>The template <code>NSViewControllerXIBSwift/___FILEBASENAME___.xib</code>
+    (Xcode 13.4.1) shows a document with these features:</p>
+    <ul>
+      <li>The root is <code>&lt;document
+      type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0"
+      toolsVersion="…" targetRuntime="MacOSX.Cocoa" …&gt;</code>.</li>
+      <li><code>&lt;objects&gt;</code> holds <code>customObject</code>
+      elements with negative ids (-2 File's Owner, -1 First Responder, -3
+      Application).</li>
+      <li>Views carry ids of the form "Hz6-mo-xeY".</li>
+      <li><code>&lt;connections&gt;&lt;outlet property=… destination=…
+      id=…/&gt;</code> wire them.</li>
+    </ul>
+    <p>The xib with bindings (toolsVersion 15705) shows the binding
+    element itself, as a child of the bound control:</p>
+    <pre>&lt;binding destination="6Sx-Ms-eDX" name="value" keyPath="values.richText" id="nhl-BV-MxG"&gt;
+  &lt;dictionary key="options"&gt;
+    &lt;string key="NSValueTransformerName"&gt;NSNegateBoolean&lt;/string&gt;
+  &lt;/dictionary&gt;
+&lt;/binding&gt;</pre>
+    <p>Here <code>destination</code> is the controller object's id (in that
+    file a <code>&lt;userDefaultsController&gt;</code>). Custom transformers
+    appear by class name (<code>FontNameTransformer</code>). Emitting this
+    is plain XSLT. The ids are generated: they must be unique in the
+    document and stable across regenerations (a hash of the bind key), so
+    that diffs of the generated xib stay readable.</p>
+    <p><strong>Not verified on this machine</strong> (2026-10-15): how a xib
+    spells <code>NSObjectController</code>, <code>NSArrayController</code>
+    and <code>NSTreeController</code> objects, and where their
+    <code>childrenKeyPath</code> and <code>contentArray</code> settings go.
+    No template or archived xib here carries one, and the Interface Builder
+    plugin binary does not name them as strings. §7 queued one read of an
+    IB-saved xib with each controller. <strong>Done on the M5</strong>
+    (2026-10-18, Q1): the controllers are <code>objectController</code>,
+    <code>arrayController</code> and <code>treeController</code> elements,
+    with <code>childrenKeyPath</code> an attribute and
+    <code>contentObject</code> / <code>contentArray</code> bindings. §3.6
+    has what Interface Builder and the runtime said.</p>
+    <p><strong>.storyboard</strong> shares this object and binding
+    vocabulary inside scenes. It is the same emitter with a different
+    envelope, emitted second.</p>
+
+    <h3>3.4 What Cocoa Bindings cannot express</h3>
+    <ul>
+      <li>Dependencies through to-many relationships (sums, counts,
+      "any item"), as Apple states (§3.2). Supplied by the change
+      feed.</li>
+      <li>Validity caused by other nodes, and validity as a state rather
+      than a gate. Supplied by <code>&lt;key&gt;Valid</code> keys.</li>
+      <li>required. Supplied by keys plus enforcement at commit.</li>
+      <li>Actions, events, and the deferred-update boundary. Supplied by
+      generated action methods and <code>perform</code>.</li>
+      <li>Heterogeneous trees without a common child key. Supplied by the
+      generated union child key.</li>
+      <li>Asynchrony. KVC is synchronous, so the remote model needs the
+      mirror (§2.2).</li>
+      <li>Any platform but macOS. The iOS / SwiftUI target is generated
+      Swift over the same <code>FormModel</code>, observed through
+      Observation ("Make responsive apps that update the presentation when
+      underlying data changes"). Its floor is iOS 17 / macOS 14 (§2.3).
+      SwiftUI mapping: <code>TextField(text: model.binding(key))</code>,
+      <code>.disabled(!state.relevant)</code> or <code>if
+      state.relevant</code>, <code>.textFieldStyle</code> /
+      <code>.foregroundStyle</code> for invalid and required,
+      <code>ForEach(items, id: \.self)</code> over <code>ItemRef</code>
+      (stable ids are exactly what ForEach requires),
+      <code>OutlineGroup</code> / <code>List(children:)</code> for nested
+      repeat, <code>Picker</code> for select1.</li>
+    </ul>
+
+    <h3>3.5 Apple pages cited (fetched 2026-10-15)</h3>
+    <ul>
+      <li>https://developer.apple.com/documentation/appkit/nsobjectcontroller, …/nsarraycontroller, …/nstreecontroller (via https://developer.apple.com/tutorials/data/documentation/appkit/*.json)</li>
+      <li>https://developer.apple.com/documentation/objectivec/nsobject-swift.class/keypathsforvaluesaffectingvalue(forkey:)</li>
+      <li>https://developer.apple.com/documentation/objectivec/nsobject-swift.class/validatevalue(_:forkeypath:)</li>
+      <li>https://developer.apple.com/documentation/foundation/valuetransformer and …/nsvaluetransformername/negatebooleantransformername, …/isniltransformername, …/isnotniltransformername</li>
+      <li>https://developer.apple.com/documentation/observation (platforms: iOS 17.0, macOS 14.0)</li>
+      <li>https://developer.apple.com/documentation/appkit/nseditor, …/nseditorregistration</li>
+      <li>https://developer.apple.com/library/archive/documentation/Cocoa/Reference/CocoaBindingsRef/BindingsText/NSTextField.html, NSPopUpButton.html, NSTableView.html, NSOutlineView.html, NSObjectController.html, NSTreeController.html</li>
+      <li>https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/CocoaBindings/CocoaBindings.html, Concepts/WhatAreBindings.html, Concepts/MessageFlow.html, Concepts/Troubleshooting.html, Concepts/ValueTransformers.html</li>
+      <li>https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/KeyValueObserving/Articles/KVODependentKeys.html</li>
+      <li>https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/KeyValueCoding/Validation.html</li>
+    </ul>
+
+    <h3 id="ib-oracle">3.6 Interface Builder as the oracle (Q1, 2026-10-18)</h3>
+    <p>The Selvedge Development session ran Q1 on the M5 on 2026-10-18, and
+    a second round it called Q2 (the rest of the binding mapping; not F7's
+    Q2). Its catalogue is
+    <code>selvedge-studio/xcode-storyboard/ib-oracle/README.md</code> in
+    the <code>selvedge</code> checkout on the M5 Mac. It is not in this
+    repository and not on this machine; this section was written from a
+    copy of it and of its <code>emitter-rules.sch</code>, made on
+    2026-10-18. The catalogue's sections are cited by their anchors:
+    <code>#q1-the-three-controllers-xforms-compiler-row-q1</code>,
+    <code>#rules</code> (R1–R6),
+    <code>#q2-the-rest-of-the-binding-mapping</code> (R7–R9),
+    <code>#apples-sample-code-files-xcode-wrote</code> (R10),
+    <code>#the-check-emitter-rulessch</code> and <code>#open</code>.</p>
+    <p>The method: one small hand-written file per theory, then three
+    verdicts. <code>ibtool --compile</code> gives the compile report.
+    <code>ibtool --upgrade --write</code> gives the re-save, which is
+    diffed against the input and re-saved once more for a fixed point. A
+    loader instantiates the compiled nib with an owner that has
+    <code>model</code>, <code>items</code> and <code>roots</code>, and
+    reports what each controller arranged. The tool was Xcode 27.1 (ibtool
+    25098). That the <code>--upgrade</code> re-save equals a save from the
+    editor is assumed, not checked (the catalogue's <code>#open</code>).</p>
+
+    <p><strong>The binding mapping, as the runtime confirmed it.</strong>
+    Each file compiled, each re-save was a fixed point after one, and every
+    id and every <code>binding</code> element came back unchanged.</p>
+    <table>
+      <tr><th>XForms</th><th>What the file binds</th><th>What the runtime showed</th></tr>
+      <tr><td>a control's <code>ref</code> (one object)</td>
+          <td><code>objectController</code>, <code>contentObject</code> ←
+          owner <code>self.model</code>; text field <code>value</code> ←
+          <code>selection.name</code></td>
+          <td>the field shows the model's value</td></tr>
+      <tr><td>repeat</td>
+          <td><code>arrayController</code>, <code>contentArray</code> ←
+          owner <code>self.items</code>; a <em>view-based</em>
+          <code>tableView</code>, <code>content</code> ←
+          <code>arrangedObjects</code>, then <code>selectionIndexes</code> ←
+          <code>selectionIndexes</code>; the cell's text field
+          <code>value</code> ← its <code>tableCellView</code>'s
+          <code>objectValue.name</code></td>
+          <td>rows <code>a</code>, <code>b</code>; selection 1 in the
+          controller selects row 1. A cell-based table loads with its rows
+          shown as <code>?</code>, so the view-based table is the form to
+          emit</td></tr>
+      <tr><td>nested repeat</td>
+          <td><code>treeController</code> with
+          <code>childrenKeyPath="children"</code>, <code>contentArray</code>
+          ← owner <code>self.roots</code>; a view-based
+          <code>outlineView</code>; <code>selectionIndexPaths</code> ← owner
+          <code>treeSelection</code></td>
+          <td>rows <code>r</code>, <code>r.1</code>, <code>r.2</code>; the
+          owner's selection 0.1 selects row 2 (<code>r.2</code>)</td></tr>
+      <tr><td>select1</td>
+          <td>pop-up: <code>content</code> ← <code>arrangedObjects</code>,
+          <code>contentValues</code> ← <code>arrangedObjects.name</code>,
+          <code>selectedObject</code> ← owner <code>choice</code>, chained
+          in that order by <code>previousBinding</code></td>
+          <td>items <code>x y z</code>; choice <code>z</code> selects
+          <code>z</code>; a click on item 0 sets the owner's choice to
+          <code>x</code> (the binding pushed it)</td></tr>
+      <tr><td>relevant</td>
+          <td><code>hidden</code> ← <code>selection.relevant</code> through
+          <code>NSNegateBoolean</code>, and <code>enabled</code> ←
+          <code>selection.relevant</code></td>
+          <td>relevant false: hidden and not enabled</td></tr>
+      <tr><td>readonly</td>
+          <td><code>editable</code> ← <code>selection.readonly</code>
+          through <code>NSNegateBoolean</code></td>
+          <td>readonly true: not editable</td></tr>
+    </table>
+    <p>This settles two choices §3.2 left open. relevant binds BOTH
+    <code>hidden</code> (negated) and <code>enabled</code>, not one or the
+    other. readonly binds <code>editable</code> through
+    <code>NSNegateBoolean</code>; the controller option is a candidate
+    alternative (below), not a second requirement.</p>
+
+    <p><strong>The emitter's constraints (R1–R10), for Q8.</strong> Each is
+    a fact Interface Builder enforces only by failing later, or a rewrite it
+    makes on re-save. The numbers are the catalogue's.</p>
+    <ol>
+      <li><strong>R1. A <code>treeController</code> must have
+      <code>childrenKeyPath</code>.</strong> Without it the file compiles
+      and re-saves, and reading <code>arrangedObjects</code> raises
+      <code>NSInternalInconsistencyException</code> ("Cannot perform
+      operation because childrenKeyPath is nil"). Only the runtime says so,
+      so the emitter's own check must test it. The value is the IR's
+      <code>repeat/@childKey</code> (§4.4).</li>
+      <li><strong>R2. A foreign attribute is DROPPED on re-save</strong>,
+      and its namespace declaration with it. Undeclared, it is a compile
+      error. So nothing that must survive travels in a .xib: not
+      <code>xfc:lens</code>, not a back-reference to the form. The compiled
+      form's metadata goes in a <strong>sidecar</strong> beside the .xib,
+      or is computed again from the IR. What does survive a re-save is
+      Interface Builder's own vocabulary: ids, <code>binding</code>
+      elements, their key paths and options.</li>
+      <li><strong>R3. Write the current <code>toolsVersion</code></strong>
+      and the <code>dependencies</code> of the Xcode targeted (25098 for
+      Xcode 27.1). An implausible version (<code>1</code>) sends the
+      re-save down a legacy path that gives a scroll view's clip view a new
+      random id on every re-save. A real older version costs only the header
+      rewrite of R10.</li>
+      <li><strong>R4. A <code>tableHeaderCell</code> has no
+      <code>id</code>.</strong> With one, the file compiles and the re-save
+      fails with status 255 and no message.</li>
+      <li><strong>R5. A <code>tableColumn</code> needs a
+      <code>dataCell</code>.</strong> Without one, Interface Builder cannot
+      open the document ("cell != nil").</li>
+      <li><strong>R6. IB's defaults: write its normal form.</strong> A
+      re-save adds <code>dependencies</code>; removes File's Owner's
+      default <code>customClass="NSObject"</code>; gives an editable text
+      field cell <code>selectable="YES"</code>, a view without constraints
+      an <code>autoresizingMask</code>, a text field its
+      <code>preferredMaxLayoutWidth</code> (frame width − 4), a scroll view
+      its scroll amounts (17, 10) and a 1-point border, a table header
+      cell <code>lineBreakMode="truncatingTail"
+      borderStyle="border"</code>, scrollers <code>wantsLayer="YES"</code>
+      without <code>hidden</code>; and it removes
+      <code>tableColumn/@width</code> (why is open). An emitter that writes
+      these itself produces a file a re-save leaves unchanged.</li>
+      <li><strong>R7. Bindings are written sorted by name</strong>
+      (<code>editable</code>, <code>enabled</code>, <code>hidden</code>,
+      <code>value</code>), whatever order they came in.
+      <code>previousBinding</code> chains are kept as written.</li>
+      <li><strong>R8. A nil <code>selectedObject</code> adds a "No Value"
+      item</strong> to a pop-up, which goes when a value is chosen. An empty
+      select1 value is its own item unless a binding option says otherwise
+      (the placeholders below; untested).</li>
+      <li><strong>R9. Prototype frames move.</strong> A
+      <code>tableCellView</code> prototype's frame becomes
+      <code>x="10" width="12"</code> (or <code>x="11"</code>), with
+      autoresizing masks. Harmless at run time; the normal form has to
+      match it.</li>
+      <li><strong>R10. The header rewrite.</strong> A real older file's
+      upgrade rewrites 4 to 16 lines: <code>toolsVersion</code> and the
+      plug-in's <code>version</code> become current;
+      <code>systemVersion</code> and (in 14 of 20) <code>&lt;deployment
+      identifier="macosx"/&gt;</code> go; a clip view loses
+      <code>widthSizable heightSizable</code>; prototypes move (R9);
+      <code>tableColumn/@width</code> is recomputed, not removed; an
+      <code>arrayController</code> with <code>objectClassName</code> gains
+      a <code>classReference</code>. Twenty of Apple's sample files, one
+      per toolsVersion from 11536 to 24762, kept every id and every binding
+      through it.</li>
+    </ol>
+    <p>R1, R4 and R5 are what <code>ibtool --compile</code> does not catch.
+    R1–R5 are Schematron in the catalogue's <code>emitter-rules.sch</code>,
+    for the emitter to run over what it writes, beside its
+    <code>storyboard.sch</code> (ids and references). Over every file in
+    the catalogue it reports exactly the ones built to break a rule.</p>
+
+    <p><strong>Binding options from Apple's samples, to map.</strong> Seven
+    sample files carry bindings, and their shapes match the table above.
+    None of these options has been run yet:</p>
+    <table>
+      <tr><th>Option (where seen)</th><th>The XForms candidate</th><th>The XForms 1.1 sentence</th></tr>
+      <tr><td><code>NSContinuouslyUpdatesValue</code> (a text view's
+          <code>value</code>, the document-based app)</td>
+          <td><code>incremental="true"</code></td>
+          <td>"When true, this form control will generate additional
+          xforms-value-changed events" (XForms 1.1 §8.1.2, and every
+          control that takes the attribute). The default is false, except for select
+          and select1, where it is true.</td></tr>
+      <tr><td><code>NSConditionallySetsEditable</code></td>
+          <td>readonly, without a negated binding: editability from the
+          model's <code>validate…</code></td>
+          <td>"If a form control binds to a readonly node, then the form
+          control must not allow the user to modify the node value"
+          (XForms 1.1 §8.1.1).</td></tr>
+      <tr><td><code>NSNoSelectionPlaceholder</code>,
+          <code>NSMultipleValuesPlaceholder</code> (the table drag-and-drop
+          sample; base64 for a space)</td>
+          <td>the empty select1 value of R8; the text of a control whose
+          repeat has no current item</td>
+          <td>—</td></tr>
+      <tr><td><code>doubleClickTarget</code> ← <code>self</code> with
+          <code>NSSelectorName</code></td>
+          <td>trigger, and the <code>DOMActivate</code> it dispatches</td>
+          <td>"The user agent must provide a means to generate an
+          DOMActivate event on the form control" (XForms 1.1
+          §8.1.8).</td></tr>
+    </table>
+    <p>The catalogue also lists <code>NSCreatesSortDescriptor</code> on a
+    column's <code>value</code> and the shared
+    <code>userDefaultsController</code>, the latter a candidate for an
+    instance that persists. Still open there: validation
+    (<code>validatesImmediately</code>, <code>validateValue:</code> for
+    required, constraint and type); <code>calculate</code> through
+    <code>keyPathsForValuesAffectingValueForKey:</code>; storyboards at
+    run time. Whether the editor's save equals the <code>--upgrade</code>
+    re-save is answered for one file (R18, 2026-10-19): it does not. The
+    editor moves a top-level view to 0,0 and adds a
+    <code>canvasLocation</code>, and it keeps the clip view's
+    <code>widthSizable heightSizable</code>, which <code>ibtool</code>
+    drops. So R10's clip-view clause is <code>ibtool</code>'s, not the
+    editor's.</p>
+
+    <h3 id="decision-3">3.7 Decision 3, compared: generic adapter or generated subclass</h3>
+    <p>For David (2026-10-18). With Q1 done (§3.6), the AppKit emitter
+    waits on this decision alone (§3.1, §7 decision 3). <strong>A</strong>
+    is one <code>FormKVCAdapter</code> class in the Swift package that
+    serves every bind key through KVC's undefined-key path.
+    <strong>B</strong> is a Swift class generated per form, with one
+    <code>@objc dynamic</code> property per key. Both emit the same .xib
+    except for File's Owner's <code>customClass</code>. This section
+    recommended; the decision (2026-10-19) follows it.</p>
+    <table>
+      <tr><th>Against</th><th>A: generic adapter</th><th>B: generated subclass</th></tr>
+      <tr><td>What it emits</td>
+          <td>the .xib and the sidecar. No Swift per form.</td>
+          <td>the .xib, the sidecar, and one Swift file per form: the owner
+          class, one item class per repeat level, a property per bind key
+          and per state key (<code>…Relevant</code>, <code>…Readonly</code>,
+          <code>…Valid</code>, <code>…Required</code>), indexed accessors
+          per array key, <code>keyPathsForValuesAffecting&lt;Key&gt;</code>,
+          and one action method per trigger.</td></tr>
+      <tr><td>What it needs at run time</td>
+          <td>the IR or the sidecar, to know the keys. It also needs manual
+          KVO (<code>willChangeValue</code> / <code>didChangeValue</code>)
+          to work on keys that have no accessor, under Bindings.
+          <strong>Not verified</strong>: the catalogue records no run that
+          served a key through <code>value(forUndefinedKey:)</code>. An
+          array key mutated through KVC is replaced whole, and the adapter
+          must turn that into insert and delete. That case does not arise if
+          add and remove go to adapter actions, as §3.2 already says.</td>
+          <td>a Swift compile of the app whenever a form changes. Changes
+          from the change feed (other nodes, the remote model) still need
+          manual KVO, because a setter's automatic KVO covers only edits
+          made through that setter. But the keys are declared, which is the
+          case Apple documents.</td></tr>
+      <tr><td>R1 (<code>childrenKeyPath</code>)</td>
+          <td>Every item is the same class, so "the same child key path" on
+          every child holds by construction. The item answers the IR's
+          <code>childKey</code> like any other key.</td>
+          <td>the union child key (§3.2) is generated on every item class.
+          Indexed accessors for it map straight onto
+          <code>FormModel.insert/delete</code>.</td></tr>
+      <tr><td>R2 (foreign attributes dropped)</td>
+          <td>The metadata is in the sidecar. The bindings' key paths ARE
+          the IR's keys, and they survive a re-save, so there is one link
+          to keep consistent: .xib ↔ IR.</td>
+          <td>The metadata is in the sidecar. There are two links:
+          .xib key paths ↔ generated properties ↔ IR. A key bound in IB but
+          not generated raises <code>NSUnknownKeyException</code> at load.
+          The emitter's static check has to read the Swift as well.</td></tr>
+      <tr><td>R3–R7, R9, R10</td>
+          <td colspan="2">These are emitter-side and the same for both. R6:
+          neither <code>customClass</code> is IB's default, so both survive.
+          R10: neither sets <code>objectClassName</code> (insert goes
+          through the adapter), so the <code>classReference</code> rewrite
+          does not arise.</td></tr>
+      <tr><td>R8 and <code>selectedObject</code></td>
+          <td colspan="2">The same for both. An empty select1 value reads as
+          nil, which gives the "No Value" item unless a placeholder option is
+          set. <code>selectedObject</code> must return the very object that
+          is in <code>content</code>, so both need item adapters cached by
+          <code>ItemRef</code>: a binding is a reference (the note's second
+          standing rule).</td></tr>
+      <tr><td>The confirmed shapes (§3.6)</td>
+          <td><code>objectValue.&lt;key&gt;</code>,
+          <code>selectionIndexPaths</code>, <code>choice</code> and
+          <code>selection.relevant</code> / <code>.readonly</code> are all
+          served keys, resolved by name against the IR at run time.</td>
+          <td>each of those is a generated property. The Swift compiler
+          checks names only on the Swift side. In both options the .xib's
+          key paths are strings, checked by nothing but the emitter's own
+          check.</td></tr>
+      <tr><td>What survives an IB re-save</td>
+          <td colspan="2">The same for both: ids, bindings and their
+          options, <code>customClass</code> / <code>customModule</code>
+          (§3.6). The sidecar and B's Swift are outside IB. In both,
+          regenerating from the IR overwrites any edit made in IB. An
+          integrator's change belongs in the substrate document
+          (§4.4).</td></tr>
+      <tr><td>The three-layer rule</td>
+          <td>Truth stays in <code>FormModel</code>. The adapter holds no
+          value and no form-specific code. A truth change (a new bind) is a
+          re-emit of the .xib and the sidecar, with no Swift compile. A
+          substrate change touches only the .xib.</td>
+          <td>Truth stays in <code>FormModel</code>, but its shape is
+          compiled into the app. A truth change regenerates and recompiles
+          Swift as well as the .xib. A substrate change touches only the
+          .xib.</td></tr>
+      <tr><td><code>keyPathsForValuesAffecting…</code></td>
+          <td>This is a class method, and one class serves every form, so A
+          cannot answer it per form. It relies on the feed, which remote
+          mode does anyway (§3.2).</td>
+          <td>generated from the static graph. It is a native-mode
+          optimization and a cross-check, never the source of truth
+          (§3.2).</td></tr>
+    </table>
+    <p><strong>Recommended</strong> (not decided): R1–R10 do not separate
+    the options, because they bind the emitter and its .xib is the same for
+    both. What separates them is one unverified runtime fact for A, against
+    a per-form compile and a third artifact to keep in step for B. Take
+    <strong>A</strong> if one probe on the M5 passes before Q8 is written:
+    the catalogue's four <code>q2/</code> files, unchanged, under
+    <code>runtime.sh</code>, with an owner and items that serve
+    <code>model</code>, <code>items</code>, <code>roots</code>,
+    <code>treeSelection</code> and <code>choice</code> through
+    <code>value(forUndefinedKey:)</code> and manual KVO. A pass means every
+    runtime row of §3.6 comes back the same, including the pop-up's click
+    pushing <code>choice</code> and selection 0.1 selecting
+    <code>r.2</code>. If any row differs, take <strong>B</strong>. Either
+    way the .xib emitter does not move: the choice lives in one seam,
+    <code>customClass</code> plus whether Swift is emitted, so it can be
+    changed later.</p>
+    <p><strong>Decided</strong> (2026-10-19, cl-xml-vocabularies issue 1):
+    "go with proposed". Per-form (or per-repeat-item) classes, registered
+    by Lisp at run time as thin subclasses of one generic adapter, and
+    named as the nibs name them. The names are concrete for Bindings and
+    for IB, no Swift is compiled, and a change to the model is a re-emit.
+    The evidence is the IB-oracle catalogue in Selvedge
+    (<code>selvedge-studio/xcode-storyboard/ib-oracle</code>, its
+    README):</p>
+    <ul>
+      <li><strong>The probe passed</strong> (R11–R13). Every Q2 binding row
+      comes back the same with keys that have no property, served through
+      <code>value(forKey:)</code> and manual KVO. A generic
+      <code>keyPathsForValuesAffectingValue(forKey:)</code> is
+      honoured.</li>
+      <li><strong>Lisp-registered classes stand where a nib names a
+      class</strong> (R14–R16). Classes made by selvedge-objc's
+      <code>ensure-objc-class</code> are instantiated for
+      <code>customClass</code> and <code>objectClassName</code> as the
+      Swift ones are, and KVO's <code>NSKVONotifying_</code> subclass works
+      over them, one notification per change. Prepares Content and
+      runtime attributes reach them.</li>
+      <li><strong>The failure rule</strong> (R17). An unregistered
+      <code>customClass</code> is only logged, and the load goes on with
+      NSObject. An unregistered <code>objectClassName</code> under Prepares
+      Content throws and aborts the load. So the emitter registers exactly
+      the names it writes, and checks them before the nib is loaded.</li>
+      <li><strong>The editor's save</strong> (R18) changes nothing here.
+      Bindings and <code>customClass</code> survive it as they survive
+      <code>ibtool</code>'s, and the runtime report is the same. Its three
+      differences are layout and one clip view's id (R3).</li>
+    </ul>
+    <p>What this changes against the table. The <code>customClass</code>
+    the .xib writes is the form's own class name, not
+    <code>FormKVCAdapter</code>. Because each form has its own class,
+    <code>keyPathsForValuesAffecting…</code> can be answered per form,
+    from the static graph, which A alone could not do. It stays a cross-check;
+    the feed stays the source of truth (§3.2). B's third artifact does not
+    arise: the classes come from the IR when the form loads, so the link
+    to keep consistent is still .xib ↔ IR.</p>
+
+    <h2>4. The compiler (F4)</h2>
+
+    <h3>4.1 Where it lives, and what each side owns</h3>
+    <ul>
+      <li><strong>The compiler</strong> is a set of XSLT 3.0 stylesheets
+      in this engine's repository, under <code>xforms/</code>. Its tests
+      run in the gate, with the engine as the reference implementation.
+      <strong>Decided by David, 2026-10-15</strong>: "while we use the
+      umbrella xml-vocabularies I think we can keep xforms in the same
+      repository but we should bear in mind that we may wish to separate it
+      later so xforms/". So <code>xforms/</code> is laid out as a repository
+      of its own (XL1, 2026-10-16):
+        <ul>
+          <li>a system definition of its own,
+          <code>xforms/cl-xml-vocabularies-xforms.asd</code>, which depends
+          on the engine while nothing in the engine depends on it;</li>
+          <li><code>xforms/src/</code> (Lisp), <code>xforms/xsl/</code> (the
+          stylesheets), <code>xforms/test/</code>, <code>xforms/data/</code>
+          and <code>xforms/tools/</code>;</li>
+          <li>a README that states the separation rule. The engine names no
+          XForms, every XForms component lives under <code>xforms/</code>,
+          and the gate reaches XForms through one suite,
+          <code>xforms</code>. The guard is
+          <code>xforms/test/separation.lisp</code>, which runs in that
+          suite.</li>
+        </ul>
+      Specifications stay in <code>specs/</code>, the shared
+      registry.</li>
+      <li><strong>Its outputs</strong> are committed in the app's
+      repository: the <code>.xib</code>, the generated Swift (bind table,
+      adapters, SwiftUI views) and the compiled-form XML. Each file is
+      stamped with the compiler hash and the source form's hash. This is
+      the pattern the package already follows for its generated sources
+      (second-hand: <code>XDMGenerated/*.generated.swift</code>, produced
+      by <code>swift-emit</code> and stamped with the engine SHA). The app
+      and the package therefore keep their rule of no Lisp at build
+      time.</li>
+      <li><strong>The semantics</strong> are run by the model:
+        <ul>
+          <li>in Lisp for the remote model;</li>
+          <li>in Swift for the native model, over the generated bind
+          table.</li>
+        </ul>
+        Both read the same compiled-form XML. This is "semantics in Lisp,
+        generated surfaces in Swift", with the native model as a second
+        implementation of the semantics that the parity suite (§2.3)
+        holds to the first.</li>
+    </ul>
+
+    <h3>4.2 XSLT 3.0, and no 4.0</h3>
+    <p>Write the compiler in <strong>XSLT 3.0, using only the
+    non-optional core</strong>:</p>
+    <ul>
+      <li>no streaming;</li>
+      <li>no higher-order-function feature;</li>
+      <li>no schema awareness;</li>
+      <li>maps and <code>xsl:iterate</code> are allowed.</li>
+    </ul>
+    <p>The reason is that the compiler's value is that it runs anywhere,
+    and the Swift and Rust implementations will reach the 3.0 core long
+    before 4.0. Nothing in the passes needs 4.0. The tempting 4.0
+    features would be <code>xsl:switch</code>, <code>fn:parse-html</code>
+    and record types, and each has a 3.0 spelling. If a 4.0 feature ever
+    becomes worth it, it enters through the stylesheet's own version door
+    (<code>xslt-40-compile-p</code>), never piecemeal. XQuery modules are
+    an equal alternative for the analysis passes; XSLT is chosen because
+    the emitters are tree-to-tree templates.</p>
+
+    <h3>4.3 The passes, and what a stylesheet cannot do alone</h3>
+    <ol>
+      <li><strong>read</strong>: parse the form document and select the
+      profile (§1.4).</li>
+      <li><strong>normalize</strong>:
+        <ul>
+          <li>resolve <code>@bind</code> / <code>@ref</code> /
+          <code>@nodeset</code> and model and instance ids;</li>
+          <li>compute each expression's evaluation context (1.1 §7.2):
+          nested binds and controls inherit their context from the
+          enclosing binding;</li>
+          <li>assign keys (§4.4).</li>
+        </ul>
+        Output: the compiled-form IR with every expression still a
+        string.</li>
+      <li><strong>depend</strong>: for each expression, the set of
+      relative paths it reads. <em>This needs the expression's
+      structure.</em></li>
+      <li><strong>graph</strong>: vertices are (bind, aspect) pairs. There
+      is an edge when a path an expression reads may select nodes of a
+      bind's nodeset. Path overlap is a conservative test: a step mismatch
+      means no overlap, anything unknown means overlap. A cycle is a
+      compile-time WARNING (the spec makes it a runtime
+      xforms-compute-exception).</li>
+      <li><strong>emit</strong>: one stylesheet per target, each reading
+      the same IR.</li>
+    </ol>
+    <p><strong>The depend pass needs a parser, and the measurement says
+    the engine nearly has the right shape for it.</strong> XQueryX (W3C,
+    schema in <code>specs/xqueryx-31.xsd</code>) is an XML form of an
+    expression. Over XQueryX the depend pass is pure XSLT:</p>
+    <ul>
+      <li>walk <code>xqx:pathExpr</code> / <code>xqx:stepExpr</code>,
+      predicates and function arguments;</li>
+      <li>propagate <code>for</code>/<code>let</code> bindings into the
+      paths that use them;</li>
+      <li>special-case <code>instance()</code> (a different root),
+      <code>index()</code> (§7.3's implicit repeat-index node), and
+      <code>current()</code> and <code>context()</code>.</li>
+    </ul>
+    <p>Twelve representative bind expressions were measured. They
+    included arithmetic over <code>..</code>, comparisons, a sum over
+    <code>for</code>, <code>instance('meta')/version</code>,
+    <code>if</code>, §7.3's own <code>a[@attr='X']/b[@attr='X']/c</code>,
+    <code>matches(@value, …)</code>, <code>index('deps')</code> and a
+    union step. Each went through <code>parse-xpath</code> and through the
+    XQuery reader, then through
+    <code>xqx::emit-xqueryx</code>.</p>
+    <ul>
+      <li><strong>12/12 emitted from both front ends</strong>. The two
+      documents of every pair had equal lengths; their bytes were not
+      compared.</li>
+      <li>So <code>emit-xqueryx</code> already covers the bind-expression
+      subset of <code>parse-xpath</code>'s IR, despite its docstring
+      naming only the main-module IR.</li>
+    </ul>
+    <p>What is <strong>missing</strong>, from the survey of the engine:</p>
+    <ul>
+      <li><strong>A way for a stylesheet to call it.</strong> Extension
+      functions are Lisp functions in a package that an
+      environment's <code>namespace-packages</code> maps to a URI.
+      <code>env-resolve-function</code> (src/eval/environment.lisp) uses
+      fixed tables, and the XSLT host never extends them
+      (src/xslt/instructions.lisp passes only the context item and the
+      variables). Two Lisp-side routes exist; adding either one is a small
+      engine item:
+        <ul>
+          <li>a declared-function provider
+          (<code>register-declared-function-provider</code>,
+          src/eval/eval.lisp);</li>
+          <li>a host option that adds a namespace package.</li>
+        </ul>
+        The function would be <code>xfc:xqueryx($expr as xs:string,
+        $namespaces as map(*)) as document-node()</code>.
+        <em>Delivered by Q3 (2026-10-15)</em> as a declared-function
+        provider. It was first written in
+        <code>src/xquery/xqueryx-emit.lisp</code> and, since XL2
+        (2026-10-16), lives in <code>xforms/src/xqueryx-function.lisp</code>;
+        the engine keeps the emitter and the provider channel:
+          <ul>
+            <li>the namespace is
+            <code>urn:cl-xml-vocabularies:xforms-compiler</code>;</li>
+            <li>arities 1 and 2 are provided;</li>
+            <li>the provider makes items, so
+            <code>function-available</code> and
+            <code>function-lookup</code> see it;</li>
+            <li>it works from XQuery as well as XSLT.</li>
+          </ul>
+        The sidecar is <code>xfc-sidecar-text</code>. A stylesheet chooses
+        between the two with <code>use-when</code>, because XSLT 3.0
+        §24.1.2 makes a call to an unavailable extension function a STATIC
+        error outside XSLT 1.0 behaviour.</li>
+      <li><strong>A portable fallback.</strong> When
+      <code>function-available('xfc:xqueryx')</code> is false, the
+      compiler reads a SIDECAR document: every expression of the form
+      already turned into XQueryX by whichever host ran a pre-pass. Swift
+      or Rust can produce the sidecar with its own parser plus an
+      XQueryX printer, a tree walk. Until then the Lisp engine produces
+      it once and it is committed beside the form.</li>
+      <li><strong>The ladder (revision, 2026-10-15).</strong> David, after
+      this note was briefed: "likely use the extension mechanisms for
+      specialist functions with a portable fallback". Each rung is
+      correct, and each is chosen at ONE seam: the compiler's
+      <code>function-available('xfc:xqueryx')</code> test, the same door
+      the sidecar uses.
+        <ol>
+          <li><strong>An engine extension function first.</strong>
+          <code>xfc:xqueryx</code> is a declared function in a namespace of
+          the engine's own, run by whichever processor provides it (Q3).</li>
+          <li><strong>Then a pure-XSLT XPath parser generated by
+          REx</strong>, Gunther Rademacher's parser generator
+          (https://github.com/GuntherRademacher/rex-parser-generator).
+          Licence: <strong>Apache License 2.0</strong>. David said so, and
+          the repository's README says the same, read 2026-10-15: "REx is
+          provided under the Apache 2 License". This is the portable
+          fallback: any XSLT processor runs it, and the sidecar is no
+          longer needed. It is not built. Q3 lists what it would take:
+            <ul>
+              <li><em>The grammar.</em> REx's own sample
+              <code>docs/sample-grammars/XPath-31.ebnf</code> (12,684
+              bytes). It reads a form's XPath 1.0 expressions except where
+              XPath 3.1 Appendix H.3.1 lists a syntax change.</li>
+              <li><em>The size.</em> Generated XSLT is 2.0 for an LL or LR
+              parser, so it runs in the 3.0 core. No XPath grammar has an
+              XSLT reference output in the repository. Its neighbours are
+              the XML grammar's XSLT (179,447 bytes) and the XPath 3.1
+              grammar's Java (280,307 bytes). Expect a few hundred
+              kilobytes.</li>
+              <li><em>The second piece.</em> <code>-tree</code> returns a
+              CONCRETE parse tree, not XQueryX. A CST → XQueryX
+              stylesheet must mirror <code>emit-xqueryx</code>, and Q3's
+              twelve expressions are its pins, against
+              <code>xfc:xqueryx</code>'s own output.</li>
+              <li><em>The notice.</em> Each generated file opens "This
+              file was generated on … by REx … which is Copyright (c)
+              1979-… by Gunther Rademacher", followed by the command line.
+              It is committed as generated, with REx's Apache 2.0 licence
+              recorded beside it.</li>
+            </ul>
+          </li>
+          <li><strong>Then "depends on everything".</strong> Every compute
+          reads every node. This is always correct, because XForms 1.1
+          permits full recalculation: rebuild sets the change list
+          "so that a full recalculation is performed" (§1.2 above). It is
+          the floor that an unparsable or unknown expression falls to.</li>
+        </ol>
+      </li>
+      <li><strong>The path collector itself.</strong> Nothing in the
+      engine gathers the paths an expression navigates:
+        <ul>
+          <li><code>static-type.lisp</code>'s <code>static-type-of</code>
+          answers type and cardinality only.</li>
+          <li><code>predicate-invariance</code> is "Deliberately narrow",
+          a whitelist where NIL means unknown.</li>
+          <li><code>ir-first-unresolved-name</code> stops at the first free
+          variable.</li>
+          <li>The streamability analysis classifies posture and sweep, not
+          paths.</li>
+        </ul>
+        The scope-aware walk protocol <code>+ir-binders+</code> and the
+        shape table <code>+xpath-ir-shapes+</code> are the material for a
+        Lisp collector if one is ever wanted. The recommendation is to
+        write the collector ONCE, in XSLT over XQueryX, so that every
+        implementation runs the same one.</li>
+      <li><strong>What static-type adds.</strong> The <code>type</code>
+      MIP, or an inferred <code>xs:boolean</code>, selects the control (a
+      checkbox, a date picker). That is a later refinement, not a
+      dependency.</li>
+    </ul>
+    <p><strong>What the Swift and Rust implementations need, to run the
+    compiler themselves:</strong></p>
+    <ul>
+      <li>the XSLT 3.0 core;</li>
+      <li>XPath 3.1 maps;</li>
+      <li><code>function-available</code>;</li>
+      <li>either an <code>xfc:xqueryx</code> of their own (their parser
+      plus an XQueryX printer) or the committed sidecar.</li>
+    </ul>
+    <p>Nothing else.</p>
+
+    <h3>4.4 The compiled-form IR (the multi-target schema)</h3>
+    <p>This is one XML document, and it is the contract every emitter and
+    both models read. A sketch of its vocabulary in prose:</p>
+    <ul>
+      <li><code>form</code> carries the <code>profile</code>, the compiler
+      hash and the source hash.</li>
+      <li><code>bind</code> carries:
+        <ul>
+          <li><code>key</code>, an NCName minted from the bind id or the
+          ref's last step. It is unique and stable, because generated
+          Swift, xib ids and KVC keys all derive from it.</li>
+          <li><code>nodeset</code> (the XPath) and its context bind;</li>
+          <li>one child per MIP, with its XPath and its
+          <code>reads</code>: paths in XQueryX-normalized form, plus a flag
+          for "dynamic, needs runtime refinement";</li>
+          <li><code>type</code>;</li>
+          <li><code>lens</code>, the ValueLens name (§5.3): the author's
+          <code>xfc:lens</code> on the source bind, else
+          <code>xml-text</code> (decided 2026-10-17; XE1).</li>
+        </ul>
+      </li>
+      <li><code>repeat</code> carries its key, its nodeset bind, its
+      templates (for insert), and its nested repeats. For AppKit it also
+      carries a <code>childKey</code>, the union key of §3.2.</li>
+      <li><code>control</code> carries its kind, its bind, its label, hint
+      and alert, and presentation hints. The presentation hints follow the
+      three-layer rule: truth, declared effects, substrate. They are
+      CSS-like declarations, never target-specific geometry. The rule is
+      defined below.</li>
+      <li><code>edge</code> elements (from → to, aspect) form the static
+      graph.</li>
+    </ul>
+    <p><strong>The three-layer rule</strong>, defined by David on
+    2026-10-17: "decoupling structural from presentation with the middle
+    layer being structure to aid presentation … there is already a XSLT
+    implementation of XForms but you have to accept a very outdated look
+    and feel which is not easy to bring up to speed … being able to easily
+    intervene at an appropriate layer — preserving the inner core would
+    preserve business decisions that have become relied on while being
+    able to update your presentation layers." XForms 1.1's Abstract asks
+    for the same thing: "an architecture that separates presentation,
+    purpose and content". The layers:</p>
+    <ul>
+      <li><strong>Truth</strong> is the model: instances, binds, MIPs,
+      calculations, and actions' writes. These are the business decisions,
+      and a presentation change never moves them. In the IR they are the
+      models and the actions.</li>
+      <li><strong>Declared effects</strong> are the target-neutral
+      presentation structure the form declares: grouping, order, emphasis,
+      the label / help / hint / alert roles, appearance, input mode, and
+      whether a non-relevant control is hidden or disabled. The IR's hints
+      live here and only here, as <code>&lt;presentation
+      layer="effects"&gt;</code>. <code>xfc:hint-layer</code> in
+      <code>hints.xsl</code> is the one seam a hint's layer is decided in,
+      and the grammar admits no other layer (XE2).</li>
+      <li><strong>Substrate</strong> is the target's look and feel: CSS,
+      AppKit / SwiftUI styling, a theme. It is supplied per target and can
+      be replaced without touching the other two layers. It is never in the
+      IR. A host language's <code>class</code> ("a list of strings that can
+      be matched by CSS class selectors", XForms 1.1 §3.2.1) and
+      <code>style</code> are substrate hooks, and the compiler drops them.
+      The substrate goes in a <em>substrate document</em> per target
+      (<code>xforms/xsl/substrate.rnc</code>; an html example is
+      <code>xforms/substrate/html.xml</code>), the input the emitters will
+      read beside the IR:
+        <ul>
+          <li>It names IR elements by key, by control kind, by declared
+          effect (property and value), or by a state the model decides (XForms
+          1.1 Appendix G.1's pseudo-classes). It attaches the target's own
+          declarations to them.</li>
+          <li>It has no binding, expression, MIP, action or hint, so it
+          can never change truth or a declared effect.</li>
+          <li>The compiler never reads it.</li>
+        </ul>
+      </li>
+    </ul>
+    <p>Each layer can be overridden on its own. This is the lesson of
+    XSLTForms, where a look and feel baked in with the model cannot be
+    brought up to date:</p>
+    <ul>
+      <li><strong>Declared effects</strong> are overridden by the author, in
+      the form (an element's <code>appearance</code> or
+      <code>inputmode</code>), followed by a recompile. Truth does not
+      move.</li>
+      <li><strong>Substrate</strong> is overridden by an integrator, in a
+      substrate document: their own for the target, or one that
+      <code>extends</code> a base whose rules it follows (a later rule wins
+      for the same declaration). The IR is not recompiled.</li>
+    </ul>
+    <p>Each override has a pin in
+    <code>xforms/test/xe2-layers.lisp</code>.</p>
+
+    <h3>4.5 Targets in order, and the HTML oracle</h3>
+    <ol>
+      <li><strong>AppKit</strong>: <code>.xib</code> + adapter Swift
+      (§3). Then <code>.storyboard</code>.</li>
+      <li><strong>SwiftUI</strong>: generated views over
+      <code>FormModel</code> (§3.4).</li>
+      <li><strong>HTML</strong>: first as XForms-in-XHTML for an existing
+      processor, which then is the <em>oracle</em> for the model
+      semantics. XSLTForms is already in this worktree as a git-ignored
+      drop (<code>xslt/xsltforms-1</code>, "reference material, not
+      ours"). It is XSLT 1.0 plus a JS runtime, so it runs in a browser
+      with no server. Fore is the modern web-component alternative. A
+      native HTML form over the remote model comes later.</li>
+      <li><strong>Others</strong>: JSON (a schema-form for web clients),
+      docx (this engine already writes WordprocessingML), Compose.</li>
+    </ol>
+
+    <h3 id="conformance-table">4.6 The conformance table (generated)</h3>
+    <p>Every control and container against every target (intel-xsw X3,
+    2026-10-22). Each emitter reports on itself from the same functions it
+    writes its output by (<code>appkit.xsl</code>'s
+    <code>$output</code>, <code>swiftui.xsl</code>'s and
+    <code>html.xsl</code>'s <code>$part</code>, value
+    <code>conformance</code>), over one probe form that holds every kind at
+    top level and again inside a repeat
+    (<code>xforms/src/conformance.lisp</code>). A cell is the top level's
+    status; what a kind loses inside a repeat makes it a named limitation.
+    The table below is written by <code>write-conformance-table</code> and
+    never by hand. The xforms suite XSW3 holds it to a fresh generation,
+    and each cell to its floor in
+    <code>xforms/data/conformance-floor.sexp</code>, so a cell moves only
+    towards emitted.</p>
+    <!-- conformance-table: generated by (cl-xml-vocabularies-xforms:write-conformance-table), never by hand -->
+    <table id="conformance-cells">
+      <tr><th>control</th><th>AppKit</th><th>SwiftUI</th><th>HTML</th></tr>
+      <tr><td>input</td><td class="emitted">emitted</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>secret</td><td class="not-emitted">not emitted: secret: no binding shape the IB oracle confirmed</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>textarea</td><td class="not-emitted">not emitted: textarea: no binding shape the IB oracle confirmed</td><td class="limited">emitted with a named limitation: textarea: written as typed, TextEditor has no commit, so incremental="false" is not kept</td><td class="emitted">emitted</td></tr>
+      <tr><td>output</td><td class="emitted">emitted</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>range</td><td class="not-emitted">not emitted: range: no binding shape the IB oracle confirmed</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>select1</td><td class="limited">emitted with a named limitation: select1: a pop-up of the adapter's choices, its validity not shown (a pop-up has no confirmed text colour); select1 in a repeat: the oracle confirmed a cell as a text field only</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>select</td><td class="not-emitted">not emitted: select: no binding shape the IB oracle confirmed</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>upload</td><td class="not-emitted">not emitted: upload: no binding shape the IB oracle confirmed</td><td class="limited">emitted with a named limitation: upload: the file's URI is written (anyURI); base64Binary and hexBinary content, filename and mediatype are not</td><td class="limited">emitted with a named limitation: upload: the browser keeps the file; its name is written, not its content, URI, filename or mediatype</td></tr>
+      <tr><td>trigger</td><td class="not-emitted">not emitted: trigger: no binding shape the IB oracle confirmed</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>submit</td><td class="limited">emitted with a named limitation: submit: enabled bound to KEYSubmittable, a shape the IB oracle has not yet confirmed (not yet measured); submit in a repeat: the oracle confirmed a cell as a text field only</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>group</td><td class="limited">emitted with a named limitation: group: a static label row; the group is not a container view, its controls are rows of the form; group in a repeat: its label is not shown, its controls are the item's cells</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>repeat</td><td class="emitted">emitted</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+      <tr><td>switch</td><td class="not-emitted">not emitted: switch: not in the first slice; no case of it is emitted</td><td class="emitted">emitted</td><td class="emitted">emitted</td></tr>
+    </table>
+    <p>Every control AppKit emits: validity, hint and submit bindings are not yet confirmed by the IB oracle (not yet measured; R8-R16).</p>
+    <p>Every control SwiftUI emits: a bound label (label ref or bind) shows the control's key: label text from instance data is not in the feed; help and alert are not shown; a static hint is the control's help text.</p>
+    <p>Every control HTML emits: a bound label (label ref or bind) shows the control's key: label text from instance data is not in the feed; help and alert are not shown; a static hint is the field's description (aria-describedby).</p>
+    <!-- /conformance-table -->
+
+    <h2>5. The worked example: the .asd editor (F5)</h2>
+
+    <h3>5.1 The instance, measured</h3>
+    <p><code>cl-xml-vocabularies.asd</code> as code-dom has 80 top-level
+    forms, 79 of them <code>asdf:defsystem</code>
+    (<code>call[@name='DEFSYSTEM'][@package='ASDF']</code>). It has 3,077
+    elements and 813 comment nodes. The element names are file, call,
+    head, keyword, when, or, symbol, string, let, bindings, binding, body,
+    and, unless, backquote, list, unquote and feature. The attributes are
+    path, name, operator, package, value, expression and polarity.</p>
+    <table>
+      <tr><th>defsystem option</th><th>systems with it (of 79)</th><th>value element(s)</th></tr>
+      <tr><td>name</td><td>79, but it is not a keyword: the first
+          <code>symbol</code> after the head, e.g.
+          <code>#:cl-xml-vocabularies</code></td><td>symbol</td></tr>
+      <tr><td>:description</td><td>79</td><td>string</td></tr>
+      <tr><td>:version</td><td>41 (values 0.1.0 and 0.2.0)</td><td>string</td></tr>
+      <tr><td>:author</td><td>41</td><td>string</td></tr>
+      <tr><td>:license</td><td>45</td><td>string</td></tr>
+      <tr><td>:serial</td><td>40</td><td>symbol</td></tr>
+      <tr><td>:pathname</td><td>4</td><td>string</td></tr>
+      <tr><td>:depends-on</td><td>70</td><td><strong>call in 69, list in
+          1</strong></td></tr>
+      <tr><td>:components</td><td>74</td><td>list, or a symbol (a
+          variable)</td></tr>
+    </table>
+    <p>The values are NOT the element text. This is what the editor must
+    respect:</p>
+    <ul>
+      <li><strong>Mixed content is the law.</strong> The text and comment
+      nodes, in document order, concatenate to the file:
+      <code>string-join(//(text()|comment())!string()) =
+      unparsed-text(…)</code> is TRUE, at 108,973 characters.
+      <code>string(/)</code> alone is 64,365, because comments are not
+      part of it. (<code>projection.lisp</code>'s header calls this THE
+      LAW; <code>code-dom-lossless.xhtml</code> records it.)</li>
+      <li><strong>Values are attributes, AND token text.</strong>
+      <code>&lt;string value="MIT"&gt;"MIT"&lt;/string&gt;</code>. For 688
+      of 707 strings the text minus whitespace equals the quoted
+      <code>@value</code>. The other 19 were not classified here; they
+      are the escape and line-break cases the lens must render.</li>
+      <li><strong>A trailing comment sits INSIDE the atom it
+      follows.</strong> 70 symbols contain a comment. For example:
+        <pre>&lt;symbol name="CL-XML-VOCABULARIES/DOM"&gt;#:cl-xml-vocabularies/dom     &lt;!--; nav:--&gt;
+&lt;/symbol&gt;</pre>
+        Also, 117 calls carry a comment before their opening paren.</li>
+      <li><strong><code>:depends-on</code> is projected as a CALL.</strong>
+      <code>(#:cl-xml-vocabularies #:cl-xml-vocabularies/dom …)</code> has
+      a symbol first, so the builder reads it as a call whose
+      <code>head</code> is the first dependency. Its 273 entries across 70
+      systems are of the kinds head, symbol, feature and call. There are 3
+      nested calls such as <code>(:version …)</code> or
+      <code>(:feature …)</code>, 1 <code>#+</code>/<code>#-</code> feature
+      expression, 173 comments, and at most 22 entries per system. A
+      repeat over dependencies is therefore
+      <code>keyword[@name='DEPENDS-ON']/following-sibling::*[1]/(head|symbol|feature|call)</code>,
+      not <code>…/list/*</code>. This is the code-query caveat ("one
+      concept lands under several node shapes") at the form level.</li>
+      <li><strong><code>:components</code></strong> holds 398 FILE, 77
+      MODULE and some STATIC-FILE calls. Modules nest at most 2 deep. The
+      keywords inside a component are <code>:components</code>,
+      <code>:serial</code> and <code>:depends-on</code>. There are 287
+      comments inside components lists.</li>
+      <li><strong>14 of the 813 comments are not legal XDM
+      comments.</strong> A Lisp comment such as <code>;; …
+      simple-type-</code> (a hyphenated word broken at a line end)
+      becomes a comment node ending in "-".
+        <ul>
+          <li>XQuery 3.1 §3.9.3.6: "It is a dynamic error [err:XQDY0072] if
+          the result of the content expression of a computed comment
+          constructor contains two adjacent hyphens or ends with a
+          hyphen".</li>
+          <li>The engine's own <code>serialize(/)</code> of this file's
+          code-dom therefore produced XML its own parser refused: "comment
+          ends in `-' before `-->' (XML 1.0 §2.5)".</li>
+          <li>XSLT 3.0 §11.8's repair ("the processor must insert a space
+          after any occurrence of x2D (hyphen) that is followed by another
+          occurrence of x2D (hyphen) or that ends the comment") would
+          break the law above.</li>
+        </ul>
+        <strong>Consequence for §2:</strong> the remote contract must not
+        ship the code-dom as XML. Both ends own a byte-identical reader
+        (the brief: the Swift CodeDOM matches on all 615 engine files), so
+        the wire carries <em>source text plus revisions plus edit
+        operations</em>, and each end builds its own tree. Whether the
+        code-dom should also change its comment carrier is a separate
+        engine decision (§7).</li>
+    </ul>
+
+    <h3>5.2 The form</h3>
+    <p>The context is one system, chosen by a select1 over the 79 (a
+    read-only second instance lists them). The binds are relative to
+    <code>call[@name='DEFSYSTEM'][$i]</code>:</p>
+    <table>
+      <tr><th>key</th><th>nodeset (relative)</th><th>MIPs</th><th>control</th></tr>
+      <tr><td>name</td><td><code>symbol[1]/@name</code></td><td>readonly true()
+          (renaming a system is a refactor, not a field edit)</td><td>output</td></tr>
+      <tr><td>description</td><td><code>keyword[@name='DESCRIPTION']/following-sibling::*[1][self::string]/@value</code></td>
+          <td>required true()</td><td>textarea</td></tr>
+      <tr><td>version</td><td><code>keyword[@name='VERSION']/following-sibling::*[1][self::string]/@value</code></td>
+          <td>constraint <code>matches(., '^[0-9]+(\.[0-9]+)*$')</code></td><td>input</td></tr>
+      <tr><td>author, license</td><td>likewise</td><td>(license: select1 over an SPDX list instance)</td><td>input / select1</td></tr>
+      <tr><td>deps</td><td><code>keyword[@name='DEPENDS-ON']/following-sibling::*[1]/(head|symbol)</code></td>
+          <td>a nested <code>(:feature …)</code> / <code>(:version …)</code> /
+          <code>#+</code> entry is shown as readonly (relevant true(),
+          readonly true()) in slice 1</td><td>repeat of select1 (open) over
+          the systems instance</td></tr>
+      <tr><td>depCount</td><td>(on the deps' container)</td><td>calculate
+          <code>count(head|symbol|feature|call)</code>: an aggregate, i.e.
+          the to-many case of §3.2</td><td>output</td></tr>
+      <tr><td>components</td><td><code>keyword[@name='COMPONENTS']/following-sibling::*[1][self::list]/call[@name=('FILE','MODULE','STATIC-FILE')]</code></td>
+          <td>relevant <code>exists(…)</code> (a symbol value is shown as
+          readonly text)</td><td>nested repeat: module rows hold the same
+          repeat over their own <code>:components</code></td></tr>
+      <tr><td>componentName</td><td><code>string[1]/@value</code> within a component</td>
+          <td>required true(); constraint: unique among siblings</td><td>input</td></tr>
+    </table>
+    <p>Adding a dependency is an insert of a symbol token into the
+    <code>:depends-on</code> form. Adding a file is an insert of
+    <code>(:file "name")</code> into a components list. Both are tree
+    edits (§6), not XForms element copies, because §10.3's insert copies an
+    element and the code-dom also needs the surrounding text written.</p>
+
+    <h3>5.3 Why setvalue must go through a lens</h3>
+    <p>§10.2 makes "the string … the new content of the element". On
+    <code>&lt;string value="MIT"&gt;"MIT"&lt;/string&gt;</code> that
+    destroys the quotes, and the law with them. Binding to
+    <code>@value</code> instead updates the attribute and leaves the token
+    text stale. Neither is acceptable, so the bound node's value is read
+    and written through a <strong>ValueLens</strong>, chosen per bind by
+    the compiler and named in the IR:</p>
+    <ul>
+      <li><code>xml-text</code>: plain XForms, for ordinary
+      instances.</li>
+      <li><code>cl-string</code>: read <code>@value</code>; write by
+      re-rendering the token as a Lisp string literal (escape
+      <code>\</code> and <code>"</code>) into the token's RAW span only.
+      The raw span excludes owned comments, like
+      <code>node-raw-span</code> in splice.lisp. It updates
+      <code>@value</code> and the text together, as one owner.</li>
+      <li><code>cl-symbol</code>: the same for symbols. It keeps the
+      written prefix style (<code>#:</code>, <code>:</code>,
+      <code>pkg:</code>) and the written case.</li>
+    </ul>
+    <p>The lens is the only writer, so a target can never write the text
+    any other way.</p>
+    <p><strong>How a lens is chosen</strong> was decided by David on
+    2026-10-17: "what about an existing mechanism like
+    processing-instruction? If not go b". The existing mechanism is XForms
+    1.1 §3.2.1: "Foreign attributes are allowed on all XForms elements",
+    the route XML Events takes. A processing instruction was rejected: it
+    is positional, it is not attached to the bind, it cannot be checked by
+    a schema, and it would be carried into an instance's submission. So
+    option (b) holds: the author declares the lens on the bind, as
+    <code>xfc:lens="xml-text|cl-string|cl-symbol"</code> in the compiler's
+    namespace (<code>urn:cl-xml-vocabularies:xforms-compiler</code>), and
+    an absent attribute means <code>xml-text</code>. The rules (XE1):</p>
+    <ul>
+      <li>The attribute is read only by <code>xfc:lens</code>
+      (<code>xforms/xsl/lens.xsl</code>).</li>
+      <li>The value's white space is normalized, and it is matched
+      case-sensitively.</li>
+      <li>Any other value halts the compile on
+      <code>xfc:lens-exception</code>.</li>
+      <li>A nested bind does not inherit its parent's lens.</li>
+      <li><code>xfc:lens</code> on any element other than a bind halts the
+      compile on the same exception, except inside an instance's data,
+      which is data.</li>
+      <li>It is a source attribute, not the IR: <code>bind/@lens</code> is
+      unchanged, so decision 5's second half (the IR as a published
+      contract) stays open.</li>
+    </ul>
+
+    <h3>5.4 The form in each target</h3>
+    <ul>
+      <li><strong>AppKit.</strong> A window with a popup for the system;
+      text fields for description, version, author and license; a table
+      for dependencies with +/− buttons; an outline view for components
+      (modules expand to files); and an output label for the dependency
+      count.
+        <ul>
+          <li>One <code>NSObjectController</code> (content = the system
+          adapter).</li>
+          <li>One <code>NSArrayController</code> (content = deps).</li>
+          <li>One <code>NSTreeController</code> (content = components,
+          <code>childrenKeyPath</code> = the union key over a module's
+          components, <code>leafKeyPath</code> = "isFile").</li>
+          <li><code>version</code>'s warning icon is
+          <code>hidden</code>-bound to <code>versionValid</code>.</li>
+          <li>Save is <code>commit()</code>.</li>
+        </ul>
+      </li>
+      <li><strong>SwiftUI.</strong> A <code>Form</code> with
+      <code>Picker</code>, <code>TextField</code>s, a <code>List</code>
+      with <code>ForEach(deps)</code> and <code>.onDelete</code>, and an
+      <code>OutlineGroup</code> for components.</li>
+      <li><strong>HTML.</strong> The same form as XForms-in-XHTML. It runs
+      in XSLTForms with a plain-XML lens: the oracle checks MIPs and
+      repeats but not losslessness, which is the tree editor's own
+      suite's job.</li>
+    </ul>
+
+    <h2>6. Tree editing (F6)</h2>
+
+    <h3>6.1 What the engine's editors guarantee today</h3>
+    <ul>
+      <li><strong><code>src/code-dom/projection.lisp</code></strong>
+        <ul>
+          <li>THE LAW (text and comment nodes concatenate to the file, "by
+          construction, not by copying").</li>
+          <li>Gap nodes are cached once, so <code>is</code> and
+          <code>generate-id</code> see one identity.</li>
+          <li>An element owns surrounding trivia only when it holds a
+          comment.</li>
+          <li>Any <code>(setf node-children)</code> marks the projection
+          STALE.</li>
+        </ul>
+      </li>
+      <li><strong><code>src/code-dom/splice.lisp</code></strong>
+        <ul>
+          <li>"An edit is a SPLICE over the projection's buffer … Only what
+          an edit made is printed; every other character is the
+          file's."</li>
+          <li><code>span-splice</code> covers :replace,
+          :insert-before, :insert-after and :delete. Top-level inserts go
+          above the owned comments; deletes take them; inner inserts match
+          the node's indentation.</li>
+          <li><code>apply-splices</code> refuses overlap. New content is
+          PPRINTed (so it is pprint layout, not authored layout).</li>
+          <li>An unannounced child change forces a whole reprint, "never
+          written without the change".</li>
+        </ul>
+      </li>
+      <li><strong><code>src/code-dom/edit.lisp</code></strong>
+        <ul>
+          <li><code>code-replace</code> / <code>-insert-before</code> /
+          <code>-insert-after</code> / <code>-delete</code> /
+          <code>-wrap</code> record a splice and then mutate.</li>
+          <li><strong>Node identity is NOT preserved:</strong> a replace
+          builds a fresh node and detaches the old one. That is acceptable
+          for refactoring and wrong for a binding, which holds a
+          reference.</li>
+          <li>The refactorings (gather/scatter/extract) fall back to a
+          whole reprint.</li>
+        </ul>
+      </li>
+      <li><strong><code>tools/lossless-edit.lisp</code></strong>
+        <ul>
+          <li><code>edit-text</code> returns NEW with "ONLY [FROM, TO)
+          replaced — never a reprint".</li>
+          <li>It refuses when damage rises ("REFUSED, nothing written: the
+          edit leaves the text damaged").</li>
+          <li>It refuses a nesting change on :replace / :replace-in unless
+          asked. <code>nesting-changes</code> aligns leaves by LCS and
+          reports moves in XPath terms.</li>
+          <li>Sub-forms are addressed "RELATIVE to its top-level form's
+          identity, not by position".</li>
+          <li>It works on text, with a fresh DOM per call; no persistent
+          tree.</li>
+        </ul>
+      </li>
+      <li><strong><code>src/dom/mutation.lisp</code></strong> (the
+      scaffold-mutation spec, for XML piece documents): links written in
+      place, a card table of dirty parents, and forwarding so that EQ
+      identity survives compaction.
+      <code>node-handle-representation.xhtml</code> "selects generational
+      handles over forwarding" for the Swift substrate.</li>
+    </ul>
+
+    <h3>6.2 What the Swift scaffold must gain (second-hand on its current API)</h3>
+    <p>The brief says the Swift package has a READ-ONLY CodeDOM that is
+    byte-identical with the engine's on all 615 files and loads into
+    <code>XPathDocument(scaffold:)</code>. The engine's notes name
+    <code>SliceNode</code>, <code>PieceDocument</code> and
+    <code>TreeNode</code>, with Observation designed but not implemented.
+    The operations to add:</p>
+    <ol>
+      <li><strong>Stable handles.</strong> A <code>NodeID(document,
+      index, generation)</code> per node, as
+      node-handle-representation proposes. Untouched nodes keep their IDs
+      across every edit. This is <code>ItemRef</code>/<code>NodeRef</code>
+      of §2.</li>
+      <li><strong><code>setAtom(NodeID, value, lens)</code>.</strong>
+      Re-render one token into its raw span. Keep owned comments and
+      whitespace. Update the attribute. KEEP the node's identity: this is
+      a mutation in place, unlike <code>code-replace</code>.</li>
+      <li><strong>The re-read check.</strong> After every edit, re-read
+      the spliced text with the Swift CL reader. Refuse unless the result
+      equals the edited tree, with the same element sequence and the same
+      nesting outside the edit. This is lossless-edit's damage and
+      nesting check, ported.</li>
+      <li><strong>The change feed.</strong> One batch per transaction,
+      from the dirty set, published at the store (§2.1).</li>
+      <li><strong>Undo.</strong> A journal of inverse splices
+      <code>(from, to, oldText, newText)</code> plus the NodeIDs created or
+      retired. Undo replays the inverse and restores the retired IDs.
+      Identity survives undo.</li>
+      <li><strong><code>insert(sibling of NodeID, before/after,
+      text)</code> and <code>delete(NodeID)</code> inside a list or
+      call.</strong> They follow splice.lisp's rules: indentation from
+      the neighbour, and a delete takes the comments the node owns,
+      including a trailing comment INSIDE the atom (§5.1). New nodes get
+      new IDs.</li>
+      <li><strong>Span-preserving serialization.</strong> The file is the
+      spliced buffer. Since the law holds, "serialize" is "write the
+      buffer". Never pprint.</li>
+      <li><strong>Refusals, as values.</strong> Edits that move a node
+      between lists and edits whose re-read differs are refused with a
+      reason (<code>lensRefused</code> in §2.2), never silently
+      rewritten.</li>
+    </ol>
+
+    <h3>6.3 The invariants</h3>
+    <ul>
+      <li><strong>I1, the law.</strong> Text and comment nodes in document
+      order concatenate to the buffer, after every operation.</li>
+      <li><strong>I2, locality.</strong> The buffer differs from its
+      predecessor only inside the spans the operation names.</li>
+      <li><strong>I3, identity.</strong> Every node outside the edited
+      span keeps its NodeID. setAtom keeps the edited node's ID too.</li>
+      <li><strong>I4, re-read.</strong> Reading the new buffer yields the
+      edited tree.</li>
+      <li><strong>I5, no comment is lost</strong> unless the node owning it
+      was deleted.</li>
+      <li><strong>I6, order.</strong> Revisions increase by one per
+      transaction. Undo is a transaction.</li>
+      <li><strong>I7, parity.</strong> The Swift and Lisp editors, given
+      the same text and operation, produce the same buffer. This is the
+      remote/native parity suite at the text level.</li>
+    </ul>
+
+    <h3>6.4 The order to build them</h3>
+    <ol>
+      <li>NodeID handles (I3), with a test that every ID survives a no-op
+      edit.</li>
+      <li>setAtom with the cl-string lens and the re-read check (I1, I2,
+      I4). The pins are the 707 strings of the measured .asd, each
+      rewritten to itself and to an escaped variant.</li>
+      <li>The change feed and the transaction boundary (I6).</li>
+      <li>The undo journal.</li>
+      <li>insert/delete in lists, with the comment-ownership rules (I5).
+      The pins are the 70 trailing-comment symbols.</li>
+      <li>Text-level parity with <code>lossless-edit</code> (I7), run as a
+      differential over all 615 files: a random token rewrite per file,
+      the same rewrite on both sides, compared byte for byte.</li>
+    </ol>
+
+    <h2>7. The queues (F7)</h2>
+    <p>The sizes are S (a day or less), M (a few days) and L (a
+    week or more). The order is the dependency order.</p>
+    <table>
+      <tr><th>#</th><th>Item</th><th>Where</th><th>Size</th></tr>
+      <tr><td>Q1</td><td>Read one IB-saved .xib holding NSObjectController,
+          NSArrayController and NSTreeController with childrenKeyPath set
+          (§3.3), and record the element vocabulary.</td><td>done
+          (2026-10-18, on the M5 by the Selvedge Development session), with
+          its second round, which the catalogue calls Q2 (the rest of the
+          binding mapping). The catalogue is
+          <code>selvedge-studio/xcode-storyboard/ib-oracle/README.md</code>
+          in the M5's <code>selvedge</code> checkout, anchors
+          <code>#q1-the-three-controllers-xforms-compiler-row-q1</code> and
+          <code>#q2-the-rest-of-the-binding-mapping</code>; the vocabulary,
+          the confirmed binding shapes and the emitter's rules R1–R10 are in
+          §3.6</td><td>S</td></tr>
+      <tr><td>Q2</td><td>Measure XPath-1.0-compat fidelity on the XForms
+          1.1 expression idioms: node-set comparisons, number() of
+          non-numbers, boolean-from-string, if(). Cells, written literally
+          from XPath 1.0.</td><td>done (7ea78ba9). The compat-mode fix
+          stays in the engine (<code>coerce-fn-arg-bc</code>); the pins are
+          in <code>xforms/test/xf2-xpath10-idioms.lisp</code>. The
+          catalogue's "Q2" (2026-10-18) is not this row: it is Q1's second
+          round, recorded with Q1</td><td>S</td></tr>
+      <tr><td>Q3</td><td>Expose <code>xfc:xqueryx</code> to stylesheets
+          through a declared-function provider, plus the sidecar fallback.
+          Pins: the 12 expressions of §4.3, reader and parse-xpath
+          routes.</td><td>done (45e43fdd). The provider is in
+          <code>xforms/src/xqueryx-function.lisp</code> and registers
+          <code>:xfc</code> in the engine's declared-function channel when
+          the XForms system loads. The pins are in
+          <code>xforms/test/xf3-xqueryx.lisp</code></td><td>M</td></tr>
+      <tr><td>Q4</td><td>Compiler passes read/normalize/depend/graph in
+          XSLT 3.0 core, with the version door and its guard. The
+          compiled-form IR schema (RELAX NG). Pins: the §6.1 examples of
+          the 1.1 spec as forms, and their expected reads and edges written
+          by hand.</td><td><code>xforms/xsl/</code> (stylesheets), with
+          their pins in <code>xforms/test/</code>. <em>First slice, XL4
+          (2026-10-16)</em>: read, normalize, depend and graph over binds;
+          the version door <code>xfc:profile</code> and its guard; the IR's
+          grammar <code>xforms/xsl/compiled-form.rnc</code>; pins from the
+          examples in XForms 1.1 §6.1, §4.3.2 and §7.3. <em>Continued, XC
+          (2026-10-16)</em>:
+            <ul>
+              <li>the controls and their support elements, each binding
+              resolved by one owner (<code>binding.xsl</code>, XForms 1.1
+              §7.2), with a control's state as references to the binds
+              (X4a);</li>
+              <li>group, switch / case, and repeat with nested repeat, a
+              repeat's or an itemset's content as a template (X4b);</li>
+              <li>every action as data, with its XML Events listener, its
+              writes, and the binds they can dirty (X4c);</li>
+              <li>the source hash and the compiler hash (X4d).</li>
+            </ul>
+          All 210 of the 1.1 test suite's chapter 4 / 6 / 7 / 10 forms
+          compile. <em>The two decisions, wired (XD1, XE1, XE2;
+          2026-10-17)</em>:
+            <ul>
+              <li>each bind's lens, by the author's <code>xfc:lens</code>
+              (§5.3);</li>
+              <li>each hint a declared effect;</li>
+              <li>the substrate document's grammar, with an html example,
+              as the emitters' second input (§4.4).</li>
+            </ul>
+          The emitters come next.</td><td>L</td></tr>
+      <tr><td>Q5</td><td>Make model-level 1.1 test cases machine-checkable:
+          chapters 4, 6, 7 and 10 (67 + 11 + 62 + 70 = 210 cases), each with its expected
+          instance and MIP state stated.</td><td><code>xforms/data/</code>
+          (the catalogue and its RELAX NG schema), <code>xforms/tools/</code>
+          (the runner), <code>xforms/test/</code>. The suite's cache is a
+          <code>data/corpora.sexp</code> entry</td><td>M</td></tr>
+      <tr><td>Q6</td><td>Remote model in Lisp: FormModel over code-dom,
+          lenses via lossless-edit, the change feed, the undo journal,
+          HTTP+SSE.</td><td>engine. Which bind gets which lens is now
+          decided (decision 7: the IR's <code>bind/@lens</code>). The row
+          still waits on decision 1 (the lens's raw span and owned
+          comments) and decision 4 (the journal)</td><td>L</td></tr>
+      <tr><td>Q7</td><td>Swift tree editing, steps 1–6 of §6.4.</td><td>Swift package</td><td>L</td></tr>
+      <tr><td>Q8</td><td>AppKit emitter (xib + adapter) and
+          RemoteFormModel client (mirror, overlay); the .asd editor
+          end to end against Q6.</td><td>compiler + Swift. The
+          substrate input it reads beside the IR now has a grammar
+          (decision 8); a target value <code>appkit</code> is reserved in
+          it. Q1 is done (§3.6): the controllers' spelling, the binding
+          shapes the runtime confirmed, and the rules R1–R10 the emitter
+          must keep, with R1–R5 as a Schematron check to run over its
+          output. The compiled form's metadata goes in a sidecar, never in
+          the .xib (R2). Decision 3 is decided (§3.7): the classes File's
+          Owner and the items name are registered by Lisp at run time over
+          one generic adapter, and the emitter registers exactly the names
+          it writes (R17). The AppKit emitter now waits only on the M5,
+          where Xcode 27.1 and the oracle's harness are, to compile,
+          re-save and run what it emits. The
+          end-to-end .asd editor still needs Q6</td><td>L</td></tr>
+      <tr><td>Q9</td><td>NativeFormModel (the evaluator's
+          reference-recording hook, the runtime graph) and the
+          native/remote parity suite.</td><td>Swift</td><td>L</td></tr>
+      <tr><td>Q10</td><td>SwiftUI emitter; HTML emitter with XSLTForms as
+          oracle.</td><td>compiler. Each emitter's look and feel is a
+          substrate document (decision 8; the html example is
+          <code>xforms/substrate/html.xml</code>), so it is replaceable
+          without recompiling, which is the XSLTForms lesson. <em>Both
+          emitters exist (intel-xsw X1, X2; 2026-10-22)</em>: every control
+          and container, bound live to one controller protocol (the feed's
+          state and structure lines in; setValue, activate and setIndex
+          out), SwiftUI built by this host's Swift toolchain and HTML read
+          by the engine's HTML5 parser; what each does per control is the
+          generated table of §4.6. The HTML emitter still needs a call on
+          the instance data: the IR carries none of it, and §4.4 makes the
+          IR the one contract, so an itemset's options reach the page by
+          the feed. XSLTForms as the oracle is still to do</td><td>M each</td></tr>
+      <tr><td>Q11</td><td>switch/case, submission, external schemas: the
+          next slice.</td><td>all</td><td>M</td></tr>
+      <tr><td>Q12</td><td>The 2.0 profile behind the door.</td><td>all. A
+          JSON lens would now be one more value of the author's
+          <code>xfc:lens</code>: in <code>$xfc:lenses</code> and the grammar
+          (decision 7)</td><td>L</td></tr>
+    </table>
+    <p><strong>David's decisions</strong>:</p>
+    <ol>
+      <li><strong>The code-dom comment carrier.</strong> Leave comments as
+      comment nodes and never ship the code-dom as XML (the recommendation,
+      §5.1)? Or give it an element carrier, so that the code-dom always
+      serializes? The latter is an engine change touching the schema, the
+      Swift reader, and the "615 files byte-identical" corpus.</li>
+      <li><strong>The Observation floor.</strong> Raise the package to iOS
+      17 / macOS 14, or keep an availability-gated store target.</li>
+      <li><strong>Generic adapter or generated subclass</strong> (§3.1).
+      The generic one is smaller; the generated one is certain to work
+      with Bindings. §3.7 compares the two against R1–R10 and the confirmed
+      binding shapes. <strong>Decided</strong> (2026-10-19, on
+      cl-xml-vocabularies issue 1): "go with proposed". Per-form (or
+      per-repeat-item) classes, registered by Lisp at run time as thin
+      subclasses of one generic adapter, named as the nibs name them. The
+      evidence is R11–R18 of the IB-oracle catalogue (§3.7).</li>
+      <li><strong>Shared undo history</strong> across clients of one
+      remote model, or one history per client.</li>
+      <li><strong>Where the compiler's tree lives</strong> (in this repo,
+      or its own), and whether the compiled-form IR is published as a
+      contract for others. <strong>The first half is decided</strong>
+      (2026-10-15): in this repository, under <code>xforms/</code>,
+      separable later (§4.1). Whether the IR is published is still
+      open. It is still open after decisions 7 and 8, which were both
+      made so as not to close it: the lens is a source attribute, and the
+      substrate is a separate document.</li>
+      <li><strong>Whether renaming a system or moving a component between
+      modules</strong> belongs in the form at all, or stays a refactoring
+      done by the structure editors. Slice 1 says the latter.</li>
+      <li><strong>How a ValueLens is chosen</strong> (X4e (a)).
+      <strong>Decided</strong> (2026-10-17): "what about an existing
+      mechanism like processing-instruction? If not go b". The author
+      declares it as the foreign attribute <code>xfc:lens</code> on the
+      bind (XForms 1.1 §3.2.1); absent, it is <code>xml-text</code>
+      (§5.3; XE1).</li>
+      <li><strong>The three-layer rule</strong> (X4e (b)).
+      <strong>Defined</strong> (2026-10-17): "preserving the inner core
+      would preserve business decisions that have become relied on while
+      being able to update your presentation layers". Truth is the model;
+      declared effects are the IR's hints, and only they; the substrate is
+      a per-target document, never in the IR. Each layer can be overridden
+      on its own (§4.4; XE2).</li>
+    </ol>
+  </body>
+</html>

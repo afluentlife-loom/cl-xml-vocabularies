@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="attributes">
+  <description>§3.2 Markup Conformance, second clause: no attributes in the XLink namespace other than the ten XLink defines; and §5.5's attributes on the types that take them.</description>
+  <test-case name="attr-001"><description>All ten XLink attributes, on the types they apply to, are conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended" xlink:role="http://example.com/r" xlink:title="T"><r xlink:type="resource" xlink:label="a" xlink:role="http://example.com/r" xlink:title="R"/><l xlink:type="locator" xlink:href="x" xlink:label="b" xlink:role="http://example.com/r" xlink:title="L"/><g xlink:type="arc" xlink:from="a" xlink:to="b" xlink:arcrole="http://example.com/a" xlink:title="G" xlink:show="new" xlink:actuate="onRequest"/></e></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="attr-002"><description>An attribute in the XLink namespace that XLink does not define makes the element non-conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:type="simple" xlink:href="x" xlink:target="_blank"/></doc>]]></document></test>
+    <result><assert-violation constraint="markup-reqs" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="attr-003"><description>Attribute names are case-sensitive: xlink:HREF is not xlink:href.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:type="simple" xlink:HREF="x"/></doc>]]></document></test>
+    <result><assert-violation constraint="markup-reqs" xpath="/doc/a"/></result></test-case>
+  <test-case name="attr-004"><description>An unknown XLink-namespace attribute on an element with no XLink type is still non-conformant markup.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:foo="x"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">not-xlink</assert-type><assert-violation constraint="markup-reqs" xpath="/doc/a"/></result></test-case>
+  <test-case name="attr-005"><description>Attributes of the same local name in another namespace are not XLink's business.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:o="http://example.com/other"><a xlink:type="simple" xlink:href="x" o:foo="1" href="plain"/></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="attr-006"><description>Two undefined attributes are two violations on the one element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:foo="1" xlink:bar="2"/></doc>]]></document></test>
+    <result><assert-violation constraint="markup-reqs" xpath="/doc/a"/><assert-violation-count>2</assert-violation-count></result></test-case>
+</test-set>

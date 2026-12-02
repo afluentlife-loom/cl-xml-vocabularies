@@ -1,0 +1,253 @@
+# xforms/data/scene-delta.rnc — the scene target's delta vocabulary (internal record plan-0235 S3).
+#
+# What a scene producer sends a player, and what a player sends back. A
+# producer is the CL image (live), the Rust core interpreting (dev) or the
+# Rust core compiled ahead of time (ship); a player applies frames to its
+# native retained tree (CALayer, an Android View, a desktop compositor) or,
+# headless, to an XML tree. The same frames drive every player.
+#
+# IDENTITY. Every scene item has an `id' that is stable for the item's
+# life: minted once, never reused, kept across inserts and deletes around
+# it (internal record plan-0235 S2's third gap). `key' is the feed key (KEY or KEY@ITEM)
+# an event goes back to; it may change when items move, the id never does.
+#
+# GEOMETRY is SVG 1.1's micro-syntaxes (path data, transform lists,
+# lengths, colours) in the SVG namespace's own attribute spelling; the
+# scene namespace adds only what SVG has no word for.
+
+default namespace s = "http://afluentlife.com/ns/ui-scene"
+namespace svg = "http://www.w3.org/2000/svg"
+datatypes xsd = "http://www.w3.org/2001/XMLSchema-datatypes"
+
+start = frame | events
+
+## The producer's frame sequence number: 0 for the first frame, then one more
+## per frame, so a player sees a gap (internal record plan-0250; a set-index changes no model
+## revision but is a frame).
+## A first frame is `full': inserts from the root down, each naming its
+## parent, so it builds the whole scene on an empty player.
+frame =
+  element frame {
+    attribute revision { xsd:nonNegativeInteger },
+    attribute full { xsd:boolean }?,
+    op*
+  }
+
+op = insert | remove | set | content | move | stroke
+
+## An item's text content, replaced whole (an output's value, a label from
+## the data): SVG text is element content, not an attribute, so `set'
+## cannot carry it (found by internal record plan-0235 S4's spike).
+content = element content { attribute id { id-ref }, text }
+
+## A subtree, placed under `parent' before `before' (absent: last); a
+## sensor is inserted as any item is (internal record plan-0572).
+insert =
+  element insert {
+    attribute parent { id-ref }?,
+    attribute before { id-ref }?,
+    (scene-element | sensor)
+  }
+
+## The item and its whole subtree; a frame names only the subtree's root.
+remove = element remove { attribute id { id-ref }, empty }
+
+## One presentation attribute of one item; absent `value' removes it.
+set =
+  element set {
+    attribute id { id-ref },
+    attribute name { xsd:QName },
+    attribute value { text }?,
+    ## a declared effect the player may animate the change with; the
+    ## mechanism is the player's (layer 2: that an effect exists, never how)
+    attribute effect { xsd:NCName }?,
+    empty
+  }
+
+move =
+  element move {
+    attribute id { id-ref },
+    attribute parent { id-ref },
+    attribute before { id-ref }?,
+    empty
+  }
+
+## A scene element: any SVG element, carrying a stable id and, when it is
+## the visible face of a control or a repeat item, the feed key.
+scene-element =
+  element svg:* {
+    attribute s:id { id-ref },
+    attribute s:key { text }?,
+    ## a control's or group's label, what a player names it by (a screen
+    ## reader above all): the label's string value, whether bound, computed
+    ## or inline text (XForms 1.1 §8.2.1); absent when it has none (internal record plan-0254
+    ## H8, David 2026-11-15)
+    attribute s:label { text }?,
+    ## a range control's start, end and step (XForms 1.1 §8.1.7), what a
+    ## player adjusts it by, as a screen reader's adjustable element does
+    ## (internal record plan-0262 H2); only on a range bounded both ways
+    attribute s:range { list { xsd:double, xsd:double, xsd:double? } }?,
+    ## the native text field a player hands editing to (IME, selection)
+    attribute s:edit { "text" | "multiline" | "secure" }?,
+    ## gesture and key bindings from an SVG-hosted form's substrate
+    ## (internal record plan-0251): each names the s:ending of the XForms action its gesture
+    ## ends in; in progress the gesture is the player's (internal record plan-0235 H3)
+    attribute s:tap { xsd:NCName }?,
+    attribute s:drag { xsd:NCName }?,
+    ## DEPRECATED (decision 973): s:track, internal record plan-0262 H1's gesture, kept one
+    ## release as an alias of the PlaneSensor, for players that read it
+    ## (selvedge's ScenePlayer); it goes in the next main integration after
+    ## the one that lands internal record plan-0572 and internal record plan-0583. s:track="E" is a
+    ## PlaneSensor child with s:ending E, unclamped, its trackPoint_changed's
+    ## first two numbers the s:x and s:y the gesture reports; a producer
+    ## writes it on the parent of every PlaneSensor (form-scene.lisp, the
+    ## s:track alias)
+    attribute s:track { xsd:NCName }?,
+    attribute s:connect { xsd:NCName }?,
+    attribute s:accept { xsd:NCName }?,
+    attribute s:viewport { xsd:NCName }?,
+    attribute s:shortcut { text }?,
+    ## the gestures on this item whose position the player sends while
+    ## they last, as their ending's gesture, at most one unanswered at a
+    ## time; the form declares one only where that ending's action is
+    ## idempotent (a move, not an insert). A contract change to internal record plan-0235 H3,
+    ## decided by David (internal record plan-0261): the rest stay the player's until they
+    ## end
+    ## "track": DEPRECATED (decision 973), with s:track and going with it in
+    ## the same release: a live s:track, the alias of a PlaneSensor whose
+    ## s:live is "true"
+    attribute s:live { list { ("drag" | "track")+ } }?,
+    attribute * - (s:* | xml:id) { text }*,
+    (scene-element | sensor | text)*
+  }
+
+## SENSORS — X3D's pointing-device sensors (ISO/IEC 19775-1:2023 clause 20)
+## as the scene's gesture vocabulary, a view model and never a renderer
+## (internal record plan-0572, decision 958). X3D's XML encoding has no namespace (ISO/IEC
+## 19776-1:2015 attaches its schema by noNamespaceSchemaLocation), so each
+## node is mirrored under its X3D name in this namespace, and its simple
+## fields as attributes (ISO/IEC 19776-1:2015 §4.3.3) under their X3D names,
+## also in this namespace. A sensor is a child of the scene item whose
+## geometry it senses: that item's and its descendants' (an svg:g's
+## children, or one shape's own; SVG 1.1 §23.1 allows a foreign element
+## anywhere). It computes in that item's user space, the scene's plane, y
+## down as SVG has it. There is no ROUTE: the sensor's records run the
+## action its s:ending names, their outputs that action's event context
+## (event('s:isActive'), event('s:trackPoint_changed') ...). SphereSensor
+## is named by clause 20 and not built.
+sensor = touch-sensor | plane-sensor | cylinder-sensor
+
+## the fields every pointing-device sensor has (19775-1 clause 20,
+## X3DPointingDeviceSensorNode), and the binding to the form
+sensor-common =
+  attribute s:id { id-ref },
+  attribute s:description { text }?,
+  attribute s:enabled { x3d-bool }?,
+  ## the s:ending of the XForms action the sensor's records run
+  attribute s:ending { xsd:NCName }
+
+## a drag sensor's own (X3DDragSensorNode): autoOffset, and whether its
+## records are sent at every sample while it is active (as s:live sends a
+## drag's), not at its release alone; true only where the ending's action
+## is idempotent
+drag-common =
+  attribute s:autoOffset { x3d-bool }?,
+  attribute s:live { x3d-bool }?
+
+## 20.4.4: touchTime when a press is released still over the geometry
+touch-sensor = element s:TouchSensor { sensor-common, empty }
+
+## 20.4.2: translation in the sensor's plane; minPosition equal to
+## maxPosition on one axis makes it a line sensor, min greater than max
+## leaves that axis free
+plane-sensor =
+  element s:PlaneSensor {
+    sensor-common, drag-common,
+    attribute s:offset { sf-vec3f }?,
+    attribute s:minPosition { sf-vec2f }?,
+    attribute s:maxPosition { sf-vec2f }?,
+    empty
+  }
+
+## 20.4.1: rotation about the axis; in the scene's plane the axis is the
+## plane's normal, facing the viewer, so the sensor is always in disk mode
+## (diskAngle kept for X3D's sake); minAngle greater than maxAngle leaves
+## the rotation unclamped
+cylinder-sensor =
+  element s:CylinderSensor {
+    sensor-common, drag-common,
+    attribute s:offset { xsd:double }?,
+    attribute s:diskAngle { xsd:double }?,
+    attribute s:minAngle { xsd:double }?,
+    attribute s:maxAngle { xsd:double }?,
+    empty
+  }
+
+## X3D's SFBool and vector fields as ISO/IEC 19776-1:2015 encodes them
+x3d-bool = "true" | "false"
+sf-vec2f = list { xsd:double, xsd:double }
+sf-vec3f = list { xsd:double, xsd:double, xsd:double }
+
+## INK — the sketch loop's strokes (H5). The geometry is SVG path data, one
+## coordinate pair per sample (M then L); the samples' other channels are
+## whitespace-separated lists, one value per sample, in path order, each a
+## shortest round-trip decimal (xs:double's canonical lexical form), so a
+## stroke survives parse and serialize unchanged.
+stroke =
+  element stroke {
+    attribute id { id-ref },
+    attribute svg:d { text },
+    ## seconds since the stroke began
+    attribute t { list { xsd:double+ } },
+    attribute force { list { xsd:double+ } }?,
+    ## radians, as PencilKit reports them
+    attribute azimuth { list { xsd:double+ } }?,
+    attribute altitude { list { xsd:double+ } }?,
+    ## barrel roll (Apple Pencil Pro), radians
+    attribute roll { list { xsd:double+ } }?,
+    attribute width { list { xsd:double+ } }?,
+    attribute tool { "pen" | "pencil" | "marker" | "eraser" | xsd:NCName }?,
+    empty
+  }
+
+## What a player sends back: the way back is FORM-CONTROLLER-ACTION's
+## verbs on feed keys, plus ink. Gestures in progress never leave the
+## player (internal record plan-0235 H3); only their endings do, except on an item whose
+## s:live names the gesture (internal record plan-0261), where its position goes as its
+## ending while it lasts.
+events =
+  element events {
+    attribute after-revision { xsd:nonNegativeInteger },
+    (element set-value { attribute key { text }, text }
+     | element activate { attribute key { text }, empty }
+     | element set-index { attribute key { text }, attribute index { xsd:positiveInteger }, empty }
+     | gesture
+     | element ink { stroke+ })*
+  }
+
+## A finished gesture (internal record plan-0253): ENDING names the XForms action it ends
+## (the form's s:ending), TARGET the scene item it was made on. A sensor's
+## record is one too (internal record plan-0572): its TARGET the sensor, its `with's the
+## sensor's outputs under their X3D names (s:isActive, s:isOver,
+## s:trackPoint_changed, s:translation_changed, s:rotation_changed,
+## s:hitPoint_changed, s:touchTime) and the two extensions, s:activeTime
+## and s:touchCount. Each `with'
+## is one property of the event context the action's event() reads: a
+## VALUE as a string, or a REF — a scene id — as the instance node of the
+## repeat item that id lies in (through the stable item ids). In progress,
+## a gesture is the player's alone.
+gesture =
+  element gesture {
+    attribute ending { xsd:NCName },
+    attribute target { id-ref }?,
+    element with {
+      ## the string event() is called with (event('s:x')): a name, not a
+      ## QName resolved against this document (internal record plan-0253's first pin run)
+      attribute name { xsd:token },
+      (attribute value { text } | attribute ref { id-ref })
+    }*
+  }
+
+## Opaque, whitespace-free. A scene id joins NCName feed keys with "~"
+## (never in an NCName), so ids cannot collide (internal record plan-0250).
+id-ref = xsd:token { pattern = "\S+" }

@@ -1,0 +1,120 @@
+# tools/citation/citations.rnc — the GRAMMAR of a citation document: one
+# source file's spec citations, each inside the definition that holds it
+# (tools/citation-document.lisp writes it; narrative
+# citation-graph-on-edit-2026-10).
+#
+# What the grammar states: a citation lives in a docstring, a comment or a
+# string — never in a symbol or other code — and belongs either to a SITE
+# (a definition, named by its revision-URI pointer) or, placed, to the
+# file. The rules a grammar cannot state — a site's identity unique and a
+# name rather than an ordinal, a citation attached and its spec declared —
+# are in citations.sch beside this file. (A section cited twice in one
+# definition is not one of them: the graph holds it as one edge, its
+# mentions counted.)
+
+default namespace = "urn:cl-xml-vocabularies:citations"
+
+start =
+  element citations {
+    attribute file { path },
+    (skipped
+     | (file-scope?,
+        file-level?,
+        (site | section)*))
+  }
+
+# A file the extractor does NOT read: one under spec-cohesion's
+# +SKIP-DIRECTORIES+ (the citation machinery, whose prose uses `§17.3' and its
+# like as EXAMPLES). Said explicitly, so "skipped" cannot read as "cites
+# nothing" — and the complete reltable can check the skipped set IS that
+# rule's files (narrative citation-extraction-2026-10).
+skipped =
+  attribute skipped { "meta-tooling" },
+  attribute reason { text }
+
+# Citations about the WHOLE FILE: in a ;;;; comment, by the Lisp comment
+# convention the file's own commentary.
+file-scope =
+  element file-scope {
+    element cite { citation, attribute carrier { "comment" } }+
+  }
+
+# Citations about a SECTION of the file: a ;;; heading set off by a blank
+# line from the forms after it, and those forms up to the next heading's.
+# Named by its first member; every member listed.
+section =
+  element section {
+    attribute first { pointer },
+    attribute line { xsd:positiveInteger },
+    attribute end-line { xsd:positiveInteger },
+    element member { attribute pointer { pointer } }+,
+    element cite { citation, attribute carrier { "comment" } }+
+  }
+
+# Citations outside every scope, and where they sit: in a ;; or ; comment
+# before the first form (header), or one a blank line away from the next
+# form (detached), or a ;;; comment with no form after it.
+file-level =
+  element file-level {
+    element cite {
+      citation,
+      attribute carrier { "comment" },
+      attribute placement { "header" | "detached" }
+    }+
+  }
+
+site =
+  element site {
+    # function(p::f) variable(p::v) type(p::t) method(p::m … (s …))
+    # package(p) form(head name) form(n) — rev-uri's form pointers
+    attribute pointer { pointer },
+    attribute head { xsd:string { minLength = "1" } },
+    # the defined name as WRITTEN (foo, fn:|string|, (setf foo))
+    attribute name { xsd:string { minLength = "1" } }?,
+    attribute line { xsd:positiveInteger },
+    attribute end-line { xsd:positiveInteger },
+    element cite {
+      citation,
+      # comment-above: a top-level comment running into the definition
+      # with no blank line between
+      attribute carrier { "docstring" | "comment" | "comment-above" | "string" }
+    }+
+  }
+
+citation =
+  attribute kind {
+    "spec-section" | "doc-section" | "spec-fragment" | "grammar-anchor" | "test-id"
+  },
+  attribute ref { xsd:string { minLength = "1" } },
+  # the spec the graph believes, and on what grounds
+  attribute spec { xsd:string { minLength = "1" } }?,
+  # declared/document: the citation's own words; section/file: the one spec
+  # its ;;; heading or ;;;; comment declares; verified: only the
+  # directory's spec, of those the file cites, has the section; path: the
+  # directory alone; none: nothing
+  attribute attribution {
+    "declared" | "document" | "section" | "file" | "verified" | "path" | "none"
+  },
+  attribute declared-spec { text }?,
+  attribute document { text }?,
+  attribute section { text }?,
+  attribute role { "confirms" | "sharpens" | "gap" | "artefact" | "implements" | "cites" }?,
+  attribute title { text }?,
+  # a spec-fragment's KEY@REV (internal record plan-0073): the draft's own date or 8+ hex
+  # digits of its retrieval SHA-256, as specs/drafts/register.xml names it.
+  # Any text is kept here, the empty string included: whether the register
+  # HOLDS the revision is citation-targets' judgment, and an unknown one is
+  # refused there, never dropped here
+  attribute revision { text }?,
+  # spec-cohesion's +SLUG-CHARSET+
+  attribute slug { xsd:string { pattern = "[a-z0-9\-]+" } }?,
+  # the reading package (the file's in-package) that resolves the names
+  attribute package { xsd:string { minLength = "1" } }?,
+  attribute line { xsd:positiveInteger },
+  attribute column { xsd:nonNegativeInteger }
+
+pointer =
+  xsd:string { pattern = "(function|variable|type|method|package|form)\(.+\)" }
+
+# a project-relative path to a Lisp source
+path = xsd:string { pattern = "[^/#\s][^#\s]*\.(lisp|asd)" }

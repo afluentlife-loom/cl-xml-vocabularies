@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Higher-order functions and maps: what remains after the drain</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-16"/>
+    <link rel="about" href="src/map/functions.lisp"/>
+    <link rel="about" href="src/xslt/compiler.lisp"/>
+  </head>
+  <body>
+    <h1>Higher-order functions and maps: what remains after the drain</h1>
+
+    <p>The higher-order-functions and maps drain landed on 2026-09-16 as
+    <code>5eadd57</code>: failures fell from 14 to 2 in
+    <code>higher-order-functions</code> and from 17 to 6 in <code>maps</code>.
+    This item records what was left and why. Measured cold, 2026-09-16, at
+    <code>5eadd57</code>.</p>
+
+    <h2>JSON serialisation of maps (landed)</h2>
+    <p>Landed 2026-09-16 as <code>e9393d6</code> (narrative:
+    json-serialization-2026-09); the three cases pass. Kept for the record:
+    <code>hof-071</code>, <code>hof-072</code> and <code>maps-017</code> all
+    ended in <code>serialize($map, map{'method':'json'})</code> and got
+    <code>FOTY0013</code> ("a map cannot be atomized"), because
+    <code>fn:serialize</code> atomised its argument and honoured no output
+    method. Serialization 3.1 §9 (the JSON output method) is a feature: maps
+    and arrays to JSON text, <code>xsl:output method="json"</code>, and the
+    <code>json-node-output-method</code> parameter. It was the register's
+    "serialization partial" row and was judged worth its own arc: three cases
+    here, more in the <code>serialization</code> set and in QT3's
+    <code>fn/serialize</code>.</p>
+
+    <h2><code>map:new</code>, removed (resolved 2026-10-04)</h2>
+    <p><code>maps-901a</code> to <code>maps-901e</code> expect
+    <code>XPST0017</code>, because <code>map:new</code> is not in F&amp;O 3.1.
+    The map namespace is reserved (XSLT 3.0 §5.1.3), and XTSE0085 forbids an
+    extension function in it, so no conforming processor may keep the name.
+    David Hart chose conformance with no compatibility switch: XT-Speedo
+    matters only when comparing against a conforming implementation, so
+    identical behaviour is what is wanted. <code>xmap:|new|</code>, its
+    vocabulary export and both argument-convention rows were removed.</p>
+
+    <h2>An EQName inside an attribute value template (open)</h2>
+    <p><code>v='{Q{urn:x}f($v)}'</code> is cut at the first <code>}</code> by
+    the attribute-value-template reader (<code>COMPILE-AVT</code> in
+    <code>compiler.lisp</code>), so the expression becomes
+    <code>Q{urn:x</code> and <code>XPST0003</code> follows. XSLT 3.0 §5.6.1
+    says braces inside the expression belong to it. Found when
+    <code>gap119</code>'s helper function was renamed out of the
+    <code>xs</code> namespace; that test now uses a prefix instead. No XSLT 3.0
+    test-suite case is known to exercise it; check <code>avt</code> before
+    assuming.</p>
+
+    <h2>The reserved-namespace check (observed, not measured)</h2>
+    <p><code>xsl:function</code> was the only component given the
+    <code>XTSE0080</code> reserved-namespace check; XSLT 3.0 §3.3 names ten
+    component kinds. <code>+reserved-namespaces+</code> (in
+    <code>compiler.lisp</code>) is the list to reuse.</p>
+  </body>
+</html>

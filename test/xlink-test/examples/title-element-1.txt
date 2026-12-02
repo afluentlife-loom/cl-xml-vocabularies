@@ -1,0 +1,10 @@
+
+<advisor xlink:href="profs/jaysmith7.xml" ...>
+  <advisorname xml:lang="en">
+    <name>
+      <honorific>Dr.</honorific>
+      <given>Jay</given>
+      <family>Smith</family>
+    </name>
+  </advisorname>
+</advisor>

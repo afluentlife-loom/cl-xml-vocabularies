@@ -1,0 +1,21 @@
+# retirable-bookings.rq — bookings that no longer fail: a booked case
+# (tools/outcome-graph.lisp's bookings projection, :bookedIn its table) whose
+# latest outcome is a pass, so its booking can be retired.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT DISTINCT ?case ?table
+WHERE {
+  ?case :bookedIn ?table .
+  { SELECT ?case (MAX(?t) AS ?latest)
+    WHERE { ?x :ofCase ?case ; :inRun ?xr ; :outcome ?xo . ?xr :started ?t .
+            # a case's latest MEASURED outcome (pass, fail, refused) when it
+            # has one: a later gate's skip of a case the complement pass ran
+            # does not undo the measurement (afl-tog T6)
+            FILTER (?xo IN ("pass", "fail", "refused")
+                    || NOT EXISTS { ?y :ofCase ?case ; :outcome ?yo .
+                                    FILTER (?yo IN ("pass", "fail", "refused")) }) }
+    GROUP BY ?case }
+  ?o :ofCase ?case ; :inRun ?r ; :outcome "pass" .
+  ?r :started ?latest .
+  FILTER NOT EXISTS { ?f :ofCase ?case ; :inRun ?r ; :outcome ?other . FILTER (?other != "pass") }
+}
+ORDER BY ?table ?case

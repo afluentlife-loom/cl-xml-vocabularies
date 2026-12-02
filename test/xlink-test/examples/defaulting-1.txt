@@ -1,0 +1,7 @@
+
+<my:crossReference
+  xlink:href="students.xml"
+  xlink:role="http://www.example.com/linkprops/studentlist"
+  xlink:title="Student List">
+Current List of Students
+</my:crossReference>

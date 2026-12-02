@@ -1,0 +1,35 @@
+#!/bin/sh
+# tools/githooks/post-commit — attach pending edit records to the commit
+# that holds their edits (plan-0001 S6a; tools/edit-notes.lisp).
+#
+# The structure editors append one <edit .../> element per line to the
+# worktree's journal, $(git rev-parse --git-path investigation-edits.pending).
+# After a commit, each pending edit whose file the commit changed is moved
+# into the commit's note under refs/notes/edits (wrapped in <edits>, joined
+# to any note already there); the rest stay pending for a later commit.
+# Silent and quick when nothing is pending; never fails the commit.
+J=$(git rev-parse --git-path investigation-edits.pending 2>/dev/null) || exit 0
+[ -s "$J" ] || exit 0
+C=$(git rev-parse HEAD) || exit 0
+CHANGED=$(git diff-tree --root --no-commit-id --name-only -r "$C") || exit 0
+T=$(mktemp) && K=$(mktemp) || exit 0
+while IFS= read -r line; do
+  f=$(printf '%s\n' "$line" | sed -n 's/.* file="\([^"]*\)".*/\1/p')
+  if [ -n "$f" ] && printf '%s\n' "$CHANGED" | grep -Fqx -- "$f"; then
+    printf '%s\n' "$line" >> "$T"
+  else
+    printf '%s\n' "$line" >> "$K"
+  fi
+done < "$J"
+if [ -s "$T" ]; then
+  OLD=$(git notes --ref=edits show "$C" 2>/dev/null | sed -n 's/^\(  <edit .*\)$/\1/p')
+  {
+    printf '<edits xmlns="urn:cl-xml-vocabularies:investigation" commit="%s">\n' "$C"
+    [ -n "$OLD" ] && printf '%s\n' "$OLD"
+    sed 's/^/  /' "$T"
+    printf '</edits>\n'
+  } | git notes --ref=edits add -f -F - "$C" 2>/dev/null
+fi
+mv "$K" "$J" 2>/dev/null
+rm -f "$T"
+exit 0

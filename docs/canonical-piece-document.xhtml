@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>The canonical piece document, version 1 (xdm-nodes/1)</title>
+    <meta name="status" content="specified"/>
+    <meta name="opened" content="2026-10-22"/>
+    <link rel="about" href="docs/backlog/size-contracts.xhtml"/>
+    <link rel="about" href="src/dom/canonical-piece.lisp"/>
+    <link rel="about" href="test/canonical-piece-tests.lisp"/>
+  </head>
+  <body>
+    <h1>The canonical piece document, version 1</h1>
+
+    <p>A byte format for one XDM document tree, defined so that every engine
+    that parses the same XML writes the same bytes. It is the parity check of
+    <a href="backlog/size-contracts.xhtml">the size-contracts item</a>: the
+    CL, Swift and Rust engines each write it from their own store and read
+    it into their own store. No engine's in-memory layout is the format;
+    each maps to and from it. Specified 2026-10-22.</p>
+
+    <h2>1. What is recorded: the counting convention xdm-nodes/1</h2>
+    <p>The unit is the XDM node (XDM 3.1 §6), never a storage record.</p>
+    <ul>
+      <li><strong>Kinds:</strong> document, element, attribute, text,
+      comment, processing instruction. Namespace nodes are not records;
+      namespace declarations are not attributes (Namespaces in XML 1.0 §3:
+      they are reserved attributes, not attributes of the data model).
+      Namespace bindings are recorded once, in the namespace table (§5).</li>
+      <li><strong>Text</strong> is XDM text (XDM 3.1 §6.7.1): the producer
+      has merged adjacent character data, CDATA sections, character
+      references and expanded entities into one node, and dropped empty
+      text. A reader REFUSES two adjacent text siblings or an empty text
+      node. A writer writes its store as it is and does not repair it: a
+      store that kept two runs is a disagreement, which is the point.</li>
+      <li><strong>Whitespace:</strong> none stripped inside the document
+      element. Outside it there is no character data in the model (XML 1.0
+      §2.8 <code>Misc</code>), so a parsed document's node has no text
+      children.</li>
+      <li><strong>DTD:</strong> what a conforming non-validating processor
+      must report (XML 1.0 §5.1): the internal subset's general entities
+      expanded and its attribute defaults supplied (XML 1.0 §3.3.2), after
+      the attributes the element carries. External subsets are not
+      required.</li>
+      <li><strong>Line ends</strong> normalised (XML 1.0 §2.11) and
+      attribute values normalised as CDATA (XML 1.0 §3.3.3).</li>
+      <li><strong>Not recorded:</strong> type annotations (every node is
+      untyped), base URIs, document URIs, the DTD itself, unparsed entities,
+      the XML declaration.</li>
+    </ul>
+
+    <h2>2. Encoding</h2>
+    <ul>
+      <li>Every integer is an unsigned 32-bit integer, little-endian
+      (<code>u32</code>). The value <code>0xFFFFFFFF</code> is
+      <code>NONE</code>.</li>
+      <li>A <code>str</code> is a <code>u32</code> octet length followed by
+      that many octets of UTF-8 (no BOM, no terminator). A reader REFUSES
+      ill-formed UTF-8.</li>
+      <li>Sections follow one another with no padding, and nothing follows
+      the last one.</li>
+    </ul>
+
+    <h2>3. Layout</h2>
+    <table>
+      <tr><th>Section</th><th>Content</th></tr>
+      <tr><td>magic</td><td>8 octets: <code>89 58 50 44 0D 0A 1A 0A</code>
+      (<code>\x89 X P D \r \n \x1A \n</code>; the PNG idiom, so a 7-bit or
+      line-end-translating transfer is detected)</td></tr>
+      <tr><td>version</td><td><code>u32</code> = 1</td></tr>
+      <tr><td>convention</td><td><code>str</code> =
+      <code>xdm-nodes/1</code></td></tr>
+      <tr><td>counts</td><td>four <code>u32</code>, each an exact claim the
+      reader checks: <em>N</em> nodes, <em>M</em> names, <em>K</em>
+      namespace bindings, <em>C</em> content octets</td></tr>
+      <tr><td>name table</td><td><em>M</em> entries, each three
+      <code>str</code>: prefix, namespace URI, local name</td></tr>
+      <tr><td>node table</td><td><em>N</em> records, each five
+      <code>u32</code>: kind, parent, name, content offset, content
+      length</td></tr>
+      <tr><td>namespace table</td><td><em>K</em> entries, each
+      <code>u32</code> element, <code>str</code> prefix, <code>str</code>
+      URI</td></tr>
+      <tr><td>content</td><td><em>C</em> octets of UTF-8</td></tr>
+    </table>
+
+    <h2>4. The node table</h2>
+    <ul>
+      <li><strong>Order is document order</strong> (XDM 3.1 §2.4): record 0 is
+      the document node and the only one; an element's attributes follow it
+      immediately, before its children. Attributes added after children
+      (the CL piece table's late attributes, the Swift port's
+      <code>lateAttributes</code>) are written in that place too: no store's
+      late-attribute table is visible here.</li>
+      <li><strong>Attribute order</strong> is the order the tree holds them:
+      the start tag's order for a parsed element, then any DTD defaults in
+      declaration order. XDM 3.1 §2.4 leaves it implementation-dependent but
+      stable; this format pins it to the source, so an engine that reorders
+      attributes disagrees.</li>
+      <li><strong>kind</strong> uses the DOM node-type codes: 9 document,
+      1 element, 2 attribute, 3 text, 7 processing instruction, 8 comment.
+      Any other value is refused.</li>
+      <li><strong>parent</strong>: <code>NONE</code> for record 0; otherwise
+      the index of an earlier record that is an element, or the document
+      node for a non-attribute. An attribute's parent is the nearest
+      preceding element, and only attributes lie between them.</li>
+      <li><strong>name</strong>: an index into the name table for elements,
+      attributes and processing instructions (whose target is the local
+      name, with empty prefix and URI); <code>NONE</code> for the others.
+      The two attributes of one element never share an expanded name
+      (Namespaces in XML 1.0 §6.3).</li>
+      <li><strong>content</strong>: an attribute's value, a text node's
+      characters, a comment's text, a processing instruction's data (after
+      the whitespace that separates it from the target); length 0 for
+      documents and elements. Offsets are a running total: record
+      <em>i</em>'s offset is the sum of the lengths of records 0 to
+      <em>i</em>−1, for every record. So the content section is every
+      node's content concatenated in document order, and <em>C</em> is the
+      total.</li>
+    </ul>
+
+    <h2>5. Names and namespaces</h2>
+    <ul>
+      <li><strong>The name table</strong> holds each distinct (prefix, URI,
+      local) triple once, in order of first use by the node table. A reader
+      refuses a table out of that order, a duplicate entry, or an unused
+      one. No namespace is the empty URI.</li>
+      <li><strong>The namespace table</strong> records each element's
+      in-scope namespaces (XDM 3.1 §6.2.4) as the DIFFERENCE from its
+      parent's: every (prefix, URI) in scope on the element and not bound
+      the same on the parent, and every prefix bound on the parent and not
+      on the element as (prefix, empty URI), which is
+      <code>xmlns=""</code> for the default namespace. The <code>xml</code>
+      prefix is never recorded. The document node's scope is empty. Entries
+      are sorted by element index, then by prefix as UTF-8 octets; one
+      element never binds a prefix twice.</li>
+      <li>This decides once between the stores: the Rust tier keeps the
+      declarations written on each element, the CL piece table keeps them
+      in a side table, and both reduce to the same difference. A
+      declaration that repeats its parent's binding is not in scope
+      differently, so it is not recorded.</li>
+      <li><strong>Names agree with scope:</strong> an element's prefix is
+      bound to its URI in its scope (the empty prefix: the default
+      namespace, or none for the empty URI); an attribute's non-empty
+      prefix likewise, and an unprefixed attribute is in no namespace. A
+      reader refuses a record that disagrees. Namespace fixup is the
+      writer's store's business, done before writing.</li>
+    </ul>
+
+    <h2>6. Reading: verify, then build</h2>
+    <p>A reader checks everything above before it builds anything, and
+    either returns a tree or REFUSES with one of these reasons, the same
+    words in every engine so that refusals compare across the matrix:</p>
+    <p><code>bad-magic</code>, <code>bad-version</code>,
+    <code>bad-convention</code>, <code>truncated</code>,
+    <code>trailing-octets</code>, <code>bad-utf8</code>,
+    <code>bad-kind</code>, <code>bad-parent</code>,
+    <code>attribute-out-of-place</code>, <code>bad-name</code>,
+    <code>name-order</code>, <code>duplicate-attribute</code>,
+    <code>empty-text</code>, <code>adjacent-text</code>,
+    <code>content-offset</code>, <code>namespace-order</code>,
+    <code>namespace-owner</code>, <code>bad-namespace</code> (a binding of
+    <code>xml</code> or <code>xmlns</code>, or one that is no difference
+    from the parent's scope), <code>unbound-prefix</code>.</p>
+    <p>The counts at the head are the size contract in its first use: a
+    reader can reserve exactly, and a table that runs past its count or
+    stops short is <code>truncated</code> or <code>trailing-octets</code>,
+    never a reason to grow.</p>
+
+    <h2>7. Test vectors</h2>
+    <p><code>test/data/canonical-piece/</code> holds each vector as an XML
+    input and the bytes every engine must write for it
+    (<code>NAME.xml</code>, <code>NAME.xpd</code>). A new engine, or a new
+    version of one, proves itself by reproducing them and by reading them
+    back. The smallest, <code>&lt;a x="1"&gt;t&lt;/a&gt;</code>:</p>
+    <pre>
+89 58 50 44 0D 0A 1A 0A   magic
+01 00 00 00               version 1
+0B 00 00 00 "xdm-nodes/1" convention
+04 00 00 00               N = 4 nodes
+02 00 00 00               M = 2 names
+00 00 00 00               K = 0 namespace bindings
+02 00 00 00               C = 2 content octets
+00000000 00000000 01000000 "a"     name 0: prefix "", uri "", local "a"
+00000000 00000000 01000000 "x"     name 1: prefix "", uri "", local "x"
+09 FFFFFFFF FFFFFFFF 0 0  document
+01 0        0        0 0  element a
+02 1        1        0 1  attribute x = "1"
+03 1        FFFFFFFF 1 1  text "t"
+"1t"                      content
+</pre>
+    <p>(Node records shown with each <code>u32</code> as its value; on the
+    wire each is four octets, little-endian.)</p>
+
+    <h2>8. Versioning</h2>
+    <p>The version number changes when the layout does; the convention
+    string changes when what is counted does (a whitespace-stripping
+    variant names its policy, as the size-contracts item says). A reader
+    refuses a version or convention it does not implement: it never
+    guesses.</p>
+  </body>
+</html>

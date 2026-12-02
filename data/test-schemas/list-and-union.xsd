@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+  Test fixture for Step C bite 4 — verifies the per-vocab
+  canonical-type machinery handles :simple-list and :simple-union
+  varieties (extending bite 3's atomic-only support).
+
+  Two declared types:
+
+    Years     — xs:list of xs:integer (e.g. "1985 2000 2025")
+    Identifier — xs:union of xs:positiveInteger + xs:string
+                  (numeric ID OR a name string)
+
+  Both should be reachable as canonical xsd-list-type /
+  xsd-union-type instances via all three paths after walk:
+  vocab.simple-types lookup, find-type on per-vocab registry,
+  and (get sym 'xsd-type).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.org/listunion"
+           xmlns="http://example.org/listunion"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="Years">
+    <xs:annotation>
+      <xs:documentation>
+        Whitespace-separated list of integer years.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:list itemType="xs:integer"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="Identifier">
+    <xs:annotation>
+      <xs:documentation>
+        Either a positive integer (numeric ID) or a string
+        (name-based identifier).
+      </xs:documentation>
+    </xs:annotation>
+    <xs:union memberTypes="xs:positiveInteger xs:string"/>
+  </xs:simpleType>
+
+  <xs:element name="root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="years" type="Years"/>
+        <xs:element name="id" type="Identifier"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

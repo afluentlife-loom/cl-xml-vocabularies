@@ -1,0 +1,121 @@
+# tools/literate/literate.rnc — the GRAMMAR of a literate XHTML source
+# (docs/design-structured-documentation.md, Option B): what
+# tools/literate.lisp's WEAVE writes and tools/literate/tangle.xsl reads.
+#
+# The rules a grammar cannot state — one file named throughout, identities
+# unique and well formed, section ids derived from them — are in
+# literate.sch beside this file. Both are checked by the gate suite
+# literate-schema, with this engine's RELAX NG and Schematron.
+#
+# A managed file is a document of TANGLED elements, in the order their text
+# appears in the .lisp. Each carries
+#   data-tangle  the .lisp it projects to (project-relative)
+#   data-nl      how many newlines follow its text in that file
+# and is one of three kinds:
+#   prose    a run of ;-comment lines, one <p> per paragraph (the lines of
+#            a paragraph are the lines of the <p>)
+#   raw      anything else kept verbatim: an irregular comment, a line of
+#            indentation
+#   section  one top-level form, addressed by its identity
+#
+# A section may also hold DOCUMENTATION — paragraphs around its code that
+# live only here and are never tangled (the reason the XHTML, not the .lisp,
+# is the source). They carry no data-tangle, which is how tangle.xsl and the
+# grammar both tell them apart.
+
+default namespace = "http://www.w3.org/1999/xhtml"
+namespace xi = "http://www.w3.org/2001/XInclude"
+
+# A block's TYPED identity (tools/typed-id/typed-id.rnc): its xml:id is the
+# canonical revision-URI pointer, reversibly encoded (rev-uri:encode-pointer),
+# so a naive #id pointer addresses the block in XPointer, XInclude and rev:
+# alike. Adopted 2026-10-03 (David); it replaces the section id, which was
+# LOSSY — every character outside [letters digits _ . -] made "." — and
+# collided for distinct definitions (xnum= / xnum<, <= / >=).
+include "../typed-id/typed-id.rnc" {
+  start = element html { head, body }
+}
+
+head =
+  element head {
+    element meta { attribute charset { "utf-8" } },
+    element title { path },
+    element style { text }?
+  }
+
+body = element body { (prose | raw | section)* }
+
+prose =
+  element div {
+    attribute class { "prose" },
+    tangled,
+    # the comment prefix: one or more semicolons
+    attribute data-prefix { xsd:string { pattern = ";+" } },
+    element p { text }+
+  }
+
+raw =
+  element pre {
+    attribute class { "lisp-raw" },
+    tangled,
+    text
+  }
+
+section =
+  element section {
+    # the definer and the name: "defun tangle", "in-package script-pins"
+    element h3 { text },
+    documentation*,
+    element pre {
+      element code {
+        attribute class { "language-lisp" },
+        tangled,
+        identity,
+        # the form's text — or, at rest, a PIN to it at a commit (repin.xsl)
+        (text | pin)
+      }
+    },
+    documentation*
+  }
+
+# A pinned block: the definition at a commit, as an XInclude 1.1 text
+# include. href is a revision URI of the FILE (XInclude forbids a fragment
+# there); fragid is the definition's pointer. The rules that tie both to
+# the block are literate.sch's pin-* assertions.
+pin =
+  element xi:include {
+    attribute href { xsd:string { pattern = "rev:[^@/]+@[0-9a-f]{40}/.+" } },
+    attribute parse { "text/x-lisp" },
+    attribute fragid { xsd:string }
+  }
+
+# FILE#IDENTITY, and — for a DEFINITION — its typed id as xml:id, mirrored
+# by id for browser navigation (literate.sch / typed-id.sch tie them to
+# data-for). An ORDINAL identity, form(n), names a position rather than a
+# definition, so it has no typed id: it carries neither.
+identity =
+  attribute data-for { xsd:string { pattern = "[^#]+#form\(\d+\)" } }
+  | (attribute data-for {
+       xsd:string { pattern = "[^#]+#.+" } - xsd:string { pattern = "[^#]+#form\(\d+\)" }
+     },
+     attribute xml:id { typed-id },
+     attribute id { typed-id })
+
+documentation = element p { phrasing }
+
+phrasing =
+  (text
+   | element code { phrasing }
+   | element em { phrasing }
+   | element strong { phrasing }
+   | element var { phrasing }
+   | element kbd { phrasing }
+   | element q { phrasing }
+   | element a { attribute href { xsd:anyURI }, phrasing })*
+
+tangled =
+  attribute data-tangle { path },
+  attribute data-nl { xsd:nonNegativeInteger }
+
+# a project-relative path to a .lisp file
+path = xsd:string { pattern = "[^/#\s][^#\s]*\.lisp" }

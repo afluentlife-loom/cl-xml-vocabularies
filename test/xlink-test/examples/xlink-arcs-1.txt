@@ -1,0 +1,3 @@
+
+<go xlink:type="arc" xlink:from="A" xlink:to="B" />
+<go xlink:type="arc" xlink:from="C" xlink:to="B" />

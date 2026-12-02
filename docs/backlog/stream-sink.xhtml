@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Stream the transform result to an output stream while the transform runs</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-08-18"/>
+    <meta name="closed" content="2026-08-19"/>
+    <link rel="about" href="src/dom/octet-sink.lisp"/>
+    <link rel="about" href="src/xslt/builder.lisp"/>
+  </head>
+  <body>
+    <h1>Stream the transform result to an output stream while the transform runs</h1>
+
+    <p>Done on 2026-08-19: the octet sink (merged <code>d9246fd</code>)
+    and <code>xsl:copy-of</code> as raw source bytes
+    (<code>f533816</code>). The item is kept for the design record: what
+    was predicted, what the build actually cost, and the one piece
+    deliberately left unbuilt.</p>
+
+    <p>It was opened on 2026-08-18 after a construction-performance session
+    (narrative: parse-regression-2026-08). The motivating case was HTTP
+    responses: the response body should start leaving the process before
+    the transform finishes, and a 3.3 MB result should not need a result
+    table in memory per concurrent request.</p>
+
+    <h2>Why it was tractable, not a rewrite</h2>
+    <ul>
+      <li>Every result write funnels through the <code>append-*</code> free
+      functions in <code>src/xslt/builder.lisp</code>, dispatching on
+      builder type (text, result (STP), piece). The piece builder went in
+      as a third case with no instruction-level edits but one; a
+      <code>stream-builder</code> is the same move, a fourth case.</li>
+      <li>The serialiser rules already exist event-driven:
+      <code>dc49dfb</code> put Canonical XML over the project's own event
+      protocol (<code>xml-start-element</code> …, <code>c14n-handler</code>,
+      <code>piece-emit-events</code>). An octet-writing handler is a
+      sibling of <code>c14n-handler</code>; the stream builder emits those
+      events as instructions run instead of after a record walk.</li>
+      <li>Output order is document order by construction (templates,
+      for-each and for-each-group compute first and emit in order), so
+      bytes go out as soon as a start tag can be closed.</li>
+      <li>The principal result tree is not navigable by the stylesheet, so
+      streaming it costs no semantics. Temporary trees, variables, result
+      tree fragments and secondary results stay pieces or STP.</li>
+      <li>Namespace scope tracking is the persistent scope-list-by-identity
+      from <code>5ee07bc</code>, unchanged.</li>
+    </ul>
+
+    <h2>The five predicted complications</h2>
+    <p>All are standard SAX-serialiser shapes.</p>
+    <ol>
+      <li><strong>Start-tag buffering.</strong> Namespaces and attributes
+      arrive after <code>append-element</code> (attribute sets,
+      <code>xsl:attribute</code>, <code>xsl:namespace</code>). Hold the open
+      start tag until the first child, text or end, then write it.</li>
+      <li><strong>Attribute after children (XTDE0410).</strong> The piece
+      builder tolerates it via a late-attribute side table, and the
+      differential holds it to the tree's bytes; a stream cannot and must
+      raise. Spec-correct, but a recorded divergence between sinks.</li>
+      <li><strong><code>indent</code>.</strong> The project's rule (indent
+      element-only content) needs the whole child list, which is why it is
+      a tree pass on the incumbent. A stream can only do Saxon's rule
+      (decide per level as you go; stop once text is seen at that level).
+      The indent parity cases are Saxon-arbitrated, so the stream matches
+      Saxon by construction and may differ from the two existing sinks in
+      the mixed-content-with-first-child-element case. Record it, don't
+      fight it.</li>
+      <li><strong>The html method.</strong> Meta injection into
+      <code>head</code> needs one-element lookahead; void, raw-text and
+      boolean-attribute rules are local. Character maps work per
+      event.</li>
+      <li><strong>Errors mid-transform leave partial output.</strong> The
+      same property as Saxon. For HTTP that means the status line is
+      already sent; the caller decides between buffering to the first error
+      and chunked streaming. That is an HTTP-layer policy, not the
+      sink's.</li>
+    </ol>
+
+    <h2>What it was expected to buy</h2>
+    <ul>
+      <li>Wall clock: identity was parse 53, transform about 160, serialise
+      70 ms (2026-08-18). Streaming folds the 70 into the transform and
+      drops the record-table build (about 30–40 ms of allocation): −60 to
+      −90 ms of about 280. Real, not transformative.</li>
+      <li>Memory: no result table (about 13 MB per 3.3 MB document), the
+      number that matters at N concurrent requests.</li>
+      <li>Latency: the first byte early instead of after the whole run.</li>
+      <li><strong>Copy-of verbatim.</strong> The piece path referenced
+      decoded slices and the emitter re-escaped them. A stream sink copying
+      a scaffold subtree can write the raw source bytes (fixing up
+      namespaces only at the top of the run): no decode, no re-escape, one
+      <code>replace</code>. The outline stylesheets are mostly copy-of of
+      paragraph runs, so this is the fastest copy there is. Precondition:
+      source encoding equals output encoding (UTF-8; the scaffold
+      transcodes ISO-8859-1 at the door already) and no character
+      map.</li>
+    </ul>
+
+    <h2>Planned shape of the build</h2>
+    <p>Estimated at about the same as the piece builder: a day.</p>
+    <ol>
+      <li>A <code>stream-builder</code> struct and the four
+      <code>append-*</code> cases; a buffered open start tag; scope lists
+      by identity.</li>
+      <li>An octet handler over the event protocol (a sibling of
+      <code>c14n-handler</code>), reusing <code>piece-xml.lisp</code>'s
+      escaping, html and CDATA leaf functions, lifted from <code>(pd
+      index)</code> to values where needed rather than copying the rules a
+      third time.</li>
+      <li>Parity: the piece differential gains a leg comparing stream bytes
+      to piece bytes (byte-identical except the two recorded divergences),
+      and <code>saxon-real-workload</code> gains a <code>:stream</code>
+      column.</li>
+      <li>An HTTP consumer: <code>transform-to-stream</code> (or
+      <code>:result-sink :stream :output stream</code>) that a handler can
+      hand a socket stream to; chunked encoding is the caller's.</li>
+    </ol>
+
+    <h2>Related</h2>
+    <ul>
+      <li>The dependency-free core item: the sink touches no cxml, STP or
+      fxml, the same family as the piece serialiser.</li>
+      <li>The piece serialiser arc (narrative: piece-serialiser-2026-08):
+      the rules and their Saxon-arbitrated parity cases.</li>
+      <li>The security hardening item: ceilings for untrusted stylesheets
+      matter more once output is a live socket.</li>
+    </ul>
+
+    <h2>Closed 2026-08-19: built, measured, guarded</h2>
+    <p>Both halves exist: <code>src/dom/octet-sink.lisp</code> (nine
+    <code>%sink-*</code> methods writing octets, chunked to a stream, plus
+    <code>tee-sink</code>) and <code>nav:node-source-content-range</code>
+    with <code>%o-blit</code> for the copy-of shortcut (narrative:
+    octet-sink-2026-08).</p>
+    <p>Measured on the 3.3 MB OOXML benchmark identity transform: 35 ms through the
+    octet sink, against 153–160 ms for transform-to-pieces-then-serialise
+    and against 71–87 ms for building the piece tree alone. First byte at
+    2–42 ms depending on the stylesheet. The "no result table per request"
+    claim the item was opened on is now a number.</p>
+    <p>Of the five complications recorded in advance, four were real
+    (deferred <code>&gt;</code>, doctype and declaration timing, character
+    maps, html empty-element rules) and one dissolved on contact:
+    encoding, because a scaffold's source buffer is always UTF-8.</p>
+    <p><strong>Left unbuilt on purpose:</strong> the blit refuses when a
+    subtree's last descendant is decoded content (entity, CR, CDATA),
+    because that record carries no source extent. Recovering it costs an
+    O(siblings) walk where everything else in the extent computation is
+    O(depth), and it bought zero on both measured corpora. This is a
+    prediction with a basis in measurement rather than a hunch.</p>
+  </body>
+</html>

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Partial validation for forms: valid, pending or violated, with the validator's place kept</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-21"/>
+    <link rel="about" href="docs/backlog/streamed-validation.xhtml"/>
+    <link rel="about" href="src/xsd/instance-validator.lisp"/>
+    <link rel="about" href="xforms/src/form-model.lisp"/>
+  </head>
+  <body>
+    <h1>Partial validation for forms: valid, pending or violated, with the validator's place kept</h1>
+
+    <p>Opened 2026-10-21 from a discussion with David (narrative:
+    streamed-validation-2026-10). It is queued after full streaming,
+    because it reuses the same frames and obligations.</p>
+
+    <h2>The use cases (David: "All")</h2>
+    <ol>
+      <li><strong>Live feedback while editing.</strong> Every field and
+      group shows valid, still needed or wrong. Each edit re-judges only
+      what it touches.</li>
+      <li><strong>Drafts and multi-page forms.</strong> One page's subtree
+      can be validated, or a half-done instance saved. Pending obligations
+      are allowed; only violations are reported.</li>
+      <li><strong>Sending a fragment.</strong> A backend checks part of an
+      instance for "valid so far" and answers with what would complete
+      it.</li>
+    </ol>
+
+    <h2>Orientation (David: "even for an invalid entry you'd want to preserve state for orientation")</h2>
+    <p>A violation records itself and the validator carries on, so the
+    user never loses their place. For each unit, state is kept in four
+    parts:</p>
+    <ul>
+      <li><strong>Where:</strong> the unit's path and its enclosing
+      units.</li>
+      <li><strong>What is expected:</strong> the completion set, meaning
+      the particles that would let this content model reach acceptance,
+      read off the step X automaton.</li>
+      <li><strong>What is wrong:</strong> the violation record from step O
+      (code, message, path, unit).</li>
+      <li><strong>What was assumed:</strong> the recovery the validator
+      took to keep going.</li>
+    </ul>
+    <p>The user's input is never discarded. An invalid value stays in
+    place as written, with the status invalid and no typed value. A
+    calculate or constraint that reads it is told it is upstream-invalid
+    rather than failing.</p>
+
+    <h2>The model</h2>
+    <p>Every unit gets one of three verdicts:</p>
+    <dl>
+      <dt>valid</dt>
+      <dd>No obligation that covers the unit is open or violated.</dd>
+      <dt>pending</dt>
+      <dd>An obligation is open and some later edit can still satisfy it.
+      Examples: a required field left empty, or a content model in a state
+      that can still reach acceptance. In a stream, "open" means "later in
+      document order". A form is edited in any order, so here "open" means
+      "completable": an accepting state is still reachable from the
+      matcher's current state.</dd>
+      <dt>violated</dt>
+      <dd>No continuation can satisfy the obligation. Examples: a value
+      its type refuses, an element no continuation admits, a duplicate
+      key.</dd>
+    </dl>
+    <p>Recovery past a content-model violation picks one of three
+    readings and names the one it took:</p>
+    <ul>
+      <li><strong>skip:</strong> treat the offending child as absent;</li>
+      <li><strong>insert:</strong> assume the missing expected particles
+      and advance;</li>
+      <li><strong>resynchronise:</strong> resume at the next child that
+      fits.</li>
+    </ul>
+    <p>The choice is one named seam. The default is the reading that keeps
+    the most later siblings judgeable. This is the form-side twin of step
+    W1's restarts: skip-node and use-value are the stream's version. A
+    form's handler takes "record and recover" by default, which is the
+    :collect failure mode of #30. The preserved state is also the input
+    to #43's repair route.</p>
+
+    <h2>Locality</h2>
+    <p>Units keep re-validation local. An edit re-opens only these
+    obligations:</p>
+    <ul>
+      <li>its own unit's;</li>
+      <li>its parent's content model;</li>
+      <li>the identity-constraint scopes that contain it;</li>
+      <li>the document-wide ID/IDREF obligation.</li>
+    </ul>
+    <p>Nothing re-walks the whole instance. This needs measuring: one edit
+    in a large instance must cost O(depth + the affected scopes).</p>
+
+    <h2>Where it sits today</h2>
+    <p>The XForms model computes validity per node from its model item
+    properties (constraint, required, bind type), as XForms 1.1 §4.3.3
+    says (<code>compute-validity</code> in xforms/src/form-model.lisp). It
+    does not check the instance against the schema's content models, keys
+    or IDs.</p>
+    <p>What is new is an engine-side verdict per unit (valid / pending /
+    violated, plus the completion set and the recovery taken), served by
+    the step X frames and the step O obligations. The XForms model reads
+    it through its existing per-node state, and the editing-time state
+    does not change. At submission (xforms-submit), only relevant nodes
+    are validated, so pending can stay pending while the user edits and
+    becomes invalid at submit.</p>
+
+    <h2>The public API (P1, afl-fp, 2026-10-21; written before the code)</h2>
+    <p>One entry, one record per unit, one incremental form. It lives in
+    <code>src/xsd/partial-validation.lisp</code> (package
+    <code>cl-xml-vocabularies/xsd</code>), with its DTD half in
+    <code>src/dom/dtd-partial.lisp</code> (package
+    <code>cl-xml-vocabularies/dom</code>), because the DTD walk's helpers are
+    that package's own. The XSD half is not a second validator. It drives the
+    tree validator's own frames (<code>%vframe-open</code> /
+    <code>-text</code> / <code>-child</code> / <code>-close</code>), so a
+    complaint it reports is the complaint <code>validate-instance</code>
+    makes, word for word and in the same order, up to the first violation.
+    The DTD half runs <code>dtd-validate</code>'s own pieces in
+    <code>dtd-validate</code>'s order. What is new is three things: a
+    disposition on each finding, the completion set read off the automaton,
+    and the recovery after a content-model violation.</p>
+
+    <h3>Asking for a judgement</h3>
+    <ul>
+      <li><code>(partial-validate NODE SCHEMA &amp;key mode type recovery) →
+      JUDGEMENT</code>. NODE is a document or an element. An element need not
+      be its document's root, so a fragment can be checked "valid so far"
+      (use case 3). SCHEMA is a list of <code>xsd-vocabulary</code>, which
+      makes the XSD half judge it, or a <code>dom:dtd-model</code>, which makes
+      the DTD half judge it. MODE and TYPE mean what they mean to
+      <code>validate-instance</code> (<code>:strict</code> or
+      <code>:lax</code>; a governing type instead of declaration lookup).
+      RECOVERY is the seam (below).</li>
+      <li><code>(judgement-verdict J)</code>: <code>:valid</code>,
+      <code>:pending</code> or <code>:violated</code>, the worst over every
+      unit. <code>(judgement-findings J)</code>: every finding, in the order
+      the whole-document validator would report it.</li>
+      <li><code>(unit-state J NODE) → UNIT-STATE</code>, or NIL for a node no
+      judgement reached, such as one inside a skipped child. A unit is an
+      element or an attribute. The record carries the four parts of
+      orientation:
+        <ul>
+          <li><strong>Where:</strong> <code>unit-node</code>,
+          <code>unit-path</code> (the validator's own path), and
+          <code>unit-parent</code> (the enclosing unit's state).</li>
+          <li><strong>What is expected:</strong> <code>unit-completion</code>,
+          the completion set. It is a list of items:
+          <code>(:element URI LOCAL)</code>, <code>(:any
+          NAMESPACE-CONSTRAINT)</code>, <code>(:attribute URI LOCAL)</code>, and
+          <code>(:value TYPE-URI TYPE-LOCAL)</code> for an empty value its type
+          needs filled. A DTD's names have the URI <code>""</code>. For a
+          content model, it is the shortest sequence of particles whose
+          insertion at the end lets the model reach acceptance.</li>
+          <li><strong>What is wrong:</strong> <code>unit-findings</code>. Each
+          is a <code>finding</code>, a <code>dom:violation</code> (step O's
+          record: CODE, MESSAGE, PATH, NODE, UNIT) with two more slots.
+          DISPOSITION is <code>:pending</code> or <code>:violated</code>.
+          SUBJECT is the child a content finding is about. NODE stays what the
+          whole-document validator names: the parent whose content model
+          fails.</li>
+          <li><strong>What was assumed:</strong> <code>unit-recoveries</code>.
+          Each is a <code>recovery</code> with READING
+          (<code>:skip</code>, <code>:insert</code> or
+          <code>:resynchronise</code>), CHILD (the offending child), ASSUMED (the
+          particles the reading took to be present, as completion items) and
+          FINDING.</li>
+        </ul>
+      It also carries <code>unit-value</code>, the value as written (an
+      attribute's, or simple content's), and <code>unit-typed-value</code>,
+      the schema actual value. The typed value is NIL whenever the value is
+      not valid; the value as written is always kept.</li>
+      <li><code>(unit-verdict J NODE)</code> is the unit's own verdict, the
+      worst disposition among its findings (<code>:valid</code> when it has
+      none). <code>(subtree-verdict J NODE)</code> is the worst over the unit
+      and every unit below it: a group's state in a form.</li>
+    </ul>
+
+    <h3>The verdicts, exactly</h3>
+    <p>"Some later edit can still satisfy it" is read as <em>insertion
+    only</em>: adding children, attributes or text where there are none. A
+    finding is <code>:pending</code> when such an insertion would discharge
+    it, and <code>:violated</code> when nothing but changing or deleting what
+    the user wrote would. So:</p>
+    <ul>
+      <li><strong>Pending:</strong> a content model that cannot end yet but
+      can still reach acceptance. That covers a child the model rejects where
+      it stands but would admit once the missing particles before it were
+      inserted (a required field skipped while a later one is filled). It
+      also covers a required attribute that is absent; an element or
+      attribute whose value is empty (all white space) and refused by its
+      type (the required field left empty); an IDREF naming no ID yet; a
+      keyref matching no key yet; and a key whose selected element lacks a
+      field.</li>
+      <li><strong>Violated:</strong> a child no insertion makes admissible
+      (wrong name, out of order, one occurrence too many); a non-empty value
+      its type refuses; a duplicate ID or key; text in element-only content;
+      an undeclared attribute or element; and a content model no
+      continuation completes (an empty <code>xs:choice</code>).</li>
+    </ul>
+    <p>Co-reachability is computed once per content model and never per
+    call. For XSD (the counted particle automaton of step X) each compiled
+    program gets a table, once: each particle's SATISFIABLE flag and its
+    MINIMAL WORD (the shortest term sequence one occurrence matches), plus
+    the model's terminal terms with a name each will admit. For a DTD (the
+    Glushkov automaton of step D) each automaton gets, once, the shortest
+    path from every position, and from the start, to each position and to
+    acceptance. A state's completion set is then read off the frame stack
+    and these tables in O(depth) rounds. Whether a rejected child is
+    admissible after insertions is, for a DTD, a lookup in the path table. For
+    XSD it is a breadth-first search over the program's terminal terms, run
+    on copies of the state and bounded at 512 states, because the counters
+    make the state space larger than a table. A search that hits the bound
+    answers <code>:violated</code> and says so in the finding.</p>
+
+    <h3>The recovery seam</h3>
+    <p><strong>RECOVERY</strong>, the keyword of
+    <code>partial-validate</code>, is the one seam. It is a function of a
+    <code>recovery-choice</code>, a record holding the offending child, the
+    unit, and the applicable READINGS. Each reading comes with its SCORE,
+    the number of later siblings the content model consumes under it before
+    its next violation. The function returns one of
+    <code>:skip</code>, <code>:insert</code> or <code>:resynchronise</code>.
+    The default, <code>recovery-keeping-most-siblings</code>, takes the
+    highest score. Ties go insert, then skip, then resynchronise, so the
+    reading that assumes least about what the user meant wins:</p>
+    <ul>
+      <li><strong>skip</strong> leaves the state as it was before the child.
+      The child is not judged against the content model and its subtree is
+      not assessed. It has a unit state holding the finding as its
+      SUBJECT.</li>
+      <li><strong>insert</strong> assumes the particles the insertion search
+      found and admits the child where it stands. It is applicable exactly
+      when the finding is <code>:pending</code>.</li>
+      <li><strong>resynchronise</strong> starts the content model again at the
+      child, as if the content began anew there (with insertions before it if
+      it needs them). It is applicable when a fresh match admits the child,
+      and it is what keeps judging after a surplus occurrence.</li>
+    </ul>
+    <p>Making it return <code>nil</code> stops at the violation, as the tree
+    validator does. That is the falsification P3 runs.</p>
+    <p>As built (P3): <code>recovery</code> NIL is the default seam; a reading
+    the seam names that is not applicable stops too
+    (<code>choose-recovery</code>, the one call of the seam for both halves).
+    Under skip a DTD child's subtree is still judged, because a DTD judges
+    every element by its own declaration wherever it stands; only its place
+    in the parent's content model is skipped. A finding that insertion
+    would discharge stays <code>:pending</code> even when skip outscores
+    insert, and then names the child as its SUBJECT. The differential
+    (<code>tools/partial-validation-differential.lisp</code>) holds every
+    complete instance's verdict and first finding to the tree validators'.</p>
+
+    <h3>The incremental form</h3>
+    <ul>
+      <li><code>(rejudge J EDIT) → (values J REJUDGED)</code>. EDIT is one of
+      <code>(:value NODE)</code> (an element's text or an attribute's value
+      changed in place), <code>(:inserted NODE)</code> (NODE, an element now in
+      the tree, was inserted), or <code>(:removed PARENT NODE)</code> (NODE was
+      a child of PARENT). The tree is edited first, through the piece
+      document's mutation calls (<code>pd-set-content</code>,
+      <code>pd-insert-before</code>, <code>pd-replace-children</code>), and
+      then J is told. REJUDGED is the list of units judged again, and is what
+      the locality measure counts.</li>
+      <li>Re-opened, as above: the edited unit's own obligations; its
+      parent's content model, stepped over the parent's children's names
+      without re-entering them; every identity-constraint scope among its
+      ancestors-or-self, re-checked inner to outer; and the document-wide
+      ID/IDREF table, which is kept per unit and updated by the edited units'
+      contributions alone. A child whose governing declaration changes because
+      its parent's content model now reads differently is judged again with
+      its subtree; nothing else is.</li>
+      <li>The result must equal <code>partial-validate</code> run afresh: the
+      same verdict per unit and the same findings per unit. The P4
+      differential checks this over seeded random edits.</li>
+    </ul>
+    <p>As built (P4, <code>src/xsd/partial-rejudge.lisp</code> and
+    <code>dom:dtd-rejudge</code>): a value edit re-opens only the edited
+    element's own frame, since a value changes no child's name and so its
+    parent's content model reads the same; an insertion or removal re-opens
+    the parent. Under the re-opened frame, a child whose frame opens exactly
+    as before is <em>reused</em>: its start tag is read again for the
+    content model, but its findings stand and its subtree is not entered.
+    The cost is therefore the parent's width, not just the depth. Equality
+    with a fresh run is per unit (verdict, and findings as a multiset);
+    <code>judgement-findings</code> after a rejudge holds the same findings
+    in another order. A DTD unit's positional path is not renumbered for the
+    later siblings of an inserted or removed element.</p>
+
+    <h3>What the XForms model reads (P5)</h3>
+    <p><code>node-state</code>'s <code>:valid</code> stays a boolean, as
+    XForms 1.1 §4.3.3 has it. A new <code>:validity</code> carries
+    <code>:valid</code>, <code>:pending</code> or <code>:invalid</code>. When
+    the model has a schema, its content models, keys and IDs are consulted
+    through <code>partial-validate</code> and <code>rejudge</code>. With no
+    schema, validity is computed exactly as before. At submission,
+    <code>:pending</code> counts as invalid.</p>
+    <p>As built (P5, <code>xforms/src/form-model.lisp</code>): a model's
+    schemas are its <code>schema</code> attribute's links and its inline
+    <code>xs:schema</code> children, compiled once. Each instance document is
+    judged <em>laxly</em>, because XForms 1.1 §4.3.3 holds a node only to
+    "all applicable XML schema definitions". Value edits are told to the
+    judgement through <code>rejudge</code>; an insertion or deletion has it
+    judged afresh at the next revalidation. <code>:validity</code> is then
+    the worst of the schema's verdict and XForms' own validity. In that, an
+    empty value that fails only its required property or its type, with its
+    constraint holding, is <code>:pending</code>. <code>:valid</code> is
+    <code>(eq validity :valid)</code>: pending is not valid, so
+    <code>validate()</code>, the submission check, lists a pending node, with
+    KIND <code>:schema</code> when only the schema refuses it and with
+    <code>:validity</code>. The change feed adds <code>(BIND NODE :validity
+    NEW)</code> only when validity moves to or from pending, the one move the
+    boolean cannot tell, so a schema-less form's feed is unchanged.</p>
+    <p>What the emitters would need (not changed in this queue):
+    the <strong>AppKit .xib</strong> emitter
+    (<code>xforms/emit/appkit.xsl</code>) and the substrate's state
+    vocabulary (<code>xforms/xsl/substrate.rnc</code>, XForms 1.1 Appendix
+    G.1's pseudo-classes) a third state, <code>pending</code>, beside
+    <code>valid</code>/<code>invalid</code>, bound to the MIPState's
+    <code>validity</code>, styled as "still to fill" (no error colour). The
+    submit control's enabled binding would read "no node pending or
+    invalid", and <code>emitter-rules.sch</code> would need a rule that a
+    pending style is declared wherever an invalid one is. A
+    <strong>SwiftUI</strong> target needs a <code>Validity</code> enum
+    (<code>.valid/.pending/.invalid</code>) in its MIPState, its change-feed
+    decoder mapping the <code>:validity</code> state entries, and view
+    modifiers that show pending as a hint and invalid as an error. An
+    <strong>HTML</strong> target needs an <code>xforms-pending</code> class
+    beside <code>xforms-valid</code>/<code>xforms-invalid</code>,
+    <code>aria-invalid</code> only for invalid (pending is
+    <code>aria-required</code>), and its feed client handling the
+    <code>:validity</code> entries.</p>
+
+    <p>As built (intel-fe E1–E3, 2026-10-22). The targets read one
+    projection of the model, <code>xforms/src/form-targets.lisp</code>:
+    each control's validity, hint and value as written, as "KEY MIP VALUE"
+    lines for a snapshot and for each feed batch, and as a document for a
+    rendered page. <strong>AppKit</strong>: a field whose validity can move
+    binds <code>textColor</code> through <code>XFormsValidityColor</code>
+    (pending <code>placeholderTextColor</code>, never the error colour) and
+    its hint as <code>toolTip</code>. A submit is a push button enabled by
+    <code>KEYSubmittable</code>. Both shapes are not yet confirmed by the IB
+    oracle. The rule is <code>xforms/data/emitter-validity-rules.sch</code>,
+    not <code>emitter-rules.sch</code>, which is a verbatim copy that its
+    owner says not to edit. Its pattern V4 is "a pending style wherever an
+    invalid one". <strong>SwiftUI</strong> and <strong>HTML</strong> had no
+    emitter, and now have their state layers only
+    (<code>xforms/emit/swiftui.xsl</code>, <code>html.xsl</code>): the
+    Validity enum is <code>.valid/.pending/.violated</code>, decoding the
+    feed's <code>invalid</code>. Orientation is worded from the schema's
+    names only: "still needs: postcode, city; assumed: postcode". The three
+    uses each have a worked example in
+    <code>xforms/test/fe3-three-uses.lisp</code>: live editing equal to a
+    fresh judgement after every edit; a two-page draft saved half done
+    (<code>draft-report</code>); a fragment checked "valid so far"
+    (<code>valid-so-far</code>), its answer the completion set.</p>
+
+    <h2>Done when</h2>
+    <ul>
+      <li>The three verdicts and the completion set are a public engine
+      API, documented in the streamed-validation note.</li>
+      <li>Recovery keeps judging later siblings after every kind of
+      violation, and a differential against the tree validator agrees on
+      every complete instance.</li>
+      <li>The three use cases each have pins.</li>
+      <li>An edit's re-validation cost is measured as local.</li>
+      <li>The XForms model's states carry pending as distinct from
+      invalid, emitted to every compiler target (.xib, SwiftUI, HTML)
+      through the per-control state the compiler already
+      carries.</li>
+    </ul>
+  </body>
+</html>

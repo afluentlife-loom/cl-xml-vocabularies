@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Apply xsl:strip-space to a streamed xsl:source-document without an eightfold slowdown</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-09-14"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="src/xslt/xslt.lisp"/>
+  </head>
+  <body>
+    <h1>Apply xsl:strip-space to a streamed xsl:source-document without an eightfold slowdown</h1>
+
+    <p>Opened 2026-09-14, out of the source-document stripping arc
+    (narrative: cl-source-document-strip-2026-09). That arc fixed the tree
+    half — <code>fn:doc</code>, <code>fn:document</code> and non-streamed
+    <code>xsl:source-document</code>, landed at <code>5d261c3</code> with
+    the gate green — and could not land the streamed half.</p>
+
+    <h2>The gap</h2>
+    <p><code>CALL-WITH-STREAMED-SOURCE-DOCUMENT</code> opens its stream
+    with <code>:strip-decision nil</code>. XSLT 3.0 §4.4 names
+    <code>xsl:source-document</code> as a source tree that gets whitespace
+    stripping, and <code>streamable="yes"</code> does not change that.</p>
+    <p>Its comment used to justify the NIL by parity with
+    <code>fn:doc</code>, describing that as an engine-wide reading that
+    applies no <code>xsl:strip-space</code>. That reading was wrong and
+    <code>fn:doc</code> is fixed. The comment has been left in place
+    because it is now the only marker of the remaining half.</p>
+
+    <h2>Why it is not landed: measured, not guessed</h2>
+    <p>The change is two words: pass
+    <code>(stream-strip-decision (transform-context-stylesheet ctx))</code>,
+    the same function the principal streamed source already uses. It
+    produces correct answers. It also costs, on XSLT30TS
+    <code>sx-InstanceofExpr</code>:</p>
+    <pre>strip ON    70.0 s   35 run, 34 pass, 1 fail  (sx-instance-of-017 TIMED OUT)
+strip OFF    8.7 s   35 run, 35 pass, 0 fail</pre>
+    <p>A timeout is a red gate, so this cannot land as it is.
+    Correct-but-times-out is not a fix.</p>
+    <p>One hypothesis was tested and rejected:
+    <code>STREAM-STRIP-DECISION</code> tested <code>xml:space</code> (an
+    allocating ancestor-axis walk) before the cheap name-based
+    <code>ELEMENT-STRIP-DECISION</code>. Swapping the operands changed
+    nothing measurable — still 70 s. The cost is not the predicate's
+    operand order, and the next attempt should not start there. It lies
+    somewhere in what a non-NIL strip decision makes the streaming layer
+    do per element, plausibly defeating an early exit or forcing
+    buffering, since <code>sx-instance-of-017</code> is one of the cases
+    the suite marks <code>early-exit-possible</code>.</p>
+
+    <h2>What it blocks</h2>
+    <p>The seven XSLT30TS cases that found the whole arc —
+    <code>si-try-002</code>/<code>013</code>/<code>014</code>,
+    <code>sx-treat-002</code>/<code>013</code>/<code>014</code> and
+    <code>sf-count-010</code> — are all <code>streamable="yes"</code>.
+    They stay red against this engine, and therefore red in the Swift
+    port's survey, where the port is right and the oracle is wrong. The
+    port's floor cannot collect them until this lands.</p>
+
+    <h2>Where to start</h2>
+    <ul>
+      <li>Profile <code>nav:open-stream-document</code> with a non-NIL
+      <code>:strip-decision</code> against <code>sx-instance-of-017</code>.
+      Find what the decision costs per element, and whether it disables an
+      early exit rather than merely adding work.</li>
+      <li>The principal streamed source has used a strip decision all along
+      (<code>src/xslt/xslt.lisp</code>, line 573 at the time), so the cost
+      is not inherently fatal. What differs is the documents and the exit
+      conditions, and that difference is the measurement to take
+      first.</li>
+    </ul>
+    <p>Related: scan performance; a ceiling can book failures.</p>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+
+<!ATTLIST go
+  ...
+  xlink:arcrole   CDATA           #IMPLIED
+  xlink:title     CDATA           #IMPLIED
+  ...>

@@ -1,0 +1,42 @@
+# tools/unicode-pins.tsv — the Unicode Character Database versions this
+# engine generates tables from: ONE ROW PER VERSION. Read by
+# tools/fn40-unicode-tables.sh (fetch, verify, generate) and by the tier-1
+# drift guard (test/unicode-version-tests.lisp).
+#
+# Each row pins five files of https://www.unicode.org/Public/<directory>/
+# by SHA-256: UnicodeData.txt (general categories, canonical combining
+# classes, decomposition mappings), CompositionExclusions.txt (the
+# exclusions UAX #15 lists; singletons and non-starter decompositions are
+# derived from UnicodeData in the seam), Blocks.txt (the `\p{IsX}` ranges,
+# XSD 1.1 Part 2 §G.4.2.3), NormalizationTest.txt (read only by the
+# occasional tier; never by a table) and, in the LAST column,
+# CaseFolding.txt (its simple case folding, statuses C and S: the regex i
+# flag's case-variants, F&O 4.0 §6.2 Flags; internal record plan-0468, retrieved
+# 2026-11-23; 3.1.0's is CaseFolding-3.txt). A file whose hash is not the pinned
+# one is REFUSED: a moved upstream is a message, not a silently different
+# table. The 15.1.0 and 9.0.0 hashes of the first four files are the Swift
+# port's (tools/unicode-pins.tsv there), so both engines read the same
+# bytes; the CaseFolding hashes are this repository's own (internal record plan-0468).
+#
+# 3.1.0 predates the ucd/ directory: its files sit in 3.1-Update/ under
+# versioned names, given in the upstream-names column (UnicodeData,
+# CompositionExclusions, Blocks, NormalizationTest, CaseFolding,
+# comma-separated); every other row uses the plain names. Each file is cached as <Name>-<version>.txt.
+#
+# Retrieved 2026-10-22. Licence: the Unicode License v3
+# (https://www.unicode.org/license.txt), which permits redistribution of the
+# data and of tables derived from it with the copyright notice; each
+# generated table (src/text/ucd/<version>.sexp) carries it.
+#
+# The default version is NOT named here: +DEFAULT-UNICODE-VERSION+ in
+# src/text/unicode-database.lisp is the one place that names it.
+#
+# version	directory	UnicodeData	CompositionExclusions	Blocks	NormalizationTest	upstream-names	CaseFolding
+3.1.0	3.1-Update	8e57884da0da3a66782b8a6332a601fccbcae9ed0060e12501aca02fa56ffecd	49a9f44c794034717f7b1484278a7f953cd141733e2c20baff1219ee7d25e549	00cdecb26876e7576abb724e39fafb78be24c2f34fe59b94deb70e8262f7bba5	977203b24552540926f2bcb78adff61047307643f981540cf02fd759abd127d2	UnicodeData-3.1.0.txt,CompositionExclusions-3.txt,Blocks-4.txt,NormalizationTest-3.1.0.txt,CaseFolding-3.txt	351ee0197cd2a6b1b2a8caa81e14645ff959815dbdf7ad133c61d3c22a8c615e
+4.1.0	4.1.0/ucd	a9f03f6a061ee210c53e33782288a208bed48c65c70d307b2b214989cedfdab0	1003a6896078e77532a017b135762501ff0a540ba33694e32b6177f093ebe6b2	00519447128049219595ca8649d50160b613eb30fcfdb05acdac5da5287e8bd5	8edfa4eb99575287d13f43985b4cf509bd76506fe8cf6b6d9abd67283df912f1	-	b8bd932d27e152670dcbfeb990a0ebec7327db3b4f34670ddd02a9eda5182a71
+5.2.0	5.2.0/ucd	e066e0685b870d0c205530e827c18f76ddf01293c26adbfbec9338f27b239f85	cce4d3cb4b3a81e02ae913badea930af55f9505c1517b2905cae84006572274d	5d4594643c0b46ca5124f8bf3f840e624c18e7ab232d268120f0ef0097547c12	9290ba5ceb1e4585a659da8d5e3fa8e8e07d851f6d01c5b575329e21d1914221	-	fe432a25f84ed45a3acbb49784c22cf7a7fddbc4d204ca6a4236ced2c17687bf
+6.0.0	6.0.0/ucd	90b45b777346bef027556f9c6cb3ea5d7d745bd60d6762855c08d8a22d34f771	02aeca0fdf5df2b753e3a8f597858ba6e70786cfedb9f9ef2f1f380a5e30302f	bddae53925efebe265e170e9dfd34811a584e5f59d2b18e3d9f9c7f5c8eb9c08	1ec951edf6dc957e05b0d531b2751f2e70097222f7d84e04bc255da48d2f4c16	-	6b926f4b80f78839d59252a370f16176959dec5cafa19a7f6bb2a17074373cc7
+6.2.0	6.2.0/ucd	8b2cd18247527aa08ec320c3352b6a01b95d63199f20b3b593ea5d5217bdd170	3b3f5051bd74e21df7f2b1b264ead48be626cdeefb061c04ce7280a2358efff9	4d839959fc2666da30014a07e09c222104c32f4491d4c943e0697ee0a4c81e02	fd50b3345c4fa8f34ad4c585d7128959ae5d1c66e4ba85d30f5e901c39d195d0	-	5cbd9afdddd91fee53871c9b36a34899b0a5bcdf4569ca1a3c98cae3ec3d6333
+7.0.0	7.0.0/ucd	bfa3da58ea982199829e1107ac5a9a544b83100470a2d0cc28fb50ec234cb840	8be553529f7dd22e3e0ffa25eb3f1743f5243bbfe868559be73bf3a163c21913	7f5a1b4a346c6cdbe948d3baf50fc31fff29c26bcd4ad422dc1fbcc1c23b0bde	82aa6c3ecfc45b6467f8f6f7af63e8fcd434b0483c1ee1426cc9c5fa16590922	-	82f3cc8217455f22d294d7df767a62906baf31456ea8902336ae7fee943a2538
+9.0.0	9.0.0/ucd	68dfc414d28257b9b5d6ddbb8b466c768c00ebdf6cbf7784364a9b6cad55ee8f	5623df16856ad4007c60bdfff6f054e087521becd24cb4006be69c3a1d851aee	612127d4889032e55d82522e4a0c19793bda8aa8da14ecb3c696d17c83e6be13	2d48d848656b3cf889df59980ab13551988950c4ca8c5190a17c691a17f8b9bb	-	37d40cf8c2c35637f4a04e746814e1fc4eb764c272bed9238a87ee96a4866857
+15.1.0	15.1.0/ucd	2fc713e6a31a87c4850a37fe2caffa4218180fadb5de86b43a143ddb4581fb86	59d2d9e3dfdf0a999cf9dae11d594f053631222679a2f5710315ea07f7fe82af	443ee0524a775bf021777c296f5b591b5611c8aef6bc922887d27b0bc13892b5	871238e37e3be0696ec2bd0891119a041b052da1a84485eda05a5438724b223e	-	4e55acfdc32825a22e87670e9056a3bf94ad7c5400065778e9e10f8314372bcf

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- xforms/substrate/html-form.xhtml — the form xforms/substrate/html.xml
+     styles (XE2, 2026-10-17): truth (the model) and declared effects (the
+     appearance hints) are here; the look and feel is not. -->
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms">
+  <h:head>
+    <h:title>Shipping</h:title>
+    <xf:model>
+      <xf:instance xmlns="">
+        <ship><name/><method>ground</method></ship>
+      </xf:instance>
+      <xf:bind nodeset="name" required="true()"/>
+    </xf:model>
+  </h:head>
+  <h:body>
+    <xf:group id="address">
+      <xf:label>Ship to</xf:label>
+      <xf:input id="name" ref="name"><xf:label>Name</xf:label></xf:input>
+      <xf:select1 ref="method" appearance="full">
+        <xf:label>Method</xf:label>
+        <xf:item><xf:label>Ground</xf:label><xf:value>ground</xf:value></xf:item>
+        <xf:item><xf:label>Air</xf:label><xf:value>air</xf:value></xf:item>
+      </xf:select1>
+    </xf:group>
+    <xf:trigger appearance="minimal"><xf:label>Clear</xf:label></xf:trigger>
+  </h:body>
+</h:html>

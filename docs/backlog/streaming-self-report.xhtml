@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Streaming: reconcile the "no" self-report with the streaming work</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-10-04"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="src/fn/context.lisp"/>
+    <link rel="about" href="src/xslt/streamability.lisp"/>
+    <link rel="about" href="test/xslt30-driver.lisp"/>
+  </head>
+  <body>
+    <h1>Streaming: reconcile the "no" self-report with the streaming work</h1>
+
+    <p>Found 2026-10-04 while mapping where the project declares its
+    conformance (narrative: capabilities-2026-10). This may be consistent
+    rather than contradictory, and is recorded so it is decided, not
+    assumed.</p>
+
+    <ul>
+      <li><code>+xsl-system-properties+</code> in <code>src/fn/context.lisp</code>
+      answers <code>supports-streaming</code> = <code>"no"</code>. The comment
+      above it says the conservative values are deliberate: a stylesheet
+      that believes <code>supports-streaming</code> takes a branch that then
+      does not work, and each value should change only when the capability
+      lands.</li>
+      <li>Streamability analysis (XSLT 3.0 §19) is implemented in
+      <code>src/xslt/streamability.lisp</code>, and a streamed execution path
+      exists (the streamed-executor and stream-sink work). The XSLT 3.0
+      ledger records <code>xsl:stream</code>, <code>xsl:merge</code> and a streamed
+      <code>xsl:source-document</code> as incomplete.</li>
+    </ul>
+
+    <h2>The question</h2>
+    <p>XSLT 3.0 §27's streaming conformance feature is a claim about
+    processing guaranteed-streamable constructs in a streaming manner. The
+    property should flip when that claim holds, and not before. This item
+    is to state which constructs are missing for the claim, so that "no"
+    becomes a measured answer with a named gap rather than a default.</p>
+
+    <h2>2026-10-21: "no" until the streaming census meets done</h2>
+    <p>The answer was flipped to <code>"yes"</code> on 2026-10-06 (narrative
+    xslt30-streaming-claim-2026-10), on the strength of the streamability analysis
+    and the streamed evaluation paths. intel-fs then measured the claim
+    against what XSLT 3.0's Streaming Feature makes it about, memory: every stream
+    source still reads its input whole, and 53% of the streaming census's
+    cases snapshot the whole document (<code>test/streaming-census.sexp</code>,
+    its <code>:whole-document</code> ceiling; docs/backlog/full-streaming.xhtml,
+    FR). David's decision of 2026-10-21: <code>supports-streaming</code>
+    answers <code>"no"</code> now, and <code>"yes"</code> when the census
+    meets done — bounded input (no stream source reading its input whole) and
+    the <code>:whole-document</code> ceiling at zero. The coordinator flips it
+    then; the line in <code>+xsl-system-properties+</code> says so.</p>
+    <p>Measured at the flip: one case moves in each of XSLT30TS and the XSLT
+    4.0 suite, <code>system-property-012</code> (written for a processor with
+    the streaming feature, asserting <code>"yes"</code>), PASS to FAIL, booked
+    until the answer is <code>"yes"</code> again. Which cases the XSLT 3.0
+    driver runs is a separate decision and does not move with the answer: it
+    still declares the streaming feature, so <code>feature=streaming</code>
+    cases run and <code>system-property-013</code> (satisfied="false",
+    asserting <code>"no"</code>) stays skipped. The analysis and the streamed
+    evaluation are unchanged; only the claim waits.</p>
+  </body>
+</html>

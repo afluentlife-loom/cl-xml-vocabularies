@@ -1,0 +1,6 @@
+
+<!ATTLIST simplelink
+  ...
+  xlink:role      CDATA           #IMPLIED
+  xlink:title     CDATA           #IMPLIED
+  ...>

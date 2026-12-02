@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Build implementation from the specification's own structure</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-29"/>
+    <link rel="about" href="spec:xquery-31"/>
+    <link rel="about" href="specs/xquery-rec31.xhtml"/>
+    <link rel="about" href="tools/xquery-reader-report.lisp"/>
+  </head>
+  <body>
+    <h1>Build implementation from the specification's own structure</h1>
+
+    <p>So far the working loop has been: a model reads the specification,
+    then a model writes code. That produces working code whose
+    relationship to the specification lives only in a commit message. The
+    goal is a workflow people can reason about: a transform pipeline from
+    the specification's own structure to code, so that every artefact
+    traces to a numbered production or a named note. It is intended
+    eventually for the whole engine and, beyond it, for other
+    structured documents.</p>
+
+    <p>A pilot, an XQuery 3.1 reader, was built on 2026-08-29 (narrative:
+    xquery-reader-2026-08). This item keeps the scoping (the measured
+    facts about what the specification yields) and what the build settled
+    and left open.</p>
+
+    <h2>Where greenfield work is routed</h2>
+    <p>Since 2026-08-30 (<code>bd3afa7</code>) this item is the home for
+    greenfield work: a reader, an acquisition, a subsystem raised from a
+    specification. The project's repair loop (spec-driven repair) routes
+    such work here because three of its phases do not transfer and one
+    inverts:</p>
+    <ul>
+      <li>Phase 1's instruments are all derived from failures.</li>
+      <li>Phase 2 has no cells to measure: the baseline is uniformly
+      absent, and a census of what the specification yields replaces
+      it.</li>
+      <li>Phase 8 says "gate", where this pilot's settled position is "not
+      a gate number yet".</li>
+    </ul>
+    <p>Greenfield is deliberately not yet a sibling skill. The family's
+    own test is that every rule names the defect that taught it, and the
+    repair loop was extracted from four landed arcs. Here there is one
+    completed pilot and about three defect-taught rules (ordered versus
+    unordered <code>|</code>; the two-notes-one-question
+    <code>xgc:xml-version</code> case; verifying order rather than
+    membership). The "did not settle" list below is longer than the
+    settled one, and includes a checklist this item predicts (decisions
+    about the notation) that no arc has yet observed. The extraction
+    trigger is the second greenfield arc, since the open question is
+    whether these rules survive a different specification. Until then,
+    lessons land here.</p>
+
+    <h2>Why the XQuery reader is the right pilot</h2>
+    <p>The gap is exactly a reader and nothing else. Measured
+    [observed &gt;= 85861ef]:</p>
+    <ul>
+      <li><code>CL-XML-VOCABULARIES/XQUERY</code> exports 39 symbols;
+      <code>EVALUATE-XQUERY</code> is the only unbound one. 34 are live
+      functions.</li>
+      <li><code>eval-s-xquery</code> already evaluates s-expression XQuery,
+      and the whole target vocabulary is exported and working:
+      <code>FLWOR</code>, <code>FOR-CLAUSE</code>, <code>LET-CLAUSE</code>,
+      <code>WHERE-CLAUSE</code>, <code>GROUP-BY-CLAUSE</code>,
+      <code>ORDER-BY-CLAUSE</code>, <code>COUNT-CLAUSE</code>,
+      <code>TUMBLING-WINDOW-CLAUSE</code>,
+      <code>SLIDING-WINDOW-CLAUSE</code>, <code>SWITCH-FORM</code>,
+      <code>TYPESWITCH-FORM</code>, <code>TRY-FORM</code>,
+      <code>ELEMENT-CONSTRUCTOR</code>,
+      <code>ATTRIBUTE-CONSTRUCTOR</code>,
+      <code>DOCUMENT-CONSTRUCTOR</code>, <code>PI-CONSTRUCTOR</code>,
+      <code>TEXT-CONSTRUCTOR</code>, <code>COMMENT-CONSTRUCTOR</code>,
+      <code>DECLARE-FUNCTION</code>, <code>DECLARE-VARIABLE</code>,
+      <code>IMPORT-CLAUSE</code>, <code>MAIN-MODULE</code>,
+      <code>MODULE</code>.</li>
+    </ul>
+    <p>So the task has a known input (query text), a known output
+    (s-xquery forms) and a working consumer. That is a far better pilot
+    than a task where the target shape is also being invented.</p>
+
+    <h2>What the specification yields mechanically</h2>
+    <p>Measured from <code>specs/xquery-rec31.xhtml</code>:</p>
+    <table>
+      <tr><td>canonical productions <code>//a[@id^='prod-xquery31-']</code></td><td>239</td></tr>
+      <tr><td>scrap tables</td><td>98</td></tr>
+      <tr><td>scrap rows carrying a production</td><td>563 (scraps repeat; 239 is the truth)</td></tr>
+      <tr><td>rows carrying a constraint note</td><td>66</td></tr>
+    </table>
+    <p>Scrap row structure is perfectly regular: <code>td/a[@id]</code> is
+    the production number and id; <code>td/code</code> is the left-hand
+    side; a <code>td</code> holds <code>::=</code>; <code>td/code</code> is
+    the right-hand side, with every nonterminal reference already an
+    <code>&lt;a href="#doc-xquery31-X"&gt;</code>; <code>td/i</code> is the
+    constraint note. The reference graph comes free: the right-hand-side
+    edges are markup, not something to parse out of a string.</p>
+
+    <h2>The finding that makes it reason-able</h2>
+    <p>The 66 constraint notes reduce to seven distinct named constraints,
+    and every one resolves to a section in the specification (verified:
+    <code>every $h … satisfies $h = $ids</code> is true):</p>
+    <pre>gn: comments                  -&gt; #parse-note-comments
+gn: parens                    -&gt; #parse-note-parens
+ws: explicit                  -&gt; #ws-explicit
+xgc: leading-lone-slash       -&gt; #parse-note-leading-lone-slash
+xgc: occurrence-indicators    -&gt; #parse-note-occurrence-indicators
+xgc: reserved-function-names  -&gt; #parse-note-reserved-function-names
+xgc: xml-version              -&gt; #parse-note-xml-version</pre>
+    <p>That is the whole non-context-free content of XQuery 3.1: 239
+    mechanical productions plus a seven-item checklist, each item named,
+    linked and countable. It is the same shape as the appendix sweeps the
+    project already knows how to drain, and the reason the pipeline can be
+    argued about rather than trusted.</p>
+
+    <h2>What the build settled (2026-08-29)</h2>
+    <ul>
+      <li><strong>Which productions are lexical: 21 by
+      <code>ws:explicit</code>, plus 6 more.</strong>
+      <code>xgc:xml-version</code> says the imported productions follow the
+      whitespace rules of their own specifications rather than section
+      A.2.4.1, which is the same statement about a different six. Two notes
+      answer one question; missing the second is a silent total
+      failure.</li>
+      <li><strong>The split.</strong> David Hart decided on a declarative
+      generated file (239 <code>define-production</code> forms, readable
+      against appendix A.1) plus three hand-written layers: the PEG runtime
+      once, the seven notes plus A.2.4.1 eight times, and per-production
+      actions each citing <code>[N]</code>.</li>
+      <li><strong>Not spec-rules.</strong> David Hart decided the decisions
+      should be in a format that can be inlined with components sourced
+      from the specification, so that decisions about prose can be read
+      close to the source. This was realised as verbatim inlined quotes,
+      checked as substrings of prose that a stylesheet copied out of the
+      Recommendation.</li>
+      <li><strong>Not a gate number yet.</strong> A standalone
+      <code>tools/xquery-reader-report.lisp</code>; a ratchet would assert a
+      stability a prototype has not earned.</li>
+    </ul>
+
+    <h2>What it did not settle</h2>
+    <ul>
+      <li>The seven notes bound what the specification cannot say
+      context-freely. They do not bound what a chosen parsing formalism
+      gets wrong about the specification's own metasyntax. Ordered versus
+      unordered <code>|</code> is the instance that bit: no note covers it
+      because there is nothing for the Recommendation to cover. Any future
+      spec-to-code pipeline needs a second, separate list (decisions about
+      the notation), kept apart from the specification's own
+      checklist.</li>
+      <li>Local longest-match alternation is not globally optimal; a
+      conformance-grade reader needs a real disambiguation story.</li>
+      <li>85 of 239 productions are exercised end to end. The remainder is
+      action-writing, not pipeline work: the recogniser already covers them
+      and reports by name what it cannot translate.</li>
+    </ul>
+
+    <h2>Precedent to reuse</h2>
+    <ul>
+      <li><code>tools/spec-prose.lisp</code> reads the specifications cold;
+      <code>specs/verify.xq</code> and <code>tools/spec-corpus.lisp</code>
+      show the invariant-checking idiom.</li>
+      <li>The appendix sweeps (D 52, F 49, XPath 14, E 70, XQuery 34) are
+      the model for a checklist that counts itself on every run.</li>
+      <li>The oXygen integration and XPR generator arcs (narratives
+      oxygen-integration-2026-08 and xpr-generator-2026-08) are the method
+      in miniature: copy the structure from the artefact rather than
+      inferring it, and guard the copy with a verifier that compares order,
+      not membership.</li>
+    </ul>
+  </body>
+</html>

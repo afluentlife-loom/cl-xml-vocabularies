@@ -1,0 +1,25 @@
+# classes-by-corpus.rq — every class over the latest outcome of each case, by
+# corpus: the distinct cases not passing and the distinct causes holding them.
+# The gap rows summed are lower-limit.rq's cases.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT ?class ?corpus (COUNT(DISTINCT ?case) AS ?cases) (COUNT(DISTINCT ?cause) AS ?causes)
+WHERE {
+  ?o :ofCase ?case ; :inRun ?r ; :outcome ?outcome ; :causeClass ?class ; :causedBy ?cause .
+  ?r :started ?latest .
+  ?case :inSet ?set . ?set :inCorpus ?c . ?c :corpusName ?corpus .
+  # the case's latest run (its latest measured one when it has one), joined
+  # after the selective pattern above (the
+  # evaluator threads solutions left to right; the join is a hash join)
+  { SELECT ?case (MAX(?t) AS ?latest)
+    WHERE { ?x :ofCase ?case ; :inRun ?xr ; :outcome ?xo . ?xr :started ?t .
+            # a case's latest MEASURED outcome (pass, fail, refused) when it
+            # has one: a later gate's skip of a case the complement pass ran
+            # does not undo the measurement (afl-tog T6)
+            FILTER (?xo IN ("pass", "fail", "refused")
+                    || NOT EXISTS { ?y :ofCase ?case ; :outcome ?yo .
+                                    FILTER (?yo IN ("pass", "fail", "refused")) }) }
+    GROUP BY ?case }
+  FILTER (?outcome != "pass")
+}
+GROUP BY ?class ?corpus
+ORDER BY ?class ?corpus

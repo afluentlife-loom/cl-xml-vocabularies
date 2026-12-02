@@ -1,0 +1,73 @@
+#!/bin/sh
+# tools/githooks/pre-commit — two jobs, one Lisp:
+#
+#   1. REBUILD data/reltable.xml — every source file's related links (the
+#      systems that name it, the defpackage of the package it is read in)
+#      — from the STAGED content, and stage it (tools/reltable.lisp;
+#      narrative reltable-2026-10). Findings — a file the .asd names that
+#      the commit will not hold, a package defined twice — are printed,
+#      not refused.
+#   2. a commit may not make the source less graphable
+#      (tools/citation-commit-check.lisp; narrative
+#      citation-graph-on-edit-2026-10) — only when a .lisp is staged.
+#
+# And first, in shell, on EVERY commit (about a second, no Lisp): the
+# home-URL scan (tools/home-url-scan.sh, 2026-10-23). A hosting service,
+# organisation or account written anywhere but the :homepage /
+# :source-control lines of cl-xml-vocabularies.asd, and not allowed by
+# tools/home-url-allowlist.txt, REFUSES the commit, naming file and line.
+# It reads the working tree's tracked files, so a violation not yet staged
+# refuses too: fix it or move it out of the tree.
+#
+# Enabled per clone with
+#   git config core.hooksPath tools/githooks
+# Skipped in shell, before any Lisp starts, when nothing either job reads
+# changed: no .lisp, .asd, data/capabilities.xml or docs/backlog/ file
+# staged, and no file deleted or renamed (a static file the .asd names). FAILS OPEN: if the checkout cannot load a
+# job (a broken build is what the commit may be fixing), it says so and
+# allows the commit — the gate's guards still judge it. `git commit
+# --no-verify` skips both.
+
+root=$(git rev-parse --show-toplevel) || exit 0
+if [ -f "$root/tools/home-url-scan.sh" ]; then
+  # exit 4: this host's git has no PCRE; exit 3: the scan could not run
+  # otherwise. Neither is a verdict on the commit, so it is let through with
+  # a warning; the gate's suite skips the first with its reason and counts
+  # the second as a failure.
+  sh "$root/tools/home-url-scan.sh" "$root" >&2; rc=$?
+  if [ "$rc" -eq 3 ] || [ "$rc" -eq 4 ]; then
+    echo "pre-commit: WARNING — home-url scan could not run on this host (above); the gate checks it" >&2
+  elif [ "$rc" -ne 0 ]; then
+    echo "pre-commit: refused — a host URL outside the declared place (above); see tools/home-url-scan.sh" >&2; exit 1
+  fi
+fi
+lisp=$(git diff --cached --name-only --diff-filter=ACMRD -- '*.lisp' | head -n 1)
+asd=$(git diff --cached --name-only --diff-filter=ACMRD -- '*.asd' | head -n 1)
+moved=$(git diff --cached --name-only --diff-filter=DR | head -n 1)
+# the declared capabilities, and the backlog items their rows point at
+# (narrative capabilities-2026-10)
+caps=$(git diff --cached --name-only --diff-filter=ACMRD -- data/capabilities.xml 'docs/backlog/*' | head -n 1)
+[ -n "$lisp$asd$moved$caps" ] || exit 0
+if [ -n "$lisp" ]; then citations=t; else citations=nil; fi
+
+SBCL="${SBCL:-/opt/homebrew/bin/sbcl}"
+[ -x "$SBCL" ] || SBCL=$(command -v sbcl) || { echo "pre-commit: sbcl not found — checks skipped" >&2; exit 0; }
+
+exec "$SBCL" --dynamic-space-size 3072 --noinform --no-sysinit --no-userinit --non-interactive \
+  --load "$HOME/quicklisp/setup.lisp" \
+  --eval "(asdf:initialize-source-registry '(:source-registry (:directory \"$root/\") :inherit-configuration))" \
+  --eval "(defparameter cl-user::*root* \"$root/\")" \
+  --eval "(defparameter cl-user::*citations* $citations)" \
+  --eval '(handler-case
+              (progn
+                (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream)))
+                  (ql:quickload "cl-xml-vocabularies/reltable" :silent t))
+                (multiple-value-bind (changed findings path) (uiop:symbol-call :reltable :write-reltable cl-user::*root*)
+                  (dolist (f findings) (format t "~&reltable: ~A~%" f))
+                  (when changed
+                    (uiop:run-program (list "git" "-C" cl-user::*root* "add" "--" (namestring path)))
+                    (format t "~&reltable: data/reltable.xml rebuilt from the staged content, and staged~%"))))
+            (error (e) (format t "~&reltable: not built (~A) — skipped; the gate will judge~%" e)))' \
+  --eval '(unless cl-user::*citations* (uiop:quit 0))' \
+  --eval '(handler-case (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream))) (ql:quickload "cl-xml-vocabularies/citation-hook" :silent t)) (error (e) (format t "~&citations: the check did not load (~A) — skipped; the gate will judge~%" e) (uiop:quit 0)))' \
+  --eval '(uiop:quit (if (uiop:symbol-call :citation-commit-check :check :root cl-user::*root*) 0 1))'

@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A Jetpack Compose target for the XForms compiler: the UIKit emitter's constructs on Android, and how the app reaches the model</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-26"/>
+    <link rel="about" href="docs/backlog/xforms-compiler.xhtml"/>
+    <link rel="about" href="xforms/emit/uikit.xsl"/>
+    <link rel="about" href="xforms/emit/swiftui.xsl"/>
+    <link rel="about" href="xforms/emit/compose.xsl"/>
+    <link rel="about" href="xforms/data/address.xhtml"/>
+    <link rel="about" href="xforms/src/form-targets.lisp"/>
+    <link rel="about" href="docs/investigations/plan-0008-xforms-compose.xml"/>
+  </head>
+  <body>
+    <h1>A Jetpack Compose target for the XForms compiler: the UIKit emitter's constructs on Android, and how the app reaches the model</h1>
+
+    <p>Opened 2026-10-26 as step C1 of internal record plan-0008, on David's direction of
+    the same day: interaction and navigation must be expressible in pure
+    XForms, so that a customer can replay a session against an oracle
+    (the FormModel); anything that does not translate goes into the
+    porting spec (selvedge-remote/spec/rendering.xml, Vintage iPad's), to
+    be tested later by handing the form and the spec to an independent
+    agent. Android is the second native target after UIKit
+    (<code>xforms/emit/uikit.xsl</code>); the compiler's design note lists
+    Compose among its later targets (<code>xforms-compiler.xhtml</code>
+    §4.5).</p>
+
+    <h2>1. What the emitter reads and writes</h2>
+    <p>As every emitter, <code>xforms/emit/compose.xsl</code> reads the
+    compiled-form IR and nothing else (the design note's §4.4). It writes
+    Kotlin source text, as <code>swiftui.xsl</code> writes Swift, by
+    <code>$part</code>:</p>
+    <ul>
+      <li><code>runtime</code>: what every form shares — the validity of
+      three, the store of the served keys the views observe, the session
+      that speaks selvedge-remote's contract, and the rendering-hint
+      hook;</li>
+      <li><code>view</code>: the form's own composable, and the name it is
+      served under;</li>
+      <li><code>conformance</code>: the emitter's report on itself, from
+      the same shape functions the view is written by.</li>
+    </ul>
+    <p>A generated Android project (C3) holds both parts and a small
+    activity; it is the project, not the emitter, that names the package,
+    the SDK levels and the dependencies.</p>
+
+    <h2>2. How the app reaches the model: selvedge-remote's contract, as the UIKit app</h2>
+    <p><strong>Decision (revised 2026-10-26, the same day):</strong> the
+    generated app speaks the contract the UIKit app speaks, against a real
+    selvedge-remote server. The first decision, made with what was on this
+    machine at the time, was a local stub (below); Vintage iPad's inputs,
+    which arrived through the coordinator while C1 was being committed,
+    changed both of its premises:</p>
+    <ul>
+      <li>The contract is plain JSON over a WebSocket — out hello, watch,
+      set and invoke; in values, changed and error — and a port needs no
+      more than that ("plain WebSocket (ws://) is enough for a first
+      port"; QUIC adds a datagram channel for drag motion, which is view
+      state). A Kotlin client is OkHttp's WebSocket and Android's org.json:
+      the runtime's FormStore and RemoteSession, 164 lines.</li>
+      <li>A current selvedge checkout is on this machine (selvedge
+      2a5e971), and its server serves the address form with navigation.
+      Vintage iPad: "a local stub isn't needed: replaying against a real
+      server tests more".</li>
+    </ul>
+    <p>What the runtime reads and sends (Vintage iPad's description of the
+    contract; selvedge-remote's server.lisp and xforms.lisp are its
+    owners):</p>
+    <ul>
+      <li>The form is watched as its served name; each control's state
+      under its id spelled as a key-value coding key (first-name is
+      firstName — the spelling uikit.xsl writes, now one function both
+      emitters include): KEY (its value), KEYRelevant, KEYReadonly,
+      KEYRequired, KEYValidity (valid, pending, invalid), KEYHint, KEYLabel
+      (a label from the data), KEYIndex (a select1 of fixed items), and
+      submittable.</li>
+      <li>A value entered is <code>set</code> KEY; DOMActivate is
+      <code>invoke</code> KEY for a trigger, KEYActivate for an input's
+      Return.</li>
+      <li>The top-level switch is served as NAME.navigator, its one key
+      <code>stack</code> a list of scenes (Form-CASE) root first; the top
+      one is the case shown. Going back is <code>set</code> stack to the
+      list one shorter: the server activates the case's back trigger and
+      sends the stack the model then gives (the same one, when the case has
+      none).</li>
+    </ul>
+    <p>The app never evaluates XPath: calculated values, MIP states,
+    labels from the data and the selected case come only from the model
+    (the compiler's design note, its section 2.2), which is what makes a
+    replay against the FormModel meaningful. A value the user is typing is
+    held in the app until it is sent — on the IME action, when the field
+    loses focus, or at the next activation (XForms 1.1 §8.1.2) — and then
+    shown as sent until the server says otherwise.</p>
+    <p><em>The first decision, kept as the record of it:</em> measured
+    before the inputs arrived, SelvedgeRemote's client files came to 1,605
+    lines of Swift and this machine's only selvedge-remote copy (another
+    session's tree) served none of the navigation keys, so the first app
+    was to reach the model through the feed contract the SwiftUI and HTML
+    targets share (form-targets.lisp's state lines, FORM-CONTROLLER-ACTION)
+    over a local line host. It was never committed as code.</p>
+
+    <h2>3. The constructs, mapped</h2>
+    <table>
+      <tr><th>construct (the form)</th><th>UIKit (uikit.xsl)</th><th>Compose (compose.xsl)</th></tr>
+      <tr><td>a top-level switch</td><td>a RemoteNavigationController watching
+      <code>form.navigator</code>; a scene per case, identified Form-CASE,
+      holding the controls around the switch with the case's in its place</td>
+      <td>one screen, its content the case the navigator's stack shows
+      (its top scene), with the controls around the switch; <code>AnimatedContent</code> keyed on the case, so a change of
+      case slides as a push. No NavController: its back stack would be a
+      second owner of the case, which is the model's.</td></tr>
+      <tr><td>a case's back trigger (appearance sr:back)</td><td>the navigation
+      bar's back button (not drawn as a button); a case without one hides
+      its back button</td><td>the top app bar's navigation icon (an arrow)
+      and a <code>BackHandler</code>, both going back (the stack set one
+      shorter, which activates the back trigger); a case without one has no
+      arrow, and its BackHandler consumes the
+      system back and does nothing (§5, item 1)</td></tr>
+      <tr><td>an input's or secret's DOMActivate (XForms 1.1 §4.4.12; uikit.xsl
+      cites §4.4.2, which is another event's)</td>
+      <td>Return: the field's primaryActionTriggered invokes KEYActivate</td>
+      <td>the IME action (<code>ImeAction.Go</code> when the form listens,
+      else Done; single line): the value sent, then KEYActivate invoked; a hardware Enter on a single-line
+      field performs the IME action</td></tr>
+      <tr><td>a label from the data (label ref or bind, XForms 1.1 §8.2.1)</td>
+      <td>KEYLabel, the label's or button's text bound</td><td>KEYLabel: the
+      text field's label, the button's text</td></tr>
+      <tr><td>a select1 of two to five fixed items</td><td>a segmented
+      control bound to KEYIndex</td><td>Material 3's
+      <code>SingleChoiceSegmentedButtonRow</code>, a
+      <code>SegmentedButton</code> per item, selected when KEYIndex is its
+      position, setting KEYIndex on click (as the UIKit app).</td></tr>
+      <tr><td>a rendering hint (appearance in urn:selvedge:rendering, other
+      than back)</td><td>the runtime attribute bindHint, its local
+      name</td><td>the control wrapped in the app's
+      <code>XFormsRendering.Hinted(hint, key)</code>, its local name; the
+      default renders the control unchanged. What each hint means is the
+      porting spec's, and the app's.</td></tr>
+      <tr><td>relevance, readonly, validity</td><td>row hidden; field disabled;
+      text colour (pending never the error colour)</td><td>the control not
+      composed while not relevant (the column closes up); disabled while
+      readonly (a trigger is not: a bound trigger's node is often
+      calculated, so readonly, and uikit.xsl's buttons ignore it too);
+      <code>isError</code> for invalid only, KEYHint as supporting text</td></tr>
+      <tr><td>an alert (XForms 1.1 §8.2.4)</td><td>not shown</td><td>shown as
+      the supporting text while the control is invalid: a gain over the
+      UIKit storyboard</td></tr>
+      <tr><td>output, trigger, submit, group</td><td>label and value; a
+      button; a button enabled by submittable; a stack</td><td>the same:
+      Text and Text; Button; Button enabled while nothing relevant is
+      pending or invalid; a Column</td></tr>
+    </table>
+    <p>Every view carries a test tag <code>xf-KEY-PART</code>, the UIKit
+    ids' spelling with the served key (field, button, value, label, segments), exported as
+    resource ids (<code>testTagsAsResourceId</code>), so a uiautomator dump
+    names each control as the storyboard's id would. Every other UI
+    element is not emitted, and the view says so in a comment where it
+    would have been, with its reason (a form is never silently
+    thinned).</p>
+
+    <h2>4. Navigation, in more detail</h2>
+    <p>The navigation is the model's: the screen shows the case the
+    navigator's stack says is selected, and every way of leaving a case is a DOMActivate
+    the form handles — a trigger's toggle, an input's Return, the back
+    trigger. A session is then a sequence of set and invoke messages,
+    which the FormModel replays exactly; no navigation state lives in the
+    app. This is the UIKit app's navigator, the same server, the same
+    stack.</p>
+
+    <h2>5. What does not translate (for the porting spec)</h2>
+    <ol>
+      <li><strong>A case without a back trigger.</strong> iOS hides the
+      back button. Android's system back — the navigation bar's button,
+      the edge gesture, predictive back — cannot be hidden. The renderer
+      consumes it on such a case and the case does not change, which
+      Android's guidance discourages (back should always do something).</li>
+      <li><strong>Back on the first case.</strong> On iOS the root scene
+      has no back button. On Android, system back on a case that is the
+      switch's initial case and has no back trigger leaves the activity.
+      Leaving the app is not an event of the form, so it is outside any
+      replay.</li>
+      <li><strong>Predictive back.</strong> Android 14+ previews the screen
+      behind during the gesture. The case behind is the model's decision,
+      made only when the back trigger's actions run, so the renderer
+      cannot preview it in general (a literal toggle target could be read
+      from the IR; a conditional one cannot).</li>
+      <li><strong>The action key.</strong> An input with a DOMActivate
+      handler gets an IME action key; its label (Go, Next, Done, Search)
+      is a rendering choice the form does not state. iOS's Return key has
+      the same open choice (returnKeyType).</li>
+      <li><strong>When the model sees typing.</strong> UIKit sends a value
+      as it is typed (uikit.xsl's common limitation). Compose sends it on
+      the IME action, when the field loses focus, or at the next
+      activation (XForms 1.1 §8.1.2, incremental false). A replay must
+      commit a value (Return or a focus change) before an expectation
+      reads the model.</li>
+      <li><strong>The back button's label.</strong> iOS shows the previous
+      scene's title on its back button; Android's arrow has none.</li>
+      <li><strong>Map hints.</strong> sr:map and sr:map-street name a map
+      picker; on Android that is the app's (a map SDK and its key), not
+      the generated code's.</li>
+      <li><strong>Reaching the server.</strong> From Android 17 an app's
+      connection to a private address — the emulator's 10.0.2.2, a server
+      on the local network — times out unless the app holds
+      ACCESS_LOCAL_NETWORK, a runtime permission (measured 2026-10-26, API
+      37). The app declares it; the user, or adb, grants it. Over adb
+      reverse to 127.0.0.1 none is needed.</li>
+    </ol>
+    <p>Each is a rendering requirement on a platform, not a change to the
+    form's meaning; C5 restates them ready to paste into the porting
+    spec.</p>
+
+    <h2>6. For the porting spec (C5)</h2>
+    <p>What the Android port found that the porting spec should say, as RFC
+    XML v3 ready to paste into selvedge-remote/spec/rendering.xml (Vintage
+    iPad's): a correction to Text Input, a section of Android notes, and two
+    sections that are not Android's. Each is a rendering requirement; none
+    changes what the model does or what a replay checks.</p>
+<pre>&lt;!-- For selvedge-remote/spec/rendering.xml, from internal record plan-0008 (afl-compose,
+     2026-10-26): what the Android port found. A new section, to go before
+     "To Be Written"; and one correction to Text Input. --&gt;
+
+&lt;!-- CORRECTION, in Text Input: "Section 4.4.2 of XForms 1.1" should read
+     "Section 4.4.12 of XForms 1.1": 4.4.2 is The xforms-delete Event, 4.4.12
+     The DOMActivate Event. The same citation is in the header comment of
+     selvedge-remote/forms/address.xhtml and in xforms/emit/uikit.xsl. --&gt;
+
+&lt;section anchor="android"&gt;
+  &lt;name&gt;Platform Notes: Android&lt;/name&gt;
+  &lt;t&gt;From a Jetpack Compose client generated by cl-xml-vocabularies'
+  xforms/emit/compose.xsl, replaying &lt;xref target="address-trace"/&gt; against a
+  Selvedge server on Android 17 (API 37), 2026-10-26: every expectation held,
+  and after each step the scene, the controls shown and their values were
+  the model's.&lt;/t&gt;
+  &lt;section anchor="android-back"&gt;
+    &lt;name&gt;Going Back&lt;/name&gt;
+    &lt;t&gt;Android's back affordances (the navigation bar's back button, the edge
+    gesture, predictive back) cannot be hidden. On a scene whose case has a
+    back trigger, a renderer MUST make each of them, and any back arrow it
+    draws in its top bar, go back as &lt;xref target="going-back"/&gt; says. On a
+    scene whose case has none and that is not the root, it MUST consume them
+    and change nothing. On the root scene, when its case has no back trigger,
+    the platform's back MAY leave the application, as Android's does: leaving
+    is not an event of the document, and is outside any replay.&lt;/t&gt;
+    &lt;t&gt;A renderer MUST NOT play predictive back's preview of the scene
+    behind: the case behind is the model's to decide, when the back trigger's
+    actions have run.&lt;/t&gt;
+    &lt;t&gt;Android's back arrow has no label; iOS's shows the previous scene's
+    title. Neither is the model's.&lt;/t&gt;
+  &lt;/section&gt;
+  &lt;section anchor="android-return"&gt;
+    &lt;name&gt;Return&lt;/name&gt;
+    &lt;t&gt;On Android the Return key of &lt;xref target="text-input"/&gt; is a
+    single-line field's keyboard action key (the IME action), and a hardware
+    Enter in that field. Its label is a rendering choice: Go where the
+    document listens for DOMActivate on the control, and Done elsewhere, is
+    RECOMMENDED. Either MUST dispatch DOMActivate.&lt;/t&gt;
+  &lt;/section&gt;
+  &lt;section anchor="android-network"&gt;
+    &lt;name&gt;Reaching the Server&lt;/name&gt;
+    &lt;t&gt;From Android 17 an application's connection to a private address (the
+    emulator's 10.0.2.2, which names the host, or a server on the local
+    network) times out unless the application holds the runtime permission
+    ACCESS_LOCAL_NETWORK. A client MUST declare it and ask for it. Over adb
+    reverse, to 127.0.0.1, none is needed.&lt;/t&gt;
+  &lt;/section&gt;
+  &lt;section anchor="android-map"&gt;
+    &lt;name&gt;Map Hints&lt;/name&gt;
+    &lt;t&gt;The map of &lt;xref target="map"/&gt; is the application's on Android (a map
+    SDK and its key). A renderer without one presents the controls as it
+    would without the hints.&lt;/t&gt;
+  &lt;/section&gt;
+&lt;/section&gt;
+
+&lt;!-- And two that are not Android's, found by the port: candidates for
+     The Model Decides and for each control's presentation. --&gt;
+
+&lt;section anchor="typed-values"&gt;
+  &lt;name&gt;When a Typed Value Enters the Model&lt;/name&gt;
+  &lt;t&gt;A value typed in an input, secret or textarea whose incremental is false
+  (the default, Section 8.1.2 of XForms 1.1) enters the model when editing
+  ends: on the Return key, when focus leaves the control, or at the next
+  DOMActivate, whichever comes first. A renderer MAY send it sooner (the
+  UIKit client sends it as it is typed); the model's state between keystrokes
+  is view state. A trace's value step is complete only when its value has
+  entered: a replay driver commits it by moving focus on, not by Return,
+  which would dispatch a DOMActivate the trace does not have.&lt;/t&gt;
+&lt;/section&gt;
+
+&lt;section anchor="trigger-readonly"&gt;
+  &lt;name&gt;A Trigger Is Not Readonly&lt;/name&gt;
+  &lt;t&gt;A renderer MUST NOT disable a trigger because its bound node is readonly
+  (Section 8.1.8 of XForms 1.1: "the readonly model item property of a bound
+  data node does not affect whether or not the trigger can be activated"); it
+  hides it while it is not relevant, and only then. A trigger bound to a
+  calculated node, such as the address form's Continue, is readonly, and
+  MUST still work.&lt;/t&gt;
+&lt;/section&gt;
+
+&lt;!-- For "To Be Written", the replay's tooling: adb's "input text" types
+     ASCII only and drops anything else silently, so a trace with 〒 or 日本
+     needs another way in (uiautomator's setText, or an input method that
+     takes broadcast text). --&gt;
+</pre>
+
+    <h2>7. The next items</h2>
+    <ul>
+      <li>QUIC (the datagram channel for a drag's motion) and the session
+      object (following, the round trip paced for), when a form with a
+      range is ported.</li>
+      <li>The UIKit app's remaining runtime attributes that are view state
+      (KEYBy, KEYPosition, the inspector, the settings panel).</li>
+    </ul>
+  </body>
+</html>

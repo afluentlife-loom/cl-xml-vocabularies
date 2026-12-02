@@ -1,0 +1,98 @@
+# queries.rq — example SPARQL queries against the codebase ontology.
+#
+# Each query is run via the project's own SPARQL evaluator (the same
+# code that passes 420/430 of the curated DAWG corpus). All queries
+# work under :rdfs entailment regime — no OWL reasoning required.
+#
+# Run individual queries via the REPL:
+#
+#   (cl-xml-vocabularies/ontology-demo:run-query :q1)
+#
+# Or run all via (cl-xml-vocabularies/ontology-demo:run-all-queries).
+
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# ─────────────────────────────────────────────────────────────────
+# Q1. List every pattern instance with its location.
+#     Uses RDFS subClassOf entailment: instances of any subclass of
+#     :Pattern are returned.
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT ?inst ?pattern ?location
+# WHERE {
+#   ?inst a ?pattern ;
+#         :locatedAt ?location .
+#   ?pattern rdfs:subClassOf :Pattern .
+# }
+
+# ─────────────────────────────────────────────────────────────────
+# Q2. What patterns does dispatch/equality.lisp implement?
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT ?pattern
+# WHERE {
+#   ?inst :locatedAt "src/sparql/dispatch/equality.lisp" ;
+#         a ?pattern .
+#   ?pattern rdfs:subClassOf :Pattern .
+# }
+
+# ─────────────────────────────────────────────────────────────────
+# Q3. All instances of the Strict-Mode Toggle pattern.
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT ?inst ?var ?location
+# WHERE {
+#   ?inst a :StrictModeToggle ;
+#         :forVariable ?var ;
+#         :locatedAt ?location .
+# }
+
+# ─────────────────────────────────────────────────────────────────
+# Q4. What patterns compose with Strict-Mode Toggle?
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT DISTINCT ?other
+# WHERE {
+#   :StrictModeToggle :composesWith ?other .
+# }
+
+# ─────────────────────────────────────────────────────────────────
+# Q5. Pattern instance count (verifies the "≥3 → promote" rule).
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT ?pattern (COUNT(?inst) AS ?count)
+# WHERE {
+#   ?inst a ?pattern .
+#   ?pattern rdfs:subClassOf :Pattern .
+# }
+# GROUP BY ?pattern
+
+# ─────────────────────────────────────────────────────────────────
+# Q6. All citations of SPARQL §17.3 across the codebase.
+#     Over the citation graph, built on demand from the source:
+#     (citation-graph:query :by-section) runs this, and
+#     citation-graph:*queries* holds the rest (the repair worklists).
+#     :fromLine was dropped 2026-09-30; a citation's place is its site.
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT ?file ?site ?carrier
+# WHERE {
+#   ?c :citesSpecSection ?s ;
+#      :fromFile ?file ;
+#      :carrier ?carrier .
+#   OPTIONAL { ?c :inSite ?site }
+#   FILTER (STRENDS(STR(?s), "-17-3"))
+# }
+
+# ─────────────────────────────────────────────────────────────────
+# Q7. Sessions arcs ordered by conformance impact.
+# ─────────────────────────────────────────────────────────────────
+
+# SELECT ?arc ?delta
+# WHERE {
+#   ?arc a :SessionArc ;
+#        :deltaTests ?delta .
+# }
+# ORDER BY DESC(?delta)

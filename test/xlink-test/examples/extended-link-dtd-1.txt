@@ -1,0 +1,53 @@
+
+<!ELEMENT courseload ((tooltip|person|course|gpa|go)*)>
+<!ATTLIST courseload
+  xmlns:xlink     CDATA           #FIXED "http://www.w3.org/1999/xlink"
+  xlink:type      (extended)      #FIXED "extended"
+  xlink:role      CDATA           #IMPLIED
+  xlink:title     CDATA           #IMPLIED>
+
+<!ELEMENT tooltip ANY>
+<!ATTLIST tooltip
+  xlink:type      (title)         #FIXED "title"
+  xml:lang        CDATA           #IMPLIED>
+
+<!ELEMENT person EMPTY>
+<!ATTLIST person
+  xlink:type      (locator)       #FIXED "locator"
+  xlink:href      CDATA           #REQUIRED
+  xlink:role      CDATA           #IMPLIED
+  xlink:title     CDATA           #IMPLIED
+  xlink:label     NMTOKEN         #IMPLIED>
+
+<!ELEMENT course EMPTY>
+<!ATTLIST course
+  xlink:type      (locator)       #FIXED "locator"
+  xlink:href      CDATA           #REQUIRED
+  xlink:role      CDATA           #FIXED "http://www.example.com/linkprops/course"
+  xlink:title     CDATA           #IMPLIED
+  xlink:label     NMTOKEN         #IMPLIED>
+
+<!-- GPA = "grade point average" -->
+<!ELEMENT gpa ANY>
+<!ATTLIST gpa
+  xlink:type      (resource)      #FIXED "resource"
+  xlink:role      CDATA           #FIXED "http://www.example.com/linkprops/gpa"
+  xlink:title     CDATA           #IMPLIED
+  xlink:label     NMTOKEN         #IMPLIED>
+
+<!ELEMENT go EMPTY>
+<!ATTLIST go
+  xlink:type      (arc)           #FIXED "arc"
+  xlink:arcrole   CDATA           #IMPLIED
+  xlink:title     CDATA           #IMPLIED
+  xlink:show      (new
+                  |replace
+                  |embed
+                  |other
+                  |none)          #IMPLIED
+  xlink:actuate   (onLoad
+                  |onRequest
+                  |other
+                  |none)          #IMPLIED
+  xlink:from      NMTOKEN         #IMPLIED
+  xlink:to        NMTOKEN         #IMPLIED>

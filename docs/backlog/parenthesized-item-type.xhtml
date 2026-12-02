@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Parse a parenthesised item type in sequence types</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-16"/>
+    <meta name="closed" content="2026-09-16"/>
+    <link rel="about" href="spec:xpath-31"/>
+    <link rel="about" href="src/parser/grammar.lisp"/>
+  </head>
+  <body>
+    <h1>Parse a parenthesised item type in sequence types</h1>
+
+    <p>Measured 2026-09-16 at <code>811de29</code>: 16 of the 32 booked
+    failures in <code>higher-order-functions</code>, plus one each in
+    <code>xml-to-json</code> and <code>use-package</code>, were one grammar
+    gap. XPath 3.1 §2.5.5's ParenthesizedItemType, as in
+    <code>(function(xs:string) as xs:string)*</code>, raised
+    <code>XPST0003</code> in the sequence-type parser. Landed 2026-09-16 as
+    <code>d64b1af</code> (narrative: parenthesized-item-type-2026-09). This
+    item keeps the measurement and the sizing of the other candidates.</p>
+
+    <h2>The gap behind the higher-order-functions ceiling</h2>
+    <p><code>higher-order-functions</code> booked 32 failures (ceiling 33).
+    Run verbose, 16 were
+    <code>[XPST0003] Unexpected terminal :LPAREN … Expected one of: (:NCNAME</code>,
+    and four more were "expected XPTY0004, got" that same parse error. Every
+    expression in those stylesheets parsed in the image; the failing text was
+    the <code>as=</code> declaration
+    <code>as="(function(xs:string) as xs:string)*"</code>. XPath 3.1 §2.5.5
+    defines <code>ParenthesizedItemType ::= "(" ItemType ")"</code>, which was
+    absent from the grammar's <code>item-type</code> rule in
+    <code>src/parser/grammar.lisp</code>. Probed:
+    <code>function(xs:string) as xs:string*</code> parsed;
+    <code>(function(xs:string) as xs:string)*</code> and
+    <code>(function(*))*</code> did not.</p>
+    <p>Reach: 17 stylesheets in <code>expr/higher-order-functions</code>, and
+    one each in <code>fn/xml-to-json</code> and <code>decl/use-package</code>.
+    QT3 has no ParenthesizedItemType set of its own, so the differential is
+    the other check. This is the same class as the UnaryLookup gap closed by
+    <code>811de29</code>: a parse failure on a shared declaration hides every
+    case behind it.</p>
+
+    <h2>Other candidates, sized the same day</h2>
+    <ul>
+      <li><code>arrays</code> (28) and <code>sx-SquareArrayConstructor</code>
+      (25) are about three mechanisms: arithmetic and <code>sum()</code> over
+      <code>?*</code> members that are element nodes (untypedAtomic promotion,
+      a judgment-census shape); <code>XPTY0020</code> "context item for axis
+      step is not a node" on <code>?*</code> results (8 + 8); and three value
+      mismatches.</li>
+      <li><code>number</code> (80) is untriaged formatting mismatches.</li>
+      <li><code>error</code> (119) is triaged as the worst cases-per-effort.</li>
+      <li>The 52 unguarded sets hold 96 failures and no hidden all-fail
+      regression; <code>result-document</code> (65 pass / 46 fail) is the one
+      worth a ceiling.</li>
+    </ul>
+  </body>
+</html>

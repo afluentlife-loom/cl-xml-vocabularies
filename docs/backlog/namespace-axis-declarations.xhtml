@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Namespace axis: the engine says supported, both test drivers decline it</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-10-04"/>
+    <meta name="closed" content="2026-10-21"/>
+    <link rel="about" href="spec:xpath-31"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="src/eval/spec-rules.lisp"/>
+    <link rel="about" href="src/fn/context.lisp"/>
+    <link rel="about" href="test/qt3-driver.lisp"/>
+    <link rel="about" href="test/xslt30-driver.lisp"/>
+  </head>
+  <body>
+    <h1>Namespace axis: the engine says supported, both test drivers decline it</h1>
+
+    <p>Found 2026-10-04 while mapping where the project declares its
+    conformance (narrative: capabilities-2026-10). Two declarations say the
+    namespace axis is supported; two say it is not.</p>
+
+    <h2>Supported</h2>
+    <ul>
+      <li><code>+xsl-system-properties+</code> in <code>src/fn/context.lisp</code>
+      answers <code>supports-namespace-axis</code> = <code>"yes"</code>.</li>
+      <li>The implementation-defined rule <code>:xpath31-namespace-axis</code> in
+      <code>src/eval/spec-rules.lisp</code> declares <code>:ours :supported</code>,
+      and its entailments evaluate <code>namespace::*</code> and get two nodes for
+      one declared prefix. The rule is gated (<code>spec-rule-conformance</code>).</li>
+    </ul>
+
+    <h2>Not supported</h2>
+    <ul>
+      <li><code>*qt3-unsupported-features*</code> in <code>test/qt3-driver.lisp</code>
+      lists <code>"namespace-axis"</code>, so every QT3 case depending on it is
+      skipped.</li>
+      <li><code>*unsupported-features*</code> in <code>test/xslt30-driver.lisp</code>
+      lists <code>"namespace_axis"</code>, likewise for XSLT 3.0.</li>
+    </ul>
+
+    <h2>Why it matters</h2>
+    <p>The capability rows derive XPath 3.1's and XSLT 3.0's status from the
+    drivers' declarations. While the drivers decline a feature the engine
+    claims, the status is held down by a claim the engine contradicts, and
+    the skipped cases measure nothing. The repair is to run the cases: drop
+    the entries from both lists, measure what the axis cases do, then either
+    keep the feature (booking any failures) or correct the rule and the
+    system property.</p>
+
+    <h2>2026-10-15: the QT3 half done (DQ2, David's decision D8)</h2>
+    <p><code>"namespace-axis"</code> is out of <code>*qt3-unsupported-features*</code>.
+    QT4 runs through the same driver and list, so it is claimed there too.
+    Measured on 39bfcf60 against the whole catalogue in gate order: the 36
+    QT3 cases that depend on the feature, skipped until now, all run and
+    pass; nothing else moves. The engine's two declarations stand.</p>
+    <p>Still open: <code>"namespace_axis"</code> in <code>*unsupported-features*</code>
+    of <code>test/xslt30-driver.lisp</code>. The decision named the QT3 driver;
+    the XSLT 3.0 gate was kept identical case for case.</p>
+    <h2>2026-10-21: both halves were done; the declarations agree (afl-cq C4)</h2>
+    <p>The XSLT 3.0 half was not open after all. <code>"namespace_axis"</code>
+    left <code>*unsupported-features*</code> on 2026-10-06 (its comment in
+    <code>test/xslt30-driver.lisp</code>: 71 cases ran, 53 passed, and the 18
+    failures were repaired), nine days before the QT3 note above was written.
+    Re-measured at <code>54dc70ec</code>, case by case, for every case whose
+    dependencies name the feature: QT3 36 of 36 pass (with
+    <code>*qt3-run-xquery-band*</code> on), and XSLT 3.0 71 pass, 0 fail,
+    1 skip (<code>error-0340a</code>, an XSLT 2.0-only case). Nothing is
+    left to book or re-book. <code>supports-namespace-axis</code> =
+    <code>"yes"</code> and <code>:xpath31-namespace-axis</code>
+    <code>:ours :supported</code> stand. The axis is XPath's: XQuery 3.1
+    says "XQuery does not support the namespace axis", and the reader
+    answers XPST0003 for it.</p>
+    <p>Pinned in <code>test-xquery-reader-cq4-declarations</code>: the axis
+    on the XPath route (top level and nested), the system property, the
+    rule's <code>:ours</code>, and neither driver's list naming the feature.
+    Putting <code>"namespace-axis"</code> back on the QT3 list turns its
+    cell red.</p>
+  </body>
+</html>

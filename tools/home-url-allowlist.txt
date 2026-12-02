@@ -1,0 +1,52 @@
+# tools/home-url-allowlist.txt — the host URLs tools/home-url-scan.sh allows
+# OUTSIDE a repository's declared place (its primary .asd's :homepage /
+# :source-control lines). Each is a third-party source that IS the source: a
+# specification, a test suite's upstream, a library the code was compared
+# with or follows. None names this project's own home.
+#
+# One entry per line, TAB-separated: REPO  PATH-GLOB  URL-REGEX  REASON
+# (REPO: the primary .asd's name, or *; URL-REGEX: extended, case-insensitive)
+cl-xml-vocabularies	specs/*	.	the specifications themselves, verbatim: W3C and QT4 CG documents name their own repositories, issue trackers and examples
+cl-xml-vocabularies	data/corpora.sexp	github\.com/(w3c|qt4cg|saxonica|xspec|eggert|blake3-team)$	the corpus manifest: each pinned test suite's or data set's upstream is where it is fetched from
+cl-xml-vocabularies	tools/verify-everything.lisp	github\.com/(w3c|qt4cg|saxonica)$	the gate's message naming the upstream a missing corpus is cloned from
+cl-xml-vocabularies	test/xqueryx-tests.lisp	codeload\.github\.com/qt4cg$	pins on the corpus fetcher's URL for the QT4 test suite's upstream
+cl-xml-vocabularies	test/qt3-driver.lisp	github\.com/w3c$	names the QT3 test suite's upstream
+cl-xml-vocabularies	internal record docs/investigations/*/*.txt	github\.com/(w3c|qt4cg)$	an investigation record's data: an export's corpus header names the pinned test suite's upstream, verbatim
+cl-xml-vocabularies	test/sparql-dawg/package.lisp	github\.com/w3c$	the RDF test suite's upstream
+cl-xml-vocabularies	test/rev-uri/tests.lisp	github\.com/w3c$	a rev: URI cell whose shareable form is the QT3 test suite's upstream
+cl-xml-vocabularies	test/resource-mirror/w3c-consortium-mission.html	github\.com/w3c$	a mirrored W3C page, verbatim
+cl-xml-vocabularies	test/schematron/*	github\.com/schematron$	the Schematron conformance suite's and schemas' upstream
+cl-xml-vocabularies	src/schematron/deltas.xml	github\.com/schematron$	the Schematron schema and enhancement proposals the deltas record
+cl-xml-vocabularies	test/relaxng/README.md	raw\.githubusercontent\.com/relaxng$	jing-trang's RELAX NG test suites, the corpus's source
+cl-xml-vocabularies	src/fn/blake3.lisp	github\.com/blake3-team$	the BLAKE3 specification the implementation follows
+cl-xml-vocabularies	src/spec-cohesion/corpus.lisp	github\.com/googlecloudplatform$	the Open Knowledge Format specification's source
+cl-xml-vocabularies	docs/ontology/specs.ttl	github\.com/googlecloudplatform$	the same specification, in the generated spec ontology
+cl-xml-vocabularies	docs/backlog/okf-reader.xhtml	github\.com/googlecloudplatform$	the same specification, cited by its backlog item
+cl-xml-vocabularies	docs/xspec-harness-brief.md	github\.com/xspec$	the XSpec test framework's upstream
+cl-xml-vocabularies	docs/tagged-alternation-scope.md	github\.com/ermanh$	a third-party library compared with (trieregex)
+cl-xml-vocabularies	docs/backlog/size-contracts.xhtml	github\.com/aardappel$	prior art cited
+cl-xml-vocabularies	docs/backlog/xforms-compiler.xhtml	github\.com/guntherrademacher$	the REx parser generator, prior art cited
+cl-xml-vocabularies	tools/regex-neighbour-compare.lisp	github\.com/nerima-lisp$	the neighbouring regex library the tool compares heddle with
+cl-xml-vocabularies	.claude/hooks/session-start.sh	github\.com/kchanqvq$	lwcells (third-party, GPLv3+), cloned from its own upstream by the cloud bootstrap
+# NOT third-party, and the one exception to the rule: the cloud bootstrap
+# (.claude/hooks/session-start.sh) still writes the siblings' home out in
+# full. It is never published (tools/public-snapshot.sh NOT_PUBLISHED), and
+# the edit that makes it read the home from cl-xml-vocabularies.asd was
+# refused by the agent harness's protection of .claude/ on 2026-10-23: it
+# waits for David (the patch is in the afl-rel report). Remove this entry
+# with that edit.
+cl-xml-vocabularies	.claude/hooks/session-start.sh	github\.com/afluentlife[-]loom$	NOT third-party: the unshipped cloud bootstrap, pending the edit above
+cl-xml-vocabularies	tools/home-url-scan.sh	^(click[r]/|afluentlife[-]loom)$	the scan's own pattern and its account of what it looks for (written out so a reader can see it)
+heddle	NOTICE	github\.com/(fancy-regex|google|rust-lang)$	the regex engines heddle's design follows, named with their licences
+cl-xml-vocabularies	internal record plan-0052*	((api\.)?github\.com/(qt4cg|repos)|raw\.githubusercontent\.com/qt4cg)$	a research record's sources: the qt4cg issues, pull requests and draft sources it cites, by URL (internal record plan-0052)
+cl-xml-vocabularies	docs/xslt-40-draft-errata.md	github\.com/qt4cg$	the errata's Upstream blocks: the qt4cg issues and pull requests each reading is followed in, by URL (internal record plan-0103)
+cl-xml-vocabularies	internal record docs/investigations/plan-010[23]*	github\.com/qt4cg$	the records of internal record plan-0102's readings and internal record plan-0103: the qt4cg threads they follow, by URL
+cl-xml-vocabularies	src/xslt/instructions.lisp	github\.com/qt4cg$	a reading's docstring names the qt4cg thread that decides it (internal record plan-0103 S1)
+cl-xml-vocabularies	test/xqueryx-tests.lisp	github\.com/qt4cg$	a pinned check's docstring names the qt4cg thread its reading follows (internal record plan-0103 S1)
+cl-xml-vocabularies	tools/upstream-threads/*	((api\.)?github\.com/(qt4cg|repos)|qt4cg\.org)$	the tracked upstream threads and the read-only GETs that re-check them (internal record plan-0103 S2)
+cl-xml-vocabularies	internal record plan-0647 (s1-planted.txt)	github\.com/plantedorg$	internal record plan-0647 S1's planted-fixture transcript: the scan run over a throwaway repo seeded with a fake account URL, quoting the hit it must find
+cl-xml-vocabularies	internal record plan-0661 (s)[12]-planted.txt	github\.com/plantedorg$	internal record plan-0661's planted-fixture transcripts: the snapshot scans run over throwaway trees seeded with a fake account URL, quoting the hit each must refuse
+cl-xml-vocabularies	README.md	github\.com/(kchanqvq|blueflo0d)$	lwcells (third-party, GPLv3+): README says where the contrib systems' dependency comes from, its author's repository and the account its .asd names (decision 1155)
+cl-xml-vocabularies	internal record plan-0673 (release-candidate.md)	afluentlife[-]loom$	internal record plan-0673's go/no-go table names the home account in the list of decisions still David's (the repositories' names under it); internal record docs/investigations/ is NOT_PUBLISHED
+cl-xml-vocabularies	internal record plan-0673 (s2-rename.txt)	afluentlife[-]loom$	internal record plan-0673's rename notes name the home account where the cloud bootstrap's clone URLs wait on David's naming decision; internal record docs/investigations/ is NOT_PUBLISHED
+cl-xml-vocabularies	internal record plan-0673 (s1-claims.txt)	github\.com/(BlueFlo0d|kchanqvq)$	internal record plan-0673 S1's evidence for decision 1155: the accounts lwcells' author publishes under, quoted from its .asd and the cloud bootstrap so README can say where contrib's GPLv3+ dependency comes from; internal record docs/investigations/ is NOT_PUBLISHED

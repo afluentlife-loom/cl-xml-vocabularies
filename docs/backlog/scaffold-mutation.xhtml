@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Scaffold mutation and retiring STP, so the record/buffer substrate is the single representation</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-08-16"/>
+    <link rel="about" href="docs/scaffold-mutation-spec.md"/>
+    <link rel="about" href="docs/scaffold-mutation-brief.md"/>
+    <link rel="about" href="tools/mutation-differential.lisp"/>
+    <link rel="about" href="src/dom/piece.lisp"/>
+    <link rel="about" href="src/dom/scaffold.lisp"/>
+  </head>
+  <body>
+    <h1>Scaffold mutation and retiring STP, so the record/buffer substrate is the single representation</h1>
+
+    <p><strong>Status: specified 2026-08-16, nothing built.</strong> The
+    specification is <code>docs/scaffold-mutation-spec.md</code>, with a
+    gate-wired differential, <code>tools/mutation-differential.lisp</code>
+    (90 pass / 0 fail / 9 skipped). The specification supersedes this item
+    where a correction is marked below; the rest stands. David Hart set the
+    direction on 2026-08-16. The item was opened after the
+    <code>parse-xml</code> scaffold break (narrative: cl-packages-2026-08),
+    where the shipped fix materialises to STP and the maintainer named the
+    better shape. Specification work: narrative
+    scaffold-mutation-spec-2026-08.</p>
+
+    <h2>Corrections from the specification (2026-08-16), each with its evidence</h2>
+    <ol>
+      <li><strong>The mutable document is the piece-document, not an
+      overlay over the scaffold.</strong> A scaffold enters edit mode by one
+      whole-document blit (<code>pd-from-scaffold</code>; measured 54 ms for
+      160k records, zero content copies). Evidence: the piece-document
+      already has N buffers, a fresh-bytes buffer, growable columns and
+      caches, and the <code>late-attributes</code> side-table precedent; the
+      scaffold has 2 buffers behind flag bits, names always sliced from
+      <code>source</code>, and fixed caches sized at
+      <code>finish-scaffold</code>; and only the piece-document can adopt a
+      foreign scaffold's buffers zero-copy, which is what inserting a
+      fragment (XInclude) needs. The slice-scaffold item's "source-side
+      only" scope is thereby kept literally.</li>
+      <li><strong>Links are written in place; there is no shadow of the link
+      columns.</strong> The shadow's purpose was to protect base columns; a
+      private piece-document has none to protect, and <code>aref</code>
+      beats a null check. What survives of "overlay" is a nursery (records
+      past the base count), a card table (sorted indices of parents whose
+      child list changed), attribute tombstones, and a new
+      <code>run-ends</code> column. The worked example in spec §4.4 shows
+      in-place links plus the derived subtree-end rule lying about a clean
+      sibling's extent; the column is what makes in-place editing safe, and
+      O(1).</li>
+      <li><strong>No virtual index or delta list in v1; one coordinate
+      system.</strong> Measured: <code>sn-subtree-end</code> (index
+      contiguity) has exactly three consumers (element string-value, the
+      <code>//name</code> fast path, <code>pb-blit</code>), and the
+      document-order machinery never compares indices (structural, plus an
+      EQ-hash cache only). The delta list would buy back a fast path never
+      built. The card table localises blittability by itself; nesting
+      (XInclude's shape) is an ordinary edit. A Fenwick tree is the recorded
+      migration path, with the crossover still to be measured.</li>
+      <li><strong>The overlay-clean flag is not superseded; both questions
+      exist.</strong> <code>pd-run-dirty-p</code> per run (blittability, card
+      table); <code>pd-edited-p</code> globally (the guard for a future
+      <code>document-order = index-order</code> comparator, which is a
+      global property).</li>
+      <li><strong>The "document order = offset order" payoff never
+      landed.</strong> Verified: no specialisation anywhere. It is not built
+      by this item; spec §6.8 gives the guard for when it is.</li>
+      <li><strong>Flatten = renumber with forwarding</strong> (see the
+      forwarding correction below). A gated law,
+      <code>identity-and-forwarding-preconditions</code>, pins the
+      preconditions: the index slot is writable on both wrappers, the EQ
+      memo survives, and the wrapper table is permutable. The safepoint is
+      enforced by checking that <code>*document-order-index*</code> is
+      unbound.</li>
+      <li><strong>The STP mutation demand is 15 call edges</strong> in the
+      whole engine (who-calls over the <code>CXML-STP</code> exports). The
+      static pass and XInclude are the only source-side consumers; v1's
+      edit operations derive from them (<code>pd-replace-children</code>,
+      attribute set and remove, content repoint).</li>
+      <li><strong>Hybrid collection.</strong> David Hart decided, later on
+      2026-08-16, that this is garbage collection and the management layer
+      should be chosen by purpose; being fractal, collection need not act on
+      the whole pool. Flatten is no longer one whole-document safepoint with
+      forwarding for everyone:
+        <ul>
+          <li>Read extents are the borrow discipline: every edit operation is
+          refused inside <code>*document-order-index*</code> (a runtime
+          RefCell).</li>
+          <li>Collection is regional: <code>pd-rebuild</code> re-blits one
+          run (a run is document-shaped) into a fresh block and splices it
+          in, that run clean while its ancestors stay dirty.</li>
+          <li>Forwarding is opt-in (<code>:forward</code>); otherwise the
+          caller gets an old-to-new map and the old block's handles go stale,
+          never silently reading garbage.</li>
+          <li>Per purpose: static pass and XInclude use rebuild-as-move
+          (never rebuilding at all in v1); UI editing uses forwarding on
+          request or, later, generational handles; undo uses versions
+          (deferred).</li>
+        </ul>
+      Spec §4.6–4.8; laws <code>regional-rebuild</code> and
+      <code>edits-refused-inside-read-extent</code>. "Flatten" is not a
+      separate entity: <code>(pd-rebuild root :forward t)</code> is the
+      whole-document case (David Hart decided not to multiply entities).
+      <p>Per-run borrows (spec §4.6.1, the "fractal extent"): a borrow covers
+      a node's logical subtree (ancestry, not physical interval, since the
+      nursery lies outside the parent's interval). A conflict is one borrow
+      being ancestor-or-self of the other with an edit involved. Write sets
+      are stated per operation, and the splice is directional: rebuilding E
+      writes prev(E)'s link, so under a read of Q, rebuilding Q's next
+      sibling is refused and rebuilding its previous sibling proceeds.
+      <code>*document-order-index*</code> is a root read borrow, so today's
+      check is the degenerate case; granularity is an implementation
+      parameter. Borrows give the correctness condition for concurrent
+      edits; the nursery allocator and wrapper table remain the shared
+      resources (see the map-concurrency backlog item).</p></li>
+    </ol>
+
+    <h2>The claim being corrected</h2>
+    <p>The break was diagnosed as "the scaffold is a read-only view, so
+    there is no mutation to add to it". That is wrong, and VTD-XML is the
+    counter-example: <code>XMLModifier</code> is a mutation layer over
+    exactly this kind of non-extractive offset index. It never mutates the
+    index; it accumulates insert, delete and update operations against byte
+    ranges and applies them at <code>output()</code>. What fails on a view
+    is in-place tree surgery (there are no node objects to relink), not
+    mutation as such.</p>
+
+    <h2>What is already built (measured, not assumed)</h2>
+    <p>The design the maintainer sketched (cheap minor tweaks, a node not
+    needing to point at the original buffer, occasional non-blocking
+    compaction) is mostly present as the piece table, currently reachable
+    only as a result sink:</p>
+    <ul>
+      <li><code>piece-document</code> holds a buffer vector, not one buffer;
+      each record carries <code>(content-buffer, content-off,
+      content-len)</code>.</li>
+      <li><code>pd-register-scaffold</code> adopts a scaffold's buffers
+      zero-copy.</li>
+      <li><code>pd-append-fresh</code> writes changed content to a fresh
+      buffer, so a record needing new content simply repoints. That is the
+      "need not point to the original buffer" property, already
+      shipped.</li>
+      <li>The scaffold has the same idea at N=2 (<code>source</code> and
+      <code>decoded</code>, with flag bit 0 selecting which one a record's
+      slice lives in).</li>
+      <li><code>pb-blit</code> builds a piece-document from a scaffold record
+      run in O(records) with no byte copying.</li>
+      <li>Every element is a contiguous record run
+      <code>[sn-index, sn-subtree-end)</code>, the structural analogue of
+      VTD's byte-range fragment one layer up. So the scaffold's natural
+      modifier is record-level, not byte-level, and needs no element byte
+      extents (which it does not store).</li>
+    </ul>
+    <p>Verified 2026-08-16: XPath over a piece-document built by blitting a
+    scaffold returns results identical to XPath over the scaffold
+    (<code>count(//*)</code> = 4, <code>//b/string()</code> = ("text"),
+    <code>//a/@id/string()</code> = ("1")). A piece-document is already a
+    first-class navigable source.</p>
+    <p>Likewise the "virtual DOM over the same data structure" already
+    exists: <code>slice-node</code> and <code>piece-node</code> are two-slot
+    wrappers (document and index), memoised one per record, and the
+    <code>nav:</code> protocol is the DOM API. Nothing to build; something
+    to stop bypassing.</p>
+
+    <h2>What is actually missing</h2>
+    <ol>
+      <li><strong>Edit operations</strong> on the piece-document: delete a
+      run, repoint content, rename. Today it is an append-only builder.</li>
+      <li><strong>Compaction</strong> of the buffer set.</li>
+      <li><strong>A source path</strong>: a parser emitting piece-documents,
+      or simply always blitting scaffold to piece (already
+      O(records)).</li>
+      <li><strong>STP retirement</strong>: 431 references across 21 files,
+      clustered in <code>xslt/builder.lisp</code> (98),
+      <code>rdf/rdfxml.lisp</code> (68) and
+      <code>dom/stp-navigator.lisp</code> (59; the last stays as the interop
+      backend). The binding constraint is the boundaries: STP is what cxml's
+      builder produces, so it arrives at parse, and <code>fn:doc</code> and
+      <code>parse-file-with-base-uri</code> still hand it out. Input closes
+      when <code>scaffold-parse</code> is the only parser; output needs a
+      serialiser that does not route through
+      <code>stp:serialize</code>.</li>
+    </ol>
+
+    <h2>The hazard to design against first</h2>
+    <p>Compaction's risk is identity, not memory. <code>scaffold-node</code>'s
+    own comment states the invariant: nodes are created once, and EQ is index
+    identity, which the document-order cache, deduplication and pattern
+    memos rely on. Document order is the index. So:</p>
+    <ul>
+      <li>Compacting buffers is genuinely GC-like and safe: records keep
+      their indices, only slices move.</li>
+      <li>Compacting records is a renumbering. It breaks EQ identity,
+      document order and every memo keyed on a node, silently and long after
+      the compaction ran.</li>
+    </ul>
+    <p>Any deferred or non-blocking scheme must therefore either keep record
+    indices stable (tombstones; compact buffers only) or invalidate the
+    wrapper cache and all node-keyed memos at an explicit safepoint. These
+    are two separate features, not one. (A third option, forwarding, is
+    recorded below.)</p>
+
+    <h2>First increment worth building</h2>
+    <p>The XSLT static pass as a filtered blit into a piece-builder: copy
+    the record run, omit <code>use-when=false</code> sub-runs, substitute
+    shadow attributes. It retires the STP materialisation currently shipped
+    in <code>apply-static-exclusions</code>, exercises edit-shaped semantics
+    without needing general edit operations, and is bounded: only 418 of
+    8764 XSLT 3.0 test-suite stylesheets (4.8%) use a static feature at all.
+    <code>pb-walk-copy</code> already has the per-node shape a filtered
+    variant needs.</p>
+
+    <h2>The mutation harness as a lazy overlay (proposal, 2026-08-16)</h2>
+    <p>The maintainer proposed that the mutation harness be a linked list,
+    materialised only when procedural edits are required: partway towards a
+    virtual DOM. Two observations make this smaller than it sounds:</p>
+    <ol>
+      <li><strong>The links are already a linked list.</strong>
+      <code>first-children</code> plus <code>next-siblings</code> is the
+      classic first-child/next-sibling tree, merely stored as dense i32 index
+      columns rather than pointer cells. This is a different allocation
+      strategy for the same structure (cells allocated per edit instead of
+      preallocated), not a new one.</li>
+      <li><strong>The overlay pattern already exists in the
+      scaffold.</strong> <code>sd-ns-declarations</code> is a sparse hash
+      table keyed by record index (verified: for
+      <code>&lt;r xmlns:p='urn:p'&gt;…</code>, exactly one key, the declaring
+      element). Generalising that shape to the structural links gives the
+      harness: overlay tables consulted before the dense columns, lazily
+      allocated on first edit, so the read-only path pays only a null
+      check.</li>
+    </ol>
+    <p><strong>Correction (specification, 2026-08-16, items 1–2
+    above):</strong> the harness lives on a private piece-document whose
+    links are written in place; the side-table precedent that actually
+    shaped the design is the piece-document's own
+    <code>late-attributes</code>, not <code>sd-ns-declarations</code>.</p>
+
+    <h3>What this fixes, and what it breaks</h3>
+    <p>It fixes the identity hazard: nothing renumbers. Edits shadow links
+    for existing indices; new nodes take fresh appended indices; EQ-is-index
+    survives.</p>
+    <p>It breaks a different invariant, and this is the real design cost:
+    index order is currently document order. That is why
+    <code>sn-subtree-end</code> is a contiguous run and why the
+    document-order cache is cheap. Insert under the overlay and a node's
+    index is at the end while its position is in the middle. Document order
+    stops being <code>&lt;</code> on integers and becomes "order under the
+    overlay". Every fast path that assumes the cheap version (order cache,
+    deduplication, the blit's contiguity) must know which regime it is in.
+    Design an overlay-clean flag in from the start (fast paths assert it,
+    and fall back when it is false) rather than discovering it per call
+    site.</p>
+
+    <h3>Virtual DOM: two senses, both live</h3>
+    <ul>
+      <li><em>Virtual node</em>: a lightweight handle over a record. Already
+      exists (<code>slice-node</code> / <code>piece-node</code>: two slots,
+      memoised via <code>wrappers</code>).</li>
+      <li><em>Virtual tree</em>: a shadow structure mutated freely and then
+      reconciled. This is the proposal.</li>
+    </ul>
+    <p>The motivation differs from React's, and the difference matters.
+    React's virtual DOM exists because touching the real DOM is expensive (a
+    boundary crossing). Here the array is not expensive to touch; it is
+    expensive to insert into (O(N) shift) and dangerous to renumber. So the
+    reconcile step is optional in a way React's is not: read through the
+    overlay indefinitely, and flatten only when the compact form is wanted.
+    Flatten is then exactly the GC step (overlay as nursery, flatten as
+    compaction), and the single safepoint where renumbering happens, hence
+    where wrapper caches and node-keyed memos are invalidated.</p>
+
+    <h3>Relation to edit-as-transform</h3>
+    <p>Complementary, not competing:</p>
+    <ul>
+      <li>Bulk restructuring goes through a transform (a new document,
+      structural sharing via blit, no overlay). Demonstrated working
+      2026-08-16.</li>
+      <li>Small procedural edits go through the overlay (in place, no
+      rebuild).</li>
+    </ul>
+    <p>The two paths need not know about each other until flatten time.</p>
+
+    <h3>Virtual index as a delta list (proposal, 2026-08-16)</h3>
+    <p><strong>Correction (specification, 2026-08-16, item 3 above): not
+    built in v1.</strong> The measurement that decided it (index contiguity
+    has three consumers, and document order never compares indices) is in
+    spec §2 and §6.2. The delta list's localisation job is done by the card
+    table, and its position-mapping job has no consumer. It is kept here for
+    the reasoning and as the recorded migration path (Fenwick tree,
+    crossover to be measured).</p>
+    <p>The proposal: the virtual index of the main document is a function of
+    the insertion index and the item count of the inserted fragment
+    (negative for deletions).</p>
+    <p>It also corrected "index order is document order", which was too
+    strong. <code>document-order-lessp</code> compares
+    <code>node-document-path</code> (sibling indices walked to the root,
+    lexicographically): it is structural, not index-based. An overlay that
+    keeps the links correct therefore keeps document order correct for free;
+    what it costs is speed. The index enters only as a cache,
+    <code>*document-order-index*</code> (an EQ table from node to integer),
+    whose docstring already reasons about mutation: reuse is verified, not
+    assumed; a tree that has grown since the index was built rebuilds; what
+    it does not catch is a node moved within a tree that has not grown. So
+    today growth costs a full O(document) rebuild. The delta list would
+    replace that with O(E) adjustment, through an existing seam.</p>
+    <p>Mechanism: <code>virtual(physical) = physical + Σ deltas at positions
+    ≤ physical</code>; inserting k at i adds +k, deleting k at i adds −k. A
+    sorted edit list gives binary search plus prefix sum; a Fenwick tree
+    gives O(log E) query and update. Two refinements the design needs up
+    front:</p>
+    <ol>
+      <li><strong>Two coordinate systems, not one.</strong> The formula
+      handles existing nodes shifting. Inserted nodes have no physical index
+      in the original space (they are appended at the end while their
+      position is in the middle), so they need a second rule:
+      <code>virtual = insertion_point_virtual + offset_within_fragment</code>.
+      That composes for one level; insertion into an already inserted
+      fragment is where a flat delta list stops sufficing, which is why
+      editors use a piece tree rather than a piece list. A flat list is the
+      right start while E is small, and flatten keeps it small.</li>
+      <li><strong>The delta list localises blittability</strong>, better than
+      a global overlay-clean flag. Ask instead whether any edit falls within
+      <code>[sn-index, sn-subtree-end)</code>: a binary search. If none does,
+      that subtree is still contiguous and still blittable at full speed even
+      in an edited document. The fast path degrades per subtree, so an edit
+      deep in one branch does not cost the blit everywhere else.</li>
+    </ol>
+    <p>A bonus: a node moved in a tree that has not grown (the gap the cache
+    docstring names as uncaught) becomes representable as delete plus
+    insert, so it stops being invisible to the coverage check.</p>
+
+    <h2>Design stance: this is a garbage collector, so use GC vocabulary</h2>
+    <p>The maintainer called it Greenspun's tenth rule, and the direction is
+    worth noting: not a C program reimplementing half of Lisp, but a Lisp
+    program reimplementing half of the Lisp runtime. It has an object table
+    with its own identity model (<code>wrappers</code>, EQ-is-index), its own
+    allocator (record append), a nursery, promotion and compaction, all
+    inside SBCL, which already provides each of them.</p>
+    <p>It is justified because it is inevitable: the scaffold exists
+    precisely to avoid a heap object per node (millions for a 3 MB docx), so
+    it steps outside the host object model and re-inherits every problem the
+    host had already solved. Whoever builds this should borrow the vocabulary
+    rather than reinvent it, because the vocabulary imports known
+    answers:</p>
+    <ul>
+      <li>overlay = nursery</li>
+      <li>flatten = collection / promotion</li>
+      <li>edit list ∩ <code>[sn-index, sn-subtree-end)</code> = write barrier</li>
+      <li>"nothing moves inside a transform" = safepoint</li>
+    </ul>
+    <p>The last is already implemented without the name: the dynamic extent
+    of <code>*document-order-index*</code> is a safepoint discipline.</p>
+
+    <h2>Correction: identity across compaction is a choice, not a consequence</h2>
+    <p>The hazard section above leaves two options: tombstones, or
+    invalidation at a safepoint. There is a third, and it is the one the GC
+    literature actually uses: forwarding. Smalltalk-80's object table exists
+    for exactly this, handle indirection so objects can move without
+    invalidating references. The project already has the object table.
+    Measured 2026-08-16:</p>
+    <ul>
+      <li><code>slice-node</code> is <code>(document, index)</code> with
+      <code>index</code> a mutable slot;</li>
+      <li><code>sd-wrappers</code> memoises one handle per record, which is
+      an object table;</li>
+      <li>repointing a handle's index leaves it EQ to itself, and every
+      accessor follows the new index (verified: <code>local-name</code>
+      tracked the move).</li>
+    </ul>
+    <p>So flatten can renumber and preserve identity, by rewriting each
+    surviving handle's <code>index</code> and permuting
+    <code>sd-wrappers</code> to match: the move a compacting collector makes
+    when it updates its object table. The consequence is large: EQ-keyed
+    memos survive flatten untouched, because their keys are the handles and
+    the handles do not change. Only index-keyed caches need permuting or
+    dropping. That inverts the earlier reading, in which compaction poisoned
+    every memo keyed on a node.</p>
+    <p><code>docs/scaffold-mutation-brief.md</code> §4.1–4.4 carries the
+    Common Lisp correspondence (Greenspun in reverse), the prior-art table
+    (VTD-XML, piece tables, Fenwick trees, Smalltalk object tables,
+    generational GC, React's virtual DOM and how its motivation differs,
+    Okasaki, and OT/CRDTs as deliberately not imported), and the map from
+    this item's coined terms to their established names. Prefer the
+    established names in new work; this item's vocabulary is kept for
+    traceability.</p>
+
+    <h2>Provenance, and a miss worth recording</h2>
+    <p>The VTD-XML correspondence was not discovered on 2026-08-16. It had
+    been drawn earlier and written down: the slice-scaffold backlog item is
+    titled "Slice-scaffold source documents (VTD-XML family)" and names
+    VTD-XML as prior art in its third paragraph. The maintainer had read up
+    on VTD-XML from that note, which is how the <code>XMLModifier</code>
+    counter-example was available. The 2026-08-16 working session did not
+    read that item, although it was catalogued under a name matching the
+    exact structure being reasoned about, and reasoned from the
+    representation instead. Every wrong claim it made was already answered
+    there. The knowledge crossed sessions through the human, not through the
+    project's notes: the note existed, was findable, and was not read.</p>
+    <p>Two further things that item settles, both now open questions in
+    <code>docs/scaffold-mutation-brief.md</code> §5.7–5.8:</p>
+    <ul>
+      <li><strong>"Source-side only."</strong> The scaffold was scoped to
+      input documents and <code>fn:doc</code> loads, with result trees built
+      rather than parsed. Commit <code>f8ff3d5</code> makes
+      <code>parse-xml</code> scaffold-backed generally, which exceeds that
+      scope: a stylesheet is not a source document in this sense, because the
+      compiler rewrites it. The static-pass break was the recorded constraint
+      being violated, predicted two days early. Commit <code>42935e9</code>
+      patches the symptom and lets the violation stand.</li>
+      <li><strong>"Document order = offset order"</strong> is listed there as
+      payoff 1 ("the entire document-order-index machinery evaporates for
+      source nodes"). Measured 2026-08-16: <code>document-order-lessp</code>
+      is structural and no <code>slice-node</code> specialisation was found;
+      the payoff appears never to have landed. If so, the virtual-index
+      design may be buying back something this codebase never actually
+      had.</li>
+    </ul>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+# docs/backlog/backlog.rnc — the GRAMMAR of a backlog item: one XHTML
+# document per item under docs/backlog/ (narrative capabilities-2026-10).
+#
+# Not a literate source (tools/literate/literate.rnc): an item tangles to
+# nothing. Its head carries what a reader or a tool asks first — status,
+# when it was opened (and closed), and what it is ABOUT, as identities
+# minted by cl-xml-vocabularies/iri: spec:<key>#<anchor> for a spec or one
+# of its sections, a path for a file, path#<canonical pointer> for a
+# definition. The body is free XHTML prose.
+
+default namespace = "http://www.w3.org/1999/xhtml"
+
+start =
+  element html {
+    attribute xml:lang { xsd:language }?,
+    element head {
+      element title { text },
+      element meta { attribute name { "status" },
+                     attribute content { "open" | "partial" | "done" | "musing" | "declined" } },
+      element meta { attribute name { "opened" }, attribute content { xsd:date } },
+      element meta { attribute name { "closed" }, attribute content { xsd:date } }?,
+      element link { attribute rel { "about" }, attribute href { xsd:anyURI } }*
+    },
+    element body { prose }
+  }
+
+prose = (text | any-xhtml)*
+any-xhtml =
+  element * - (html | head | body | script | style) {
+    attribute * - (xml:base) { text }*,
+    prose
+  }

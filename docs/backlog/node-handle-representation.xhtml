@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Struct node handles for parallel reads of one document</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-08-16"/>
+    <link rel="about" href="docs/scaffold-mutation-spec.md"/>
+  </head>
+  <body>
+    <h1>Struct node handles for parallel reads of one document</h1>
+
+    <p><strong>Status 2026-08-16: recorded, not scheduled.</strong> David
+    Hart decided to stop here but record the possibility: if the scaling is
+    wanted later, it may need another library.</p>
+
+    <h2>The measurement that creates this item</h2>
+    <p>In the Swift engine, concurrent readers of one document ("level 2")
+    reached safe but not fast. On the 3.2 MB OOXML benchmark document, release build, 8 threads
+    (narrative: swift-level2-readers-2026-08, commit
+    <code>1dd1bef</code>):</p>
+    <table>
+      <thead><tr><th></th><th>speedup</th></tr></thead>
+      <tbody>
+        <tr><td>8 queries over one shared sealed document</td><td><strong>1.1x</strong></td></tr>
+        <tr><td>8 queries over separate documents</td><td><strong>6.3x</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The control is what makes it diagnostic: separate documents scale
+    nearly linearly, so neither the allocator nor the evaluator is the
+    ceiling. What does not scale is sharing. A node is a <code>final class
+    SliceNode</code>; every traversal step retains and releases the same
+    objects, and atomic reference-count traffic on shared cache lines
+    serialises the work. No amount of locking or CAS touches this; the
+    contention is in ARC, not in the engine's caches. (This corrects the
+    wrapper-CAS prerequisite in the map-concurrency backlog item.)</p>
+
+    <h2>Mechanism confirmed by profile (2026-08-16)</h2>
+    <p>The real engine was sampled under sustained 8-thread load
+    (<code>MODE=contention</code> in the Benchmarks package,
+    <code>CASE=shared|separate</code>, 16 s, <code>sample</code>):</p>
+    <table>
+      <thead><tr><th></th><th>rounds in 16 s</th><th>top of stack</th></tr></thead>
+      <tbody>
+        <tr><td>shared document</td><td>3,384</td>
+        <td><code>swift_retain</code> 7034, <code>swift_release</code> 6839,
+        existential-box destroy 3432, <code>arrayDestroy</code> 3464; real
+        work (<code>appendMatchingDescendants</code>) 5,418</td></tr>
+        <tr><td>separate documents</td><td><strong>15,274 (4.5x)</strong></td>
+        <td>real work <strong>13,603</strong>; <code>swift_retain</code> 2155,
+        <code>swift_release</code> 1219</td></tr>
+      </tbody>
+    </table>
+    <p>The traversals are identical, so the retain count is the same in
+    both; what differs is the cost per retain: uncontended on a thread's own
+    objects, versus eight threads writing the same objects' reference
+    counts. That is the bottleneck, named rather than inferred.</p>
+
+    <h3>Process note (one wrong turn first)</h3>
+    <p>A micro-benchmark modelling three handle shapes failed to reproduce
+    this and produced internally inconsistent numbers (identical work,
+    serial baselines varying 3x; the class row scaling 5.2x where the engine
+    scaled 1.1x). On that evidence the refcount hypothesis was withdrawn as
+    unsupported, which was an over-correction. Profiling the real engine
+    settled it in the original hypothesis's favour. Lesson: a model that
+    contradicts the system and itself is evidence about the model; profile
+    the system. Also, two profiling runs were wasted on the wrong process
+    because <code>MODE</code> was not set and the default mode ran; the
+    stack said <code>Transformer.run</code>, and a stale process was blamed
+    before the stack was read properly.</p>
+
+    <h2>What would fix it</h2>
+    <p>A node handle that carries no reference count: a struct
+    <code>(document, Int32)</code>, at most 3 words so it stays inline in
+    <code>any XDMNode</code> rather than being boxed, with the document held
+    <code>unowned(unsafe)</code>.</p>
+    <p><strong>The <code>unowned</code> is not an optimisation; it is the
+    whole point.</strong> A struct handle holding the document strongly
+    still retains one shared object per copy, so the contention moves from
+    many wrapper reference counts onto one document reference count,
+    plausibly worse (a single hot cache line). So the package is struct
+    handles plus explicit document ownership: the caller holds the document
+    and handles borrow it. That is the same interface change as
+    "stabilise the interface" (below), which is why the two land together
+    rather than in sequence.</p>
+    <p>Measured precondition: a <code>(class ref, Int32)</code> handle is 12
+    bytes against the 24-byte existential inline buffer, so it does not
+    heap-box per node.</p>
+    <p>Consequences, all known, none cheap:</p>
+    <ul>
+      <li><strong>Identity must be redesigned.</strong>
+      <code>isSameNode</code> is literally <code>ObjectIdentifier(self) ==
+      ObjectIdentifier(other)</code>, and 17 sites key sets and memos on
+      <code>ObjectIdentifier(node)</code> (Pattern 9, Axis 3,
+      XPathEvaluator+Path 2, <code>generate-id</code> 1, PieceDocument 1,
+      Node 1). They become a <code>NodeID (documentID, index)</code>,
+      uniform across backends, since <code>TreeNode</code> stays a
+      class.</li>
+      <li>It also selects <strong>generational handles over
+      forwarding</strong> for the mutation substrate
+      (<code>docs/scaffold-mutation-spec.md</code> §12.6): copies of a
+      struct cannot be rewritten, so identity across a rebuild has to be
+      <code>(index, generation)</code>. That is the same choice §12.5 says
+      the wire boundary forces anyway.</li>
+      <li>It is what would let <code>Item</code> and
+      <code>XDMFunction.apply</code> claim <code>Sendable</code> honestly.
+      The two conformances deliberately withdrawn in the level-1 Swift
+      concurrency arc (narrative: swift-concurrency-2026-08) are the marker
+      for this landing.</li>
+    </ul>
+
+    <h2>Why it may want to be a separate library</h2>
+    <p>David Hart decided (2026-08-16) that this may belong in a separate
+    library. The change is not a refactor of a detail; it is a different
+    representation with a different identity model, and it cannot be half
+    adopted: <code>ObjectIdentifier</code>-keyed memos either all move or
+    none do. A separate package (a second navigator backend, or a
+    parallel-read engine over the same record columns) would let both models
+    exist and be measured against each other, the way the scaffold itself
+    was built beside <code>TreeNode</code> rather than replacing it. That is
+    also the project's own precedent for representation changes: build the
+    twin, gate it with a differential, and retire the original only if it
+    wins.</p>
+
+    <h2>When to take it out</h2>
+    <p>When a workload actually needs many threads over one document.
+    Today's shape, a request or a view per document, is served by tier 2 of
+    the map-concurrency work, which is already safe and measured at 6.3x. Do
+    not build this for elegance: the single-threaded case is where the
+    engine spends its life, and struct handles were measured to be roughly
+    performance-neutral there (the wrapper allocation they remove is about
+    0.1% of a real transform).</p>
+
+    <h2>The frame: stabilise the interface, then choose the backend by need</h2>
+    <p>David Hart decided to hold off, on the reasoning that a stabilised
+    interface would allow the backend to be chosen depending on need. That
+    makes the work concrete, because the seam already exists
+    (<code>XDMNode</code>, the Swift form of the Common Lisp navigator
+    protocol, with four backends behind it), but as written it forbids the
+    backend that would be added. Three leaks, in the order they bind:</p>
+    <ol>
+      <li><strong><code>public protocol XDMNode: AnyObject</code></strong>
+      (<code>XDM/Node.swift:25</code>), with the reason stated in its own
+      doc comment: <code>AnyObject</code> is load-bearing because XDM node
+      identity is identity, and constraining to a class makes the model's
+      rule the language's rule. That was a good decision for one backend
+      family, and it is exactly what a value-type handle cannot satisfy.
+      <em>Fix:</em> make identity a declared requirement, <code>var nodeID:
+      NodeID { get }</code>, and drop <code>AnyObject</code>. The protocol
+      already shows the pattern in <code>documentPosition</code>, a declared
+      requirement on backends rather than something the evaluator
+      derives.</li>
+      <li><strong><code>isSameNode</code> lives in an extension</strong>
+      (<code>Node.swift:75</code>) and compares
+      <code>ObjectIdentifier</code>. Extension methods dispatch statically,
+      so a backend cannot supply its own identity even if it wants to. This
+      is precisely the trap the <code>typeAnnotation</code> comment two
+      properties above warns about (an extension-only property statically
+      dispatches to the default and silently ignores every annotation): the
+      same mistake, already documented, sitting unnoticed in the same file.
+      Moving identity into the protocol fixes both this and (1).</li>
+      <li><strong><code>children</code> and <code>attributes</code> return
+      <code>[any XDMNode]</code></strong>: an array allocation and
+      existential boxing per access, baked into the contract, so a backend
+      that could iterate without allocating has no way to say so. The
+      scaffold's own fast paths already bypass this internally
+      (<code>appendMatchingChildren</code> and similar). <em>Fix, later and
+      optional:</em> add a visit/iterate form beside the array form.</li>
+    </ol>
+    <p>Order: (1) and (2) are the precondition for any value-type backend
+    and are worth doing on their own merits. They are about 17 call sites
+    plus a <code>NodeID</code> type, with no representation change, and can
+    land while every existing backend stays a class. (3) is a separate,
+    measurable optimisation.</p>
+    <p>Only after that does "choose the backend by need" mean anything: a
+    parse-heavy consumer takes the plain scaffold, a transform-heavy one
+    takes interning, and a many-threads-one-document consumer takes the
+    struct-handle backend, which may live in its own library rather than in
+    this package.</p>
+  </body>
+</html>

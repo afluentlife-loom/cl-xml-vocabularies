@@ -1,0 +1,4 @@
+
+<!ATTLIST simplelink
+  xlink:href      CDATA           #REQUIRED
+  ...>

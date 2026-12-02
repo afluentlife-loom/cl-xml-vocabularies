@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Classify engine judgments by automaton class</title>
+    <meta name="status" content="musing"/>
+    <meta name="opened" content="2026-08-27"/>
+    <link rel="about" href="src/xquery/context-accessors.lisp"/>
+    <link rel="about" href="src/xquery/context-table.lisp"/>
+    <link rel="about" href="src/dom/piece.lisp"/>
+    <link rel="about" href="docs/ebv-door-census.md"/>
+  </head>
+  <body>
+    <h1>Classify engine judgments by automaton class</h1>
+
+    <p>Opened 2026-08-27, out of the effective-boolean-value (EBV)
+    door-census work (parent narrative: tractability-survey-2026-08). This
+    thread branched off it in conversation; it is pure scoping, with no code
+    written, no commits and no narrative entry of its own.</p>
+    <p>It began with the maintainer's suggestion that a conforming function
+    should declare, perhaps in its plist, its classification or complexity
+    type, and that the absence of a declaration is information too. Over
+    several days of the same conversation three further threads converged,
+    and turned out to be one design: classify engine judgments by automaton
+    or tree-automaton class, declare that classification on the function,
+    and use Myhill-Nerode and pumping-lemma necessity proofs as the rigorous
+    analogue of the requisite-variety ladder's spec-rule-count
+    denominator.</p>
+
+    <h2>The threads, in the order they were derived</h2>
+    <ol>
+      <li><strong>Plist-declared classification, with absence as a
+      signal.</strong> The existing plist precedent in this tree (the ATYPE
+      cache in <code>src/types/registry.lisp</code>, line 457 at the time; the
+      <code>%arg-conventions</code> memo in <code>src/eval/eval.lisp</code>,
+      line 1055 at the time) is cache-only: derived from an external table,
+      never hand-declared. The proposal inverts that: a load-time macro next
+      to the <code>defun</code>
+      (<code>declare-judgment fn:|filter| :ebv :role :consumer</code>), not a
+      bare runtime <code>setf</code>, so that it stays findable cold (the
+      "works when nothing loads" bar of the project's source-map tool) and
+      does not drift the way file:line citations already had, five times in
+      two days. The payoff is a three-way scan:
+        <ul>
+          <li>declared and shape matches: fine;</li>
+          <li>shape matches but undeclared: a candidate door (the EBV
+          census's method, mechanised);</li>
+          <li>declared but shape no longer matches: a stale declaration, the
+          anti-rot direction a central table cannot give.</li>
+        </ul>
+      </li>
+      <li><strong>Stack count as a coarse classification axis.</strong> One
+      stack is a pushdown automaton: context-free power, properly nested with
+      the call structure (most of this engine: XPath evaluation, template
+      application, <code>pb-stack</code> in <code>src/dom/piece.lisp</code>).
+      Two stacks are Turing-complete: arbitrary rearrangement or backtracking
+      not nested with the call structure (backtracking regex, which is why
+      PCRE2 with JIT is delegated rather than reimplemented, and
+      <code>xsl:for-each-group</code>-style regrouping). The value is narrow
+      but real: triage before reaching for the structural-fold instrument
+      (tier T2). A one-stack-shaped judgment is likely to fold cleanly; a
+      two-stack-shaped one will fight that instrument and wants bespoke
+      machinery. <strong>Caution:</strong> "two stacks" has two senses in this
+      thread, and they are not the same claim. The formal-power sense
+      (arbitrary, unconstrained) and the piece-table sense (a second stack
+      that still nests with the call structure) are different asks; see
+      item 4.</li>
+      <li><strong>Schematron: good for authoring, not for lowering.</strong> A
+      Schematron rule (context pattern plus XPath assertion) is structurally
+      identical to this codebase's own T1 guard tables and matrices, and it
+      already compiles to XSLT, which this engine runs. So it is plausible as
+      an authoring format for existing T1 declared-domain tables (write the
+      rule set declaratively, compile it through the engine the project
+      already has), not as a compilation target for the door-census kind of
+      "rewrite a judgment into corrected evaluator code": it has no notion of
+      an output tree or threaded state, only assert and report.</li>
+      <li><strong>A second stack in the piece table: conditional, not
+      free.</strong> <code>pb-stack</code> (<code>src/dom/piece.lisp</code>,
+      line 636 at the time) is already one explicit stack, one frame per open
+      element. <code>pb-checkpoint</code> / <code>pb-rollback</code> (used by
+      <code>xsl:try</code>) already get cheap snapshot and restore from it,
+      resting on a stated invariant: no frame open before a checkpoint mark is
+      ever closed from inside the guarded extent, because XSLT instruction
+      execution nests properly. A second stack is a simple extension only if
+      it shares that nesting-with-call-structure property (for example an
+      environment or binding stack). If the motivating use is item 2's
+      formal-power sense (arbitrary rearrangement that does not nest), it
+      would break the exact invariant the checkpoint trick depends on, not
+      extend it. Ask which sense is meant before assuming the architecture
+      transfers.</li>
+      <li><strong>The "cd into a context" REPL idea is mostly already
+      built.</strong> <code>src/xquery/context-accessors.lisp</code> (closed on
+      a branch, tip <code>a35c528</code>, and not yet on <code>main</code> when
+      this was written; confirm before building on it) has
+      <code>in-scope-variables-at (root target)</code> and
+      <code>statically-known-namespaces-at (root target)</code>: target a node,
+      get its live context, computed as a pure fold over the XQueryX tree,
+      independent of the evaluator's own bookkeeping. The file's header states
+      the thesis that the accessor is a specification the compiler can be
+      checked against, not a reading of what the compiler already does. The
+      static half of a cd-like REPL is nearly free to prototype: wrap those two
+      accessors around a node picked by source position. The dynamic half
+      (actual bound values, not names) is a separate, harder ask with no
+      precedent in this project; the nearest analogue is Common Lisp's own
+      condition-system debugger (frame-eval), which this engine does not
+      expose. <strong>Coverage gap:</strong> <code>context-table.lisp</code>
+      declares 22 static and 17 additional dynamic components (XQuery §2.1.1 /
+      §2.1.2); only 2 of the 22 have target-indexed accessors. The other 20
+      are classified by algebra but not yet queryable, which is item 1's
+      census for free once this file lands: the table already says which
+      components have no accessor.</li>
+      <li><strong>Automata theory as justification, not a new taxonomy, and
+      its link to necessary complexity.</strong> A precise correction made in
+      conversation: the natural fit is tree automata and tree transducers (XSD
+      content models are regular tree languages; XSLT as a tree transducer is
+      a real literature), not the string-only Chomsky hierarchy. The cheapest
+      adoption path: XSLT 3.0's own streamability categories (motionless,
+      ascent, descendant, grounded, striding, crawling) are already a
+      normative, spec-authored classification of exactly this kind. Reuse
+      those labels, and treat automata theory as why they are principled,
+      not as a from-scratch scheme.
+      <p><strong>The requisite-variety link, which is why this thread is worth
+      keeping.</strong> The requisite-variety ladder's move inverts Ashby: use
+      the specification's own rule count as the CRAP metric's denominator
+      instead of an arbitrary threshold, so that necessary complexity is
+      measured from the problem, not the code. Automata theory has an exact,
+      provable analogue for the regular and finite tier: Myhill-Nerode gives
+      the true minimum state count a recogniser needs (a theorem, not an
+      estimate, computed by minimal-DFA construction). Applied to a finite
+      relation such as the cast matrix or a <code>matches-matrix</code>:
+      compute the Myhill-Nerode-minimal equivalence-class count from the
+      specification's own castability rules, and diff it against the code's
+      actual arm count both ways. Fewer arms than the count is a missing
+      distinction (a real bug, the same shape as the door-census defects);
+      more arms is provably excess evolved complexity, not merely felt to
+      be.</p>
+      <p>Above the regular tier the clean theorem is gone (CFG minimisation is
+      undecidable or NP-hard in general); what survives is necessity by proof
+      rather than by count. The pumping lemma for regular languages proves a
+      judgment genuinely needs context-free power; the context-free pumping
+      lemma proves it needs more than that. Descriptional (state) complexity
+      theory generalises this to composed judgments, with tight proven bounds
+      such as the n×m state cost of DFA intersection. That applies directly to
+      this codebase's composed guard tables (several facets or conditions
+      combined with AND), giving a principled ceiling to check an actual
+      combined dispatch against instead of an arbitrary CRAP threshold.</p></li>
+    </ol>
+
+    <h2>Pilot candidates, smallest first</h2>
+    <ol>
+      <li><strong>The cast matrix, or a <code>matches-matrix</code>-shaped
+      table:</strong> compute its Myhill-Nerode-minimal class count from the
+      specification's castability rules and diff it against the code's arm
+      count in both directions. Cheapest and most self-contained, and a direct
+      falsification test of whether the thread deserves more investment: if
+      the minimal count does not cleanly indicate either a missing case or an
+      excess arm, the theory is not crisp enough to carry the rest.</li>
+      <li><strong>A context-accessors REPL front end:</strong> a thin
+      cd-into-a-node tool over <code>in-scope-variables-at</code> and
+      <code>statically-known-namespaces-at</code>. Needs <code>a35c528</code>
+      (or its successor) merged to <code>main</code> first.</li>
+      <li><strong>A Schematron pilot:</strong> author one existing T1 table as
+      a Schematron rule set, compile it with the project's own XSLT engine, and
+      compare it against the hand-written CL version.</li>
+      <li><strong>The <code>declare-judgment</code> macro and three-way
+      scan:</strong> the mechanised form of the EBV door census's method. Use
+      an already censused judgment family (EBV) as the known-answer control
+      before trusting it on an uncensused one.</li>
+    </ol>
+
+    <h2>Distinctions to preserve when this is picked up</h2>
+    <ul>
+      <li>Automaton power (which tier a judgment needs) is orthogonal to the
+      T1/T2/T3 tractability taxonomy (where the truth lives: declared table,
+      structural fold, or both). Cross them; do not substitute one for the
+      other.</li>
+      <li>"Two stacks" in the formal-power sense and in the piece-table sense
+      are different claims (item 2 against item 4). Re-derive which one is
+      meant before reusing either answer.</li>
+      <li>This is pure scoping. No code written, no commits, no narrative
+      entry: do not treat any part of it as decided or in progress.</li>
+    </ul>
+
+    <h2>Status at the time of writing</h2>
+    <p>The EBV door repair (task <code>task_9dfc5dd3</code>) was in progress in
+    a separate session when this thread was scoped. It touches the
+    <code>xt:</code> code and <code>eval.lisp</code>, not
+    <code>src/dom/piece.lisp</code> or
+    <code>src/xquery/context-accessors.lisp</code>, so there was no collision.
+    Confirm that it landed, and check whether the EBV census's site table
+    changed, before using EBV as pilot 4's known-answer control.</p>
+  </body>
+</html>

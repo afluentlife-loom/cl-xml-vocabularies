@@ -1,0 +1,177 @@
+# xforms/data/xforms11-model-cases.rnc — the grammar of xforms11-model-cases.xml
+# (XForms Q5, 2026-10-15).
+#
+# The catalogue states the model-level cases of the W3C XForms 1.1 Test
+# Suite, Edition 1 (chapters 4, 6, 7 and 10; the :XFORMS11-TESTS corpus of
+# data/corpora.sexp) as machine checks. The suite is judged by a person: each
+# case's pass criterion is the text of the form's second xforms:group label
+# ("You must see ..."). A CASE here quotes that criterion verbatim and
+# restates, as checks on the instance, what it asks for. Every check is taken
+# from the criterion and the form's own bindings — a UI word becomes the model
+# item property the control renders: "disabled / hidden / unavailable" is
+# relevant false, "you cannot change it" readonly true, "marked required"
+# required true, "shown invalid" valid false, "you must see VALUE in the
+# control bound to REF" the string value of REF. Nothing is invented: a case
+# whose criterion is visual or interactive only is NOT-CHECKABLE, with its
+# reason; the part of a criterion a check cannot express is NOT-CAPTURED.
+# A check states no more than its criterion: a message the criterion asks
+# for is not also restated as the model item property that caused it, and
+# "you must not see X" is not-value, never absent (re-checked against the
+# suite 2026-10-16, XL3: 14 such over-claims in 13 cases removed). Where the
+# criterion has a typo that the form's own data contradicts (10.2.a's
+# "Toyoto" of an instance holding "Toyota", written by no action), the check
+# follows the form, the criterion stays verbatim, and a note names the typo:
+# a check every conforming processor fails would check nothing.
+#
+# Expressions (ref, nodeset, expr, context) are XPath 1.0 as the form writes
+# them, with the form's own namespace prefixes; a relative one is evaluated
+# with the root element of the default instance of the named model (the first
+# model when there is no model attribute) as context, or of the instance
+# whose id is INSTANCE — XForms 1.1 §7.2's default evaluation context.
+# A value (node/@value, value's content) is compared whitespace-collapsed on
+# both sides, as a control renders text: "you must see 1" of " 1 " holds.
+# xforms/tools/xforms11-runner.lisp reads the catalogue against this grammar.
+
+default namespace = ""
+
+start = catalogue
+
+catalogue = element catalogue {
+  attribute suite { text },
+  attribute corpus { xsd:NCName },
+  attribute spec { text },
+  attribute retrieved { xsd:date },
+  chapter+
+}
+
+chapter = element chapter {
+  attribute number { xsd:positiveInteger },
+  attribute title { text },
+  case+
+}
+
+case = element case {
+  ## the suite's testCaseName, e.g. 6.1.5.a
+  attribute id { xsd:token },
+  ## the case file, relative to the corpus's Test/XForms1.1/Edition1/
+  attribute path { text },
+  ## the XForms 1.1 section the case tests (the driver page's testCaseSection)
+  attribute section { xsd:token },
+  attribute title { text },
+  criterion,
+  (not-checkable | (scenario+, not-captured?)),
+  note*
+}
+
+## the pass criterion, verbatim from the form (whitespace collapsed)
+criterion = element criterion { text }
+
+## why no check can be stated
+not-checkable = element not-checkable {
+  attribute reason {
+      "visual"        # rendering, styling, layout, appearance, labels
+    | "interactive"   # focus, navigation, typing beyond a value, selection UI
+    | "submission"    # needs a server, a network or a file system
+    | "host"          # load, a new window, the host's own behaviour
+    | "no-criterion"  # the case states nothing a reader could check
+  },
+  text
+}
+
+## the part of the criterion the scenarios do not express, and why
+not-captured = element not-captured { text }
+
+note = element note { text }
+
+## one state of the form: the steps from xforms-ready, in order, then what
+## must hold. No step means the state after xforms-ready.
+scenario = element scenario {
+  attribute label { text }?,
+  step*,
+  expect+
+}
+
+step = activate | input | dispatch
+
+## activate (DOMActivate) the trigger whose label is TRIGGER, as the form
+## spells it (whitespace collapsed); ID instead when it has no label
+activate = element activate {
+  (attribute trigger { text } | attribute id { xsd:NCName })
+}
+
+## the user enters TEXT in the control bound to REF (setvalue, then the
+## control's xforms-value-changed)
+input = element input {
+  attribute ref { text },
+  ctx,
+  text
+}
+
+## an event the criterion asks the reader to cause other than by a trigger
+dispatch = element dispatch {
+  attribute name { xsd:NCName },
+  attribute target { xsd:NCName }?
+}
+
+expect = node | value | count | message | no-message | exception
+
+ctx =
+  attribute model { xsd:NCName }?,
+  attribute instance { xsd:NCName }?,
+  ## a context node, absolute, when the control sits in a group or repeat
+  attribute context { text }?
+
+bool = "true" | "false"
+
+## an instance node, the first that REF selects: its string value, its model
+## item properties (only those the criterion states), or that REF selects
+## nothing (absent true)
+node = element node {
+  attribute ref { text },
+  ctx,
+  attribute value { text }?,
+  ## "you must not see the value X": REF selects nothing, or a node whose
+  ## value is not X
+  attribute not-value { text }?,
+  attribute relevant { bool }?,
+  attribute readonly { bool }?,
+  attribute required { bool }?,
+  attribute valid { bool }?,
+  attribute absent { "true" }?,
+  empty
+}
+
+## string(EXPR), as an xforms:output value= of the form shows it
+value = element value {
+  attribute expr { text },
+  ctx,
+  text
+}
+
+## the number of nodes NODESET selects (a repeat's rows, an insert's result)
+count = element count {
+  attribute nodeset { text },
+  ctx,
+  xsd:nonNegativeInteger
+}
+
+## a message the form must show in response to the scenario's steps (during
+## initialization when it has none), in order among the scenario's message
+## checks; messages the criterion does not mention are not excluded
+message = element message {
+  attribute level { "modal" | "modeless" | "ephemeral" }?,
+  text
+}
+
+## a message the scenario's steps (initialization when it has none) must NOT
+## show — "you must not see the message X"; EMPTY content means no message
+## at all ("you must not have seen a message")
+no-message = element no-message {
+  attribute level { "modal" | "modeless" | "ephemeral" }?,
+  text
+}
+
+## an event the processor must dispatch: a fatal exception or an error event
+exception = element exception {
+  attribute event { xsd:NCName }
+}

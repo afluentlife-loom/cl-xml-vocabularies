@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Let attribute value templates call stylesheet functions in the Swift port</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-09-14"/>
+    <link rel="about" href="spec:xslt-30"/>
+  </head>
+  <body>
+    <h1>Let attribute value templates call stylesheet functions in the Swift port</h1>
+
+    <p>Found 2026-09-14, <code>[observed &gt;= Swift 89e195c]</code>,
+    while writing cells for the Swift function-sequence arc (narrative:
+    swift-function-sequence-2026-09). Deliberately not fixed there: it is
+    a separate defect, and landing it in the same survey diff would have
+    made that arc's transitions unattributable. Likely a one-line fix with
+    wide reach.</p>
+
+    <h2>Measured</h2>
+    <p>One stylesheet function <code>f:one()</code> returning
+    <code>1</code>, called four ways:</p>
+    <pre>select="f:one()"                    OK
+&lt;out a="{f:one()}"/&gt;                XPST0017   (literal result element AVT)
+&lt;xsl:element name="e{f:one()}"/&gt;    XPST0017   (instruction attribute AVT)
+&lt;out expand-text="yes"&gt;{f:one()}    OK         (TEXT value template)</pre>
+    <p>So the fault is in the attribute value template path, on both kinds
+    of attribute, and not in value templates in general.</p>
+
+    <h2>Mechanism</h2>
+    <p><code>Compiler.avt(_:on:)</code>:</p>
+    <pre>let template = try AttributeValueTemplate.parse(source,
+                                namespaces: staticNamespaces(element))</pre>
+    <p>There is no <code>functions:</code> argument. The XPath parser's
+    function-space parameter defaults to <code>.builtins</code>, so an AVT
+    expression resolves only built-in functions, and a stylesheet function
+    is "no function in scope". The select path passes
+    <code>CompileContext.functions</code>; the text value template path
+    evidently does too. One door re-derived the parser call and dropped an
+    argument — the same shape as four other two-door defects found that
+    week.</p>
+
+    <h2>Why it matters</h2>
+    <p>A stylesheet calling its own function inside an attribute is
+    ordinary code; <code>&lt;a href="{f:url(.)}"/&gt;</code> is idiomatic
+    XSLT. Every such stylesheet refuses to compile, so the whole stylesheet
+    is lost, and the survey counts it as a refusal behind whatever first
+    blocker it hits. The reach is unmeasured and worth measuring first: a
+    refusal count is an upper bound on the first blocker, not a
+    forecast.</p>
+
+    <h2>Where to start</h2>
+    <ol>
+      <li>Check whether <code>AttributeValueTemplate.parse</code> accepts
+      <code>functions:</code>; if it does, pass
+      <code>CompileContext.functions</code> in
+      <code>Compiler.avt</code>.</li>
+      <li>Enumerate every caller of <code>AttributeValueTemplate.parse</code>
+      and of <code>XPathParser.parse</code> that omits
+      <code>functions:</code>. This is unlikely to be the only door that
+      dropped it.</li>
+      <li>Write cells for all four spellings above, with the two OK rows as
+      controls.</li>
+    </ol>
+  </body>
+</html>

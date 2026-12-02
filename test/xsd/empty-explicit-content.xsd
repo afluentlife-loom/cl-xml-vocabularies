@@ -1,0 +1,34 @@
+<?xml version='1.0'?>
+<!-- Gap 96 (test/engine-gaps.lisp): complex types with complex content whose
+     EXPLICIT content is empty — XSD 1.1 Part 1 §3.4.2.3.3 clauses 3 and 4.
+     An extension adding only attributes inherits the base's content type
+     (4.2.2); a mixed one is mixed (3.1.1); a restriction to nothing is empty. -->
+<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:empty-explicit-content' xmlns:t='urn:empty-explicit-content' elementFormDefault='qualified'>
+  <xs:complexType name='base'>
+    <xs:sequence><xs:element name='a' type='xs:string' maxOccurs='unbounded'/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name='derived'>
+    <xs:complexContent><xs:extension base='t:base'><xs:attribute name='x' type='xs:string'/></xs:extension></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name='derived-twice'>
+    <xs:complexContent><xs:extension base='t:derived'/></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name='derived-mixed' mixed='true'>
+    <xs:complexContent><xs:extension base='t:base'/></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name='restricted-empty'>
+    <xs:complexContent><xs:restriction base='t:base'/></xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name='empty-base'>
+    <xs:attribute name='y' type='xs:string'/>
+  </xs:complexType>
+  <xs:complexType name='derived-of-empty'>
+    <xs:complexContent><xs:extension base='t:empty-base'><xs:attribute name='x' type='xs:string'/></xs:extension></xs:complexContent>
+  </xs:complexType>
+  <xs:element name='e' type='t:derived-of-empty'/>
+  <xs:element name='b' type='t:base'/>
+  <xs:element name='d' type='t:derived'/>
+  <xs:element name='dd' type='t:derived-twice'/>
+  <xs:element name='m' type='t:derived-mixed'/>
+  <xs:element name='r' type='t:restricted-empty'/>
+</xs:schema>

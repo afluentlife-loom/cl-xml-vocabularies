@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scxml/schema/machine.xsd: the vocabulary of reference-driven machines
+     (internal record plan-0625), from the draft in David's handover "Reference-Driven State
+     Machines for Loom" (2026-11-28, its section 4). The namespace URI and
+     prefix are the handover's placeholders (urn:loom:machine, m:; its
+     section 9 question 5 leaves the final ones open). Validated by the
+     engine's own XSD validator (XSD:VALIDATE-INSTANCE), which
+     scxml/src/machine.lisp asks for every m: payload before it reaches the
+     log.
+
+     m:contract   what a parent may set as a reference and what it perceives
+     m:reference  a parent's reference: setter required; `to' omitted when a
+                  DELETE withdraws the setter's reference
+     m:unviable   the upward signal, written by the machine layer
+     m:conflict   a second live reference from another setter, written by
+                  the machine layer, never resolved by it
+     m:migrate    a migration by event across definition versions, in a MOVE
+                  entry the deployment writes
+     m:instance   a machine's object posted to the log, its content the
+                  object (a form); a further machine on the same object
+                  (internal record plan-0634) carries no content and shares it
+
+     `contract' (internal record plan-0634): on m:reference, m:unviable, m:conflict and
+     m:migrate, the machine's name (an m:contract's `machine') when the
+     object at `machine' / the entry's target holds several machines -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:m="urn:loom:machine"
+           targetNamespace="urn:loom:machine"
+           elementFormDefault="qualified">
+
+  <xs:element name="contract">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="definition">
+          <xs:complexType>
+            <xs:attribute name="href" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="accepts">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="config" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="xs:NCName" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="exposes" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="select" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="machine" type="xs:NCName" use="required"/>
+      <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="reference">
+    <xs:complexType>
+      <xs:attribute name="setter" type="xs:NCName" use="required"/>
+      <xs:attribute name="to" type="xs:NCName"/>
+      <xs:attribute name="contract" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="unviable">
+    <xs:complexType>
+      <xs:attribute name="machine" type="xs:string" use="required"/>
+      <xs:attribute name="reference" type="xs:NCName"/>
+      <xs:attribute name="contract" type="xs:NCName"/>
+      <xs:attribute name="from" type="xs:NMTOKENS" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="setting">
+    <xs:attribute name="setter" type="xs:NCName" use="required"/>
+    <xs:attribute name="to" type="xs:NCName" use="required"/>
+  </xs:complexType>
+
+  <xs:element name="conflict">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="held" type="m:setting"/>
+        <xs:element name="contender" type="m:setting"/>
+      </xs:sequence>
+      <xs:attribute name="machine" type="xs:string" use="required"/>
+      <xs:attribute name="contract" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="migrate">
+    <xs:complexType>
+      <xs:attribute name="machine" type="xs:string" use="required"/>
+      <xs:attribute name="contract" type="xs:NCName"/>
+      <xs:attribute name="version" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="from" type="xs:NMTOKENS" use="required"/>
+      <xs:attribute name="to" type="xs:NMTOKENS" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="instance">
+    <xs:complexType>
+      <xs:sequence>
+        <!-- the object is its own vocabulary's business, not this one's -->
+        <xs:any namespace="##other" processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="machine" type="xs:NCName" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

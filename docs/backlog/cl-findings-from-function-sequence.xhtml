@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Fix two Common Lisp engine defects found by the Swift port's sequence-result work</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-14"/>
+    <meta name="closed" content="2026-10-21"/>
+    <link rel="about" href="spec:xslt-30"/>
+  </head>
+  <body>
+    <h1>Fix two Common Lisp engine defects found by the Swift port's sequence-result work</h1>
+
+    <p>Found 2026-09-14, <code>[observed &gt;= CL 5d4b486]</code>, from
+    the Swift port (narrative: swift-function-sequence-2026-09). Filed
+    rather than fixed: the arc was a Swift arc, and each defect wants its
+    own Common Lisp gate.</p>
+
+    <h2>1. xsl:function wraps an element-only body in a document node</h2>
+    <p><code>spec:xslt-30#function-result (gap)</code>: "The result of the
+    function is the result of evaluating the contained sequence
+    constructor."</p>
+    <p><code>spec:xslt-30#sequence-constructors (gap)</code>: "A literal
+    result element is evaluated to create a new parentless element
+    node".</p>
+    <p>Measured on the Common Lisp engine:</p>
+    <pre>&lt;xsl:function name="f:f"&gt;&lt;e/&gt;&lt;/xsl:function&gt;
+  f:f() instance of element()        CL false   REC/Saxon true
+  f:f() instance of document-node()  CL true    REC/Saxon false
+&lt;e&gt;&lt;c/&gt;&lt;/e&gt;:  name(f:f()/*)          CL e       REC/Saxon c
+&lt;a/&gt;&lt;b/&gt;:     count(f:f())           CL 1       REC/Saxon 2</pre>
+    <p>The engine gets the neighbouring cells right: it keeps a
+    constructed attribute and an atomic as separate items, and it reads
+    <code>as</code> on variables. So the wrap is specific to bodies that
+    construct only elements, or only text — XSLT30TS
+    <code>cvt-030</code> ("TVT as result of function: must be a text
+    node") is the same shape. Arbitrated by Saxon HE 13.0, which sided
+    with the Recommendation on every cell.</p>
+
+    <h2>2. The streamed simple-content path does not merge adjacent text nodes</h2>
+    <p><code>spec:xslt-30#constructing-simple-content (gap)</code>:
+    "Adjacent text nodes in the sequence are merged into a single text
+    node."</p>
+    <p>The engine's <code>SIMPLE-CONTENT-STRING</code> implements the
+    merge correctly (<code>e6293d7</code>), and the port's new
+    <code>simpleContentString</code> is the same rule. Yet on three
+    streaming cases the engine separates the text nodes:</p>
+    <pre>si-value-of-009    W3C /out = '352430480528346384'         CL '352 430 480 …'
+si-value-of-047    W3C /out = "4.956.584.954.9516.4716.47" CL '4.95 6.58 …'
+si-attribute-009   W3C /out/@a = '352430480528346384'      CL spaced</pre>
+    <p>So the streamed <code>xsl:value-of</code> /
+    <code>xsl:attribute</code> door does not reach the merge (§5.7.2 step
+    2). This is the third instance in one week of a rule present on the
+    tree path and absent on the streamed one, after the streamed
+    strip-space gap. That is a pattern worth a census: enumerate every
+    rule the tree path applies and ask whether the streamed path reaches
+    it.</p>
+    <p>The engine's own suite fails these inside ceilings
+    (<code>si-value-of</code> 3 failures, <code>si-attribute</code> 5
+    failures), so fixing it should tighten those.</p>
+
+    <h2>What it costs the port</h2>
+    <p>Four cases — <code>cvt-030</code>,
+    <code>si-value-of-009</code>/<code>047</code> and
+    <code>si-attribute-009</code> — leave the port's floor while the
+    oracle is wrong. They return when the Common Lisp engine is fixed and
+    the export regenerated.</p>
+    <h2>2026-10-21: both gone, pinned (afl-cq C1)</h2>
+    <p>Re-measured at <code>54dc70ec</code>: every cell in both tables
+    answers as the Recommendation does. Defect 1 was removed by
+    <code>c0021e2d</code> (2026-10-05, "a stylesheet function's result is
+    its sequence constructor's, never a wrapped document"), which moved only
+    xslt30 ceilings; defect 2 by <code>30216382</code> (2026-09-26), whose
+    cell is <code>test-gap-streamed-simple-content</code>. Run singly,
+    <code>cvt-030</code>, <code>si-value-of-009</code>/<code>047</code>,
+    <code>si-attribute-009</code>, <code>function-1009</code> and
+    <code>copy-3702</code>/<code>4304</code>/<code>4305</code> all pass.
+    The suite <code>test-xquery-reader-cq1-function-sequence</code> pins
+    both, top-level and nested: reverting <code>c0021e2d</code>'s guard in
+    the image turns 9 of its 13 cells red with exactly the table above;
+    reverting the <code>:copy</code> usage turns the 2 streamed cells
+    red.</p>
+  </body>
+</html>

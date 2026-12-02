@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dynamic-evaluation spec="XSLT 3.0" source="xslt-rec30.xhtml" section="evaluation-as-optional-feature">
+  <regime n="1" section="evaluation-as-optional-feature" intro="If the feature is statically disabled, then:" rules="4">
+    <rule n="1">
+      <text>A call to element-available('xsl:evaluate') returns false, wherever it appears;</text>
+    </rule>
+    <rule n="2">
+      <text>A call to system-property('xsl:supports-dynamic-evaluation') returns the string "no", wherever it appears;</text>
+    </rule>
+    <rule n="3">
+      <text>If an xsl:evaluate instruction has an xsl:fallback child, fallback processing takes place;</text>
+      <references>
+        <ref target="element-evaluate" count="1" annotated="yes"/>
+        <ref target="element-fallback" count="1" annotated="yes"/>
+      </references>
+    </rule>
+    <rule n="4">
+      <text>No static error is raised if an xsl:evaluate instruction is present in the stylesheet (an error occurs only if it is actually evaluated).</text>
+      <references>
+        <ref target="element-evaluate" count="1" annotated="yes"/>
+      </references>
+    </rule>
+  </regime>
+  <regime n="2" section="evaluation-as-optional-feature" intro="If the feature is dynamically disabled, then:" rules="6">
+    <rule n="1">
+      <text>A call to element-available('xsl:evaluate') appearing in a static expression (for example, in an [xsl:]use-when attribute) returns true;</text>
+      <references>
+        <ref target="dt-static-expression" count="1" annotated="yes"/>
+      </references>
+    </rule>
+    <rule n="2">
+      <text>A call to element-available('xsl:evaluate') appearing anywhere else returns false;</text>
+    </rule>
+    <rule n="3">
+      <text>A call to system-property('xsl:supports-dynamic-evaluation') appearing in a static expression (for example, in an [xsl:]use-when attribute) returns the string "yes";</text>
+      <references>
+        <ref target="dt-static-expression" count="1" annotated="yes"/>
+      </references>
+    </rule>
+    <rule n="4">
+      <text>A call to system-property('xsl:supports-dynamic-evaluation') appearing anywhere else returns the string "no";</text>
+    </rule>
+    <rule n="5">
+      <text>If an xsl:evaluate instruction has an xsl:fallback child, fallback processing takes place;</text>
+      <references>
+        <ref target="element-evaluate" count="1" annotated="yes"/>
+        <ref target="element-fallback" count="1" annotated="yes"/>
+      </references>
+    </rule>
+    <rule n="6">
+      <text>In the absence of an xsl:fallback child, a dynamic error is raised if an xsl:evaluate instruction is evaluated. The dynamic error may be caught using xsl:try and xsl:catch.</text>
+      <references>
+        <ref target="element-catch" count="1" annotated="yes"/>
+        <ref target="element-evaluate" count="1" annotated="yes"/>
+        <ref target="element-fallback" count="1" annotated="yes"/>
+        <ref target="element-try" count="1" annotated="yes"/>
+      </references>
+    </rule>
+  </regime>
+  <block anchor="evaluation-as-optional-feature" section="evaluation-as-optional-feature" label="10.4.4 xsl:evaluate as an optional feature">
+    <p>The xsl:evaluate instruction is newly introduced in XSLT 3.0. It is part of the dynamic evaluation feature, which is an optional feature of the specification (see 27.6 Dynamic Evaluation Feature). An XSLT 3.0 processor may disable the feature, or allow users to disable the feature. The processor may be able to determine during static analysis whether or not the feature is available, or it may only be able to determine this during dynamic evaluation. In the first case we refer to the feature being statically disabled, in the second case to it being dynamically disabled.</p>
+    <p>If the feature is statically disabled, then:</p>
+    <p>A call to element-available('xsl:evaluate') returns false, wherever it appears;</p>
+    <p>A call to system-property('xsl:supports-dynamic-evaluation') returns the string "no", wherever it appears;</p>
+    <p>If an xsl:evaluate instruction has an xsl:fallback child, fallback processing takes place;</p>
+    <p>No static error is raised if an xsl:evaluate instruction is present in the stylesheet (an error occurs only if it is actually evaluated).</p>
+    <p>If the feature is dynamically disabled, then:</p>
+    <p>A call to element-available('xsl:evaluate') appearing in a static expression (for example, in an [xsl:]use-when attribute) returns true;</p>
+    <p>A call to element-available('xsl:evaluate') appearing anywhere else returns false;</p>
+    <p>A call to system-property('xsl:supports-dynamic-evaluation') appearing in a static expression (for example, in an [xsl:]use-when attribute) returns the string "yes";</p>
+    <p>A call to system-property('xsl:supports-dynamic-evaluation') appearing anywhere else returns the string "no";</p>
+    <p>If an xsl:evaluate instruction has an xsl:fallback child, fallback processing takes place;</p>
+    <p>In the absence of an xsl:fallback child, a dynamic error is raised if an xsl:evaluate instruction is evaluated. The dynamic error may be caught using xsl:try and xsl:catch.</p>
+    <p>If a processor supports the dynamic evaluation feature, it is implementation-defined how the processor allows users to disable dynamic evaluation and it is implementation-defined whether the mechanism is static or dynamic.</p>
+    <p>[ERR XTDE3175] It is a dynamic error if an xsl:evaluate instruction is evaluated when use of xsl:evaluate has been statically or dynamically disabled.</p>
+    <p>In consequence of these rules, the recommended approach for stylesheet authors to write code that works whether or not xsl:evaluate is enabled is to use an xsl:fallback child instruction. For example:</p>
+    <p>Note:</p>
+    <p>There may be circumstances where it is inappropriate to allow use of xsl:evaluate. For example:</p>
+    <p>There may be security risks associated with the ability to execute code from an untrusted source, which cannot be inspected during static analysis.</p>
+    <p>There may be environments where the available computing resources are sufficient to enable pre-compiled stylesheets to be executed, but not to enable XPath expressions to be compiled into executable code.</p>
+    <p>Processors that implement xsl:evaluate should provide mechanisms allowing calls on xsl:evaluate to be disabled. Implementations may disable the feature by default, and they may disable it unconditionally.</p>
+    <references>
+      <ref target="element-evaluate" count="12" annotated="yes"/>
+      <ref target="element-fallback" count="4" annotated="yes"/>
+      <ref target="dt-static-expression" count="2" annotated="yes"/>
+      <ref target="dt-dynamic-error" count="1" annotated="no"/>
+      <ref target="dt-implementation-defined" count="1" annotated="no"/>
+      <ref target="dynamic-evaluation-feature" count="1" annotated="yes"/>
+      <ref target="element-catch" count="1" annotated="yes"/>
+      <ref target="element-try" count="1" annotated="yes"/>
+      <ref target="evaluation-as-optional-feature" count="1" annotated="yes"/>
+    </references>
+  </block>
+  <block anchor="dynamic-evaluation-feature" section="dynamic-evaluation-feature" label="27.6 Dynamic Evaluation Feature">
+    <p>[Definition: A processor that claims conformance with the dynamic evaluation feature must evaluate the xsl:evaluate function as described in this specification.]</p>
+    <p>A processor that does not claim conformance with the dynamic evaluation feature must report a dynamic error if an xsl:evaluate instruction is evaluated. It must not report a static error merely because of the presence of an xsl:evaluate instruction in the stylesheet, unless a processor that conforms with the feature would report the same static error.</p>
+    <p>A processor that conforms with the feature must return the value "yes" in response to the function call system-property('xsl:supports-dynamic-evaluation'); a processor that does not conform with the feature must return the value "no".</p>
+    <p>A processor that conforms with the feature must return the value true in response to the function call element-available('xsl:evaluate'); a processor that does not conform with the feature must return the value false.</p>
+    <p>Note:</p>
+    <p>A processor may allow dynamic evaluation to be enabled and disabled by means of configuration settings, perhaps for security reasons. In consequence, it may be impossible to tell during static analysis of the stylesheet whether or not the feature will be available during execution. A stylesheet author wanting to check whether the feature is available should therefore make the test using a run-time call on system-property, rather than relying on tests in an [xsl:]use-when attribute.</p>
+    <references>
+      <ref target="element-evaluate" count="3" annotated="yes"/>
+      <ref target="dynamic-evaluation-feature" count="1" annotated="yes"/>
+    </references>
+  </block>
+  <block anchor="streaming-feature" section="streaming-feature" label="27.5 Streaming Feature">
+    <p>[Definition: A processor that claims conformance with the streaming feature must use streamed processing in cases where (a) streaming is requested (for example by using the attribute streamable="yes" on xsl:mode, or on the xsl:source-document instruction) and (b) the constructs in question are guaranteed-streamable according to this specification.]</p>
+    <p>A processor that does not claim conformance with the streaming feature is not required to use streamed processing and is not required to determine whether any construct is guaranteed streamable. Such a processor must, however, implement the semantics of all constructs in the language provided that enough memory is available to perform the processing without streaming.</p>
+    <p>A processor that conforms with the feature must return the value "yes" in response to the function call system-property('xsl:supports-streaming'); a processor that does not conform with the feature must return the value "no".</p>
+    <p>Note:</p>
+    <p>The term streamed processing as used here means the ability to process arbitrarily large input documents without ever-increasing memory requirements.</p>
+    <references>
+      <ref target="dt-guaranteed-streamable" count="1" annotated="no"/>
+      <ref target="element-mode" count="1" annotated="no"/>
+      <ref target="element-source-document" count="1" annotated="no"/>
+      <ref target="streaming-feature" count="1" annotated="yes"/>
+    </references>
+  </block>
+  <block anchor="static-expression" section="static-expression" label="9.7 Static Expressions">
+    <p>[Definition: A static expression is an XPath expression whose value must be computed during static analysis of the stylesheet.]</p>
+    <p>Static expressions appear in a number of contexts, in particular:</p>
+    <p>In [xsl:]use-when attributes (see 3.13.1 Conditional Element Inclusion);</p>
+    <p>In the select attribute of static variable declarations (xsl:variable or xsl:param with static="yes");</p>
+    <p>In shadow attributes (see 3.13.2 Shadow Attributes).</p>
+    <p>There are no syntactic constraints on the XPath expression that can be used as a static expression. However, there are severe constraints on the information provided in its evaluation context. These constraints are designed to ensure that the expression can be evaluated at the earliest possible stage of stylesheet processing, without any dependency on information contained in the stylesheet itself or in any source document.</p>
+    <p>Specifically, the components of the static and dynamic context are defined by the following two tables:</p>
+    <p>the functions element-available, function-available, type-available, available-system-properties, and system-property defined in this specification;</p>
+    <p>functions that appear in both this specification and in [Functions and Operators 3.1] (for example, the functions in the map namespaces, and a few others such as collation-key and json-to-xml);</p>
+    <p>if XPath 3.1 is supported, functions defined in [Functions and Operators 3.1] in the fn, math, map, and array namespaces;</p>
+    <p>constructor functions for built-in types;</p>
+    <p>the set of extension functions that are present in the static context of every XPath expression (other than a static expression) within the content of the element that contains the static expression.</p>
+    <p> </p>
+    <p>Within a stylesheet module, all static expressions are evaluated in a single execution scopeFO30. This need not be the same execution scope as that used for static expressions in other stylesheet modules, or as that used when evaluating XPath expressions appearing elsewhere in the stylesheet module. This means that a function such as current-dateFO30 will return the same result when called in different [xsl:]use-when expressions within the same stylesheet module, but will not necessarily return the same result as the same call in an [xsl:]use-when expression within a different stylesheet module, or as a call on the same function executed during the transformation proper.</p>
+    <p>If a static error is present in a static expression, it is treated in the same way as any other static error in the stylesheet module. If a dynamic error occurs during evaluation of a static expression, it is treated as a static error in the analysis of the stylesheet, while retaining its original error code.</p>
+    <references>
+      <ref target="func-function-available" count="3" annotated="no"/>
+      <ref target="dt-absent" count="2" annotated="no"/>
+      <ref target="dt-static-expression" count="2" annotated="yes"/>
+      <ref target="dt-static-variable" count="2" annotated="no"/>
+      <ref target="xpath-functions-31" count="2" annotated="no"/>
+      <ref target="conditional-inclusion" count="1" annotated="no"/>
+      <ref target="dt-decimal-format" count="1" annotated="no"/>
+      <ref target="dt-dynamic-error" count="1" annotated="no"/>
+      <ref target="dt-expression" count="1" annotated="no"/>
+      <ref target="dt-standard-function-namespace" count="1" annotated="no"/>
+      <ref target="dt-static-error" count="1" annotated="no"/>
+      <ref target="dt-static-parameter" count="1" annotated="no"/>
+      <ref target="dt-stylesheet-function" count="1" annotated="no"/>
+      <ref target="dt-stylesheet-module" count="1" annotated="no"/>
+      <ref target="element-decimal-format" count="1" annotated="no"/>
+      <ref target="element-import" count="1" annotated="no"/>
+      <ref target="element-import-schema" count="1" annotated="no"/>
+      <ref target="element-include" count="1" annotated="no"/>
+      <ref target="element-param" count="1" annotated="no"/>
+      <ref target="element-variable" count="1" annotated="no"/>
+      <ref target="func-available-system-properties" count="1" annotated="no"/>
+      <ref target="func-element-available" count="1" annotated="yes"/>
+      <ref target="func-system-property" count="1" annotated="yes"/>
+      <ref target="func-type-available" count="1" annotated="no"/>
+      <ref target="shadow-attributes" count="1" annotated="no"/>
+      <ref target="static-expression" count="1" annotated="yes"/>
+      <ref target="unprefixed-qnames" count="1" annotated="no"/>
+      <ref target="variable-values" count="1" annotated="no"/>
+      <ref target="xpath-functions-30" count="1" annotated="no"/>
+    </references>
+  </block>
+  <block anchor="additional-static-context" section="additional-static-context" label="5.3.2 Additional Static Context Components used by XSLT">
+    <p>Some of the components of the XPath static context are used also by XSLT elements. For example, the xsl:sort element makes use of the collations defined in the static context, and attributes such as type and as may reference types defined in the in-scope schema components.</p>
+    <p>Many top-level declarations in a stylesheet, and attributes on the xsl:stylesheet element, affect the behavior of instructions within the stylesheet. Each of these constructs is described in its appropriate place in this specification.</p>
+    <p>A number of these constructs are of particular significance because they are used by functions defined in XSLT, which are added to the library of functions available for use in XPath expressions within the stylesheet. These are:</p>
+    <p>The set of named keys, used by the key function</p>
+    <p>The values of system properties, used by the system-property function</p>
+    <p>The set of available instructions, used by the element-available function</p>
+    <p>A dynamic function call clears the first of these components: this means that a dynamic call to the key function will always raise a dynamic error (the key name is unknown). The values of system properties and the set of available instructions, by contrast, reflect the capabilities and configuration of the processor rather than values specific to the stylesheet code itself; the result of a dynamic call to system-property or element-available will reflect the information available to the processor at evaluation time.</p>
+    <p>Note:</p>
+    <p>If these functions are called within a static expression, the results will reflect the capabilities and configuration of the processor used to perform static analysis, while if they are called elsewhere, the results should reflect the capabilities and configuration of the processor used to perform dynamic evaluation, which might give a different result. These calls should not be pre-evaluated at compile time unless it is known that this will give the same result.</p>
+    <references>
+      <ref target="func-element-available" count="2" annotated="yes"/>
+      <ref target="func-key" count="2" annotated="no"/>
+      <ref target="func-system-property" count="2" annotated="yes"/>
+      <ref target="additional-static-context" count="1" annotated="yes"/>
+      <ref target="dt-in-scope-schema-component" count="1" annotated="no"/>
+      <ref target="dt-static-expression" count="1" annotated="yes"/>
+      <ref target="dt-xslt-element" count="1" annotated="no"/>
+      <ref target="element-sort" count="1" annotated="no"/>
+      <ref target="element-stylesheet" count="1" annotated="no"/>
+    </references>
+  </block>
+  <block anchor="func-system-property" section="func-system-property" label="20.4.4 fn:system-property">
+    <p>Summary</p>
+    <p>Returns the value of a system property</p>
+    <p>Signature</p>
+    <p>Properties</p>
+    <p>This function is deterministicFO30, focus-independentFO30, and context-dependentFO30. It depends on namespaces.</p>
+    <p>Rules</p>
+    <p>The value of the $property-name argument must be a string containing an EQName. If it is a lexical QName with a prefix, then it is expanded into an expanded QName using the namespace declarations in the static context of the expression. If there is no prefix, the name is taken as being in no namespace.</p>
+    <p>The system-property function returns a string representing the value of the system property identified by the name. If there is no such system property, the zero-length string is returned.</p>
+    <p>Implementations must provide the following system properties, which are all in the XSLT namespace:</p>
+    <p>xsl:version, a number giving the version of XSLT implemented by the processor; for implementations conforming to the version of XSLT specified by this document, this is the string "3.0". The value will always be a string in the lexical space of the decimal datatype defined in XML Schema (see [XML Schema Part 2]). This allows the value to be converted to a number for the purpose of magnitude comparisons.</p>
+    <p>xsl:vendor, a string identifying the implementer of the processor</p>
+    <p>xsl:vendor-url, a string containing a URL identifying the implementer of the processor; typically this is the host page (home page) of the implementer's Web site.</p>
+    <p>xsl:product-name, a string containing the name of the implementation, as defined by the implementer. This should normally remain constant from one release of the product to the next. It should also be constant across platforms in cases where the same source code is used to produce compatible products for multiple execution platforms.</p>
+    <p>xsl:product-version, a string identifying the version of the implementation, as defined by the implementer. This should normally vary from one release of the product to the next, and at the discretion of the implementer it may also vary across different execution platforms.</p>
+    <p>xsl:is-schema-aware, returns the string "yes" in the case of a processor that claims conformance as a schema-aware XSLT processor, or "no" in the case of a basic XSLT processor.</p>
+    <p>xsl:supports-serialization, returns the string "yes" in the case of a processor that offers the serialization feature, or "no" otherwise.</p>
+    <p>xsl:supports-backwards-compatibility, returns the string "yes" in the case of a processor that offers the XSLT 1.0 compatibility feature, or "no" otherwise.</p>
+    <p>xsl:supports-namespace-axis, returns the string "yes" in the case of a processor that offers the XPath namespace axis even when not in backwards compatible mode, or "no" otherwise. Note that a processor that supports backwards compatible mode must support the namespace axis when in that mode, so this property is not relevant to that case.</p>
+    <p>xsl:supports-streaming, returns the string "yes" in the case of a processor that offers the streaming feature (see 27.5 Streaming Feature), or "no" otherwise.</p>
+    <p>xsl:supports-dynamic-evaluation, returns the string "yes" in the case of a processor that offers the dynamic evaluation feature (see 27.6 Dynamic Evaluation Feature), or "no" otherwise.</p>
+    <p>xsl:supports-higher-order-functions, returns the string "yes" in the case of a processor that offers the higher-order functions feature, or "no" otherwise.</p>
+    <p>xsl:xpath-version, a number giving the version of XPath implemented by the processor. The value will always be a string in the lexical space of the decimal datatype defined in XML Schema (see [XML Schema Part 2]). This allows the value to be converted to a number for the purpose of magnitude comparisons. Typical values are "3.0" or "3.1". The value "3.0" indicates that the processor implements XPath 3.0 plus the extensions defined in 21 Maps and 22 Processing JSON Data.</p>
+    <p>xsl:xsd-version, a number giving the version of XSD (XML Schema) implemented by the processor. The value will always be a string in the lexical space of the decimal datatype defined in XML Schema (see [XML Schema Part 2]). This allows the value to be converted to a number for the purpose of magnitude comparisons. Typical values are "1.0" or "1.1". This property is relevant even when the processor is not schema-aware, since the built-in datatypes for XSD 1.1 differ from those in XSD 1.0.</p>
+    <p>Some of these properties relate to the conformance levels and features offered by the processor: these options are described in 27 Conformance.</p>
+    <p>The actual values returned for the above properties are implementation-defined.</p>
+    <p>The set of system properties that are supported, in addition to those listed above, is also implementation-defined. Implementations must not define additional system properties in the XSLT namespace.</p>
+    <p>Error Conditions</p>
+    <p>[ERR XTDE1390] It is a dynamic error if the value supplied as the $property-name argument is not a valid QName, or if there is no namespace declaration in scope for the prefix of the QName. If the processor is able to detect the error statically (for example, when the argument is supplied as a string literal), then the processor may optionally signal this as a static error.</p>
+    <p>Notes</p>
+    <p>An implementation must not return the value 3.0 as the value of the xsl:version system property unless it is conformant to XSLT 3.0.</p>
+    <p>It is recognized that vendors who are enhancing XSLT 1.0 or 2.0 processors may wish to release interim implementations before all the mandatory features of this specification are implemented. Since such products are not conformant to XSLT 3.0, this specification cannot define their behavior. However, implementers of such products are encouraged to return a value for the xsl:version system property that is intermediate between 1.0 and 3.0, and to provide the element-available and function-available functions to allow users to test which features have been fully implemented.</p>
+    <references>
+      <ref target="dt-processor" count="6" annotated="no"/>
+      <ref target="xmlschema-2" count="3" annotated="no"/>
+      <ref target="dt-implementation-defined" count="2" annotated="no"/>
+      <ref target="func-system-property" count="2" annotated="yes"/>
+      <ref target="conformance" count="1" annotated="no"/>
+      <ref target="dt-1.0-compatibility-feature" count="1" annotated="no"/>
+      <ref target="dt-basic-xslt-processor" count="1" annotated="no"/>
+      <ref target="dt-dynamic-error" count="1" annotated="no"/>
+      <ref target="dt-eqname" count="1" annotated="no"/>
+      <ref target="dt-expanded-qname" count="1" annotated="no"/>
+      <ref target="dt-expression" count="1" annotated="no"/>
+      <ref target="dt-hof-feature" count="1" annotated="no"/>
+      <ref target="dt-lexical-qname" count="1" annotated="no"/>
+      <ref target="dt-schema-aware-xslt-processor" count="1" annotated="no"/>
+      <ref target="dt-serialization-feature" count="1" annotated="no"/>
+      <ref target="dt-static-error" count="1" annotated="no"/>
+      <ref target="dt-xslt-namespace" count="1" annotated="no"/>
+      <ref target="dynamic-evaluation-feature" count="1" annotated="yes"/>
+      <ref target="func-element-available" count="1" annotated="yes"/>
+      <ref target="func-function-available" count="1" annotated="no"/>
+      <ref target="json" count="1" annotated="no"/>
+      <ref target="map" count="1" annotated="no"/>
+      <ref target="streaming-feature" count="1" annotated="yes"/>
+    </references>
+  </block>
+  <block anchor="func-element-available" section="func-element-available" label="24.2.2 fn:element-available">
+    <p>Summary</p>
+    <p>Determines whether a particular instruction is or is not available for use. The function is particularly useful for calling within an [xsl:]use-when attribute (see 3.13.1 Conditional Element Inclusion) to test whether a particular extension instruction is available.</p>
+    <p>Signature</p>
+    <p>Properties</p>
+    <p>This function is deterministicFO30, context-dependentFO30, and focus-independentFO30. It depends on namespaces.</p>
+    <p>Rules</p>
+    <p>The value of the $element-name argument must be a string containing an EQName. If it is a lexical QName with a prefix, then it is expanded into an expanded QName using the namespace declarations in the static context of the expression. If there is a default namespace in scope, then it is used to expand an unprefixed lexical QName.</p>
+    <p>If the resulting expanded QName is in the XSLT namespace, the function returns true if and only if the local name matches the name of an XSLT element that is defined in this specification and implemented by the XSLT processor.</p>
+    <p>If the expanded QName has a null namespace URI, the element-available function will return false.</p>
+    <p>If the expanded QName is not in the XSLT namespace, the function returns true if and only if the processor has an implementation available of an extension instruction with the given expanded QName. This applies whether or not the namespace has been designated as an extension namespace.</p>
+    <p>If the processor does not have an implementation of a particular extension instruction available, and such an extension instruction is evaluated, then the processor must perform fallback for the element as specified in 24.2.3 Fallback. An implementation must not signal an error merely because the stylesheet contains an extension instruction for which no implementation is available.</p>
+    <p>Error Conditions</p>
+    <p>[ERR XTDE1440] It is a dynamic error if the argument does not evaluate to a string that is a valid EQName, or if the value is a lexical QName with a prefix for which no namespace declaration is present in the static context. If the processor is able to detect the error statically (for example, when the argument is supplied as a string literal), then the processor may optionally signal this as a static error.</p>
+    <p>Notes</p>
+    <p>For element names in the XSLT namespace:</p>
+    <p>This function can be useful to distinguish processors that implement XSLT 3.0 from processors that implement other (older or newer) versions of the specification, and to distinguish full implementations from incomplete implementations. (Incomplete implementations, of course, cannot be assumed to behave as described in this specification.)</p>
+    <p>In earlier versions of this specification, element-available was defined to return true only for elements classified as instructions. The distinction between instructions and other elements, however, is sometimes rather technical, and in XSLT 3.0 the effect of the function has therefore been aligned to do what its name might suggest.</p>
+    <p>If an instruction is recognized but offers no useful functionality (for example, if the system has been configured for security reasons so that xsl:evaluate always raises an error), then element-available when applied to that instruction should return false.</p>
+    <p>For element names in other namespaces:</p>
+    <p>The result of the element-available does not depend on whether or not the namespace of the supplied instruction name has been designated as an extension element namespace; it tests whether the instruction would be available if the namespace were designated as such.</p>
+    <references>
+      <ref target="func-element-available" count="5" annotated="yes"/>
+      <ref target="dt-expanded-qname" count="4" annotated="no"/>
+      <ref target="dt-lexical-qname" count="3" annotated="no"/>
+      <ref target="dt-eqname" count="2" annotated="no"/>
+      <ref target="dt-extension-instruction" count="2" annotated="no"/>
+      <ref target="dt-xslt-namespace" count="2" annotated="no"/>
+      <ref target="conditional-inclusion" count="1" annotated="no"/>
+      <ref target="dt-dynamic-error" count="1" annotated="no"/>
+      <ref target="dt-expression" count="1" annotated="no"/>
+      <ref target="dt-extension-namespace" count="1" annotated="no"/>
+      <ref target="dt-static-error" count="1" annotated="no"/>
+      <ref target="element-evaluate" count="1" annotated="yes"/>
+      <ref target="fallback" count="1" annotated="no"/>
+    </references>
+  </block>
+  <error code="XTDE3175" anchor="err-XTDE3175" section="evaluation-as-optional-feature">
+    <text>[ERR XTDE3175] It is a dynamic error if an xsl:evaluate instruction is evaluated when use of xsl:evaluate has been statically or dynamically disabled.</text>
+    <references>
+      <ref target="element-evaluate" count="2" annotated="yes"/>
+      <ref target="dt-dynamic-error" count="1" annotated="no"/>
+    </references>
+  </error>
+  <recommendation section="evaluation-as-optional-feature">
+    <text>In consequence of these rules, the recommended approach for stylesheet authors to write code that works whether or not xsl:evaluate is enabled is to use an xsl:fallback child instruction. For example:</text>
+    <references>
+      <ref target="element-evaluate" count="1" annotated="yes"/>
+      <ref target="element-fallback" count="1" annotated="yes"/>
+    </references>
+    <example>&lt;xsl:variable name="isValid" as="xs:boolean"&gt;
+  &lt;xsl:evaluate xpath="$validityCondition"&gt;
+     &lt;xsl:fallback&gt;&lt;xsl:sequence select="true()"/&gt;&lt;/xsl:fallback&gt;
+  &lt;/xsl:evaluate&gt;
+&lt;/xsl:variable&gt;</example>
+  </recommendation>
+  <mentions in-code="12" in-examples="8" in-document="22">
+    <mention call="element-available('xsl:evaluate')" section="evaluation-as-optional-feature" static-expression="no">A call to element-available('xsl:evaluate') returns false, wherever it appears;</mention>
+    <mention call="system-property('xsl:supports-dynamic-evaluation')" section="evaluation-as-optional-feature" static-expression="no">A call to system-property('xsl:supports-dynamic-evaluation') returns the string "no", wherever it appears;</mention>
+    <mention call="element-available('xsl:evaluate')" section="evaluation-as-optional-feature" static-expression="yes">A call to element-available('xsl:evaluate') appearing in a static expression (for example, in an [xsl:]use-when attribute) returns true;</mention>
+    <mention call="element-available('xsl:evaluate')" section="evaluation-as-optional-feature" static-expression="no">A call to element-available('xsl:evaluate') appearing anywhere else returns false;</mention>
+    <mention call="system-property('xsl:supports-dynamic-evaluation')" section="evaluation-as-optional-feature" static-expression="yes">A call to system-property('xsl:supports-dynamic-evaluation') appearing in a static expression (for example, in an [xsl:]use-when attribute) returns the string "yes";</mention>
+    <mention call="system-property('xsl:supports-dynamic-evaluation')" section="evaluation-as-optional-feature" static-expression="no">A call to system-property('xsl:supports-dynamic-evaluation') appearing anywhere else returns the string "no";</mention>
+    <mention call="fn:element-available(A)" section="classifying-built-in-functions" static-expression="no">fn:element-available(A)</mention>
+    <mention call="fn:system-property(A)" section="classifying-built-in-functions" static-expression="no">fn:system-property(A)</mention>
+    <mention call="system-property('xsl:supports-streaming')" section="streaming-feature" static-expression="no">A processor that conforms with the feature must return the value "yes" in response to the function call system-property('xsl:supports-streaming'); a processor that does not conform with the feature must return the value "no".</mention>
+    <mention call="system-property('xsl:supports-dynamic-evaluation')" section="dynamic-evaluation-feature" static-expression="no">A processor that conforms with the feature must return the value "yes" in response to the function call system-property('xsl:supports-dynamic-evaluation'); a processor that does not conform with the feature must return the value "no".</mention>
+    <mention call="element-available('xsl:evaluate')" section="dynamic-evaluation-feature" static-expression="no">A processor that conforms with the feature must return the value true in response to the function call element-available('xsl:evaluate'); a processor that does not conform with the feature must return the value false.</mention>
+    <mention call="system-property(&quot;xsl:xpath-version&quot;)" section="xpath31-feature" static-expression="no">The result of system-property("xsl:xpath-version") is "3.1".</mention>
+  </mentions>
+  <anchor-graph anchors="14">
+    <anchor id="evaluation-as-optional-feature" section="evaluation-as-optional-feature" inbound="2">
+      <referenced-by section="evaluation-as-optional-feature" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="dynamic-evaluation-feature" section="dynamic-evaluation-feature" inbound="5">
+      <referenced-by section="conformance" count="1"/>
+      <referenced-by section="dynamic-evaluation-feature" count="1"/>
+      <referenced-by section="evaluation-as-optional-feature" count="1"/>
+      <referenced-by section="func-system-property" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="streaming-feature" section="streaming-feature" inbound="4">
+      <referenced-by section="conformance" count="1"/>
+      <referenced-by section="func-system-property" count="1"/>
+      <referenced-by section="streaming-feature" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="static-expression" section="static-expression" inbound="2">
+      <referenced-by section="static-expression" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="additional-static-context" section="additional-static-context" inbound="3">
+      <referenced-by section="additional-static-context" count="1"/>
+      <referenced-by section="static-and-dynamic-context" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="func-system-property" section="func-system-property" inbound="17">
+      <referenced-by section="func-available-system-properties" count="3"/>
+      <referenced-by section="XSLT-defined-functions" count="2"/>
+      <referenced-by section="additional-static-context" count="2"/>
+      <referenced-by section="func-system-property" count="2"/>
+      <referenced-by section="backwards" count="1"/>
+      <referenced-by section="backwards-compatibility-feature" count="1"/>
+      <referenced-by section="error-summary" count="1"/>
+      <referenced-by section="evaluate-static-context" count="1"/>
+      <referenced-by section="fallback" count="1"/>
+      <referenced-by section="function-categories" count="1"/>
+      <referenced-by section="static-expression" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="func-element-available" section="func-element-available" inbound="17">
+      <referenced-by section="func-element-available" count="5"/>
+      <referenced-by section="XSLT-defined-functions" count="2"/>
+      <referenced-by section="additional-static-context" count="2"/>
+      <referenced-by section="backwards" count="1"/>
+      <referenced-by section="error-summary" count="1"/>
+      <referenced-by section="func-system-property" count="1"/>
+      <referenced-by section="function-categories" count="1"/>
+      <referenced-by section="incompatibilities" count="1"/>
+      <referenced-by section="qname" count="1"/>
+      <referenced-by section="static-expression" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="err-XTDE3175" section="evaluation-as-optional-feature" inbound="1">
+      <referenced-by section="error-summary" count="1"/>
+    </anchor>
+    <anchor id="dt-static-expression" section="static-expression" inbound="16">
+      <referenced-by section="evaluation-as-optional-feature" count="2"/>
+      <referenced-by section="refer-to-overridden" count="2"/>
+      <referenced-by section="static-expression" count="2"/>
+      <referenced-by section="static-params" count="2"/>
+      <referenced-by section="additional-static-context" count="1"/>
+      <referenced-by section="conditional-inclusion" count="1"/>
+      <referenced-by section="errors" count="1"/>
+      <referenced-by section="function-categories" count="1"/>
+      <referenced-by section="glossary" count="1"/>
+      <referenced-by section="info-for-static-analysis" count="1"/>
+      <referenced-by section="shadow-attributes" count="1"/>
+      <referenced-by section="stylesheet-element" count="1"/>
+    </anchor>
+    <anchor id="dt-dynamic-evaluation-feature" section="dynamic-evaluation-feature" inbound="1">
+      <referenced-by section="glossary" count="1"/>
+    </anchor>
+    <anchor id="element-evaluate" section="dynamic-xpath" inbound="58">
+      <referenced-by section="evaluation-as-optional-feature" count="12"/>
+      <referenced-by section="error-summary" count="6"/>
+      <referenced-by section="dynamic-evaluation-feature" count="3"/>
+      <referenced-by section="dynamic-xpath" count="3"/>
+      <referenced-by section="element-syntax-summary" count="3"/>
+      <referenced-by section="evaluate-examples" count="3"/>
+      <referenced-by section="evaluate-static-context" count="3"/>
+      <referenced-by section="streamability-xsl-evaluate" count="3"/>
+      <referenced-by section="with-param" count="3"/>
+      <referenced-by section="changes-since-nov-2015" count="2"/>
+      <referenced-by section="function-categories" count="2"/>
+      <referenced-by section="backwards" count="1"/>
+      <referenced-by section="dynamic-component-references" count="1"/>
+      <referenced-by section="evaluate-dynamic-context" count="1"/>
+      <referenced-by section="evaluate-effect" count="1"/>
+      <referenced-by section="evaluation-context" count="1"/>
+      <referenced-by section="func-element-available" count="1"/>
+      <referenced-by section="glossary" count="1"/>
+      <referenced-by section="hof-feature" count="1"/>
+      <referenced-by section="imp-def-ext" count="1"/>
+      <referenced-by section="refer-to-overridden" count="1"/>
+      <referenced-by section="stylesheet-stripping" count="1"/>
+      <referenced-by section="whats-new-in-xslt3" count="1"/>
+      <referenced-by section="xpath-changes-since-2.0" count="1"/>
+      <referenced-by section="xpath31-feature" count="1"/>
+      <referenced-by section="xslt-changes-since-2.0" count="1"/>
+    </anchor>
+    <anchor id="element-fallback" section="fallback" inbound="81">
+      <referenced-by section="element-syntax-summary" count="9"/>
+      <referenced-by section="error-summary" count="8"/>
+      <referenced-by section="fallback" count="8"/>
+      <referenced-by section="try-catch" count="6"/>
+      <referenced-by section="analyze-string" count="5"/>
+      <referenced-by section="fork-instruction" count="5"/>
+      <referenced-by section="forwards" count="5"/>
+      <referenced-by section="evaluation-as-optional-feature" count="4"/>
+      <referenced-by section="constructing-sequences" count="3"/>
+      <referenced-by section="streamability-xsl-fallback" count="3"/>
+      <referenced-by section="apply-imports" count="2"/>
+      <referenced-by section="glossary" count="2"/>
+      <referenced-by section="iterate" count="2"/>
+      <referenced-by section="map-instructions" count="2"/>
+      <referenced-by section="merge-instruction" count="2"/>
+      <referenced-by section="sequence-constructors" count="2"/>
+      <referenced-by section="streamability-extension-instructions" count="2"/>
+      <referenced-by section="backwards" count="1"/>
+      <referenced-by section="backwards-2.0" count="1"/>
+      <referenced-by section="creating-namespace-nodes" count="1"/>
+      <referenced-by section="creating-sorted-sequence" count="1"/>
+      <referenced-by section="dynamic-xpath" count="1"/>
+      <referenced-by section="maps-streaming" count="1"/>
+      <referenced-by section="on-empty" count="1"/>
+      <referenced-by section="scope-of-variables" count="1"/>
+      <referenced-by section="splitting" count="1"/>
+      <referenced-by section="streamability-xsl-fork" count="1"/>
+      <referenced-by section="streamability-xsl-map" count="1"/>
+    </anchor>
+    <anchor id="element-try" section="try-catch" inbound="63">
+      <referenced-by section="try-catch" count="21"/>
+      <referenced-by section="recovery" count="14"/>
+      <referenced-by section="streamability-xsl-try" count="5"/>
+      <referenced-by section="element-syntax-summary" count="3"/>
+      <referenced-by section="error-summary" count="2"/>
+      <referenced-by section="glossary" count="2"/>
+      <referenced-by section="iterate" count="2"/>
+      <referenced-by section="priming-stylesheet" count="2"/>
+      <referenced-by section="assertions" count="1"/>
+      <referenced-by section="circularity" count="1"/>
+      <referenced-by section="conditionals" count="1"/>
+      <referenced-by section="conflict" count="1"/>
+      <referenced-by section="errors-in-accumulators" count="1"/>
+      <referenced-by section="evaluation-as-optional-feature" count="1"/>
+      <referenced-by section="executing-a-transformation" count="1"/>
+      <referenced-by section="func-accumulator-before" count="1"/>
+      <referenced-by section="sequence-constructors" count="1"/>
+      <referenced-by section="source-document-validation" count="1"/>
+      <referenced-by section="whats-new-in-xslt3" count="1"/>
+      <referenced-by section="xslt-changes-since-2.0" count="1"/>
+    </anchor>
+    <anchor id="element-catch" section="try-catch" inbound="59">
+      <referenced-by section="try-catch" count="24"/>
+      <referenced-by section="recovery" count="4"/>
+      <referenced-by section="streamability-xsl-try" count="4"/>
+      <referenced-by section="element-syntax-summary" count="3"/>
+      <referenced-by section="glossary" count="3"/>
+      <referenced-by section="error-summary" count="2"/>
+      <referenced-by section="errors" count="2"/>
+      <referenced-by section="iterate" count="2"/>
+      <referenced-by section="message" count="2"/>
+      <referenced-by section="conditionals" count="1"/>
+      <referenced-by section="conformance" count="1"/>
+      <referenced-by section="errors-in-accumulators" count="1"/>
+      <referenced-by section="evaluation-as-optional-feature" count="1"/>
+      <referenced-by section="func-accumulator-before" count="1"/>
+      <referenced-by section="on-empty" count="1"/>
+      <referenced-by section="priming-stylesheet" count="1"/>
+      <referenced-by section="reserved-namespaces" count="1"/>
+      <referenced-by section="scope-of-variables" count="1"/>
+      <referenced-by section="sequence-constructors" count="1"/>
+      <referenced-by section="source-document-validation" count="1"/>
+      <referenced-by section="stylesheet-stripping" count="1"/>
+      <referenced-by section="try-catch-examples" count="1"/>
+    </anchor>
+  </anchor-graph>
+</dynamic-evaluation>

@@ -1,0 +1,1036 @@
+;;;; xnum.lisp — XPath numeric type with IEEE 754 semantics.
+;;;;
+;;;; XPath uses IEEE 754 double-precision floating point exclusively.
+;;;; CL implementations vary in IEEE 754 support (NaN, infinity,
+;;;; division by zero). This module provides a uniform abstraction:
+;;;;
+;;;;   - Special values as keyword symbols: :nan, :+inf, :-inf
+;;;;   - Arithmetic that follows XPath/IEEE 754 rules
+;;;;   - A numeric literal reader that handles XPath syntax
+;;;;   - Safe wrappers for math functions (return :nan instead of
+;;;;     signaling or returning complex numbers)
+;;;;
+;;;; All normal numbers are CL double-floats.
+
+(in-package #:cl-xml-vocabularies/xnum)
+
+;;; ===================================================================
+;;; String dispatch macros
+;;; ===================================================================
+
+(defmacro string-case (keyform &body clauses)
+  "Dispatch on a string value using STRING= (case-sensitive).
+   Like CASE but for strings. Final clause may use T or OTHERWISE."
+  (let ((key (gensym "KEY")))
+    `(let ((,key ,keyform))
+       (cond
+         ,@(mapcar (lambda (clause)
+                     (if (member (car clause) '(t otherwise))
+                         `(t ,@(cdr clause))
+                         `((string= ,key ,(car clause)) ,@(cdr clause))))
+                   clauses)))))
+
+(defmacro string-case-insensitive (keyform &body clauses)
+  "Dispatch on a string value using STRING-EQUAL (case-insensitive).
+   Like CASE but for strings. Final clause may use T or OTHERWISE."
+  (let ((key (gensym "KEY")))
+    `(let ((,key ,keyform))
+       (cond
+         ,@(mapcar (lambda (clause)
+                     (if (member (car clause) '(t otherwise))
+                         `(t ,@(cdr clause))
+                         `((string-equal ,key ,(car clause)) ,@(cdr clause))))
+                   clauses)))))
+
+;;; ===================================================================
+;;; Type and special values
+;;; ===================================================================
+
+(defconstant +nan+ :nan)
+(defconstant +positive-infinity+ :+inf)
+(defconstant +negative-infinity+ :-inf)
+
+(deftype xnum () '(or double-float integer rational (member :nan :+inf :-inf)))
+
+(declaim (inline xnum-p nan-p infinite-p finite-p))
+
+(defun xnum-p (x) (typep x 'xnum))
+
+(defvar *typed-value-unwrapper* nil
+  "Function to unwrap typed-values. Set by types module after load.
+   Avoids circular dependency: xnum loads before types.")
+
+(defun xnum-unwrap (x)
+  "Unwrap a typed-value if the types module is loaded, else return X."
+  (if *typed-value-unwrapper* (funcall *typed-value-unwrapper* x) x))
+
+(defun nan-p (x)
+  "True if X is NaN — handles bare :nan and typed-value wrappers."
+  (eq (xnum-unwrap x) :nan))
+
+(defun infinite-p (x)
+  "True if X is ±Infinity — handles bare keywords and typed-value wrappers."
+  (let ((v (xnum-unwrap x)))
+    (or (eq v :+inf) (eq v :-inf))))
+
+(defun finite-p (x)
+  (numberp (xnum-unwrap x)))
+
+(defun positive-p (x)
+  (or (eq x :+inf) (and (numberp x) (plusp x))))
+
+(defun negative-p (x)
+  (or (eq x :-inf) (and (numberp x) (minusp x))))
+
+;;; ===================================================================
+;;; xs:decimal — exact arbitrary-precision decimal
+;;; ===================================================================
+
+(defstruct (xpath-decimal (:constructor %make-xpath-decimal)
+                          (:print-function print-xpath-decimal))
+  "XPath xs:decimal with exact precision.
+   VALUE is a CL rational (exact). SCALE is the number of fractional
+   digits from the lexical form, preserving trailing zeros for round-trip."
+  (value 0 :type rational)
+  (scale 0 :type fixnum))
+
+(defun print-xpath-decimal (dec stream depth)
+  (declare (ignore depth))
+  (format stream "#<xs:DECIMAL ~A>" (xpath-decimal-to-string dec)))
+
+(defun decimal-scale-of (r)
+  "Smallest scale s such that R × 10^s is an integer — the larger of the
+   powers of 2 and 5 in R's denominator, whatever its size. A
+   non-terminating R (another prime in the denominator) answers 18, the
+   bounded precision decimal division rounds to (%DECIMAL-QUOTIENT).
+
+   Until 2026-09-19 a TERMINATING value past 18 digits answered 18 too,
+   so `0.1234567890123456789 div 1` printed 0.123456789012345679 where
+   the value — and SaxonJ-HE 13.0 — has nineteen. (Moved here from
+   typed-math's INFER-DECIMAL-SCALE, 2026-10-05, so the constructor can
+   default to it.)"
+  (if (integerp r)
+      0
+      (let ((d (denominator r)) (twos 0) (fives 0))
+        (loop while (evenp d) do (setf d (floor d 2)) (incf twos))
+        (loop while (zerop (mod d 5)) do (setf d (floor d 5)) (incf fives))
+        (if (= d 1) (max twos fives) 18))))
+
+(defun make-xpath-decimal (value &optional (scale nil scale-p))
+  "Public constructor. VALUE is a CL rational, SCALE is fractional digit count.
+   An omitted SCALE is DECIMAL-SCALE-OF VALUE, not 0: a scale-0 box of a
+   fractional value renders as its numerator (XPATH-DECIMAL-TO-STRING's
+   integral branch), so `abs(-3.4201)' over a validated xs:decimal node
+   printed 34201 (XSLT30TS type-functions-0201). Seven callers omitted it."
+  (let ((v (rational value)))
+    (%make-xpath-decimal :value v :scale (if scale-p scale (decimal-scale-of v)))))
+
+(defun decimal-p (x)
+  "X is an xs:decimal value. TWO representations: the XPATH-DECIMAL box,
+   and a bare non-integer CL RATIO — how the parser reads a fractional
+   decimal literal (`1.5' is 3/2). A CL INTEGER is an xs:integer, so an
+   integral decimal is ALWAYS boxed; a computation whose decimal operands
+   produce a whole value must therefore box its result, or CL's
+   normalisation of 3/2 + 3/2 to 3 retypes it as xs:integer (F&O 3.1 §4.2,
+   §4.4.1 type preservation; the numeric-result-types census, 2026-10-04).
+   The ONE definition: typed-math's operators and fn's rounding
+   functions ask it."
+  (or (xpath-decimal-p x) (and (rationalp x) (not (integerp x)))))
+
+(declaim (inline ascii-digit-p ascii-digit-weight ascii-hex-weight))
+
+(defun ascii-digit-p (c)
+  "True for #\0 .. #\9 ONLY — XSD's own definition of a digit.
+
+   NOT CL:DIGIT-CHAR-P, and the difference is a conformance bug this
+   engine shipped in six places until 2026-08-27. SBCL's
+   DIGIT-CHAR-P returns a weight for every Unicode Nd character, so
+   `\"١٢٣\"` (Arabic-Indic), `\"१२३\"` (Devanagari), `\"๑๒๓\"` (Thai)
+   and `\"１２３\"` (fullwidth) all lexed as digit runs.
+
+   XSD 1.1 Part 2 §D.1 gives the production, verbatim:
+
+     [1] digit ::= [0-9]
+
+   Those code points and no others. Every lexical space in that spec
+   that mentions digits — decimal, float, double, all thirteen integer
+   types, hexBinary's [0-9a-fA-F] — is built from that one production.
+
+   ▶ DO NOT \"fix\" this back toward Unicode by analogy with
+   fn:format-number / fn:format-integer / xsl:number. Those DO support
+   Unicode decimal digit families — any run of ten consecutive Nd code
+   points — but that is a PICTURE STRING for OUTPUT, a different spec
+   section answering a different question. Input lexical spaces are
+   ASCII; output pictures are not. The two are easy to conflate
+   because both say \"decimal digit\", and the engine's numbering paths
+   still use CL:DIGIT-CHAR-P deliberately.
+
+   ▶ NOR should it be applied to the Name family. XML's NameStartChar
+   is [#x37F-#x1FFF] among other ranges, which CONTAINS the
+   Arabic-Indic and Devanagari digits, so `xs:Name(\"١٢\")` is legal.
+   Same characters, three answers, three different questions.
+
+   This lived in src/reader/numeric-lexer.lisp from 2026-08-20, where
+   the reject-machine arc found it; it moved here 2026-08-27 when the
+   numeric/binary judgment census found five more sites that needed
+   the same rule and /xnum turned out to be their common ancestor."
+  (and (characterp c) (char<= #\0 c) (char<= c #\9)))
+
+(defun ascii-digit-weight (c)
+  "0..9 for an ASCII digit, NIL otherwise — the drop-in for
+   CL:DIGIT-CHAR-P wherever its RETURN VALUE was being used as the
+   digit weight.
+
+   That use is what turned a missing refusal into a wrong VALUE:
+   `xs:decimal(\"١٢٣\")` did not error, it returned 123. The parser
+   transliterated, because DIGIT-CHAR-P hands back 1, 2, 3 for those
+   code points just as readily as for #\1 #\2 #\3."
+  (and (characterp c)
+       (let ((code (char-code c)))
+         (when (<= 48 code 57) (- code 48)))))
+
+(defun ascii-hex-weight (c)
+  "0..15 for [0-9a-fA-F] ONLY — XSD 1.1 Part 2 §3.3.15 [24]
+   `hexDigit ::= [0-9a-fA-F]`, verbatim.
+
+   The drop-in for `(digit-char-p c 16)`, which is Unicode-aware in
+   the same way and for the same reason: on 7f10484
+   `xs:hexBinary(\"aa١٢\")` yielded the octets #(170 18) through TWO
+   independent implementations that both spelled the check that way."
+  (and (characterp c)
+       (let ((code (char-code c)))
+         (cond ((<= 48 code 57)  (- code 48))     ; 0-9
+               ((<= 97 code 102) (- code 87))     ; a-f
+               ((<= 65 code 70)  (- code 55))))))  ; A-F
+
+(defun parse-integer-string (s)
+  "Parse S as an xs:integer lexical form. Returns (values integer t)
+   on success, (values nil nil) on failure — the same contract as
+   PARSE-DECIMAL-STRING beside it.
+
+   XSD 1.1 Part 2 §3.4.13.3 fixes the pattern facet, verbatim:
+
+     pattern = [\-+]?[0-9]+
+
+   NOT CL:PARSE-INTEGER, which was what three separate doors used and
+   which is wrong twice over. It accepts every Unicode Nd character —
+   so schema validity assessment against xs:integer passed
+   `\"١٢٣\"` while the cast door refused it, on 55 measured cells — and
+   it accepts surrounding whitespace of its own accord, which is a
+   second, undeclared policy at any door that has not already applied
+   whiteSpace=collapse. This requires the WHOLE string to match, so a
+   caller that has not collapsed gets a refusal rather than a silent
+   second answer.
+
+   ONE HOME because there were three call sites in two systems
+   (/xsd's *XS-BUILTIN-PARSERS* table, /sparql's cast, /sparql's
+   numeric coercion) and the near-copies could not have been kept in
+   step: /xnum is the common ancestor of both."
+  (let* ((n (length s))
+         (start (if (and (plusp n) (member (char s 0) '(#\+ #\-))) 1 0)))
+    (if (and (> n start)
+             (loop for i from start below n always (ascii-digit-p (char s i))))
+        (let ((magnitude (loop with acc = 0
+                               for i from start below n
+                               do (setf acc (+ (* acc 10)
+                                               (ascii-digit-weight (char s i))))
+                               finally (return acc))))
+          (values (if (and (plusp start) (char= (char s 0) #\-))
+                      (- magnitude)
+                      magnitude)
+                  t))
+        (values nil nil))))
+
+(defun parse-decimal-string (s)
+  "Parse a decimal string to xpath-decimal with exact precision.
+   Returns (values xpath-decimal t) on success, (values nil nil) on failure.
+   Uses pure integer arithmetic — never touches float.
+   Rejects exponent notation (those are xs:double, not xs:decimal)."
+  (let ((len (length s))
+        (pos 0)
+        (negative nil))
+    (when (zerop len)
+      (return-from parse-decimal-string (values nil nil)))
+    ;; Sign
+    (when (member (char s 0) '(#\+ #\-))
+      (when (char= (char s 0) #\-) (setf negative t))
+      (incf pos))
+    (when (>= pos len)
+      (return-from parse-decimal-string (values nil nil)))
+    ;; Must start with digit or dot
+    (unless (or (ascii-digit-p (char s pos)) (char= (char s pos) #\.))
+      (return-from parse-decimal-string (values nil nil)))
+    ;; Integer part
+    (let ((integer-part 0)
+          (has-integer nil)
+          (has-dot nil)
+          (frac-part 0)
+          (frac-digits 0))
+      ;; Digits before dot
+      (loop while (and (< pos len) (ascii-digit-p (char s pos)))
+            do (setf has-integer t)
+               (setf integer-part (+ (* integer-part 10) (ascii-digit-weight (char s pos))))
+               (incf pos))
+      ;; Dot
+      (when (and (< pos len) (char= (char s pos) #\.))
+        (setf has-dot t)
+        (incf pos)
+        ;; Digits after dot
+        (loop while (and (< pos len) (ascii-digit-p (char s pos)))
+              do (setf frac-part (+ (* frac-part 10) (ascii-digit-weight (char s pos))))
+                 (incf frac-digits)
+                 (incf pos)))
+      ;; Must have digits, no exponent, consume entire string
+      (unless (and (or has-integer (> frac-digits 0)) (= pos len))
+        (return-from parse-decimal-string (values nil nil)))
+      ;; Reject if there's an exponent marker anywhere (this is double territory)
+      (when (find-if (lambda (c) (member c '(#\e #\E))) s)
+        (return-from parse-decimal-string (values nil nil)))
+      ;; Build exact rational: (integer-part * 10^frac-digits + frac-part) / 10^frac-digits
+      (let* ((denom (expt 10 frac-digits))
+             (numer (+ (* integer-part denom) frac-part))
+             (rational-val (/ numer denom))
+             (value (if negative (- rational-val) rational-val)))
+        (values (%make-xpath-decimal :value value :scale frac-digits) t)))))
+
+(defun %integer-decimal-string (n &optional negative)
+  "The integer N in decimal digits, a minus sign first when N is negative
+   or NEGATIVE is true — the characters FORMAT's ~D (and ~:[~;-~]~D) writes,
+   without FORMAT: F&O 3.1 §19.1.2.2's canonical xs:integer (casting
+   xs:integer to xs:string). A fixnum's digits are written into one buffer;
+   a bignum is printed in base 10. XT-Speedo's number strings went through
+   FORMAT's directive interpreter (internal record plan-0702 R3)."
+  (if (typep n 'fixnum)
+      (let ((buffer (make-string 21))
+            (i 21)
+            (m (abs n)))
+        (declare (type (integer 0 21) i) (type (unsigned-byte 63) m))
+        (loop (multiple-value-bind (q r) (truncate m 10)
+                (decf i)
+                (setf (schar buffer i) (code-char (+ 48 r))
+                      m q))
+              (when (zerop m) (return)))
+        (when (or negative (minusp n))
+          (decf i)
+          (setf (schar buffer i) #\-))
+        (subseq buffer i))
+      (let ((digits (let ((*print-base* 10) (*print-radix* nil))
+                      (princ-to-string n))))
+        (if (and negative (not (minusp n)))
+            (concatenate 'string "-" digits)
+            digits))))
+
+(defun %float-decimal-string (x scientific)
+  "X, a finite non-zero float, as XNUM-TO-STRING writes it, without FORMAT
+   (internal record plan-0702 R3): in SCIENTIFIC notation `D.DDDDEn' (one digit before the
+   point, at least one after it, no plus sign in the exponent), else in
+   decimal notation with no trailing zero after the point and no point when
+   nothing follows it — F&O 3.1 §19.1.2.1 (casting xs:float and xs:double
+   to xs:string). The digits are SB-IMPL::FLONUM-TO-DIGITS's, SBCL's
+   free-format generator: the shortest that read back as X for a normal
+   float, every digit for a subnormal (4.9406564584124654E-324). They are
+   the digits FORMAT's ~E and ~F print when given no parameters, which is
+   how the base wrote these strings, so the strings are the same
+   (TEST-GAP-TRANSFORM-ROUND-FIVE holds them to the base's FORMAT path over
+   a seeded sample)."
+  (multiple-value-bind (k digits) (sb-impl::flonum-to-digits (abs x))
+    (declare (type fixnum k))
+    (let* ((n (let ((e (length digits)))
+                (loop while (and (> e 1) (char= (char digits (1- e)) #\0))
+                      do (decf e))
+                e))
+           (sign (if (minusp x) "-" "")))
+      (cond
+        (scientific
+         (concatenate 'string sign (subseq digits 0 1) "."
+                      (if (= n 1) "0" (subseq digits 1 n))
+                      "E" (%integer-decimal-string (1- k))))
+        ((<= k 0)
+         (concatenate 'string sign "0." (make-string (- k) :initial-element #\0)
+                      (subseq digits 0 n)))
+        ((< k n)
+         (concatenate 'string sign (subseq digits 0 k) "." (subseq digits k n)))
+        (t
+         (concatenate 'string sign (subseq digits 0 n)
+                      (make-string (- k n) :initial-element #\0)))))))
+
+(defun xpath-decimal-to-string (dec)
+  "Convert xpath-decimal to its CANONICAL XPath lexical
+   representation.
+
+   F&O 3.1 §19.1.3 (xs:decimal cast to xs:string): trailing zeros in
+   the fractional part are dropped, and if nothing remains the
+   decimal point goes too — so xs:decimal(\"2.0\") is the string
+   \"2\". This function previously preserved the SCALE it was
+   constructed with and returned \"2.0\".
+
+   The scale is still tracked on the value (precision tracking
+   depends on it); it just no longer decides the rendering."
+  (let* ((val (xpath-decimal-value dec))
+         (scale (xpath-decimal-scale dec))
+         (neg (minusp val))
+         (abs-val (abs val)))
+    (if (zerop scale)
+        ;; No fractional digits — print as integer
+        (%integer-decimal-string (numerator abs-val) neg)
+        ;; Has fractional digits — split into integer and fraction parts
+        (let* ((denom (expt 10 scale))
+               ;; Express as integer over 10^scale
+               (total-units (round (* abs-val denom)))
+               (int-part (truncate total-units denom))
+               (frac-val (- total-units (* int-part denom)))
+               ;; The fraction with leading zeros to fill scale width (what
+               ;; ~V,'0D wrote; no FORMAT here since internal record plan-0702 R3)
+               (frac-str (let ((digits (%integer-decimal-string frac-val)))
+                           (if (< (length digits) scale)
+                               (concatenate 'string
+                                            (make-string (- scale (length digits))
+                                                         :initial-element #\0)
+                                            digits)
+                               digits)))
+               ;; Drop trailing zeros; an all-zero fraction drops the
+               ;; point with them.
+               (frac-str (string-right-trim "0" frac-str)))
+          (if (zerop (length frac-str))
+              (%integer-decimal-string int-part neg)
+              (concatenate 'string (%integer-decimal-string int-part neg) "." frac-str))))))
+
+;;; ===================================================================
+;;; Numeric literal reader
+;;; ===================================================================
+
+(defvar *parse-xnum-implementation* nil
+  "Implementation PARSE-XNUM dispatches to, or NIL to fall back to
+   #'%parse-xnum-legacy. The reader module (/reader) installs a wrapper
+   here that routes through READ-TYPED :xs-double for validation while
+   preserving the legacy (values v t)/(values nil nil) contract — see
+   targets-numeric.lisp's install step.
+
+   NIL IS THE LEGACY IMPLEMENTATION, and this file installs nothing at
+   load time. That is load-bearing, not a style choice: while xnum.lisp
+   ALSO wrote this variable at load time, which of the two
+   implementations a process ended up with was decided by which source
+   file ASDF happened to load last. Expressing the default as the
+   dispatcher's fallback rather than as a second load-time write leaves
+   /reader as the only writer, and DEFVAR then carries an installed
+   wrapper across any re-load of this file. See PARSE-XNUM and
+   INSTALL-PARSE-XNUM-IMPLEMENTATION.
+
+   Callers should always go through the public PARSE-XNUM function.
+   DO NOT SETF THIS DIRECTLY — install with
+   INSTALL-PARSE-XNUM-IMPLEMENTATION (which keeps
+   *PARSE-XNUM-IMPLEMENTATION-NAME* in step, so diagnostics can name
+   what is running), and revert with WITH-LEGACY-PARSE-XNUM.")
+
+(defvar *parse-xnum-implementation-name* nil
+  "Keyword naming what is installed at *PARSE-XNUM-IMPLEMENTATION*:
+   :READER for the /reader module's validated wrapper, :LEGACY for an
+   explicitly installed #'%parse-xnum-legacy, NIL when nothing has been
+   installed — which means PARSE-XNUM is on its legacy fallback.
+
+   Kept beside the function so a diagnostic can NAME the implementation
+   in force. The failure this exists for reads, without it, as nine
+   Unicode digit-family strings suddenly parsing as numbers (five
+   families × two literals, less one) — a symptom several inference
+   steps from its cause.")
+
+(define-condition parse-xnum-downgrade-refused (warning)
+  ((from :initarg :from :reader parse-xnum-downgrade-from)
+   (to   :initarg :to   :reader parse-xnum-downgrade-to))
+  (:report
+   (lambda (c s)
+     (format s "Refusing to replace the ~S parse-xnum implementation ~
+                with the ~S one: taking it would silently re-enable ~
+                non-ASCII decimal digit acceptance engine-wide. ~
+                Pass :FORCE T, or use WITH-LEGACY-PARSE-XNUM, if the ~
+                downgrade is what you meant. Nothing in this system ~
+                installs :LEGACY at load time, so an unexpected one ~
+                here is a caller, not a load order."
+             (parse-xnum-downgrade-from c) (parse-xnum-downgrade-to c))))
+  (:documentation
+   "Signalled by INSTALL-PARSE-XNUM-IMPLEMENTATION when a :LEGACY
+    install would clobber a stricter one that is already installed."))
+
+(defun install-parse-xnum-implementation (function name &key force)
+  "Install FUNCTION as what PARSE-XNUM dispatches to, recording NAME
+   (a keyword) in *PARSE-XNUM-IMPLEMENTATION-NAME*. Returns the name
+   that is installed when this returns — which is NOT always NAME.
+
+   REFUSES a downgrade: installing :LEGACY over an already-installed
+   non-:LEGACY implementation signals a PARSE-XNUM-DOWNGRADE-REFUSED
+   warning and leaves the incumbent in place. :FORCE T installs anyway.
+   Refusal is keyed on the literal name :LEGACY — this refuses exactly
+   the one transition * -> :LEGACY and nothing else, so one strict
+   implementation may replace another without comment.
+
+   Why this is a protocol and not a SETF. Until 2026-08-26 both the
+   legacy and the validated implementation were installed by bare setfs
+   run as load-time side effects — this file's and
+   src/reader/targets-numeric.lisp's — so which one a process ended up
+   with was decided by which file ASDF loaded LAST. Measured that day,
+   cold image, registry pinned:
+
+     load :cl-xml-vocabularies/test  -> READER::PARSE-XNUM-VIA-READER
+     touch src/xnum/xnum.lisp
+     load :cl-xml-vocabularies/typed-math
+                                     -> XNUM:%PARSE-XNUM-LEGACY
+                                        and Fullwidth `42` parses as 42
+
+   /typed-math depends on /xnum and not /reader, so its plan re-ran
+   this file's install with nothing after it to undo the damage. The
+   ordinary ASDF cascade does NOT catch that: touching xnum.lisp and
+   reloading a system that DOES contain /reader recompiles the reader
+   too and restores the wrapper — only the xnum-without-reader plans
+   stranded the legacy install, which is why the failure was
+   intermittent.
+
+   The race itself is now gone at the root: this file installs nothing,
+   the legacy implementation is PARSE-XNUM's fallback when the variable
+   is NIL, and /reader is the only writer. What is left for this
+   function to refuse is an explicit :LEGACY install by a CALLER —
+   including the once-documented bare-setf revert, whose replacement is
+   WITH-LEGACY-PARSE-XNUM."
+  (check-type name keyword)
+  (cond
+    ((and (eq name :legacy)
+          *parse-xnum-implementation-name*
+          (not (eq *parse-xnum-implementation-name* :legacy))
+          (not force))
+     (warn 'parse-xnum-downgrade-refused
+           :from *parse-xnum-implementation-name* :to name)
+     *parse-xnum-implementation-name*)
+    (t
+     (setf *parse-xnum-implementation* function
+           *parse-xnum-implementation-name* name)
+     name)))
+
+;; PARSE-XNUM's fallback names %PARSE-XNUM-LEGACY, which is defined
+;; below it. Declared rather than reordered: the public entry point
+;; belongs next to the variable whose contract it implements.
+(declaim (ftype (function (t) (values t t)) %parse-xnum-legacy))
+
+(defun parse-xnum (string)
+  "Parse a numeric string into an xnum value.
+   Returns (values result success-p).
+   On success: result is integer, double-float, :nan, :+inf, or :-inf; success-p is T.
+   On failure: result is NIL, success-p is NIL.
+   Handles XPath/XML Schema numeric syntax:
+     Integers: '42', '-7', '+3'
+     Decimals: '3.14', '.5', '7.'
+     Doubles:  '1.5e3', '2.0E-4', '3e10', '1.5e0'
+     Special:  'NaN', 'INF', '+INF', '-INF' — not the Java-style
+               'Infinity' (2026-09-24; only %PARSE-XNUM-LEGACY, kept for
+               differential runs, still takes it)
+   An integral '-0' reads as the INTEGER 0, which is right for a caller
+   casting to xs:integer and loses the sign for one casting to
+   xs:double: those call PARSE-XNUM-DOUBLE.
+
+   NOTE: the internal implementation (see
+   design_typed_reader_convergence.md §Migration) is routed through
+   whatever is currently installed at
+   `*parse-xnum-implementation*`. This lets the reader module later
+   inject a policy-driven implementation while this function retains
+   its stable public contract.
+
+   The NIL fallback below is what keeps that injection from depending
+   on ASDF load order: expressing the legacy default HERE rather than
+   as a second load-time write leaves /reader as the variable's only
+   writer. See *PARSE-XNUM-IMPLEMENTATION*."
+  (funcall (or *parse-xnum-implementation* #'%parse-xnum-legacy) string))
+
+(defun parse-xnum-double (string)
+  "PARSE-XNUM for a caller CASTING TO xs:double — untypedAtomic arithmetic,
+   aggregates, comparison, the numeric function-argument conversion, sort
+   keys, xml-to-json. The same (values result success-p), except that a
+   zero written with a leading `-' is -0.0d0: PARSE-XNUM reads the
+   integral `-0' as the integer 0, whose sign is gone, and xs:double('-0')
+   is negative zero (XSD's double value space has both zeros; SaxonJ-HE
+   13.0 answers -0 for `xs:untypedAtomic('-0') * 1', `sum(<z>-0</z>)',
+   `round(<z>-0</z>)'). Measured 2026-09-24. Callers casting to xs:integer
+   keep PARSE-XNUM, which must go on answering the integer 0."
+  (multiple-value-bind (n ok) (parse-xnum string)
+    (if (and ok (numberp n) (zerop n)
+             (eql (find-if-not (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return)))
+                               string)
+                  #\-))
+        (values -0.0d0 t)
+        (values n ok))))
+
+(defun %parse-xnum-legacy (string)
+  "Original hand-written implementation of parse-xnum. Called by the
+   wrapper when the wrapper hasn't been swapped for a reader-based
+   one. Also called directly by the reader's :xs-double target —
+   the reader does its own validation, then hands a sanitised string
+   here for construction. This split avoids recursion through the
+   public parse-xnum wrapper."
+  (let ((s (string-trim '(#\Space #\Tab #\Newline #\Return) string)))
+    ;; Canonical forms (case-sensitive)
+    (string-case s
+      (""     (values nil nil))
+      ("NaN"  (values :nan t))
+      ("INF"  (values :+inf t))
+      ("+INF" (values :+inf t))
+      ("-INF" (values :-inf t))
+      (otherwise
+        ;; Non-canonical forms (case-insensitive)
+        (string-case-insensitive s
+          ("Infinity"  (values :+inf t))
+          ("-Infinity" (values :-inf t))
+          (otherwise   (parse-numeric-string s)))))))
+
+(defmacro with-legacy-parse-xnum (&body body)
+  "Evaluate BODY with PARSE-XNUM routed through #'%PARSE-XNUM-LEGACY,
+   restoring whatever was installed on exit — including on a non-local
+   exit, since this rebinds rather than assigns.
+
+   This is the supported way to run the legacy implementation, e.g. for
+   an A/B comparison. The previous documented revert was a bare
+   `(setf *parse-xnum-implementation* #'%parse-xnum-legacy)`, which had
+   no unwind, left *PARSE-XNUM-IMPLEMENTATION-NAME* stating something
+   that was no longer true, and — being the same form xnum.lisp then ran
+   at load time — was indistinguishable from the load-order accident it
+   shares its shape with. Guard 21 exercises this macro."
+  `(let ((*parse-xnum-implementation* #'%parse-xnum-legacy)
+         (*parse-xnum-implementation-name* :legacy))
+     ,@body))
+
+;; NO LOAD-TIME INSTALL HERE — deliberately, and this absence is the
+;; fix. This file used to end with
+;;
+;;     (setf *parse-xnum-implementation* #'%parse-xnum-legacy)
+;;
+;; which made every re-load of xnum.lisp a silent revert of whatever
+;; /reader had installed, for any ASDF plan holding /xnum without
+;; /reader. The legacy default now lives in PARSE-XNUM as the NIL
+;; fallback, so this file writes nothing, /reader is the variable's
+;; only writer, and DEFVAR carries an installed wrapper across
+;; re-loads. Do not restore a default install here.
+
+(defun parse-numeric-string (s)
+  "Parse a numeric string. Returns (values number t) on success,
+   (values nil nil) on failure.
+
+   DELIBERATELY STILL CL:DIGIT-CHAR-P, and this is the one numeric
+   parser in the engine where that is correct. It is the LEGACY
+   implementation, reachable only through %PARSE-XNUM-LEGACY under
+   WITH-LEGACY-PARSE-XNUM — the supported A/B revert for the
+   /reader-based PARSE-XNUM — and its Unicode leniency is not an
+   oversight but the OBSERVABLE that identifies it: discipline guard 21
+   (test/discipline-guards.lisp, `test-guard-ascii-lexical-space`)
+   proves the binding works by checking that a fullwidth \"42\" parses
+   INSIDE the macro and does not outside. Make this ASCII-strict and
+   the A/B stops distinguishing anything, while the guard that watches
+   the wiring goes red for a reason unrelated to the wiring.
+
+   Classified 2026-08-27 by the numeric/binary lexical census, which
+   tightened it, measured the variant INERT across all 3204 cells, and
+   put it back: NO DOOR IN THIS JUDGMENT REACHES IT. Falsifiable — a
+   consumer that enters WITH-LEGACY-PARSE-XNUM and then makes an XSD
+   lexical judgment would turn this verdict from INDIFFERENT into a
+   finding, and there is none today."
+  (let ((len (length s))
+        (pos 0)
+        (negative nil))
+    ;; Sign
+    (when (and (> len 0) (member (char s 0) '(#\+ #\-)))
+      (when (char= (char s 0) #\-) (setf negative t))
+      (incf pos))
+    ;; Check we have digits or a dot
+    (when (>= pos len) (return-from parse-numeric-string (values nil nil)))
+    (unless (or (digit-char-p (char s pos)) (char= (char s pos) #\.))
+      (return-from parse-numeric-string (values nil nil)))
+    ;; Integer part
+    (let ((integer-part 0)
+          (has-integer nil)
+          (has-dot nil)
+          (frac-part 0)
+          (frac-digits 0)
+          (has-exp nil)
+          (exp-sign 1)
+          (exp-val 0))
+      ;; Digits before dot
+      (loop while (and (< pos len) (digit-char-p (char s pos)))
+            do (setf has-integer t)
+               (setf integer-part (+ (* integer-part 10)
+                                     (digit-char-p (char s pos))))
+               (incf pos))
+      ;; Dot
+      (when (and (< pos len) (char= (char s pos) #\.))
+        (setf has-dot t)
+        (incf pos)
+        ;; Digits after dot
+        (loop while (and (< pos len) (digit-char-p (char s pos)))
+              do (setf frac-part (+ (* frac-part 10)
+                                    (digit-char-p (char s pos))))
+                 (incf frac-digits)
+                 (incf pos)))
+      ;; Must have at least one digit somewhere
+      (unless (or has-integer (> frac-digits 0))
+        (return-from parse-numeric-string (values nil nil)))
+      ;; Exponent
+      (when (and (< pos len) (member (char s pos) '(#\e #\E)))
+        (setf has-exp t)
+        (incf pos)
+        ;; Exponent sign
+        (when (and (< pos len) (member (char s pos) '(#\+ #\-)))
+          (when (char= (char s pos) #\-) (setf exp-sign -1))
+          (incf pos))
+        ;; Exponent digits (must have at least one)
+        (unless (and (< pos len) (digit-char-p (char s pos)))
+          (return-from parse-numeric-string (values nil nil)))
+        (loop while (and (< pos len) (digit-char-p (char s pos)))
+              do (setf exp-val (+ (* exp-val 10)
+                                  (digit-char-p (char s pos))))
+                 (incf pos)))
+      ;; Must have consumed entire string
+      (unless (= pos len)
+        (return-from parse-numeric-string (values nil nil)))
+      ;; Build the number.
+      ;;
+      ;; EXACTLY, then round ONCE. The obvious construction —
+      ;;
+      ;;   mantissa = integer-part + frac-part / 10^frac-digits
+      ;;   value    = mantissa * 10^exponent
+      ;;
+      ;; rounds three times (the division, the power of ten, and the
+      ;; multiply), and the errors do not cancel: it parses
+      ;; -3.4028234663852885E38 one ULP low, to
+      ;; 3.4028234663852882e38 rather than 3.4028234663852886e38.
+      ;; That is a different xs:double, so `fn:number(xs:float(...)) eq
+      ;; -3.4028234663852885E38` — which is true — came out false, in
+      ;; both engines, because the Swift port receives its literals
+      ;; from this parser through the IR.
+      ;;
+      ;; Building the exact RATIONAL first and coercing once gives the
+      ;; correctly-rounded double, which is what XSD's "round to
+      ;; nearest" means. CL's ratio->double coercion is the same
+      ;; correctly-rounded operation the reader itself uses.
+      (let* ((digits (+ (* integer-part (expt 10 frac-digits)) frac-part))
+             (scale (- (if has-exp (* exp-sign exp-val) 0) frac-digits))
+             ;; Magnitude guard: 10^scale for an absurd exponent would
+             ;; build a bignum with that many digits before anyone
+             ;; noticed it was going to be an infinity anyway.
+             (magnitude (if (zerop digits)
+                            0
+                            (+ (length (princ-to-string digits)) scale)))
+             (value
+               (cond
+                 ((not (or has-dot has-exp))
+                  (if negative (- integer-part) integer-part))
+                 ((zerop digits) (if negative -0.0d0 0.0d0))
+                 ((> magnitude 400) (if negative :-inf :+inf))
+                 ((< magnitude -400) (if negative -0.0d0 0.0d0))
+                 (t
+                  (let* ((exact (if (minusp scale)
+                                    (/ digits (expt 10 (- scale)))
+                                    (* digits (expt 10 scale))))
+                         (d (handler-case (coerce exact 'double-float)
+                              (floating-point-overflow () :overflow)
+                              (floating-point-underflow () :underflow))))
+                    (case d
+                      (:overflow (if negative :-inf :+inf))
+                      (:underflow (if negative -0.0d0 0.0d0))
+                      (t (if negative (- d) d))))))))
+        (values value t)))))
+
+;;; ===================================================================
+;;; Printer
+;;; ===================================================================
+
+(defun xnum-to-string (x)
+  "Convert an xnum to its XPath string representation.
+   Uses E notation (not d) for scientific, trims trailing zeros.
+   Handles both single-float and double-float. No number is written
+   through FORMAT (%INTEGER-DECIMAL-STRING, %FLOAT-DECIMAL-STRING;
+   internal record plan-0702 R3): F&O 3.1 §19.1.2.1 and §19.1.2.2's strings, the base's
+   characters."
+  (cond
+    ((eq x :nan) "NaN")
+    ((eq x :+inf) "INF")
+    ((eq x :-inf) "-INF")
+    ((xpath-decimal-p x) (xpath-decimal-to-string x))
+    ((integerp x) (%integer-decimal-string x))
+    ;; Rational (xs:decimal) — print as decimal number using exact arithmetic
+    ((and (rationalp x) (not (integerp x)))
+     (let* ((neg (minusp x))
+            (ax (abs x))
+            (int-part (truncate ax))
+            (frac (- ax int-part)))
+       (if (zerop frac)
+           (%integer-decimal-string int-part neg)
+           ;; Convert fraction to decimal digits using exact integer arithmetic
+           (let* ((denom (denominator frac))
+                  (numer (numerator frac)))
+             ;; Multiply numerator to get decimal digits
+             ;; Find enough digits so denom divides evenly, max 30
+             (with-output-to-string (out)
+               (when neg (write-char #\- out))
+               (write-string (%integer-decimal-string int-part) out)
+               (write-char #\. out)
+               (let ((rem numer))
+                 (loop for i from 1 to 30
+                       while (not (zerop rem))
+                       do (setf rem (* rem 10))
+                          (multiple-value-bind (digit new-rem) (truncate rem denom)
+                            (write-char (digit-char digit) out)
+                            (setf rem new-rem)))))))))
+    ((and (floatp x) (zerop x))
+     (if (minusp (float-sign x)) "-0" "0"))
+    (t
+     (let* ((abs-x (abs x))
+            ;; F&O 3.1 §19.1.1 (casting to xs:string): decimal
+            ;; notation exactly on the window [1e-6, 1e6); scientific
+            ;; outside it. Both bounds were previously wrong and in
+            ;; opposite directions (1e15 / 1e-5), so xs:double('1E6')
+            ;; rendered "1000000" and 1e-6 rendered "1.0E-6". Zero is
+            ;; handled by the branch above and never reaches here.
+            ;; The bounds are compared IN X'S OWN FORMAT: F&O 3.1 §19.1.1
+            ;; compares SV with the decimal 0.000001, and XPath 3.1 §B.1
+            ;; Type Promotion makes that decimal an xs:float `by casting
+            ;; the original value' when SV is one. Against the double 1d-6
+            ;; the xs:float nearest 0.000001 (9.99999997e-7) fell below the
+            ;; window and printed "1.0E-6" (2026-10-08; QT3 orderBy45, -55,
+            ;; orderbylocal-45, -55, orderbywithout-30, -37).
+            (use-sci (or (>= abs-x (float 1d6 x)) (< abs-x (float 1d-6 x)))))
+       ;; The digits and their layout without FORMAT (internal record plan-0702 R3): ~E
+       ;; and ~F were the same digits through the directive interpreter,
+       ;; then an E substituted and a plus sign or trailing zeros removed.
+       (%float-decimal-string x use-sci)))))
+
+;;; ===================================================================
+;;; Rounding
+;;; ===================================================================
+
+(defun xnum-round (x)
+  "XPath round(): rounds half toward positive infinity."
+  (cond ((or (nan-p x) (infinite-p x)) x)
+        ((integerp x) x)
+        (t (multiple-value-bind (ceiling rem) (ceiling x)
+             (if (= rem -0.5d0) ceiling (values (round x)))))))
+
+(defun xnum-ceiling (x)
+  (cond ((or (nan-p x) (infinite-p x)) x)
+        ((integerp x) x)
+        (t (values (ceiling x)))))
+
+(defun xnum-floor (x)
+  (cond ((or (nan-p x) (infinite-p x)) x)
+        ((integerp x) x)
+        (t (values (floor x)))))
+
+;;; xnum-abs is gone (2026-08-25). Unlike the three comparison
+;;; derivatives removed alongside it, it was not orphaned by the
+;;; shadow-evaluator deletion — it was already dead before it.
+;;; fn:|abs| is a CLOS generic that handles the special values in its
+;;; own symbol method and calls cl:abs for the rest (src/fn/abs.lisp),
+;;; so nothing ever needed the wrapper's cond.
+
+;;; ===================================================================
+;;; Comparison
+;;; ===================================================================
+
+(defun xnum= (a b)
+  (and (not (nan-p a)) (not (nan-p b))
+       (cond ((and (rationalp a) (rationalp b))
+              (= a b))  ; exact rational comparison — no float coercion
+             ((and (numberp a) (numberp b))
+              (= (coerce a 'double-float) (coerce b 'double-float)))
+             (t (eq a b)))))
+
+(defun xnum< (a b)
+  (and (not (nan-p a)) (not (nan-p b))
+       (cond ((eq a :-inf) (not (eq b :-inf)))
+             ((eq b :+inf) (not (eq a :+inf)))
+             ((or (eq a :+inf) (eq b :-inf)) nil)
+             ((and (rationalp a) (rationalp b)) (< a b))
+             (t (< (coerce a 'double-float) (coerce b 'double-float))))))
+
+;;; The derived three — xnum<=, xnum>, xnum>= — went with 0cd4468's
+;;; deletion of the QT3 shadow evaluator, which was their only
+;;; consumer: `xnum=` and `xnum<` are the primitives the engine
+;;; actually reaches (xpath-equal-p / xpath-less-p in src/eval, and
+;;; xpath-values-equal in src/fn), and the other three had no caller
+;;; anywhere once that evaluator was gone. They were orphaned BY the
+;;; deletion rather than found dead by the sweep that preceded it,
+;;; which is why they outlived it by one commit.
+
+;;; ===================================================================
+;;; Math function wrappers — IEEE 754 safe
+;;; ===================================================================
+
+(defmacro with-nan-guard ((&rest args) &body body)
+  "Return :nan if any arg is :nan or if body signals an error or
+   returns a complex number."
+  (let ((arg-checks (loop for a in args
+                          collect `(nan-p ,a))))
+    `(if (or ,@arg-checks)
+         :nan
+         (let ((result (handler-case (progn ,@body)
+                         (arithmetic-error () :nan)
+                         (error () :nan))))
+           (if (complexp result) :nan result)))))
+
+(defun xnum-real-operand (x)
+  "The operand of a math function as a CL real: an xs:decimal (the
+   XPATH-DECIMAL struct) becomes its exact rational VALUE; every other
+   value passes through unchanged.
+
+   The math:* functions take xs:double (§4.8), so an xs:decimal
+   argument reaches them by numeric type promotion. CL:COERCE to
+   double-float does that promotion for an integer or a ratio, but not
+   for the struct — and WITH-NAN-GUARD turned the resulting type error
+   into NaN, so log10, sqrt, exp, log, sin and pow all answered NaN for
+   a decimal operand while integer and double were right (found
+   2026-09-09 by an independent oracle over a stylesheet, not by the
+   engine's own differential). The NUMBERP pre-checks missed the struct
+   the same way: math:log(xs:decimal(0)) gave NaN where -INF is due."
+  (if (xpath-decimal-p x) (xpath-decimal-value x) x))
+
+(defun xnum-sqrt (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((nan-p x) :nan)
+          ((eq x :+inf) :+inf)
+          ((and (numberp x) (minusp x)) :nan)
+          (t (with-nan-guard (x) (cl:sqrt (coerce x 'double-float)))))))
+
+(defun xnum-exp (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((nan-p x) :nan)
+          ((eq x :+inf) :+inf)
+          ((eq x :-inf) 0.0d0)
+          (t (with-nan-guard (x) (cl:exp (coerce x 'double-float)))))))
+
+(defun xnum-log (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((nan-p x) :nan)
+          ((and (numberp x) (minusp x)) :nan)
+          ((and (numberp x) (zerop x)) :-inf)
+          ((eq x :+inf) :+inf)
+          (t (with-nan-guard (x) (cl:log (coerce x 'double-float)))))))
+
+(defun integer-valued-p (y)
+  "True if Y is an integer or a float with integer value (e.g., 2.0d0)."
+  (or (integerp y)
+      (and (floatp y) (= y (cl:round y)))))
+
+(defun odd-integer-valued-p (y)
+  "True if Y is an odd integer value (including float like 3.0d0)."
+  (and (integer-valued-p y) (oddp (cl:round y))))
+
+(defun negative-zero-p (x)
+  "True if X is negative zero."
+  (and (numberp x) (zerop x) (floatp x) (minusp (float-sign x))))
+
+(defun xnum-pow (x y)
+  "IEEE 754 pow with XPath/IEEE special cases.
+   Key rules:
+     x^0 = 1 (even NaN^0 = 1)
+     1^y = 1 (even 1^NaN = 1)
+     (-x)^n where n is integer-valued → computed normally
+     (-0)^negative-odd → -INF
+     (-0)^negative-even → +INF
+   Both operands pass XNUM-REAL-OPERAND first: an xs:decimal in either
+   position is the XPATH-DECIMAL struct, which every NUMBERP door below
+   and the final COERCE would otherwise miss."
+  (let ((x (xnum-real-operand x))
+        (y (xnum-real-operand y)))
+    (cond ((null x) nil)
+          ;; y=0: ALWAYS 1, even for NaN base (IEEE 754-2008 pow rule)
+          ((and (numberp y) (zerop y)) 1.0d0)
+          ;; x=1: ALWAYS 1, even for NaN exponent (IEEE 754-2008 pow rule)
+          ((and (numberp x) (= x 1.0d0)) 1.0d0)
+          ;; Now NaN propagates
+          ((or (nan-p x) (nan-p y)) :nan)
+          ;; (-1)^±INF = 1
+          ((and (numberp x) (= x -1.0d0) (infinite-p y)) 1.0d0)
+          ;; 0^negative → ±INF (sign depends on oddness and sign of zero)
+          ((and (numberp x) (zerop x) (negative-p y))
+           (cond
+             ;; -0 ^ negative-odd-integer → -INF
+             ((and (negative-zero-p x) (odd-integer-valued-p y)) :-inf)
+             ;; -0 ^ negative-non-odd → +INF
+             ((negative-zero-p x) :+inf)
+             ;; +0 ^ negative → +INF
+             (t :+inf)))
+          ;; 0^positive = ±0
+          ((and (numberp x) (zerop x) (positive-p y))
+           (if (and (negative-zero-p x) (odd-integer-valued-p y))
+               -0.0d0
+               0.0d0))
+          ;; +INF cases
+          ((eq x :+inf)
+           (if (positive-p y) :+inf 0.0d0))
+          ;; -INF cases
+          ((eq x :-inf)
+           (cond ((and (negative-p y) (odd-integer-valued-p y)) -0.0d0)
+                 ((negative-p y) 0.0d0)
+                 ((odd-integer-valued-p y) :-inf)
+                 (t :+inf)))
+          ;; Negative base with non-integer-valued exponent = NaN
+          ((and (numberp x) (minusp x) (numberp y) (not (integer-valued-p y)))
+           :nan)
+          ;; Negative base with integer-valued exponent — compute normally
+          ;; (-x)^n = sign * |x|^|n| for positive n, 1/(sign * |x|^|n|) for negative
+          ((and (numberp x) (minusp x) (numberp y) (integer-valued-p y))
+           (let ((n (cl:round y)))
+             (handler-case
+                 (let ((magnitude (cl:expt (coerce (cl:abs x) 'double-float)
+                                           (coerce (cl:abs n) 'double-float)))
+                       (sign (if (oddp n) -1.0d0 1.0d0)))
+                   (if (minusp n)
+                       (/ sign magnitude)
+                       (* sign magnitude)))
+               (error () :nan))))
+          (t (with-nan-guard (x y)
+               (cl:expt (coerce x 'double-float) (coerce y 'double-float)))))))
+
+(defun xnum-sin (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((or (nan-p x) (infinite-p x)) :nan)
+          (t (with-nan-guard (x) (cl:sin (coerce x 'double-float)))))))
+
+(defun xnum-cos (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((or (nan-p x) (infinite-p x)) :nan)
+          (t (with-nan-guard (x) (cl:cos (coerce x 'double-float)))))))
+
+(defun xnum-tan (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((or (nan-p x) (infinite-p x)) :nan)
+          (t (with-nan-guard (x) (cl:tan (coerce x 'double-float)))))))
+
+(defun xnum-asin (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((nan-p x) :nan)
+          ((and (numberp x) (> (abs x) 1.0d0)) :nan)
+          (t (with-nan-guard (x) (cl:asin (coerce x 'double-float)))))))
+
+(defun xnum-acos (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((nan-p x) :nan)
+          ((and (numberp x) (> (abs x) 1.0d0)) :nan)
+          (t (with-nan-guard (x) (cl:acos (coerce x 'double-float)))))))
+
+(defun xnum-atan (x)
+  (let ((x (xnum-real-operand x)))
+    (cond ((null x) nil)
+          ((nan-p x) :nan)
+          ((eq x :+inf) (/ pi 2.0d0))
+          ((eq x :-inf) (/ pi -2.0d0))
+          (t (with-nan-guard (x) (cl:atan (coerce x 'double-float)))))))
+
+(defun xnum-atan2 (y x)
+  (let ((y (xnum-real-operand y))
+        (x (xnum-real-operand x)))
+    (cond ((or (nan-p y) (nan-p x)) :nan)
+          (t (with-nan-guard (y x)
+               (cl:atan (coerce y 'double-float)
+                        (coerce x 'double-float)))))))

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Return a sequence, not a document, from xsl:function in the Swift port</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-09-14"/>
+    <link rel="about" href="spec:xslt-30"/>
+  </head>
+  <body>
+    <h1>Return a sequence, not a document, from xsl:function in the Swift port</h1>
+
+    <p>Opened 2026-09-14, out of the Swift port's named-kind-tests arc
+    (narrative: swift-named-kind-tests-2026-09). It is one of the three
+    causes behind the 15 failures the namespace-axis arc surfaced.</p>
+    <p>The Swift port evaluates an <code>xsl:function</code> body into a
+    tree and returns it as one document node, where XSLT 3.0 §5.7.1 wants
+    a sequence of parentless items. A constructed attribute node and an
+    atomic value both vanish.</p>
+
+    <h2>Measured</h2>
+    <pre>count(Q{f}attribute('x','y'))   -&gt;  1        should be 2</pre>
+    <p>where the function is the XSLT30TS's own:</p>
+    <pre>&lt;xsl:function name="Q{f}attribute"&gt;
+  &lt;xsl:param name="name" as="xs:string"/&gt;
+  &lt;xsl:param name="value" as="xs:string"/&gt;
+  &lt;xsl:attribute name="{$name}" select="$value"/&gt;
+  &lt;xsl:sequence select="25"/&gt;
+&lt;/xsl:function&gt;</pre>
+    <p>Two items are owed: a parentless attribute node and the integer
+    25. One arrives.</p>
+
+    <h2>The mechanism</h2>
+    <p><code>Transformer.callStylesheetFunction</code> runs the body into
+    a <code>ResultBuilder</code> and ends with:</p>
+    <pre>let fragment = output.finishFragment()
+if fragment.children.isEmpty { return [] }
+return [.node(fragment)]</pre>
+    <p>So the result is always one document node wrapping a tree. That
+    loses three different things:</p>
+    <ul>
+      <li>a <strong>parentless attribute</strong> —
+      <code>output.addAttribute</code> with no element open goes to a tree
+      sink that has nowhere to put it;</li>
+      <li>an <strong>atomic</strong> — <code>xsl:sequence
+      select="25"</code> is appended to the builder and becomes text;</li>
+      <li><strong>item boundaries</strong> — two adjacent constructed items
+      become one document.</li>
+    </ul>
+    <p>XSLT 3.0 §5.7.1 is explicit that a sequence constructor yields a
+    sequence of items and that constructed nodes are parentless; §10.3
+    returns that sequence.</p>
+    <p>The code already knows. <code>sequenceValue(of: function.body, …)</code>
+    special-cases a body that is exactly one <code>xsl:sequence</code>,
+    with a comment saying such a body is a value, not a tree, whose items
+    are returned as they are (a map, an array, a function item, or a node
+    without a copy), which a fragment cannot carry at all. That is this
+    bug, fixed for one shape.</p>
+
+    <h2>Why it is an arc and not a patch</h2>
+    <p>The wrapping is load-bearing where it stands. Its own comment
+    records that collapsing a text-only result to <code>xs:string</code>
+    broke recursive arithmetic (<code>$n * my:fact($n - 1)</code> →
+    XPTY0004), and that returning a document node fixed it, because a
+    document atomizes to <code>xs:untypedAtomic</code>. Any replacement
+    has to keep that working. It should, since a parentless text node
+    atomizes the same way, but that is a claim to measure, not assume.</p>
+    <p>It also changes node-returning functions. A body of
+    <code>&lt;e&gt;&lt;c/&gt;&lt;/e&gt;</code> currently returns a document
+    whose child is <code>e</code>, so <code>f:x()/*</code> selects
+    <code>e</code>. Per the specification the function returns the
+    parentless <code>e</code>, and <code>f:x()/*</code> selects
+    <code>c</code>. That is a behaviour flip in cases that pass today, so
+    the per-case survey diff is the instrument, not the floor.</p>
+
+    <h2>Known reach</h2>
+    <p>Four W3C cases measured: <code>sf-count-107</code>,
+    <code>sf-empty-107</code>, <code>sf-exists-107</code> and
+    <code>sx-instance-of-107</code>, all calling the same
+    attribute-constructing function. The true reach is unknown, because a
+    wrapping that silently merges items produces wrong answers rather than
+    refusals, and those sit undiagnosed in the survey's failure column.
+    Counting them is the first step of the arc, not a prerequisite for
+    opening it.</p>
+    <p>Related: keeping the port's generated code in sync with the Common
+    Lisp engine; and the Common Lisp engine's own split between
+    <code>evaluate-rtf</code> and sequence semantics is the reference
+    shape.</p>
+  </body>
+</html>

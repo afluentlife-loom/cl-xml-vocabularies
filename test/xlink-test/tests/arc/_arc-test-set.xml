@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="arc">
+  <description>Arc-type elements — from/to values and labels (§5.7 Constraint: label, from, and to Values), duplicate arcs (§5.1.3 Constraint: No Arc Duplication), and the linkbase arcrole (§5.1.5 Constraint: Linkbases Must Be XML).</description>
+  <test-case name="arc-001"><description>An arc whose from and to name labels on sibling locator/resource elements is conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-fromto-values"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="local"/><l xlink:type="locator" xlink:href="x" xlink:label="remote"/><g xlink:type="arc" xlink:from="local" xlink:to="remote"/></e></doc>]]></document></test>
+    <result><assert-type xpath="/doc/e/g">arc</assert-type><assert-conformant/></result></test-case>
+  <test-case name="arc-002"><description>A from value that names no label on a sibling locator- or resource-type element is a violation.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-fromto-values"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc" xlink:from="nowhere" xlink:to="a"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-fromto-values" xpath="/doc/e/g"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="arc-003"><description>Likewise for to.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-fromto-values"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="nowhere"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-fromto-values" xpath="/doc/e/g"/></result></test-case>
+  <test-case name="arc-004"><description>from and to must be NCNames: a value with a colon or a space is a violation even when it "matches" a label textually.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-fromto-values"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="x:y"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-fromto-values" xpath="/doc/e/g"/></result></test-case>
+  <test-case name="arc-005"><description>A label that is not an NCName is a violation attributed to the labelled element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-fromto-values"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="1 bad"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-fromto-values" xpath="/doc/e/l"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="arc-006"><description>An arc with no from and no to stands for all labels: conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-fromto-values"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><l xlink:type="locator" xlink:href="y" xlink:label="b"/><g xlink:type="arc"/></e></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="arc-007"><description>Two arcs with the same from and to values in one extended link: the second is a duplicate.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-arc-duplicates"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><l xlink:type="locator" xlink:href="y" xlink:label="b"/><g xlink:type="arc" xlink:from="a" xlink:to="b"/><h xlink:type="arc" xlink:from="a" xlink:to="b"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-arc-duplicates" xpath="/doc/e/h"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="arc-008"><description>Arcs a→b and b→a are distinct pairs: conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-arc-duplicates"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><l xlink:type="locator" xlink:href="y" xlink:label="b"/><g xlink:type="arc" xlink:from="a" xlink:to="b"/><h xlink:type="arc" xlink:from="b" xlink:to="a"/></e></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="arc-009"><description>Two arcs both without from/to name the same (all, all) pair: a duplicate.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-arc-duplicates"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc"/><h xlink:type="arc"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-arc-duplicates" xpath="/doc/e/h"/></result></test-case>
+  <test-case name="arc-010"><description>The same from/to pair in two DIFFERENT extended links is not a duplicate.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-arc-duplicates"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="a"/></e><f xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="a"/></f></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="arc-011"><description>An arc whose arcrole is the linkbase value names a linkbase that must be an XML document; checking that requires fetching the ending resource.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="require-xls-xml"/><dependency feature="remote-resources"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="spec.xml" xlink:label="spec"/><l xlink:type="locator" xlink:href="not-xml.txt" xlink:label="lb"/><g xlink:type="arc" xlink:from="spec" xlink:to="lb" xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="require-xls-xml" xpath="/doc/e/g"/></result></test-case>
+</test-set>

@@ -1,0 +1,3630 @@
+# anchors.ttl — GENERATED FILE, DO NOT HAND-EDIT.
+# Auto-generated from specs/ by tools/spec-anchor-graph-ttl.xsl.
+# Re-generate with: tools/spec-anchor-graph-ttl.sh
+
+@prefix : <https://afluentlife.com/cl-xml-vocabularies/ontology/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+###############################################################################
+# TBox — the anchor graph
+#
+# :SpecSection is defined in specs.ttl and is NOT redefined here; it is
+# only placed under :SpecTarget so one property can relate both kinds.
+#
+# :SpecAnchor deliberately does NOT reuse :belongsToSpec. That property
+# carries rdfs:domain :SpecSection in specs.ttl, and this project runs an
+# RDFS/OWL-RL saturator (src/rdf/owl-rl.lisp) — so using it on an anchor
+# would DERIVE every anchor as a :SpecSection, erasing the distinction by
+# exactly the machinery meant to add precision.
+###############################################################################
+
+:SpecTarget a rdfs:Class ;
+    rdfs:label "Spec Target" ;
+    rdfs:comment "Anything in a spec document that a cross-reference can point at." .
+
+:SpecSection rdfs:subClassOf :SpecTarget .
+
+:SpecAnchor a rdfs:Class ;
+    rdfs:subClassOf :SpecTarget ;
+    rdfs:label "Spec Anchor" ;
+    rdfs:comment "An addressable point in a spec document that is not a numbered section — a definition, a grammar production, a function anchor." .
+
+:anchorId a rdf:Property ;
+    rdfs:domain :SpecAnchor ; rdfs:range xsd:string ;
+    rdfs:comment "The @id as written in the document, i.e. the URL fragment." .
+
+:inSpec a rdf:Property ;
+    rdfs:domain :SpecAnchor ; rdfs:range :Spec .
+
+:crossReferences a rdf:Property ;
+    rdfs:domain :SpecTarget ; rdfs:range :SpecTarget ;
+    rdfs:comment "S links to T within the specification. The REC carries only this direction; the inbound set — which is what a reading list needs — is the inverse, and a triple store answers it without a second projection being emitted." .
+
+###############################################################################
+# ABox — sparql-query-rec11.xml
+#   ids 577 · internal links 1075 · edges 1075 · ownerless 0 · dangling 0
+###############################################################################
+
+:SparqlQuery-anchor-BCP47 a :SpecAnchor ;
+    :anchorId "BCP47" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#BCP47> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#BCP47> .
+
+:SparqlQuery-18-3-1 a :SpecSection ;
+    :anchorId "BGPsparql" ;
+    rdfs:label "18.3.1 SPARQL Basic Graph Pattern Matching" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#BGPsparql> .
+
+:SparqlQuery-18-3-2 a :SpecSection ;
+    :anchorId "BGPsparqlBNodes" ;
+    rdfs:label "18.3.2 Treatment of Blank Nodes" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#BGPsparqlBNodes> .
+
+:SparqlQuery-18-3 a :SpecSection ;
+    :anchorId "BasicGraphPattern" ;
+    rdfs:label "18.3 Basic Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#BasicGraphPattern> .
+
+:SparqlQuery-5-1 a :SpecSection ;
+    :anchorId "BasicGraphPatterns" ;
+    rdfs:label "5.1 Basic Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#BasicGraphPatterns> .
+
+:SparqlQuery-2-4 a :SpecSection ;
+    :anchorId "BlankNodesInResults" ;
+    rdfs:label "2.4 Blank Node Labels in Query Results" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#BlankNodesInResults> .
+
+:SparqlQuery-anchor-CBD a :SpecAnchor ;
+    :anchorId "CBD" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#CBD> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#CBD> .
+
+:SparqlQuery-anchor-CHARMOD a :SpecAnchor ;
+    :anchorId "CHARMOD" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#CHARMOD> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#CHARMOD> .
+
+:SparqlQuery-anchor-CONCEPTS a :SpecAnchor ;
+    :anchorId "CONCEPTS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#CONCEPTS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#CONCEPTS> .
+
+:SparqlQuery-2-5 a :SpecSection ;
+    :anchorId "CreatingValuesWithExpressions" ;
+    rdfs:label "2.5 Creating Values with Expressions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#CreatingValuesWithExpressions> .
+
+:SparqlQuery-anchor-FUNCOP a :SpecAnchor ;
+    :anchorId "FUNCOP" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#FUNCOP> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#FUNCOP> .
+
+:SparqlQuery-17-5 a :SpecSection ;
+    :anchorId "FunctionMapping" ;
+    rdfs:label "17.5 XPath Constructor Functions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#FunctionMapping> .
+
+:SparqlQuery-5 a :SpecSection ;
+    :anchorId "GraphPattern" ;
+    rdfs:label "5 Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#GraphPattern> .
+
+:SparqlQuery-5-2 a :SpecSection ;
+    :anchorId "GroupPatterns" ;
+    rdfs:label "5.2 Group Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#GroupPatterns> .
+
+:SparqlQuery-anchor-HEX a :SpecAnchor ;
+    :anchorId "HEX" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.2 Codepoint Escape Sequences" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#HEX> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#HEX> .
+
+:SparqlQuery-2-2 a :SpecSection ;
+    :anchorId "MultipleMatches" ;
+    rdfs:label "2.2 Multiple Matches" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#MultipleMatches> .
+
+:SparqlQuery-6-3 a :SpecSection ;
+    :anchorId "MultipleOptionals" ;
+    rdfs:label "6.3 Multiple Optional Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#MultipleOptionals> .
+
+:SparqlQuery-17-3 a :SpecSection ;
+    :anchorId "OperatorMapping" ;
+    rdfs:label "17.3 Operator Mapping" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#OperatorMapping> .
+
+:SparqlQuery-6-2 a :SpecSection ;
+    :anchorId "OptionalAndConstraints" ;
+    rdfs:label "6.2 Constraints in Optional Pattern Matching" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#OptionalAndConstraints> .
+
+:SparqlQuery-6-1 a :SpecSection ;
+    :anchorId "OptionalMatching" ;
+    rdfs:label "6.1 Optional Pattern Matching" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#OptionalMatching> .
+
+:SparqlQuery-18-4 a :SpecSection ;
+    :anchorId "PropertyPathPatterns" ;
+    rdfs:label "18.4 Property Path Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#PropertyPathPatterns> .
+
+:SparqlQuery-4-1-4 a :SpecSection ;
+    :anchorId "QSynBlankNodes" ;
+    rdfs:label "4.1.4 Syntax for Blank Nodes" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#QSynBlankNodes> .
+
+:SparqlQuery-4-1-1 a :SpecSection ;
+    :anchorId "QSynIRI" ;
+    rdfs:label "4.1.1 Syntax for IRIs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#QSynIRI> .
+
+:SparqlQuery-4-1-2 a :SpecSection ;
+    :anchorId "QSynLiterals" ;
+    rdfs:label "4.1.2 Syntax for Literals" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#QSynLiterals> .
+
+:SparqlQuery-4-2 a :SpecSection ;
+    :anchorId "QSynTriples" ;
+    rdfs:label "4.2 Syntax for Triple Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#QSynTriples> .
+
+:SparqlQuery-4-1-3 a :SpecSection ;
+    :anchorId "QSynVariables" ;
+    rdfs:label "4.1.3 Syntax for Query Variables" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#QSynVariables> .
+
+:SparqlQuery-16 a :SpecSection ;
+    :anchorId "QueryForms" ;
+    rdfs:label "16 Query Forms" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#QueryForms> .
+
+:SparqlQuery-anchor-RDF-MT a :SpecAnchor ;
+    :anchorId "RDF-MT" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#RDF-MT> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#RDF-MT> .
+
+:SparqlQuery-anchor-SPARQL-CSV-TSV-RESULTS a :SpecAnchor ;
+    :anchorId "SPARQL-CSV-TSV-RESULTS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#SPARQL-CSV-TSV-RESULTS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#SPARQL-CSV-TSV-RESULTS> .
+
+:SparqlQuery-anchor-SPARQL-JSON-RESULTS a :SpecAnchor ;
+    :anchorId "SPARQL-JSON-RESULTS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#SPARQL-JSON-RESULTS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#SPARQL-JSON-RESULTS> .
+
+:SparqlQuery-anchor-SPARQL-XML-RESULTS a :SpecAnchor ;
+    :anchorId "SPARQL-XML-RESULTS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#SPARQL-XML-RESULTS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#SPARQL-XML-RESULTS> .
+
+:SparqlQuery-anchor-SPROT a :SpecAnchor ;
+    :anchorId "SPROT" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#SPROT> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#SPROT> .
+
+:SparqlQuery-16-2-3 a :SpecSection ;
+    :anchorId "SolModandCONSTRUCT" ;
+    rdfs:label "16.2.3 Solution Modifiers and CONSTRUCT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#SolModandCONSTRUCT> .
+
+:SparqlQuery-17-4 a :SpecSection ;
+    :anchorId "SparqlOps" ;
+    rdfs:label "17.4 Function Definitions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#SparqlOps> .
+
+:SparqlQuery-anchor-TURTLE a :SpecAnchor ;
+    :anchorId "TURTLE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#TURTLE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#TURTLE> .
+
+:SparqlQuery-anchor-UCNR a :SpecAnchor ;
+    :anchorId "UCNR" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#UCNR> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#UCNR> .
+
+:SparqlQuery-anchor-UCNR2 a :SpecAnchor ;
+    :anchorId "UCNR2" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#UCNR2> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#UCNR2> .
+
+:SparqlQuery-anchor-UNICODE a :SpecAnchor ;
+    :anchorId "UNICODE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#UNICODE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#UNICODE> .
+
+:SparqlQuery-anchor-UNIID a :SpecAnchor ;
+    :anchorId "UNIID" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#UNIID> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#UNIID> .
+
+:SparqlQuery-anchor-UNISEC a :SpecAnchor ;
+    :anchorId "UNISEC" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#UNISEC> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#UNISEC> .
+
+:SparqlQuery-anchor-WEBARCH a :SpecAnchor ;
+    :anchorId "WEBARCH" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#WEBARCH> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#WEBARCH> .
+
+:SparqlQuery-2-1 a :SpecSection ;
+    :anchorId "WritingSimpleQueries" ;
+    rdfs:label "2.1 Writing a Simple Query" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#WritingSimpleQueries> .
+
+:SparqlQuery-anchor-XML11 a :SpecAnchor ;
+    :anchorId "XML11" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#XML11> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#XML11> .
+
+:SparqlQuery-anchor-XPATH20 a :SpecAnchor ;
+    :anchorId "XPATH20" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#XPATH20> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#XPATH20> .
+
+:SparqlQuery-anchor-XQUERY a :SpecAnchor ;
+    :anchorId "XQUERY" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#XQUERY> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#XQUERY> .
+
+:SparqlQuery-anchor-XSDT a :SpecAnchor ;
+    :anchorId "XSDT" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#XSDT> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#XSDT> .
+
+:SparqlQuery-4-2-4 a :SpecSection ;
+    :anchorId "abbrevRdfType" ;
+    rdfs:label "4.2.4 rdf:type" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#abbrevRdfType> .
+
+:SparqlQuery-13-3-1 a :SpecSection ;
+    :anchorId "accessByLabel" ;
+    rdfs:label "13.3.1 Accessing Graph Names" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#accessByLabel> .
+
+:SparqlQuery-16-2-2 a :SpecSection ;
+    :anchorId "accessingRdfGraphs" ;
+    rdfs:label "16.2.2 Accessing Graphs in the RDF Dataset" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#accessingRdfGraphs> .
+
+:SparqlQuery-18-5-1 a :SpecSection ;
+    :anchorId "aggregateAlgebra" ;
+    rdfs:label "18.5.1 Aggregate Algebra" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#aggregateAlgebra> .
+
+:SparqlQuery-11-1 a :SpecSection ;
+    :anchorId "aggregateExample" ;
+    rdfs:label "11.1 Aggregate Example" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#aggregateExample> .
+
+:SparqlQuery-11-5 a :SpecSection ;
+    :anchorId "aggregateExample2" ;
+    rdfs:label "11.5 Aggregate Example (with errors)" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#aggregateExample2> .
+
+:SparqlQuery-11-4 a :SpecSection ;
+    :anchorId "aggregateRestrictions" ;
+    rdfs:label "11.4 Aggregate Projection Restrictions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#aggregateRestrictions> .
+
+:SparqlQuery-11 a :SpecSection ;
+    :anchorId "aggregates" ;
+    rdfs:label "11 Aggregates" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#aggregates> .
+
+:SparqlQuery-7 a :SpecSection ;
+    :anchorId "alternatives" ;
+    rdfs:label "7 Matching Alternatives" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#alternatives> .
+
+:SparqlQuery-16-3 a :SpecSection ;
+    :anchorId "ask" ;
+    rdfs:label "16.3 ASK" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#ask> .
+
+:SparqlQuery-10 a :SpecSection ;
+    :anchorId "assignment" ;
+    rdfs:label "10 Assignment" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#assignment> .
+
+:SparqlQuery-14 a :SpecSection ;
+    :anchorId "basic-federated-query" ;
+    rdfs:label "14 Basic Federated Query" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#basic-federated-query> .
+
+:SparqlQuery-2 a :SpecSection ;
+    :anchorId "basicpatterns" ;
+    rdfs:label "2 Making Simple Queries (Informative)" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#basicpatterns> .
+
+:SparqlQuery-5-1-1 a :SpecSection ;
+    :anchorId "bgpBNodeLabels" ;
+    rdfs:label "5.1.1 Blank Node Labels" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#bgpBNodeLabels> .
+
+:SparqlQuery-5-1-2 a :SpecSection ;
+    :anchorId "bgpExtend" ;
+    rdfs:label "5.1.2 Extending Basic Graph Pattern Matching" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#bgpExtend> .
+
+:SparqlQuery-10-1 a :SpecSection ;
+    :anchorId "bind" ;
+    rdfs:label "10.1 BIND: Assigning to Variables" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#bind> .
+
+:SparqlQuery-anchor-changelog a :SpecSection ;
+    :anchorId "changelog" ;
+    rdfs:label "Change Log" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#changelog> .
+
+:SparqlQuery-anchor-changes-since-pr a :SpecAnchor ;
+    :anchorId "changes-since-pr" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "Change Log" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#changes-since-pr> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#changes-since-pr> .
+
+:SparqlQuery-19-2 a :SpecSection ;
+    :anchorId "codepointEscape" ;
+    rdfs:label "19.2 Codepoint Escape Sequences" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#codepointEscape> .
+
+:SparqlQuery-4-2-3 a :SpecSection ;
+    :anchorId "collections" ;
+    rdfs:label "4.2.3 RDF Collections" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#collections> .
+
+:SparqlQuery-20 a :SpecSection ;
+    :anchorId "conformance" ;
+    rdfs:label "20 Conformance" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#conformance> .
+
+:SparqlQuery-16-2 a :SpecSection ;
+    :anchorId "construct" ;
+    rdfs:label "16.2 CONSTRUCT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#construct> .
+
+:SparqlQuery-2-6 a :SpecSection ;
+    :anchorId "constructGraph" ;
+    rdfs:label "2.6 Building RDF Graphs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#constructGraph> .
+
+:SparqlQuery-16-2-4 a :SpecSection ;
+    :anchorId "constructWhere" ;
+    rdfs:label "16.2.4 CONSTRUCT WHERE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#constructWhere> .
+
+:SparqlQuery-anchor-contents a :SpecAnchor ;
+    :anchorId "contents" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "Table of Contents" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#contents> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#contents> .
+
+:SparqlQuery-18-2-2 a :SpecSection ;
+    :anchorId "convertGraphPattern" ;
+    rdfs:label "18.2.2 Converting Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#convertGraphPattern> .
+
+:SparqlQuery-18-2-4 a :SpecSection ;
+    :anchorId "convertGroupAggSelectExpressions" ;
+    rdfs:label "18.2.4 Converting Groups, Aggregates, HAVING, final VALUES clause and SELECT Expressions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#convertGroupAggSelectExpressions> .
+
+:SparqlQuery-18-2-5 a :SpecSection ;
+    :anchorId "convertSolMod" ;
+    rdfs:label "18.2.5 Converting Solution Modifiers" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#convertSolMod> .
+
+:SparqlQuery-anchor-data-block a :SpecAnchor ;
+    :anchorId "data-block" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.2.2.6 Translate Graph Patterns" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#data-block> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#data-block> .
+
+:SparqlQuery-anchor-defn_ActiveGraph a :SpecAnchor ;
+    :anchorId "defn_ActiveGraph" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.3 RDF Dataset" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_ActiveGraph> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_ActiveGraph> .
+
+:SparqlQuery-anchor-defn_PropertyPathExpr a :SpecAnchor ;
+    :anchorId "defn_PropertyPathExpr" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.7 Property Path Patterns" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_PropertyPathExpr> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_PropertyPathExpr> .
+
+:SparqlQuery-anchor-defn_PropertyPathPattern a :SpecAnchor ;
+    :anchorId "defn_PropertyPathPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.7 Property Path Patterns" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_PropertyPathPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_PropertyPathPattern> .
+
+:SparqlQuery-anchor-defn_QueryVariable a :SpecAnchor ;
+    :anchorId "defn_QueryVariable" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.4 Query Variables" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_QueryVariable> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_QueryVariable> .
+
+:SparqlQuery-anchor-defn_RDFDataset a :SpecAnchor ;
+    :anchorId "defn_RDFDataset" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.3 RDF Dataset" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_RDFDataset> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_RDFDataset> .
+
+:SparqlQuery-anchor-defn_RDFTerm a :SpecAnchor ;
+    :anchorId "defn_RDFTerm" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.1 RDF Terms" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_RDFTerm> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_RDFTerm> .
+
+:SparqlQuery-anchor-defn_SPARQLQueryString a :SpecAnchor ;
+    :anchorId "defn_SPARQLQueryString" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.1 SPARQL Request String" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_SPARQLQueryString> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_SPARQLQueryString> .
+
+:SparqlQuery-anchor-defn_SPARQLRequestString a :SpecAnchor ;
+    :anchorId "defn_SPARQLRequestString" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.1 SPARQL Request String" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_SPARQLRequestString> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_SPARQLRequestString> .
+
+:SparqlQuery-anchor-defn_SimpleLiteral a :SpecAnchor ;
+    :anchorId "defn_SimpleLiteral" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.2 Simple Literal" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_SimpleLiteral> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_SimpleLiteral> .
+
+:SparqlQuery-anchor-defn_TriplePattern a :SpecAnchor ;
+    :anchorId "defn_TriplePattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.5 Triple Patterns" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_TriplePattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_TriplePattern> .
+
+:SparqlQuery-18-5-1-4 a :SpecSection ;
+    :anchorId "defn_aggAvg" ;
+    rdfs:label "18.5.1.4 Avg" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggAvg> .
+
+:SparqlQuery-18-5-1-2 a :SpecSection ;
+    :anchorId "defn_aggCount" ;
+    rdfs:label "18.5.1.2 Count" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggCount> .
+
+:SparqlQuery-18-5-1-7 a :SpecSection ;
+    :anchorId "defn_aggGroupConcat" ;
+    rdfs:label "18.5.1.7 GroupConcat" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggGroupConcat> .
+
+:SparqlQuery-18-5-1-6 a :SpecSection ;
+    :anchorId "defn_aggMax" ;
+    rdfs:label "18.5.1.6 Max" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggMax> .
+
+:SparqlQuery-18-5-1-5 a :SpecSection ;
+    :anchorId "defn_aggMin" ;
+    rdfs:label "18.5.1.5 Min" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggMin> .
+
+:SparqlQuery-18-5-1-8 a :SpecSection ;
+    :anchorId "defn_aggSample" ;
+    rdfs:label "18.5.1.8 Sample" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggSample> .
+
+:SparqlQuery-18-5-1-3 a :SpecSection ;
+    :anchorId "defn_aggSum" ;
+    rdfs:label "18.5.1.3 Sum" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_aggSum> .
+
+:SparqlQuery-anchor-defn_algDistinct a :SpecAnchor ;
+    :anchorId "defn_algDistinct" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algDistinct> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algDistinct> .
+
+:SparqlQuery-anchor-defn_algGroup a :SpecAnchor ;
+    :anchorId "defn_algGroup" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5.1 Aggregate Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algGroup> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algGroup> .
+
+:SparqlQuery-anchor-defn_algJoin a :SpecAnchor ;
+    :anchorId "defn_algJoin" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algJoin> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algJoin> .
+
+:SparqlQuery-anchor-defn_algOrdered a :SpecAnchor ;
+    :anchorId "defn_algOrdered" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algOrdered> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algOrdered> .
+
+:SparqlQuery-anchor-defn_algProjection a :SpecAnchor ;
+    :anchorId "defn_algProjection" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algProjection> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algProjection> .
+
+:SparqlQuery-anchor-defn_algReduced a :SpecAnchor ;
+    :anchorId "defn_algReduced" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algReduced> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algReduced> .
+
+:SparqlQuery-anchor-defn_algSlice a :SpecAnchor ;
+    :anchorId "defn_algSlice" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_algSlice> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_algSlice> .
+
+:SparqlQuery-anchor-defn_evalExists a :SpecAnchor ;
+    :anchorId "defn_evalExists" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.6 Evaluation Semantics" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_evalExists> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_evalExists> .
+
+:SparqlQuery-anchor-defn_evalFilter a :SpecAnchor ;
+    :anchorId "defn_evalFilter" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.6 Evaluation Semantics" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_evalFilter> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_evalFilter> .
+
+:SparqlQuery-anchor-defn_exists a :SpecAnchor ;
+    :anchorId "defn_exists" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_exists> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_exists> .
+
+:SparqlQuery-anchor-defn_sparqlSolutionMapping a :SpecAnchor ;
+    :anchorId "defn_sparqlSolutionMapping" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.8 Solution Mapping" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_sparqlSolutionMapping> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_sparqlSolutionMapping> .
+
+:SparqlQuery-anchor-defn_sparqlSolutionSequence a :SpecAnchor ;
+    :anchorId "defn_sparqlSolutionSequence" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "18.1.8 Solution Mapping" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defn_sparqlSolutionSequence> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defn_sparqlSolutionSequence> .
+
+:SparqlQuery-anchor-defunSELECT a :SpecAnchor ;
+    :anchorId "defunSELECT" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "15.3.1 DISTINCT" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#defunSELECT> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#defunSELECT> .
+
+:SparqlQuery-16-4 a :SpecSection ;
+    :anchorId "describe" ;
+    rdfs:label "16.4 DESCRIBE (Informative)" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#describe> .
+
+:SparqlQuery-16-4-3 a :SpecSection ;
+    :anchorId "descriptionsOfResources" ;
+    rdfs:label "16.4.3 Descriptions of Resources" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#descriptionsOfResources> .
+
+:SparqlQuery-1-2 a :SpecSection ;
+    :anchorId "docConventions" ;
+    rdfs:label "1.2 Document Conventions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#docConventions> .
+
+:SparqlQuery-1-2-2 a :SpecSection ;
+    :anchorId "docDataDesc" ;
+    rdfs:label "1.2.2 Data Descriptions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#docDataDesc> .
+
+:SparqlQuery-1-2-1 a :SpecSection ;
+    :anchorId "docNamespaces" ;
+    rdfs:label "1.2.1 Namespaces" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#docNamespaces> .
+
+:SparqlQuery-1-1 a :SpecSection ;
+    :anchorId "docOutline" ;
+    rdfs:label "1.1 Document Outline" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#docOutline> .
+
+:SparqlQuery-1-2-3 a :SpecSection ;
+    :anchorId "docResultDesc" ;
+    rdfs:label "1.2.3 Result Descriptions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#docResultDesc> .
+
+:SparqlQuery-1-2-4 a :SpecSection ;
+    :anchorId "docTerminology" ;
+    rdfs:label "1.2.4 Terminology" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#docTerminology> .
+
+:SparqlQuery-17-2-2 a :SpecSection ;
+    :anchorId "ebv" ;
+    rdfs:label "17.2.2 Effective Boolean Value (EBV)" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#ebv> .
+
+:SparqlQuery-anchor-ebv-arg a :SpecAnchor ;
+    :anchorId "ebv-arg" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "17.3 Operator Mapping" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#ebv-arg> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#ebv-arg> .
+
+:SparqlQuery-5-2-1 a :SpecSection ;
+    :anchorId "emptyGroupPattern" ;
+    rdfs:label "5.2.1 Empty Group Pattern" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#emptyGroupPattern> .
+
+:SparqlQuery-17-2 a :SpecSection ;
+    :anchorId "evaluation" ;
+    rdfs:label "17.2 Filter Evaluation" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#evaluation> .
+
+:SparqlQuery-13-1 a :SpecSection ;
+    :anchorId "exampleDatasets" ;
+    rdfs:label "13.1 Examples of RDF Datasets" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#exampleDatasets> .
+
+:SparqlQuery-16-4-1 a :SpecSection ;
+    :anchorId "explicitIRIs" ;
+    rdfs:label "16.4.1 Explicit IRIs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#explicitIRIs> .
+
+:SparqlQuery-17 a :SpecSection ;
+    :anchorId "expressions" ;
+    rdfs:label "17 Expressions and Testing Values" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#expressions> .
+
+:SparqlQuery-17-6 a :SpecSection ;
+    :anchorId "extensionFunctions" ;
+    rdfs:label "17.6 Extensible Value Testing" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#extensionFunctions> .
+
+:SparqlQuery-17-4-1-7 a :SpecSection ;
+    :anchorId "func-RDFterm-equal" ;
+    rdfs:label "17.4.1.7 RDFterm-equal" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-RDFterm-equal> .
+
+:SparqlQuery-anchor-func-RDFterm-equal-foot1 a :SpecAnchor ;
+    :anchorId "func-RDFterm-equal-foot1" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "17.4.1.7 RDFterm-equal" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#func-RDFterm-equal-foot1> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-RDFterm-equal-foot1> .
+
+:SparqlQuery-17-4-4-1 a :SpecSection ;
+    :anchorId "func-abs" ;
+    rdfs:label "17.4.4.1 abs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-abs> .
+
+:SparqlQuery-17-4-3-1-2 a :SpecSection ;
+    :anchorId "func-arg-compatibility" ;
+    rdfs:label "17.4.3.1.2 Argument Compatibility Rules" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-arg-compatibility> .
+
+:SparqlQuery-17-4-2-9 a :SpecSection ;
+    :anchorId "func-bnode" ;
+    rdfs:label "17.4.2.9 BNODE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-bnode> .
+
+:SparqlQuery-17-4-1-1 a :SpecSection ;
+    :anchorId "func-bound" ;
+    rdfs:label "17.4.1.1 bound" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-bound> .
+
+:SparqlQuery-17-4-4-3 a :SpecSection ;
+    :anchorId "func-ceil" ;
+    rdfs:label "17.4.4.3 ceil" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-ceil> .
+
+:SparqlQuery-17-4-1-3 a :SpecSection ;
+    :anchorId "func-coalesce" ;
+    rdfs:label "17.4.1.3 COALESCE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-coalesce> .
+
+:SparqlQuery-17-4-3-12 a :SpecSection ;
+    :anchorId "func-concat" ;
+    rdfs:label "17.4.3.12 CONCAT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-concat> .
+
+:SparqlQuery-17-4-3-8 a :SpecSection ;
+    :anchorId "func-contains" ;
+    rdfs:label "17.4.3.8 CONTAINS" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-contains> .
+
+:SparqlQuery-17-4-2-7 a :SpecSection ;
+    :anchorId "func-datatype" ;
+    rdfs:label "17.4.2.7 datatype" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-datatype> .
+
+:SparqlQuery-17-4-5 a :SpecSection ;
+    :anchorId "func-date-time" ;
+    rdfs:label "17.4.5 Functions on Dates and Times" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-date-time> .
+
+:SparqlQuery-17-4-5-4 a :SpecSection ;
+    :anchorId "func-day" ;
+    rdfs:label "17.4.5.4 day" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-day> .
+
+:SparqlQuery-17-4-3-11 a :SpecSection ;
+    :anchorId "func-encode" ;
+    rdfs:label "17.4.3.11 ENCODE_FOR_URI" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-encode> .
+
+:SparqlQuery-17-4-1-4 a :SpecSection ;
+    :anchorId "func-filter-exists" ;
+    rdfs:label "17.4.1.4 NOT EXISTS and EXISTS" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-filter-exists> .
+
+:SparqlQuery-17-4-4-4 a :SpecSection ;
+    :anchorId "func-floor" ;
+    rdfs:label "17.4.4.4 floor" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-floor> .
+
+:SparqlQuery-17-4-1 a :SpecSection ;
+    :anchorId "func-forms" ;
+    rdfs:label "17.4.1 Functional Forms" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-forms> .
+
+:SparqlQuery-17-4-6 a :SpecSection ;
+    :anchorId "func-hash" ;
+    rdfs:label "17.4.6 Hash Functions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-hash> .
+
+:SparqlQuery-17-4-5-5 a :SpecSection ;
+    :anchorId "func-hours" ;
+    rdfs:label "17.4.5.5 hours" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-hours> .
+
+:SparqlQuery-17-4-1-2 a :SpecSection ;
+    :anchorId "func-if" ;
+    rdfs:label "17.4.1.2 IF" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-if> .
+
+:SparqlQuery-17-4-1-9 a :SpecSection ;
+    :anchorId "func-in" ;
+    rdfs:label "17.4.1.9 IN" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-in> .
+
+:SparqlQuery-17-4-2-8 a :SpecSection ;
+    :anchorId "func-iri" ;
+    rdfs:label "17.4.2.8 IRI" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-iri> .
+
+:SparqlQuery-17-4-2-2 a :SpecSection ;
+    :anchorId "func-isBlank" ;
+    rdfs:label "17.4.2.2 isBlank" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-isBlank> .
+
+:SparqlQuery-17-4-2-1 a :SpecSection ;
+    :anchorId "func-isIRI" ;
+    rdfs:label "17.4.2.1 isIRI" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-isIRI> .
+
+:SparqlQuery-17-4-2-3 a :SpecSection ;
+    :anchorId "func-isLiteral" ;
+    rdfs:label "17.4.2.3 isLiteral" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-isLiteral> .
+
+:SparqlQuery-17-4-2-4 a :SpecSection ;
+    :anchorId "func-isNumeric" ;
+    rdfs:label "17.4.2.4 isNumeric" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-isNumeric> .
+
+:SparqlQuery-17-4-2-6 a :SpecSection ;
+    :anchorId "func-lang" ;
+    rdfs:label "17.4.2.6 lang" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-lang> .
+
+:SparqlQuery-17-4-3-13 a :SpecSection ;
+    :anchorId "func-langMatches" ;
+    rdfs:label "17.4.3.13 langMatches" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-langMatches> .
+
+:SparqlQuery-17-4-3-5 a :SpecSection ;
+    :anchorId "func-lcase" ;
+    rdfs:label "17.4.3.5 LCASE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-lcase> .
+
+:SparqlQuery-17-4-1-6 a :SpecSection ;
+    :anchorId "func-logical-and" ;
+    rdfs:label "17.4.1.6 logical-and" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-logical-and> .
+
+:SparqlQuery-17-4-1-5 a :SpecSection ;
+    :anchorId "func-logical-or" ;
+    rdfs:label "17.4.1.5 logical-or" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-logical-or> .
+
+:SparqlQuery-17-4-6-1 a :SpecSection ;
+    :anchorId "func-md5" ;
+    rdfs:label "17.4.6.1 MD5" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-md5> .
+
+:SparqlQuery-17-4-5-6 a :SpecSection ;
+    :anchorId "func-minutes" ;
+    rdfs:label "17.4.5.6 minutes" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-minutes> .
+
+:SparqlQuery-17-4-5-3 a :SpecSection ;
+    :anchorId "func-month" ;
+    rdfs:label "17.4.5.3 month" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-month> .
+
+:SparqlQuery-17-4-1-10 a :SpecSection ;
+    :anchorId "func-not-in" ;
+    rdfs:label "17.4.1.10 NOT IN" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-not-in> .
+
+:SparqlQuery-17-4-5-1 a :SpecSection ;
+    :anchorId "func-now" ;
+    rdfs:label "17.4.5.1 now" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-now> .
+
+:SparqlQuery-17-4-4 a :SpecSection ;
+    :anchorId "func-numerics" ;
+    rdfs:label "17.4.4 Functions on Numerics" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-numerics> .
+
+:SparqlQuery-17-4-2 a :SpecSection ;
+    :anchorId "func-rdfTerms" ;
+    rdfs:label "17.4.2 Functions on RDF Terms" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-rdfTerms> .
+
+:SparqlQuery-17-4-3-14 a :SpecSection ;
+    :anchorId "func-regex" ;
+    rdfs:label "17.4.3.14 REGEX" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-regex> .
+
+:SparqlQuery-17-4-3-15 a :SpecSection ;
+    :anchorId "func-replace" ;
+    rdfs:label "17.4.3.15 REPLACE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-replace> .
+
+:SparqlQuery-17-4-4-2 a :SpecSection ;
+    :anchorId "func-round" ;
+    rdfs:label "17.4.4.2 round" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-round> .
+
+:SparqlQuery-17-4-1-8 a :SpecSection ;
+    :anchorId "func-sameTerm" ;
+    rdfs:label "17.4.1.8 sameTerm" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-sameTerm> .
+
+:SparqlQuery-17-4-5-7 a :SpecSection ;
+    :anchorId "func-seconds" ;
+    rdfs:label "17.4.5.7 seconds" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-seconds> .
+
+:SparqlQuery-17-4-6-2 a :SpecSection ;
+    :anchorId "func-sha1" ;
+    rdfs:label "17.4.6.2 SHA1" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-sha1> .
+
+:SparqlQuery-17-4-6-3 a :SpecSection ;
+    :anchorId "func-sha256" ;
+    rdfs:label "17.4.6.3 SHA256" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-sha256> .
+
+:SparqlQuery-17-4-6-4 a :SpecSection ;
+    :anchorId "func-sha384" ;
+    rdfs:label "17.4.6.4 SHA384" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-sha384> .
+
+:SparqlQuery-17-4-6-5 a :SpecSection ;
+    :anchorId "func-sha512" ;
+    rdfs:label "17.4.6.5 SHA512" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-sha512> .
+
+:SparqlQuery-17-4-2-5 a :SpecSection ;
+    :anchorId "func-str" ;
+    rdfs:label "17.4.2.5 str" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-str> .
+
+:SparqlQuery-17-4-3-10 a :SpecSection ;
+    :anchorId "func-strafter" ;
+    rdfs:label "17.4.3.10 STRAFTER" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strafter> .
+
+:SparqlQuery-17-4-3-9 a :SpecSection ;
+    :anchorId "func-strbefore" ;
+    rdfs:label "17.4.3.9 STRBEFORE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strbefore> .
+
+:SparqlQuery-17-4-2-10 a :SpecSection ;
+    :anchorId "func-strdt" ;
+    rdfs:label "17.4.2.10 STRDT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strdt> .
+
+:SparqlQuery-17-4-3-7 a :SpecSection ;
+    :anchorId "func-strends" ;
+    rdfs:label "17.4.3.7 STRENDS" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strends> .
+
+:SparqlQuery-17-4-3-1-1 a :SpecSection ;
+    :anchorId "func-string" ;
+    rdfs:label "17.4.3.1.1 String arguments" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-string> .
+
+:SparqlQuery-17-4-3 a :SpecSection ;
+    :anchorId "func-strings" ;
+    rdfs:label "17.4.3 Functions on Strings" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strings> .
+
+:SparqlQuery-17-4-2-11 a :SpecSection ;
+    :anchorId "func-strlang" ;
+    rdfs:label "17.4.2.11 STRLANG" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strlang> .
+
+:SparqlQuery-17-4-3-2 a :SpecSection ;
+    :anchorId "func-strlen" ;
+    rdfs:label "17.4.3.2 STRLEN" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strlen> .
+
+:SparqlQuery-17-4-3-6 a :SpecSection ;
+    :anchorId "func-strstarts" ;
+    rdfs:label "17.4.3.6 STRSTARTS" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-strstarts> .
+
+:SparqlQuery-17-4-2-13 a :SpecSection ;
+    :anchorId "func-struuid" ;
+    rdfs:label "17.4.2.13 STRUUID" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-struuid> .
+
+:SparqlQuery-17-4-3-3 a :SpecSection ;
+    :anchorId "func-substr" ;
+    rdfs:label "17.4.3.3 SUBSTR" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-substr> .
+
+:SparqlQuery-17-4-5-8 a :SpecSection ;
+    :anchorId "func-timezone" ;
+    rdfs:label "17.4.5.8 timezone" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-timezone> .
+
+:SparqlQuery-17-4-5-9 a :SpecSection ;
+    :anchorId "func-tz" ;
+    rdfs:label "17.4.5.9 tz" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-tz> .
+
+:SparqlQuery-17-4-3-4 a :SpecSection ;
+    :anchorId "func-ucase" ;
+    rdfs:label "17.4.3.4 UCASE" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-ucase> .
+
+:SparqlQuery-17-4-2-12 a :SpecSection ;
+    :anchorId "func-uuid" ;
+    rdfs:label "17.4.2.12 UUID" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-uuid> .
+
+:SparqlQuery-17-4-5-2 a :SpecSection ;
+    :anchorId "func-year" ;
+    rdfs:label "17.4.5.2 year" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#func-year> .
+
+:SparqlQuery-19 a :SpecSection ;
+    :anchorId "grammar" ;
+    rdfs:label "19 SPARQL Grammar" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#grammar> .
+
+:SparqlQuery-19-6 a :SpecSection ;
+    :anchorId "grammarBNodes" ;
+    rdfs:label "19.6 Blank Nodes and Blank Node Labels" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#grammarBNodes> .
+
+:SparqlQuery-19-4 a :SpecSection ;
+    :anchorId "grammarComments" ;
+    rdfs:label "19.4 Comments" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#grammarComments> .
+
+:SparqlQuery-19-7 a :SpecSection ;
+    :anchorId "grammarEscapes" ;
+    rdfs:label "19.7 Escape sequences in strings" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#grammarEscapes> .
+
+:SparqlQuery-5-2-3 a :SpecSection ;
+    :anchorId "groupExamples" ;
+    rdfs:label "5.2.3 Group Graph Pattern Examples" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#groupExamples> .
+
+:SparqlQuery-11-2 a :SpecSection ;
+    :anchorId "groupby" ;
+    rdfs:label "11.2 GROUP BY" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#groupby> .
+
+:SparqlQuery-11-3 a :SpecSection ;
+    :anchorId "having" ;
+    rdfs:label "11.3 HAVING" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#having> .
+
+:SparqlQuery-16-4-2 a :SpecSection ;
+    :anchorId "identifyingResources" ;
+    rdfs:label "16.4.2 Identifying Resources" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#identifyingResources> .
+
+:SparqlQuery-17-4-3-1 a :SpecSection ;
+    :anchorId "idp1887976" ;
+    rdfs:label "17.4.3.1 Strings in SPARQL Functions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#idp1887976> .
+
+:SparqlQuery-17-4-3-1-3 a :SpecSection ;
+    :anchorId "idp1915512" ;
+    rdfs:label "17.4.3.1.3 String Literal Return Type" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#idp1915512> .
+
+:SparqlQuery-17-4-4-5 a :SpecSection ;
+    :anchorId "idp2130040" ;
+    rdfs:label "17.4.4.5 RAND" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#idp2130040> .
+
+:SparqlQuery-18-1-10 a :SpecSection ;
+    :anchorId "idp2427544" ;
+    rdfs:label "18.1.10 SPARQL Query" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#idp2427544> .
+
+:SparqlQuery-8-3-3 a :SpecSection ;
+    :anchorId "idp899488" ;
+    rdfs:label "8.3.3 Example: Inner FILTERs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#idp899488> .
+
+:SparqlQuery-18-1 a :SpecSection ;
+    :anchorId "initDefinitions" ;
+    rdfs:label "18.1 Initial Definitions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#initDefinitions> .
+
+:SparqlQuery-10-2 a :SpecSection ;
+    :anchorId "inline-data" ;
+    rdfs:label "10.2 VALUES: Providing inline data" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#inline-data> .
+
+:SparqlQuery-10-2-2 a :SpecSection ;
+    :anchorId "inline-data-examples" ;
+    rdfs:label "10.2.2 VALUES Examples" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#inline-data-examples> .
+
+:SparqlQuery-10-2-1 a :SpecSection ;
+    :anchorId "inline-data-syntax" ;
+    rdfs:label "10.2.1 VALUES syntax" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#inline-data-syntax> .
+
+:SparqlQuery-1 a :SpecSection ;
+    :anchorId "introduction" ;
+    rdfs:label "1 Introduction" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#introduction> .
+
+:SparqlQuery-17-2-1 a :SpecSection ;
+    :anchorId "invocation" ;
+    rdfs:label "17.2.1 Invocation" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#invocation> .
+
+:SparqlQuery-19-5 a :SpecSection ;
+    :anchorId "iriRefs" ;
+    rdfs:label "19.5 IRI References" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#iriRefs> .
+
+:SparqlQuery-2-3-3 a :SpecSection ;
+    :anchorId "matchArbDT" ;
+    rdfs:label "2.3.3 Matching Literals with Arbitrary Datatypes" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#matchArbDT> .
+
+:SparqlQuery-2-3-1 a :SpecSection ;
+    :anchorId "matchLangTags" ;
+    rdfs:label "2.3.1 Matching Literals with Language Tags" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#matchLangTags> .
+
+:SparqlQuery-2-3-2 a :SpecSection ;
+    :anchorId "matchNumber" ;
+    rdfs:label "2.3.2 Matching Literals with Numeric Types" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#matchNumber> .
+
+:SparqlQuery-2-3 a :SpecSection ;
+    :anchorId "matchingRDFLiterals" ;
+    rdfs:label "2.3 Matching RDF Literals" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#matchingRDFLiterals> .
+
+:SparqlQuery-22 a :SpecSection ;
+    :anchorId "mediaType" ;
+    rdfs:label "22 Internet Media Type, File Extension and Macintosh File Type" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#mediaType> .
+
+:SparqlQuery-15-3-1 a :SpecSection ;
+    :anchorId "modDistinct" ;
+    rdfs:label "15.3.1 DISTINCT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modDistinct> .
+
+:SparqlQuery-15-3 a :SpecSection ;
+    :anchorId "modDuplicates" ;
+    rdfs:label "15.3 Duplicate Solutions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modDuplicates> .
+
+:SparqlQuery-15-4 a :SpecSection ;
+    :anchorId "modOffset" ;
+    rdfs:label "15.4 OFFSET" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modOffset> .
+
+:SparqlQuery-15-1 a :SpecSection ;
+    :anchorId "modOrderBy" ;
+    rdfs:label "15.1 ORDER BY" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modOrderBy> .
+
+:SparqlQuery-15-2 a :SpecSection ;
+    :anchorId "modProjection" ;
+    rdfs:label "15.2 Projection" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modProjection> .
+
+:SparqlQuery-15-3-2 a :SpecSection ;
+    :anchorId "modReduced" ;
+    rdfs:label "15.3.2 REDUCED" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modReduced> .
+
+:SparqlQuery-15-5 a :SpecSection ;
+    :anchorId "modResultLimit" ;
+    rdfs:label "15.5 LIMIT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#modResultLimit> .
+
+:SparqlQuery-anchor-multiset a :SpecAnchor ;
+    :anchorId "multiset" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.2 Other References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#multiset> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#multiset> .
+
+:SparqlQuery-13-3-4 a :SpecSection ;
+    :anchorId "namedAndDefaultGraph" ;
+    rdfs:label "13.3.4 Named and Default Graphs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#namedAndDefaultGraph> .
+
+:SparqlQuery-13-2-2 a :SpecSection ;
+    :anchorId "namedGraphs" ;
+    rdfs:label "13.2.2 Specifying Named Graphs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#namedGraphs> .
+
+:SparqlQuery-8-3-1 a :SpecSection ;
+    :anchorId "neg-example-1" ;
+    rdfs:label "8.3.1 Example: Sharing of variables" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-example-1> .
+
+:SparqlQuery-8-3-2 a :SpecSection ;
+    :anchorId "neg-example-2" ;
+    rdfs:label "8.3.2 Example: Fixed pattern" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-example-2> .
+
+:SparqlQuery-8-1-2 a :SpecSection ;
+    :anchorId "neg-exists" ;
+    rdfs:label "8.1.2 Testing For the Presence of a Pattern" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-exists> .
+
+:SparqlQuery-8-2 a :SpecSection ;
+    :anchorId "neg-minus" ;
+    rdfs:label "8.2 Removing Possible Solutions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-minus> .
+
+:SparqlQuery-8-1-1 a :SpecSection ;
+    :anchorId "neg-notexists" ;
+    rdfs:label "8.1.1 Testing For the Absence of a Pattern" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-notexists> .
+
+:SparqlQuery-8-3 a :SpecSection ;
+    :anchorId "neg-notexists-minus" ;
+    rdfs:label "8.3 Relationship and differences between NOT EXISTS and MINUS" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-notexists-minus> .
+
+:SparqlQuery-8-1 a :SpecSection ;
+    :anchorId "neg-pattern" ;
+    rdfs:label "8.1 Filtering Using Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#neg-pattern> .
+
+:SparqlQuery-8 a :SpecSection ;
+    :anchorId "negation" ;
+    rdfs:label "8 Negation" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#negation> .
+
+:SparqlQuery-4-2-2 a :SpecSection ;
+    :anchorId "objLists" ;
+    rdfs:label "4.2.2 Object Lists" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#objLists> .
+
+:SparqlQuery-anchor-op_lt a :SpecAnchor ;
+    :anchorId "op_lt" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "17.3 Operator Mapping" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#op_lt> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#op_lt> .
+
+:SparqlQuery-17-1 a :SpecSection ;
+    :anchorId "operandDataTypes" ;
+    rdfs:label "17.1 Operand Data Types" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#operandDataTypes> .
+
+:SparqlQuery-17-3-1 a :SpecSection ;
+    :anchorId "operatorExtensibility" ;
+    rdfs:label "17.3.1 Operator Extensibility" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#operatorExtensibility> .
+
+:SparqlQuery-6 a :SpecSection ;
+    :anchorId "optionals" ;
+    rdfs:label "6 Including Optional Values" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#optionals> .
+
+:SparqlQuery-3-3 a :SpecSection ;
+    :anchorId "otherTermConstraints" ;
+    rdfs:label "3.3 Other Term Constraints" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#otherTermConstraints> .
+
+:SparqlQuery-9-1 a :SpecSection ;
+    :anchorId "pp-language" ;
+    rdfs:label "9.1 Property Path Syntax" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#pp-language> .
+
+:SparqlQuery-4-2-1 a :SpecSection ;
+    :anchorId "predObjLists" ;
+    rdfs:label "4.2.1 Predicate-Object Lists" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#predObjLists> .
+
+:SparqlQuery-4-1-1-1 a :SpecSection ;
+    :anchorId "prefNames" ;
+    rdfs:label "4.1.1.1 Prefixed Names" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#prefNames> .
+
+:SparqlQuery-9-4 a :SpecSection ;
+    :anchorId "propertypath-arbitrary-length" ;
+    rdfs:label "9.4 Arbitrary Length Path Matching" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#propertypath-arbitrary-length> .
+
+:SparqlQuery-9-2 a :SpecSection ;
+    :anchorId "propertypath-examples" ;
+    rdfs:label "9.2 Examples" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#propertypath-examples> .
+
+:SparqlQuery-9-3 a :SpecSection ;
+    :anchorId "propertypath-syntaxforms" ;
+    rdfs:label "9.3 Property Paths and Equivalent Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#propertypath-syntaxforms> .
+
+:SparqlQuery-9 a :SpecSection ;
+    :anchorId "propertypaths" ;
+    rdfs:label "9 Property Paths" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#propertypaths> .
+
+:SparqlQuery-13-3 a :SpecSection ;
+    :anchorId "queryDataset" ;
+    rdfs:label "13.3 Querying the Dataset" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#queryDataset> .
+
+:SparqlQuery-19-1 a :SpecSection ;
+    :anchorId "queryString" ;
+    rdfs:label "19.1 SPARQL Request String" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#queryString> .
+
+:SparqlQuery-anchor-rANON a :SpecAnchor ;
+    :anchorId "rANON" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rANON> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rANON> .
+
+:SparqlQuery-anchor-rAdd a :SpecAnchor ;
+    :anchorId "rAdd" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rAdd> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rAdd> .
+
+:SparqlQuery-anchor-rAdditiveExpression a :SpecAnchor ;
+    :anchorId "rAdditiveExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rAdditiveExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rAdditiveExpression> .
+
+:SparqlQuery-anchor-rAggregate a :SpecAnchor ;
+    :anchorId "rAggregate" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rAggregate> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rAggregate> .
+
+:SparqlQuery-anchor-rArgList a :SpecAnchor ;
+    :anchorId "rArgList" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rArgList> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rArgList> .
+
+:SparqlQuery-anchor-rAskQuery a :SpecAnchor ;
+    :anchorId "rAskQuery" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rAskQuery> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rAskQuery> .
+
+:SparqlQuery-anchor-rBLANK_NODE_LABEL a :SpecAnchor ;
+    :anchorId "rBLANK_NODE_LABEL" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBLANK_NODE_LABEL> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBLANK_NODE_LABEL> .
+
+:SparqlQuery-anchor-rBaseDecl a :SpecAnchor ;
+    :anchorId "rBaseDecl" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBaseDecl> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBaseDecl> .
+
+:SparqlQuery-anchor-rBind a :SpecAnchor ;
+    :anchorId "rBind" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBind> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBind> .
+
+:SparqlQuery-anchor-rBlankNode a :SpecAnchor ;
+    :anchorId "rBlankNode" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBlankNode> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBlankNode> .
+
+:SparqlQuery-anchor-rBlankNodePropertyList a :SpecAnchor ;
+    :anchorId "rBlankNodePropertyList" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBlankNodePropertyList> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBlankNodePropertyList> .
+
+:SparqlQuery-anchor-rBlankNodePropertyListPath a :SpecAnchor ;
+    :anchorId "rBlankNodePropertyListPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBlankNodePropertyListPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBlankNodePropertyListPath> .
+
+:SparqlQuery-anchor-rBooleanLiteral a :SpecAnchor ;
+    :anchorId "rBooleanLiteral" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBooleanLiteral> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBooleanLiteral> .
+
+:SparqlQuery-anchor-rBrackettedExpression a :SpecAnchor ;
+    :anchorId "rBrackettedExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBrackettedExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBrackettedExpression> .
+
+:SparqlQuery-anchor-rBuiltInCall a :SpecAnchor ;
+    :anchorId "rBuiltInCall" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rBuiltInCall> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rBuiltInCall> .
+
+:SparqlQuery-anchor-rClear a :SpecAnchor ;
+    :anchorId "rClear" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rClear> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rClear> .
+
+:SparqlQuery-anchor-rCollection a :SpecAnchor ;
+    :anchorId "rCollection" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rCollection> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rCollection> .
+
+:SparqlQuery-anchor-rCollectionPath a :SpecAnchor ;
+    :anchorId "rCollectionPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rCollectionPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rCollectionPath> .
+
+:SparqlQuery-anchor-rConditionalAndExpression a :SpecAnchor ;
+    :anchorId "rConditionalAndExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rConditionalAndExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rConditionalAndExpression> .
+
+:SparqlQuery-anchor-rConditionalOrExpression a :SpecAnchor ;
+    :anchorId "rConditionalOrExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rConditionalOrExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rConditionalOrExpression> .
+
+:SparqlQuery-anchor-rConstraint a :SpecAnchor ;
+    :anchorId "rConstraint" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rConstraint> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rConstraint> .
+
+:SparqlQuery-anchor-rConstructQuery a :SpecAnchor ;
+    :anchorId "rConstructQuery" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rConstructQuery> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rConstructQuery> .
+
+:SparqlQuery-anchor-rConstructTemplate a :SpecAnchor ;
+    :anchorId "rConstructTemplate" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rConstructTemplate> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rConstructTemplate> .
+
+:SparqlQuery-anchor-rConstructTriples a :SpecAnchor ;
+    :anchorId "rConstructTriples" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rConstructTriples> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rConstructTriples> .
+
+:SparqlQuery-anchor-rCopy a :SpecAnchor ;
+    :anchorId "rCopy" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rCopy> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rCopy> .
+
+:SparqlQuery-anchor-rCreate a :SpecAnchor ;
+    :anchorId "rCreate" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rCreate> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rCreate> .
+
+:SparqlQuery-anchor-rDECIMAL a :SpecAnchor ;
+    :anchorId "rDECIMAL" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDECIMAL> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDECIMAL> .
+
+:SparqlQuery-anchor-rDECIMAL_NEGATIVE a :SpecAnchor ;
+    :anchorId "rDECIMAL_NEGATIVE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDECIMAL_NEGATIVE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDECIMAL_NEGATIVE> .
+
+:SparqlQuery-anchor-rDECIMAL_POSITIVE a :SpecAnchor ;
+    :anchorId "rDECIMAL_POSITIVE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDECIMAL_POSITIVE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDECIMAL_POSITIVE> .
+
+:SparqlQuery-anchor-rDOUBLE a :SpecAnchor ;
+    :anchorId "rDOUBLE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDOUBLE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDOUBLE> .
+
+:SparqlQuery-anchor-rDOUBLE_NEGATIVE a :SpecAnchor ;
+    :anchorId "rDOUBLE_NEGATIVE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDOUBLE_NEGATIVE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDOUBLE_NEGATIVE> .
+
+:SparqlQuery-anchor-rDOUBLE_POSITIVE a :SpecAnchor ;
+    :anchorId "rDOUBLE_POSITIVE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDOUBLE_POSITIVE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDOUBLE_POSITIVE> .
+
+:SparqlQuery-anchor-rDataBlock a :SpecAnchor ;
+    :anchorId "rDataBlock" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDataBlock> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDataBlock> .
+
+:SparqlQuery-anchor-rDataBlockValue a :SpecAnchor ;
+    :anchorId "rDataBlockValue" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDataBlockValue> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDataBlockValue> .
+
+:SparqlQuery-anchor-rDatasetClause a :SpecAnchor ;
+    :anchorId "rDatasetClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDatasetClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDatasetClause> .
+
+:SparqlQuery-anchor-rDefaultGraphClause a :SpecAnchor ;
+    :anchorId "rDefaultGraphClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDefaultGraphClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDefaultGraphClause> .
+
+:SparqlQuery-anchor-rDeleteClause a :SpecAnchor ;
+    :anchorId "rDeleteClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDeleteClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDeleteClause> .
+
+:SparqlQuery-anchor-rDeleteData a :SpecAnchor ;
+    :anchorId "rDeleteData" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDeleteData> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDeleteData> .
+
+:SparqlQuery-anchor-rDeleteWhere a :SpecAnchor ;
+    :anchorId "rDeleteWhere" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDeleteWhere> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDeleteWhere> .
+
+:SparqlQuery-anchor-rDescribeQuery a :SpecAnchor ;
+    :anchorId "rDescribeQuery" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDescribeQuery> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDescribeQuery> .
+
+:SparqlQuery-anchor-rDrop a :SpecAnchor ;
+    :anchorId "rDrop" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rDrop> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rDrop> .
+
+:SparqlQuery-anchor-rECHAR a :SpecAnchor ;
+    :anchorId "rECHAR" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rECHAR> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rECHAR> .
+
+:SparqlQuery-anchor-rEXPONENT a :SpecAnchor ;
+    :anchorId "rEXPONENT" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rEXPONENT> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rEXPONENT> .
+
+:SparqlQuery-anchor-rExistsFunc a :SpecAnchor ;
+    :anchorId "rExistsFunc" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rExistsFunc> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rExistsFunc> .
+
+:SparqlQuery-anchor-rExpression a :SpecAnchor ;
+    :anchorId "rExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rExpression> .
+
+:SparqlQuery-anchor-rExpressionList a :SpecAnchor ;
+    :anchorId "rExpressionList" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rExpressionList> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rExpressionList> .
+
+:SparqlQuery-anchor-rFilter a :SpecAnchor ;
+    :anchorId "rFilter" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rFilter> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rFilter> .
+
+:SparqlQuery-anchor-rFunctionCall a :SpecAnchor ;
+    :anchorId "rFunctionCall" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rFunctionCall> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rFunctionCall> .
+
+:SparqlQuery-anchor-rGraphGraphPattern a :SpecAnchor ;
+    :anchorId "rGraphGraphPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphGraphPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphGraphPattern> .
+
+:SparqlQuery-anchor-rGraphNode a :SpecAnchor ;
+    :anchorId "rGraphNode" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphNode> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphNode> .
+
+:SparqlQuery-anchor-rGraphNodePath a :SpecAnchor ;
+    :anchorId "rGraphNodePath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphNodePath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphNodePath> .
+
+:SparqlQuery-anchor-rGraphOrDefault a :SpecAnchor ;
+    :anchorId "rGraphOrDefault" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphOrDefault> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphOrDefault> .
+
+:SparqlQuery-anchor-rGraphPatternNotTriples a :SpecAnchor ;
+    :anchorId "rGraphPatternNotTriples" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphPatternNotTriples> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphPatternNotTriples> .
+
+:SparqlQuery-anchor-rGraphRef a :SpecAnchor ;
+    :anchorId "rGraphRef" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphRef> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphRef> .
+
+:SparqlQuery-anchor-rGraphRefAll a :SpecAnchor ;
+    :anchorId "rGraphRefAll" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphRefAll> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphRefAll> .
+
+:SparqlQuery-anchor-rGraphTerm a :SpecAnchor ;
+    :anchorId "rGraphTerm" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGraphTerm> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGraphTerm> .
+
+:SparqlQuery-anchor-rGroupClause a :SpecAnchor ;
+    :anchorId "rGroupClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGroupClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGroupClause> .
+
+:SparqlQuery-anchor-rGroupCondition a :SpecAnchor ;
+    :anchorId "rGroupCondition" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGroupCondition> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGroupCondition> .
+
+:SparqlQuery-anchor-rGroupGraphPattern a :SpecAnchor ;
+    :anchorId "rGroupGraphPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGroupGraphPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGroupGraphPattern> .
+
+:SparqlQuery-anchor-rGroupGraphPatternSub a :SpecAnchor ;
+    :anchorId "rGroupGraphPatternSub" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGroupGraphPatternSub> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGroupGraphPatternSub> .
+
+:SparqlQuery-anchor-rGroupOrUnionGraphPattern a :SpecAnchor ;
+    :anchorId "rGroupOrUnionGraphPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rGroupOrUnionGraphPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rGroupOrUnionGraphPattern> .
+
+:SparqlQuery-anchor-rHEX a :SpecAnchor ;
+    :anchorId "rHEX" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rHEX> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rHEX> .
+
+:SparqlQuery-anchor-rHavingClause a :SpecAnchor ;
+    :anchorId "rHavingClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rHavingClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rHavingClause> .
+
+:SparqlQuery-anchor-rHavingCondition a :SpecAnchor ;
+    :anchorId "rHavingCondition" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rHavingCondition> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rHavingCondition> .
+
+:SparqlQuery-anchor-rINTEGER a :SpecAnchor ;
+    :anchorId "rINTEGER" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rINTEGER> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rINTEGER> .
+
+:SparqlQuery-anchor-rINTEGER_NEGATIVE a :SpecAnchor ;
+    :anchorId "rINTEGER_NEGATIVE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rINTEGER_NEGATIVE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rINTEGER_NEGATIVE> .
+
+:SparqlQuery-anchor-rINTEGER_POSITIVE a :SpecAnchor ;
+    :anchorId "rINTEGER_POSITIVE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rINTEGER_POSITIVE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rINTEGER_POSITIVE> .
+
+:SparqlQuery-anchor-rIRIREF a :SpecAnchor ;
+    :anchorId "rIRIREF" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rIRIREF> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rIRIREF> .
+
+:SparqlQuery-anchor-rInlineData a :SpecAnchor ;
+    :anchorId "rInlineData" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rInlineData> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rInlineData> .
+
+:SparqlQuery-anchor-rInlineDataFull a :SpecAnchor ;
+    :anchorId "rInlineDataFull" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rInlineDataFull> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rInlineDataFull> .
+
+:SparqlQuery-anchor-rInlineDataOneVar a :SpecAnchor ;
+    :anchorId "rInlineDataOneVar" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rInlineDataOneVar> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rInlineDataOneVar> .
+
+:SparqlQuery-anchor-rInsertClause a :SpecAnchor ;
+    :anchorId "rInsertClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rInsertClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rInsertClause> .
+
+:SparqlQuery-anchor-rInsertData a :SpecAnchor ;
+    :anchorId "rInsertData" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rInsertData> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rInsertData> .
+
+:SparqlQuery-anchor-rLANGTAG a :SpecAnchor ;
+    :anchorId "rLANGTAG" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rLANGTAG> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rLANGTAG> .
+
+:SparqlQuery-anchor-rLimitClause a :SpecAnchor ;
+    :anchorId "rLimitClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rLimitClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rLimitClause> .
+
+:SparqlQuery-anchor-rLimitOffsetClauses a :SpecAnchor ;
+    :anchorId "rLimitOffsetClauses" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rLimitOffsetClauses> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rLimitOffsetClauses> .
+
+:SparqlQuery-anchor-rLoad a :SpecAnchor ;
+    :anchorId "rLoad" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rLoad> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rLoad> .
+
+:SparqlQuery-anchor-rMinusGraphPattern a :SpecAnchor ;
+    :anchorId "rMinusGraphPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rMinusGraphPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rMinusGraphPattern> .
+
+:SparqlQuery-anchor-rModify a :SpecAnchor ;
+    :anchorId "rModify" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rModify> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rModify> .
+
+:SparqlQuery-anchor-rMove a :SpecAnchor ;
+    :anchorId "rMove" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rMove> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rMove> .
+
+:SparqlQuery-anchor-rMultiplicativeExpression a :SpecAnchor ;
+    :anchorId "rMultiplicativeExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rMultiplicativeExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rMultiplicativeExpression> .
+
+:SparqlQuery-anchor-rNIL a :SpecAnchor ;
+    :anchorId "rNIL" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNIL> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNIL> .
+
+:SparqlQuery-anchor-rNamedGraphClause a :SpecAnchor ;
+    :anchorId "rNamedGraphClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNamedGraphClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNamedGraphClause> .
+
+:SparqlQuery-anchor-rNotExistsFunc a :SpecAnchor ;
+    :anchorId "rNotExistsFunc" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNotExistsFunc> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNotExistsFunc> .
+
+:SparqlQuery-anchor-rNumericExpression a :SpecAnchor ;
+    :anchorId "rNumericExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNumericExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNumericExpression> .
+
+:SparqlQuery-anchor-rNumericLiteral a :SpecAnchor ;
+    :anchorId "rNumericLiteral" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNumericLiteral> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNumericLiteral> .
+
+:SparqlQuery-anchor-rNumericLiteralNegative a :SpecAnchor ;
+    :anchorId "rNumericLiteralNegative" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNumericLiteralNegative> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNumericLiteralNegative> .
+
+:SparqlQuery-anchor-rNumericLiteralPositive a :SpecAnchor ;
+    :anchorId "rNumericLiteralPositive" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNumericLiteralPositive> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNumericLiteralPositive> .
+
+:SparqlQuery-anchor-rNumericLiteralUnsigned a :SpecAnchor ;
+    :anchorId "rNumericLiteralUnsigned" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rNumericLiteralUnsigned> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rNumericLiteralUnsigned> .
+
+:SparqlQuery-anchor-rObject a :SpecAnchor ;
+    :anchorId "rObject" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rObject> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rObject> .
+
+:SparqlQuery-anchor-rObjectList a :SpecAnchor ;
+    :anchorId "rObjectList" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rObjectList> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rObjectList> .
+
+:SparqlQuery-anchor-rObjectListPath a :SpecAnchor ;
+    :anchorId "rObjectListPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rObjectListPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rObjectListPath> .
+
+:SparqlQuery-anchor-rObjectPath a :SpecAnchor ;
+    :anchorId "rObjectPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rObjectPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rObjectPath> .
+
+:SparqlQuery-anchor-rOffsetClause a :SpecAnchor ;
+    :anchorId "rOffsetClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rOffsetClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rOffsetClause> .
+
+:SparqlQuery-anchor-rOptionalGraphPattern a :SpecAnchor ;
+    :anchorId "rOptionalGraphPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rOptionalGraphPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rOptionalGraphPattern> .
+
+:SparqlQuery-anchor-rOrderClause a :SpecAnchor ;
+    :anchorId "rOrderClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rOrderClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rOrderClause> .
+
+:SparqlQuery-anchor-rOrderCondition a :SpecAnchor ;
+    :anchorId "rOrderCondition" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rOrderCondition> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rOrderCondition> .
+
+:SparqlQuery-anchor-rPERCENT a :SpecAnchor ;
+    :anchorId "rPERCENT" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPERCENT> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPERCENT> .
+
+:SparqlQuery-anchor-rPLX a :SpecAnchor ;
+    :anchorId "rPLX" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPLX> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPLX> .
+
+:SparqlQuery-anchor-rPNAME_LN a :SpecAnchor ;
+    :anchorId "rPNAME_LN" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPNAME_LN> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPNAME_LN> .
+
+:SparqlQuery-anchor-rPNAME_NS a :SpecAnchor ;
+    :anchorId "rPNAME_NS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPNAME_NS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPNAME_NS> .
+
+:SparqlQuery-anchor-rPN_CHARS a :SpecAnchor ;
+    :anchorId "rPN_CHARS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPN_CHARS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPN_CHARS> .
+
+:SparqlQuery-anchor-rPN_CHARS_BASE a :SpecAnchor ;
+    :anchorId "rPN_CHARS_BASE" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPN_CHARS_BASE> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPN_CHARS_BASE> .
+
+:SparqlQuery-anchor-rPN_CHARS_U a :SpecAnchor ;
+    :anchorId "rPN_CHARS_U" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPN_CHARS_U> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPN_CHARS_U> .
+
+:SparqlQuery-anchor-rPN_LOCAL a :SpecAnchor ;
+    :anchorId "rPN_LOCAL" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPN_LOCAL> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPN_LOCAL> .
+
+:SparqlQuery-anchor-rPN_LOCAL_ESC a :SpecAnchor ;
+    :anchorId "rPN_LOCAL_ESC" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPN_LOCAL_ESC> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPN_LOCAL_ESC> .
+
+:SparqlQuery-anchor-rPN_PREFIX a :SpecAnchor ;
+    :anchorId "rPN_PREFIX" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPN_PREFIX> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPN_PREFIX> .
+
+:SparqlQuery-anchor-rPath a :SpecAnchor ;
+    :anchorId "rPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPath> .
+
+:SparqlQuery-anchor-rPathAlternative a :SpecAnchor ;
+    :anchorId "rPathAlternative" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathAlternative> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathAlternative> .
+
+:SparqlQuery-anchor-rPathElt a :SpecAnchor ;
+    :anchorId "rPathElt" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathElt> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathElt> .
+
+:SparqlQuery-anchor-rPathEltOrInverse a :SpecAnchor ;
+    :anchorId "rPathEltOrInverse" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathEltOrInverse> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathEltOrInverse> .
+
+:SparqlQuery-anchor-rPathMod a :SpecAnchor ;
+    :anchorId "rPathMod" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathMod> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathMod> .
+
+:SparqlQuery-anchor-rPathNegatedPropertySet a :SpecAnchor ;
+    :anchorId "rPathNegatedPropertySet" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathNegatedPropertySet> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathNegatedPropertySet> .
+
+:SparqlQuery-anchor-rPathOneInPropertySet a :SpecAnchor ;
+    :anchorId "rPathOneInPropertySet" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathOneInPropertySet> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathOneInPropertySet> .
+
+:SparqlQuery-anchor-rPathPrimary a :SpecAnchor ;
+    :anchorId "rPathPrimary" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathPrimary> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathPrimary> .
+
+:SparqlQuery-anchor-rPathSequence a :SpecAnchor ;
+    :anchorId "rPathSequence" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPathSequence> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPathSequence> .
+
+:SparqlQuery-anchor-rPrefixDecl a :SpecAnchor ;
+    :anchorId "rPrefixDecl" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPrefixDecl> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPrefixDecl> .
+
+:SparqlQuery-anchor-rPrefixedName a :SpecAnchor ;
+    :anchorId "rPrefixedName" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPrefixedName> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPrefixedName> .
+
+:SparqlQuery-anchor-rPrimaryExpression a :SpecAnchor ;
+    :anchorId "rPrimaryExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPrimaryExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPrimaryExpression> .
+
+:SparqlQuery-anchor-rPrologue a :SpecAnchor ;
+    :anchorId "rPrologue" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPrologue> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPrologue> .
+
+:SparqlQuery-anchor-rPropertyList a :SpecAnchor ;
+    :anchorId "rPropertyList" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPropertyList> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPropertyList> .
+
+:SparqlQuery-anchor-rPropertyListNotEmpty a :SpecAnchor ;
+    :anchorId "rPropertyListNotEmpty" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPropertyListNotEmpty> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPropertyListNotEmpty> .
+
+:SparqlQuery-anchor-rPropertyListPath a :SpecAnchor ;
+    :anchorId "rPropertyListPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPropertyListPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPropertyListPath> .
+
+:SparqlQuery-anchor-rPropertyListPathNotEmpty a :SpecAnchor ;
+    :anchorId "rPropertyListPathNotEmpty" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rPropertyListPathNotEmpty> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rPropertyListPathNotEmpty> .
+
+:SparqlQuery-anchor-rQuadData a :SpecAnchor ;
+    :anchorId "rQuadData" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rQuadData> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rQuadData> .
+
+:SparqlQuery-anchor-rQuadPattern a :SpecAnchor ;
+    :anchorId "rQuadPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rQuadPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rQuadPattern> .
+
+:SparqlQuery-anchor-rQuads a :SpecAnchor ;
+    :anchorId "rQuads" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rQuads> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rQuads> .
+
+:SparqlQuery-anchor-rQuadsNotTriples a :SpecAnchor ;
+    :anchorId "rQuadsNotTriples" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rQuadsNotTriples> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rQuadsNotTriples> .
+
+:SparqlQuery-anchor-rQuery a :SpecAnchor ;
+    :anchorId "rQuery" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rQuery> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rQuery> .
+
+:SparqlQuery-anchor-rQueryUnit a :SpecAnchor ;
+    :anchorId "rQueryUnit" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rQueryUnit> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rQueryUnit> .
+
+:SparqlQuery-anchor-rRDFLiteral a :SpecAnchor ;
+    :anchorId "rRDFLiteral" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rRDFLiteral> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rRDFLiteral> .
+
+:SparqlQuery-anchor-rRegexExpression a :SpecAnchor ;
+    :anchorId "rRegexExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rRegexExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rRegexExpression> .
+
+:SparqlQuery-anchor-rRelationalExpression a :SpecAnchor ;
+    :anchorId "rRelationalExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rRelationalExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rRelationalExpression> .
+
+:SparqlQuery-anchor-rSTRING_LITERAL1 a :SpecAnchor ;
+    :anchorId "rSTRING_LITERAL1" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSTRING_LITERAL1> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSTRING_LITERAL1> .
+
+:SparqlQuery-anchor-rSTRING_LITERAL2 a :SpecAnchor ;
+    :anchorId "rSTRING_LITERAL2" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSTRING_LITERAL2> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSTRING_LITERAL2> .
+
+:SparqlQuery-anchor-rSTRING_LITERAL_LONG1 a :SpecAnchor ;
+    :anchorId "rSTRING_LITERAL_LONG1" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSTRING_LITERAL_LONG1> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSTRING_LITERAL_LONG1> .
+
+:SparqlQuery-anchor-rSTRING_LITERAL_LONG2 a :SpecAnchor ;
+    :anchorId "rSTRING_LITERAL_LONG2" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSTRING_LITERAL_LONG2> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSTRING_LITERAL_LONG2> .
+
+:SparqlQuery-anchor-rSelectClause a :SpecAnchor ;
+    :anchorId "rSelectClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSelectClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSelectClause> .
+
+:SparqlQuery-anchor-rSelectQuery a :SpecAnchor ;
+    :anchorId "rSelectQuery" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSelectQuery> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSelectQuery> .
+
+:SparqlQuery-anchor-rServiceGraphPattern a :SpecAnchor ;
+    :anchorId "rServiceGraphPattern" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rServiceGraphPattern> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rServiceGraphPattern> .
+
+:SparqlQuery-anchor-rSolutionModifier a :SpecAnchor ;
+    :anchorId "rSolutionModifier" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSolutionModifier> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSolutionModifier> .
+
+:SparqlQuery-anchor-rSourceSelector a :SpecAnchor ;
+    :anchorId "rSourceSelector" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSourceSelector> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSourceSelector> .
+
+:SparqlQuery-anchor-rStrReplaceExpression a :SpecAnchor ;
+    :anchorId "rStrReplaceExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rStrReplaceExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rStrReplaceExpression> .
+
+:SparqlQuery-anchor-rString a :SpecAnchor ;
+    :anchorId "rString" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rString> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rString> .
+
+:SparqlQuery-anchor-rSubSelect a :SpecAnchor ;
+    :anchorId "rSubSelect" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSubSelect> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSubSelect> .
+
+:SparqlQuery-anchor-rSubstringExpression a :SpecAnchor ;
+    :anchorId "rSubstringExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rSubstringExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rSubstringExpression> .
+
+:SparqlQuery-anchor-rTriplesBlock a :SpecAnchor ;
+    :anchorId "rTriplesBlock" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rTriplesBlock> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rTriplesBlock> .
+
+:SparqlQuery-anchor-rTriplesNode a :SpecAnchor ;
+    :anchorId "rTriplesNode" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rTriplesNode> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rTriplesNode> .
+
+:SparqlQuery-anchor-rTriplesNodePath a :SpecAnchor ;
+    :anchorId "rTriplesNodePath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rTriplesNodePath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rTriplesNodePath> .
+
+:SparqlQuery-anchor-rTriplesSameSubject a :SpecAnchor ;
+    :anchorId "rTriplesSameSubject" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rTriplesSameSubject> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rTriplesSameSubject> .
+
+:SparqlQuery-anchor-rTriplesSameSubjectPath a :SpecAnchor ;
+    :anchorId "rTriplesSameSubjectPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rTriplesSameSubjectPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rTriplesSameSubjectPath> .
+
+:SparqlQuery-anchor-rTriplesTemplate a :SpecAnchor ;
+    :anchorId "rTriplesTemplate" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rTriplesTemplate> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rTriplesTemplate> .
+
+:SparqlQuery-anchor-rUnaryExpression a :SpecAnchor ;
+    :anchorId "rUnaryExpression" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rUnaryExpression> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rUnaryExpression> .
+
+:SparqlQuery-anchor-rUpdate a :SpecAnchor ;
+    :anchorId "rUpdate" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rUpdate> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rUpdate> .
+
+:SparqlQuery-anchor-rUpdate1 a :SpecAnchor ;
+    :anchorId "rUpdate1" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rUpdate1> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rUpdate1> .
+
+:SparqlQuery-anchor-rUpdateUnit a :SpecAnchor ;
+    :anchorId "rUpdateUnit" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rUpdateUnit> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rUpdateUnit> .
+
+:SparqlQuery-anchor-rUsingClause a :SpecAnchor ;
+    :anchorId "rUsingClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rUsingClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rUsingClause> .
+
+:SparqlQuery-anchor-rVAR1 a :SpecAnchor ;
+    :anchorId "rVAR1" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVAR1> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVAR1> .
+
+:SparqlQuery-anchor-rVAR2 a :SpecAnchor ;
+    :anchorId "rVAR2" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVAR2> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVAR2> .
+
+:SparqlQuery-anchor-rVARNAME a :SpecAnchor ;
+    :anchorId "rVARNAME" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVARNAME> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVARNAME> .
+
+:SparqlQuery-anchor-rValueLogical a :SpecAnchor ;
+    :anchorId "rValueLogical" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rValueLogical> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rValueLogical> .
+
+:SparqlQuery-anchor-rValuesClause a :SpecAnchor ;
+    :anchorId "rValuesClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rValuesClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rValuesClause> .
+
+:SparqlQuery-anchor-rVar a :SpecAnchor ;
+    :anchorId "rVar" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVar> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVar> .
+
+:SparqlQuery-anchor-rVarOrIri a :SpecAnchor ;
+    :anchorId "rVarOrIri" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVarOrIri> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVarOrIri> .
+
+:SparqlQuery-anchor-rVarOrTerm a :SpecAnchor ;
+    :anchorId "rVarOrTerm" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVarOrTerm> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVarOrTerm> .
+
+:SparqlQuery-anchor-rVerb a :SpecAnchor ;
+    :anchorId "rVerb" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVerb> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVerb> .
+
+:SparqlQuery-anchor-rVerbPath a :SpecAnchor ;
+    :anchorId "rVerbPath" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVerbPath> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVerbPath> .
+
+:SparqlQuery-anchor-rVerbSimple a :SpecAnchor ;
+    :anchorId "rVerbSimple" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rVerbSimple> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rVerbSimple> .
+
+:SparqlQuery-anchor-rWS a :SpecAnchor ;
+    :anchorId "rWS" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rWS> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rWS> .
+
+:SparqlQuery-anchor-rWhereClause a :SpecAnchor ;
+    :anchorId "rWhereClause" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rWhereClause> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rWhereClause> .
+
+:SparqlQuery-13 a :SpecSection ;
+    :anchorId "rdfDataset" ;
+    rdfs:label "13 RDF Dataset" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rdfDataset> .
+
+:SparqlQuery-4-1-1-2 a :SpecSection ;
+    :anchorId "relIRIs" ;
+    rdfs:label "4.1.1.2 Relative IRIs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#relIRIs> .
+
+:SparqlQuery-13-3-2 a :SpecSection ;
+    :anchorId "restrictByLabel" ;
+    rdfs:label "13.3.2 Restricting by Graph IRI" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#restrictByLabel> .
+
+:SparqlQuery-13-3-3 a :SpecSection ;
+    :anchorId "restrictInQuery" ;
+    rdfs:label "13.3.3 Restricting Possible Graph IRIs" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#restrictInQuery> .
+
+:SparqlQuery-3-2 a :SpecSection ;
+    :anchorId "restrictNumber" ;
+    rdfs:label "3.2 Restricting Numeric Values" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#restrictNumber> .
+
+:SparqlQuery-3-1 a :SpecSection ;
+    :anchorId "restrictString" ;
+    rdfs:label "3.1 Restricting the Value of Strings" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#restrictString> .
+
+:SparqlQuery-anchor-rfc3629 a :SpecAnchor ;
+    :anchorId "rfc3629" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rfc3629> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rfc3629> .
+
+:SparqlQuery-anchor-rfc3986 a :SpecAnchor ;
+    :anchorId "rfc3986" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rfc3986> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rfc3986> .
+
+:SparqlQuery-anchor-rfc3987 a :SpecAnchor ;
+    :anchorId "rfc3987" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rfc3987> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rfc3987> .
+
+:SparqlQuery-anchor-rfc4647 a :SpecAnchor ;
+    :anchorId "rfc4647" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "A.1 Normative References" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#rfc4647> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#rfc4647> .
+
+:SparqlQuery-anchor-riri a :SpecAnchor ;
+    :anchorId "riri" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#riri> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#riri> .
+
+:SparqlQuery-anchor-ririOrFunction a :SpecAnchor ;
+    :anchorId "ririOrFunction" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "19.8 Grammar" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#ririOrFunction> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#ririOrFunction> .
+
+:SparqlQuery-5-2-2 a :SpecSection ;
+    :anchorId "scopeFilters" ;
+    rdfs:label "5.2.2 Scope of Filters" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#scopeFilters> .
+
+:SparqlQuery-anchor-sec-bibliography a :SpecSection ;
+    :anchorId "sec-bibliography" ;
+    rdfs:label "A References" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sec-bibliography> .
+
+:SparqlQuery-anchor-sec-non-normative-refs a :SpecSection ;
+    :anchorId "sec-non-normative-refs" ;
+    rdfs:label "A.2 Other References" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sec-non-normative-refs> .
+
+:SparqlQuery-anchor-sec-normative-refs a :SpecSection ;
+    :anchorId "sec-normative-refs" ;
+    rdfs:label "A.1 Normative References" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sec-normative-refs> .
+
+:SparqlQuery-21 a :SpecSection ;
+    :anchorId "security" ;
+    rdfs:label "21 Security Considerations (Informative)" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#security> .
+
+:SparqlQuery-16-1 a :SpecSection ;
+    :anchorId "select" ;
+    rdfs:label "16.1 SELECT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#select> .
+
+:SparqlQuery-16-1-2 a :SpecSection ;
+    :anchorId "selectExpressions" ;
+    rdfs:label "16.1.2 SELECT Expressions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#selectExpressions> .
+
+:SparqlQuery-16-1-1 a :SpecSection ;
+    :anchorId "selectproject" ;
+    rdfs:label "16.1.1 Projection" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#selectproject> .
+
+:SparqlQuery-18-5-1-1 a :SpecSection ;
+    :anchorId "setFunctions" ;
+    rdfs:label "18.5.1.1 Set Functions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#setFunctions> .
+
+:SparqlQuery-18-1-2 a :SpecSection ;
+    :anchorId "simple_literal" ;
+    rdfs:label "18.1.2 Simple Literal" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#simple_literal> .
+
+:SparqlQuery-15 a :SpecSection ;
+    :anchorId "solutionModifiers" ;
+    rdfs:label "15 Solution Sequences and Modifiers" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#solutionModifiers> .
+
+:SparqlQuery-18-2-2-7 a :SpecSection ;
+    :anchorId "sparqlAddFilters" ;
+    rdfs:label "18.2.2.7 Filters of Group" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlAddFilters> .
+
+:SparqlQuery-18-5 a :SpecSection ;
+    :anchorId "sparqlAlgebra" ;
+    rdfs:label "18.5 SPARQL Algebra" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlAlgebra> .
+
+:SparqlQuery-18-6 a :SpecSection ;
+    :anchorId "sparqlAlgebraEval" ;
+    rdfs:label "18.6 Evaluation Semantics" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlAlgebraEval> .
+
+:SparqlQuery-18-2-3 a :SpecSection ;
+    :anchorId "sparqlAlgebraExamples" ;
+    rdfs:label "18.2.3 Examples of Mapped Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlAlgebraExamples> .
+
+:SparqlQuery-18-2-4-3 a :SpecSection ;
+    :anchorId "sparqlAlgebraFinalValues" ;
+    rdfs:label "18.2.4.3 VALUES" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlAlgebraFinalValues> .
+
+:SparqlQuery-18-2-5-6 a :SpecSection ;
+    :anchorId "sparqlAlgebraOutcome" ;
+    rdfs:label "18.2.5.6 Final Algebra Expression" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlAlgebraOutcome> .
+
+:SparqlQuery-18-7 a :SpecSection ;
+    :anchorId "sparqlBGPExtend" ;
+    rdfs:label "18.7 Extending SPARQL Basic Graph Matching" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlBGPExtend> .
+
+:SparqlQuery-18-7-1 a :SpecSection ;
+    :anchorId "sparqlBGPExtend-notes" ;
+    rdfs:label "18.7.1 Notes" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlBGPExtend-notes> .
+
+:SparqlQuery-18-1-6 a :SpecSection ;
+    :anchorId "sparqlBasicGraphPatterns" ;
+    rdfs:label "18.1.6 Basic Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlBasicGraphPatterns> .
+
+:SparqlQuery-18-1-1 a :SpecSection ;
+    :anchorId "sparqlBasicTerms" ;
+    rdfs:label "18.1.1 RDF Terms" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlBasicTerms> .
+
+:SparqlQuery-18-2-2-2 a :SpecSection ;
+    :anchorId "sparqlCollectFilters" ;
+    rdfs:label "18.2.2.2 Collect FILTER Elements" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlCollectFilters> .
+
+:SparqlQuery-18-1-3 a :SpecSection ;
+    :anchorId "sparqlDataset" ;
+    rdfs:label "18.1.3 RDF Dataset" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlDataset> .
+
+:SparqlQuery-18 a :SpecSection ;
+    :anchorId "sparqlDefinition" ;
+    rdfs:label "18 Definition of SPARQL" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlDefinition> .
+
+:SparqlQuery-18-2-5-3 a :SpecSection ;
+    :anchorId "sparqlDistinct" ;
+    rdfs:label "18.2.5.3 DISTINCT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlDistinct> .
+
+:SparqlQuery-18-2-2-1 a :SpecSection ;
+    :anchorId "sparqlExpandForms" ;
+    rdfs:label "18.2.2.1 Expand Syntax Forms" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlExpandForms> .
+
+:SparqlQuery-19-8 a :SpecSection ;
+    :anchorId "sparqlGrammar" ;
+    rdfs:label "19.8 Grammar" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlGrammar> .
+
+:SparqlQuery-18-2-4-1 a :SpecSection ;
+    :anchorId "sparqlGroupAggregate" ;
+    rdfs:label "18.2.4.1 Grouping and Aggregation" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlGroupAggregate> .
+
+:SparqlQuery-18-2-4-2 a :SpecSection ;
+    :anchorId "sparqlHavingClause" ;
+    rdfs:label "18.2.4.2 HAVING" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlHavingClause> .
+
+:SparqlQuery-18-2-5-5 a :SpecSection ;
+    :anchorId "sparqlOffsetLimit" ;
+    rdfs:label "18.2.5.5 OFFSET and LIMIT" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlOffsetLimit> .
+
+:SparqlQuery-18-2-5-1 a :SpecSection ;
+    :anchorId "sparqlOrderBy" ;
+    rdfs:label "18.2.5.1 ORDER BY" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlOrderBy> .
+
+:SparqlQuery-18-2-5-2 a :SpecSection ;
+    :anchorId "sparqlProjection" ;
+    rdfs:label "18.2.5.2 Projection" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlProjection> .
+
+:SparqlQuery-18-1-7 a :SpecSection ;
+    :anchorId "sparqlPropertyPaths" ;
+    rdfs:label "18.1.7 Property Path Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlPropertyPaths> .
+
+:SparqlQuery-18-2 a :SpecSection ;
+    :anchorId "sparqlQuery" ;
+    rdfs:label "18.2 Translation to the SPARQL Algebra" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlQuery> .
+
+:SparqlQuery-18-1-4 a :SpecSection ;
+    :anchorId "sparqlQueryVariables" ;
+    rdfs:label "18.1.4 Query Variables" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlQueryVariables> .
+
+:SparqlQuery-18-2-5-4 a :SpecSection ;
+    :anchorId "sparqlReduced" ;
+    rdfs:label "18.2.5.4 REDUCED" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlReduced> .
+
+:SparqlQuery-18-2-4-4 a :SpecSection ;
+    :anchorId "sparqlSelectExpressions" ;
+    rdfs:label "18.2.4.4 SELECT Expressions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlSelectExpressions> .
+
+:SparqlQuery-18-2-2-8 a :SpecSection ;
+    :anchorId "sparqlSimplification" ;
+    rdfs:label "18.2.2.8 Simplification step" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlSimplification> .
+
+:SparqlQuery-18-1-9 a :SpecSection ;
+    :anchorId "sparqlSolMod" ;
+    rdfs:label "18.1.9 Solution Sequence Modifiers" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlSolMod> .
+
+:SparqlQuery-18-1-8 a :SpecSection ;
+    :anchorId "sparqlSolutions" ;
+    rdfs:label "18.1.8 Solution Mapping" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlSolutions> .
+
+:SparqlQuery-4 a :SpecSection ;
+    :anchorId "sparqlSyntax" ;
+    rdfs:label "4 SPARQL Syntax" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlSyntax> .
+
+:SparqlQuery-18-2-2-5 a :SpecSection ;
+    :anchorId "sparqlTranslateBasicGraphPatterns" ;
+    rdfs:label "18.2.2.5 Translate Basic Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlTranslateBasicGraphPatterns> .
+
+:SparqlQuery-18-2-2-6 a :SpecSection ;
+    :anchorId "sparqlTranslateGraphPatterns" ;
+    rdfs:label "18.2.2.6 Translate Graph Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlTranslateGraphPatterns> .
+
+:SparqlQuery-18-2-2-3 a :SpecSection ;
+    :anchorId "sparqlTranslatePathExpressions" ;
+    rdfs:label "18.2.2.3 Translate Property Path Expressions" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlTranslatePathExpressions> .
+
+:SparqlQuery-18-2-2-4 a :SpecSection ;
+    :anchorId "sparqlTranslatePathPatterns" ;
+    rdfs:label "18.2.2.4 Translate Property Path Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlTranslatePathPatterns> .
+
+:SparqlQuery-18-1-5 a :SpecSection ;
+    :anchorId "sparqlTriplePatterns" ;
+    rdfs:label "18.1.5 Triple Patterns" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#sparqlTriplePatterns> .
+
+:SparqlQuery-13-2-3 a :SpecSection ;
+    :anchorId "specDataset" ;
+    rdfs:label "13.2.3 Combining FROM and FROM NAMED" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#specDataset> .
+
+:SparqlQuery-13-2 a :SpecSection ;
+    :anchorId "specifyingDataset" ;
+    rdfs:label "13.2 Specifying RDF Datasets" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#specifyingDataset> .
+
+:SparqlQuery-anchor-status a :SpecSection ;
+    :anchorId "status" ;
+    rdfs:label "Status of This Document" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#status> .
+
+:SparqlQuery-12 a :SpecSection ;
+    :anchorId "subqueries" ;
+    rdfs:label "12 Subqueries" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#subqueries> .
+
+:SparqlQuery-4-1 a :SpecSection ;
+    :anchorId "syntaxTerms" ;
+    rdfs:label "4.1 RDF Term Syntax" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#syntaxTerms> .
+
+:SparqlQuery-anchor-tempatesWithBNodes a :SpecAnchor ;
+    :anchorId "tempatesWithBNodes" ;
+    :inSpec :Spec-SparqlQuery ;
+    rdfs:label "16.2.1 Templates with Blank Nodes" ;
+    <http://www.w3.org/2002/07/owl#sameAs> <spec:sparql-query#tempatesWithBNodes> ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#tempatesWithBNodes> .
+
+:SparqlQuery-16-2-1 a :SpecSection ;
+    :anchorId "templatesWithBNodes" ;
+    rdfs:label "16.2.1 Templates with Blank Nodes" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#templatesWithBNodes> .
+
+:SparqlQuery-3 a :SpecSection ;
+    :anchorId "termConstraint" ;
+    rdfs:label "3 RDF Term Constraints (Informative)" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#termConstraint> .
+
+:SparqlQuery-13-2-1 a :SpecSection ;
+    :anchorId "unnamedGraph" ;
+    rdfs:label "13.2.1 Specifying the Default Graph" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#unnamedGraph> .
+
+:SparqlQuery-18-2-1 a :SpecSection ;
+    :anchorId "variableScope" ;
+    rdfs:label "18.2.1 Variable Scope" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#variableScope> .
+
+:SparqlQuery-19-3 a :SpecSection ;
+    :anchorId "whitespace" ;
+    rdfs:label "19.3 White Space" ;
+    rdfs:seeAlso <https://www.w3.org/TR/sparql11-query/#whitespace> .
+
+###############################################################################
+# ABox — cross-references (1075 edges)
+###############################################################################
+
+:SparqlQuery-18-3 :crossReferences :SparqlQuery-anchor-multiset .
+:SparqlQuery-2-5 :crossReferences :SparqlQuery-10-1 .
+:SparqlQuery-2-5 :crossReferences :SparqlQuery-17-4-3-12 .
+:SparqlQuery-2-5 :crossReferences :SparqlQuery-16-1-2 .
+:SparqlQuery-17-5 :crossReferences :SparqlQuery-anchor-FUNCOP .
+:SparqlQuery-17-5 :crossReferences :SparqlQuery-17-1 .
+:SparqlQuery-5 :crossReferences :SparqlQuery-5-1 .
+:SparqlQuery-5 :crossReferences :SparqlQuery-5-2 .
+:SparqlQuery-5 :crossReferences :SparqlQuery-7 .
+:SparqlQuery-5 :crossReferences :SparqlQuery-6 .
+:SparqlQuery-5 :crossReferences :SparqlQuery-13-3 .
+:SparqlQuery-5 :crossReferences :SparqlQuery-anchor-rGroupGraphPattern .
+:SparqlQuery-5 :crossReferences :SparqlQuery-anchor-rWhereClause .
+:SparqlQuery-2-2 :crossReferences :SparqlQuery-18-3-1 .
+:SparqlQuery-2-2 :crossReferences :SparqlQuery-anchor-defn_sparqlSolutionSequence .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-FUNCOP .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-17-4 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-XPATH20 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-ebv-arg .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-17-4-1-7 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-17-4-1-6 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-17-4-1-5 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-17-4-2-5 .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-rAdditiveExpression .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-rConditionalAndExpression .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-rConditionalOrExpression .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-rMultiplicativeExpression .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-rRelationalExpression .
+:SparqlQuery-17-3 :crossReferences :SparqlQuery-anchor-rUnaryExpression .
+:SparqlQuery-18-4 :crossReferences :SparqlQuery-18-3 .
+:SparqlQuery-18-4 :crossReferences :SparqlQuery-anchor-defn_ActiveGraph .
+:SparqlQuery-18-4 :crossReferences :SparqlQuery-anchor-defn_PropertyPathPattern .
+:SparqlQuery-18-4 :crossReferences :SparqlQuery-18-2-2-3 .
+:SparqlQuery-4-1-4 :crossReferences :SparqlQuery-4-2-2 .
+:SparqlQuery-4-1-4 :crossReferences :SparqlQuery-4-2-1 .
+:SparqlQuery-4-1-1 :crossReferences :SparqlQuery-anchor-rIRIREF .
+:SparqlQuery-4-1-1 :crossReferences :SparqlQuery-anchor-rPrefixedName .
+:SparqlQuery-4-1-1 :crossReferences :SparqlQuery-anchor-rfc3986 .
+:SparqlQuery-4-1-1 :crossReferences :SparqlQuery-anchor-rfc3987 .
+:SparqlQuery-4-1-1 :crossReferences :SparqlQuery-anchor-riri .
+:SparqlQuery-4-1-2 :crossReferences :SparqlQuery-anchor-rBooleanLiteral .
+:SparqlQuery-4-1-2 :crossReferences :SparqlQuery-anchor-rDECIMAL .
+:SparqlQuery-4-1-2 :crossReferences :SparqlQuery-anchor-rDOUBLE .
+:SparqlQuery-4-1-2 :crossReferences :SparqlQuery-anchor-rINTEGER .
+:SparqlQuery-4-2 :crossReferences :SparqlQuery-anchor-defn_TriplePattern .
+:SparqlQuery-4-1-3 :crossReferences :SparqlQuery-19 .
+:SparqlQuery-4-1-3 :crossReferences :SparqlQuery-anchor-rVARNAME .
+:SparqlQuery-16 :crossReferences :SparqlQuery-16-3 .
+:SparqlQuery-16 :crossReferences :SparqlQuery-16-2 .
+:SparqlQuery-16 :crossReferences :SparqlQuery-16-4 .
+:SparqlQuery-16 :crossReferences :SparqlQuery-16-1 .
+:SparqlQuery-16-2-2 :crossReferences :SparqlQuery-17-6 .
+:SparqlQuery-11-1 :crossReferences :SparqlQuery-11-4 .
+:SparqlQuery-11-1 :crossReferences :SparqlQuery-16-1-2 .
+:SparqlQuery-10 :crossReferences :SparqlQuery-10 .
+:SparqlQuery-10 :crossReferences :SparqlQuery-11-2 .
+:SparqlQuery-10 :crossReferences :SparqlQuery-10-2 .
+:SparqlQuery-10 :crossReferences :SparqlQuery-16-1-2 .
+:SparqlQuery-2 :crossReferences :SparqlQuery-anchor-defn_RDFTerm .
+:SparqlQuery-5-1-2 :crossReferences :SparqlQuery-18-7 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-17-4 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-11 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-10 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-16-2-4 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-8 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-9 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-16-1-2 .
+:SparqlQuery-anchor-changelog :crossReferences :SparqlQuery-12 .
+:SparqlQuery-19-2 :crossReferences :SparqlQuery-anchor-HEX .
+:SparqlQuery-20 :crossReferences :SparqlQuery-16 .
+:SparqlQuery-20 :crossReferences :SparqlQuery-anchor-SPARQL-CSV-TSV-RESULTS .
+:SparqlQuery-20 :crossReferences :SparqlQuery-anchor-SPARQL-JSON-RESULTS .
+:SparqlQuery-20 :crossReferences :SparqlQuery-anchor-SPARQL-XML-RESULTS .
+:SparqlQuery-20 :crossReferences :SparqlQuery-anchor-SPROT .
+:SparqlQuery-20 :crossReferences :SparqlQuery-anchor-defn_SPARQLQueryString .
+:SparqlQuery-20 :crossReferences :SparqlQuery-19 .
+:SparqlQuery-20 :crossReferences :SparqlQuery-22 .
+:SparqlQuery-2-6 :crossReferences :SparqlQuery-16 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-3-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-6-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-6-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-6-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-11-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-11-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-11-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-11 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-10 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-14 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-10-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-20 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-4-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-4-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-4-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-9 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-4-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-12 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-11 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-4-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-9 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-13 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-6-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-10 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-14 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-15 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-4-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-1-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-6-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-6-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-6-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-6-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-10 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-9 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-10 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-11 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-13 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-9 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-2-12 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-5-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-11-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-11-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-4-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-3-1-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-4-4-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-10 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-3-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-10-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-10-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-10-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-3-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-3-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-22 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-15-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-15-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-15-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-15-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-15-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-3-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-3-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-17-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-3-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-9-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-9-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-9-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-9-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-9 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-3-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-3-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-3-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-3-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-5-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-anchor-sec-bibliography .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-anchor-sec-non-normative-refs .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-anchor-sec-normative-refs .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-21 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-15 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-4-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-7-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-4-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-4-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-7 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-5-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-4-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-9 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-8 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-6 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-2-4 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-1-5 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-2-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-2 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-12 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-4-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-16-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-3 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-13-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-18-2-1 .
+:SparqlQuery-anchor-contents :crossReferences :SparqlQuery-19-3 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-7 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-2 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-1 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-8 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-5 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-6 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-3 .
+:SparqlQuery-18-2-2 :crossReferences :SparqlQuery-18-2-2-4 .
+:SparqlQuery-anchor-defunSELECT :crossReferences :SparqlQuery-15 .
+:SparqlQuery-16-4-3 :crossReferences :SparqlQuery-anchor-CBD .
+:SparqlQuery-1-2-2 :crossReferences :SparqlQuery-anchor-TURTLE .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-5 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-16 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-11 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-7 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-10 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-14 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-2 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-17 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-19 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-1 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-8 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-6 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-9 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-13 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-15 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-18 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-4 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-12 .
+:SparqlQuery-1-1 :crossReferences :SparqlQuery-3 .
+:SparqlQuery-1-2-3 :crossReferences :SparqlQuery-anchor-defn_QueryVariable .
+:SparqlQuery-1-2-3 :crossReferences :SparqlQuery-anchor-defn_RDFTerm .
+:SparqlQuery-1-2-4 :crossReferences :SparqlQuery-anchor-CONCEPTS .
+:SparqlQuery-1-2-4 :crossReferences :SparqlQuery-4-1-1 .
+:SparqlQuery-1-2-4 :crossReferences :SparqlQuery-anchor-defn_RDFTerm .
+:SparqlQuery-1-2-4 :crossReferences :SparqlQuery-anchor-defn_SimpleLiteral .
+:SparqlQuery-1-2-4 :crossReferences :SparqlQuery-anchor-rfc3986 .
+:SparqlQuery-1-2-4 :crossReferences :SparqlQuery-anchor-rfc3987 .
+:SparqlQuery-17-2-2 :crossReferences :SparqlQuery-17-4-1-6 .
+:SparqlQuery-17-2-2 :crossReferences :SparqlQuery-17-4-1-5 .
+:SparqlQuery-17-2 :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-17-2 :crossReferences :SparqlQuery-17-4-1-1 .
+:SparqlQuery-17-2 :crossReferences :SparqlQuery-17-4-1-3 .
+:SparqlQuery-17-2 :crossReferences :SparqlQuery-17-4-1-4 .
+:SparqlQuery-17-2 :crossReferences :SparqlQuery-17-4-1-6 .
+:SparqlQuery-17-2 :crossReferences :SparqlQuery-17-4-1-5 .
+:SparqlQuery-13-1 :crossReferences :SparqlQuery-anchor-RDF-MT .
+:SparqlQuery-17 :crossReferences :SparqlQuery-17-5 .
+:SparqlQuery-17 :crossReferences :SparqlQuery-17-3 .
+:SparqlQuery-17 :crossReferences :SparqlQuery-anchor-XQUERY .
+:SparqlQuery-17 :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-17 :crossReferences :SparqlQuery-anchor-rConstraint .
+:SparqlQuery-17-6 :crossReferences :SparqlQuery-anchor-rPrimaryExpression .
+:SparqlQuery-17-4-1-7 :crossReferences :SparqlQuery-anchor-CONCEPTS .
+:SparqlQuery-17-4-1-7 :crossReferences :SparqlQuery-anchor-func-RDFterm-equal-foot1 .
+:SparqlQuery-17-4-3-1-2 :crossReferences :SparqlQuery-17-4-3-8 .
+:SparqlQuery-17-4-3-1-2 :crossReferences :SparqlQuery-17-4-3-10 .
+:SparqlQuery-17-4-3-1-2 :crossReferences :SparqlQuery-17-4-3-9 .
+:SparqlQuery-17-4-3-1-2 :crossReferences :SparqlQuery-17-4-3-7 .
+:SparqlQuery-17-4-3-1-2 :crossReferences :SparqlQuery-17-4-3-6 .
+:SparqlQuery-17-4-2-9 :crossReferences :SparqlQuery-anchor-defn_sparqlSolutionMapping .
+:SparqlQuery-17-4-2-9 :crossReferences :SparqlQuery-anchor-tempatesWithBNodes .
+:SparqlQuery-17-4-3-8 :crossReferences :SparqlQuery-17-4-3-1-2 .
+:SparqlQuery-17-4-2-7 :crossReferences :SparqlQuery-17-3-1 .
+:SparqlQuery-17-4-1-4 :crossReferences :SparqlQuery-anchor-defn_ActiveGraph .
+:SparqlQuery-17-4-1-4 :crossReferences :SparqlQuery-anchor-defn_exists .
+:SparqlQuery-17-4-1-2 :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-17-4-1-9 :crossReferences :SparqlQuery-17-3 .
+:SparqlQuery-17-4-2-8 :crossReferences :SparqlQuery-17-4-2-8 .
+:SparqlQuery-17-4-2-3 :crossReferences :SparqlQuery-17-4-2-1 .
+:SparqlQuery-17-4-2-4 :crossReferences :SparqlQuery-17-1 .
+:SparqlQuery-17-4-3-13 :crossReferences :SparqlQuery-17-4-2-6 .
+:SparqlQuery-17-4-3-13 :crossReferences :SparqlQuery-17-4-3-13 .
+:SparqlQuery-17-4-3-13 :crossReferences :SparqlQuery-anchor-rfc4647 .
+:SparqlQuery-17-4-1-6 :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-17-4-1-6 :crossReferences :SparqlQuery-17-2 .
+:SparqlQuery-17-4-1-5 :crossReferences :SparqlQuery-17-2-2 .
+:SparqlQuery-17-4-1-5 :crossReferences :SparqlQuery-17-2 .
+:SparqlQuery-17-4-1-10 :crossReferences :SparqlQuery-17-3 .
+:SparqlQuery-17-4-3-14 :crossReferences :SparqlQuery-anchor-FUNCOP .
+:SparqlQuery-17-4-3-15 :crossReferences :SparqlQuery-17-4-3-14 .
+:SparqlQuery-17-4-1-8 :crossReferences :SparqlQuery-anchor-CONCEPTS .
+:SparqlQuery-17-4-1-8 :crossReferences :SparqlQuery-17-4-1-7 .
+:SparqlQuery-17-4-3-10 :crossReferences :SparqlQuery-17-4-3-1-2 .
+:SparqlQuery-17-4-3-9 :crossReferences :SparqlQuery-17-4-3-1-2 .
+:SparqlQuery-17-4-3-7 :crossReferences :SparqlQuery-17-4-3-1-2 .
+:SparqlQuery-17-4-3-1-1 :crossReferences :SparqlQuery-17-4-3-8 .
+:SparqlQuery-17-4-3-1-1 :crossReferences :SparqlQuery-17-4-3-14 .
+:SparqlQuery-17-4-3-1-1 :crossReferences :SparqlQuery-17-4-3-2 .
+:SparqlQuery-17-4-3-6 :crossReferences :SparqlQuery-17-4-3-1-2 .
+:SparqlQuery-19-6 :crossReferences :SparqlQuery-anchor-defn_SPARQLRequestString .
+:SparqlQuery-19-6 :crossReferences :SparqlQuery-anchor-rDeleteClause .
+:SparqlQuery-19-6 :crossReferences :SparqlQuery-anchor-rDeleteWhere .
+:SparqlQuery-19-6 :crossReferences :SparqlQuery-anchor-rInsertData .
+:SparqlQuery-19-6 :crossReferences :SparqlQuery-anchor-rModify .
+:SparqlQuery-19-6 :crossReferences :SparqlQuery-anchor-rQuadPattern .
+:SparqlQuery-19-7 :crossReferences :SparqlQuery-19-2 .
+:SparqlQuery-19-7 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL1 .
+:SparqlQuery-19-7 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL2 .
+:SparqlQuery-19-7 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL_LONG1 .
+:SparqlQuery-19-7 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL_LONG2 .
+:SparqlQuery-19-7 :crossReferences :SparqlQuery-anchor-rString .
+:SparqlQuery-17-4-3-1-3 :crossReferences :SparqlQuery-17-4-3-12 .
+:SparqlQuery-17-4-3-1-3 :crossReferences :SparqlQuery-17-4-3-10 .
+:SparqlQuery-17-4-3-1-3 :crossReferences :SparqlQuery-17-4-3-9 .
+:SparqlQuery-17-4-3-1-3 :crossReferences :SparqlQuery-17-4-3-3 .
+:SparqlQuery-18-1-10 :crossReferences :SparqlQuery-16 .
+:SparqlQuery-18-1-10 :crossReferences :SparqlQuery-anchor-defn_RDFDataset .
+:SparqlQuery-18-1-10 :crossReferences :SparqlQuery-18-5 .
+:SparqlQuery-18-1-10 :crossReferences :SparqlQuery-12 .
+:SparqlQuery-8-3-3 :crossReferences :SparqlQuery-5-2-2 .
+:SparqlQuery-10-2 :crossReferences :SparqlQuery-14 .
+:SparqlQuery-10-2 :crossReferences :SparqlQuery-anchor-defn_algJoin .
+:SparqlQuery-10-2 :crossReferences :SparqlQuery-anchor-defn_sparqlSolutionSequence .
+:SparqlQuery-10-2-2 :crossReferences :SparqlQuery-12 .
+:SparqlQuery-1 :crossReferences :SparqlQuery-anchor-UCNR .
+:SparqlQuery-1 :crossReferences :SparqlQuery-anchor-UCNR2 .
+:SparqlQuery-17-2-1 :crossReferences :SparqlQuery-17-2 .
+:SparqlQuery-17-2-1 :crossReferences :SparqlQuery-17-4-1 .
+:SparqlQuery-19-5 :crossReferences :SparqlQuery-4-1-1 .
+:SparqlQuery-19-5 :crossReferences :SparqlQuery-anchor-rIRIREF .
+:SparqlQuery-19-5 :crossReferences :SparqlQuery-anchor-rPrefixedName .
+:SparqlQuery-19-5 :crossReferences :SparqlQuery-anchor-rfc3987 .
+:SparqlQuery-2-3-1 :crossReferences :SparqlQuery-anchor-BCP47 .
+:SparqlQuery-2-3-2 :crossReferences :SparqlQuery-4-1-2 .
+:SparqlQuery-22 :crossReferences :SparqlQuery-anchor-UNICODE .
+:SparqlQuery-22 :crossReferences :SparqlQuery-anchor-rfc3629 .
+:SparqlQuery-22 :crossReferences :SparqlQuery-21 .
+:SparqlQuery-15-1 :crossReferences :SparqlQuery-17-3 .
+:SparqlQuery-15-1 :crossReferences :SparqlQuery-anchor-op_lt .
+:SparqlQuery-15-1 :crossReferences :SparqlQuery-17-3-1 .
+:SparqlQuery-13-2-2 :crossReferences :SparqlQuery-anchor-WEBARCH .
+:SparqlQuery-8-1 :crossReferences :SparqlQuery-5-2-2 .
+:SparqlQuery-anchor-op_lt :crossReferences :SparqlQuery-anchor-rRelationalExpression .
+:SparqlQuery-17-1 :crossReferences :SparqlQuery-anchor-FUNCOP .
+:SparqlQuery-17-1 :crossReferences :SparqlQuery-anchor-XSDT .
+:SparqlQuery-17-3-1 :crossReferences :SparqlQuery-15-1 .
+:SparqlQuery-3-3 :crossReferences :SparqlQuery-17-3 .
+:SparqlQuery-3-3 :crossReferences :SparqlQuery-17-4 .
+:SparqlQuery-3-3 :crossReferences :SparqlQuery-17-1 .
+:SparqlQuery-9-1 :crossReferences :SparqlQuery-4-1-1 .
+:SparqlQuery-4-1-1-1 :crossReferences :SparqlQuery-anchor-rPN_LOCAL .
+:SparqlQuery-9-3 :crossReferences :SparqlQuery-18-2-2-3 .
+:SparqlQuery-19-1 :crossReferences :SparqlQuery-anchor-CHARMOD .
+:SparqlQuery-19-1 :crossReferences :SparqlQuery-anchor-UNIID .
+:SparqlQuery-19-1 :crossReferences :SparqlQuery-anchor-rQueryUnit .
+:SparqlQuery-19-1 :crossReferences :SparqlQuery-anchor-rUpdateUnit .
+:SparqlQuery-13 :crossReferences :SparqlQuery-13-3 .
+:SparqlQuery-4-1-1-2 :crossReferences :SparqlQuery-anchor-rfc3986 .
+:SparqlQuery-4-1-1-2 :crossReferences :SparqlQuery-anchor-rfc3987 .
+:SparqlQuery-3-1 :crossReferences :SparqlQuery-17-4-3-14 .
+:SparqlQuery-3-1 :crossReferences :SparqlQuery-17-4-2-5 .
+:SparqlQuery-3-1 :crossReferences :SparqlQuery-17-4-3-1-1 .
+:SparqlQuery-21 :crossReferences :SparqlQuery-anchor-UNISEC .
+:SparqlQuery-21 :crossReferences :SparqlQuery-anchor-rfc3986 .
+:SparqlQuery-21 :crossReferences :SparqlQuery-anchor-rfc3987 .
+:SparqlQuery-16-1-1 :crossReferences :SparqlQuery-18-2-1 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-16 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-anchor-defn_sparqlSolutionMapping .
+:SparqlQuery-15 :crossReferences :SparqlQuery-15-3-1 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-15-4 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-15-1 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-15-2 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-15-3-2 .
+:SparqlQuery-15 :crossReferences :SparqlQuery-15-5 .
+:SparqlQuery-18-5 :crossReferences :SparqlQuery-anchor-defn_evalExists .
+:SparqlQuery-18-5 :crossReferences :SparqlQuery-anchor-defn_evalFilter .
+:SparqlQuery-18-5 :crossReferences :SparqlQuery-17 .
+:SparqlQuery-18-5 :crossReferences :SparqlQuery-18-6 .
+:SparqlQuery-18-6 :crossReferences :SparqlQuery-18-3 .
+:SparqlQuery-18-6 :crossReferences :SparqlQuery-anchor-defn_PropertyPathExpr .
+:SparqlQuery-18-6 :crossReferences :SparqlQuery-17-4-1-4 .
+:SparqlQuery-18-2-4-3 :crossReferences :SparqlQuery-anchor-data-block .
+:SparqlQuery-18-7 :crossReferences :SparqlQuery-18-3-2 .
+:SparqlQuery-18-7-1 :crossReferences :SparqlQuery-anchor-RDF-MT .
+:SparqlQuery-18-1-6 :crossReferences :SparqlQuery-anchor-defn_TriplePattern .
+:SparqlQuery-18-1-1 :crossReferences :SparqlQuery-anchor-rfc3987 .
+:SparqlQuery-18-2-2-2 :crossReferences :SparqlQuery-anchor-defn_evalExists .
+:SparqlQuery-18-2-2-2 :crossReferences :SparqlQuery-17-4-1-4 .
+:SparqlQuery-18-2-2-2 :crossReferences :SparqlQuery-18-2-2-7 .
+:SparqlQuery-18-2-2-1 :crossReferences :SparqlQuery-4 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-XML11 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-19-6 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rANON .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rAdd .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rAdditiveExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rAggregate .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rArgList .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rAskQuery .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBLANK_NODE_LABEL .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBaseDecl .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBind .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBlankNode .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBlankNodePropertyList .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBlankNodePropertyListPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBooleanLiteral .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBrackettedExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rBuiltInCall .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rClear .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rCollection .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rCollectionPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rConditionalAndExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rConditionalOrExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rConstraint .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rConstructQuery .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rConstructTemplate .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rConstructTriples .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rCopy .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rCreate .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDECIMAL .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDECIMAL_NEGATIVE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDECIMAL_POSITIVE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDOUBLE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDOUBLE_NEGATIVE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDOUBLE_POSITIVE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDataBlock .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDataBlockValue .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDatasetClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDefaultGraphClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDeleteClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDeleteData .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDeleteWhere .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDescribeQuery .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rDrop .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rECHAR .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rEXPONENT .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rExistsFunc .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rExpressionList .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rFilter .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rFunctionCall .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphGraphPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphNode .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphNodePath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphOrDefault .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphPatternNotTriples .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphRef .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphRefAll .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGraphTerm .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGroupClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGroupCondition .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGroupGraphPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGroupGraphPatternSub .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rGroupOrUnionGraphPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rHEX .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rHavingClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rHavingCondition .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rINTEGER .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rINTEGER_NEGATIVE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rINTEGER_POSITIVE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rIRIREF .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rInlineData .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rInlineDataFull .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rInlineDataOneVar .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rInsertClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rInsertData .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rLANGTAG .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rLimitClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rLimitOffsetClauses .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rLoad .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rMinusGraphPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rModify .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rMove .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rMultiplicativeExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNIL .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNamedGraphClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNotExistsFunc .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNumericExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNumericLiteral .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNumericLiteralNegative .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNumericLiteralPositive .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rNumericLiteralUnsigned .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rObject .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rObjectList .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rObjectListPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rObjectPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rOffsetClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rOptionalGraphPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rOrderClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rOrderCondition .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPERCENT .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPLX .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPNAME_LN .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPNAME_NS .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPN_CHARS .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPN_CHARS_BASE .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPN_CHARS_U .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPN_LOCAL .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPN_LOCAL_ESC .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPN_PREFIX .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathAlternative .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathElt .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathEltOrInverse .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathMod .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathNegatedPropertySet .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathOneInPropertySet .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathPrimary .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPathSequence .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPrefixDecl .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPrefixedName .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPrimaryExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPrologue .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPropertyList .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPropertyListNotEmpty .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPropertyListPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rPropertyListPathNotEmpty .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rQuadData .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rQuadPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rQuads .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rQuadsNotTriples .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rQuery .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rRDFLiteral .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rRegexExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rRelationalExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL1 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL2 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL_LONG1 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSTRING_LITERAL_LONG2 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSelectClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSelectQuery .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rServiceGraphPattern .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSolutionModifier .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSourceSelector .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rStrReplaceExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rString .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSubSelect .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rSubstringExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rTriplesBlock .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rTriplesNode .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rTriplesNodePath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rTriplesSameSubject .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rTriplesSameSubjectPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rTriplesTemplate .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rUnaryExpression .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rUpdate .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rUpdate1 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rUsingClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVAR1 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVAR2 .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVARNAME .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rValueLogical .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rValuesClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVar .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVarOrIri .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVarOrTerm .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVerb .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVerbPath .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rVerbSimple .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rWS .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-rWhereClause .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-riri .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-anchor-ririOrFunction .
+:SparqlQuery-19-8 :crossReferences :SparqlQuery-18-2-1 .
+:SparqlQuery-18-2-4-1 :crossReferences :SparqlQuery-anchor-defn_algGroup .
+:SparqlQuery-18-2-5-2 :crossReferences :SparqlQuery-18-2-4-4 .
+:SparqlQuery-18-2-5-2 :crossReferences :SparqlQuery-18-2-1 .
+:SparqlQuery-18-1-7 :crossReferences :SparqlQuery-anchor-defn_TriplePattern .
+:SparqlQuery-18-2 :crossReferences :SparqlQuery-4 .
+:SparqlQuery-18-2-4-4 :crossReferences :SparqlQuery-18-2-4 .
+:SparqlQuery-18-1-9 :crossReferences :SparqlQuery-anchor-defn_algDistinct .
+:SparqlQuery-18-1-9 :crossReferences :SparqlQuery-anchor-defn_algOrdered .
+:SparqlQuery-18-1-9 :crossReferences :SparqlQuery-anchor-defn_algProjection .
+:SparqlQuery-18-1-9 :crossReferences :SparqlQuery-anchor-defn_algReduced .
+:SparqlQuery-18-1-9 :crossReferences :SparqlQuery-anchor-defn_algSlice .
+:SparqlQuery-4 :crossReferences :SparqlQuery-19 .
+:SparqlQuery-4 :crossReferences :SparqlQuery-18-1-1 .
+:SparqlQuery-4 :crossReferences :SparqlQuery-18-1-5 .
+:SparqlQuery-18-2-2-6 :crossReferences :SparqlQuery-anchor-rGraphGraphPattern .
+:SparqlQuery-18-2-2-6 :crossReferences :SparqlQuery-anchor-rGroupGraphPattern .
+:SparqlQuery-18-2-2-6 :crossReferences :SparqlQuery-anchor-rGroupOrUnionGraphPattern .
+:SparqlQuery-18-2-2-6 :crossReferences :SparqlQuery-anchor-rInlineData .
+:SparqlQuery-18-2-2-6 :crossReferences :SparqlQuery-anchor-rSubSelect .
+:SparqlQuery-18-2-2-3 :crossReferences :SparqlQuery-18-2-2-4 .
+:SparqlQuery-18-2-2-4 :crossReferences :SparqlQuery-anchor-defn_PropertyPathExpr .
+:SparqlQuery-18-2-2-4 :crossReferences :SparqlQuery-anchor-defn_PropertyPathPattern .
+:SparqlQuery-anchor-status :crossReferences :SparqlQuery-anchor-changes-since-pr .
+:SparqlQuery-12 :crossReferences :SparqlQuery-18-2-1 .
+:SparqlQuery-3 :crossReferences :SparqlQuery-17-4 .
+:SparqlQuery-3 :crossReferences :SparqlQuery-17 .
+:SparqlQuery-19-3 :crossReferences :SparqlQuery-anchor-rWS .

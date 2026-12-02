@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog xmlns="urn:x-xlink-conformance:catalog" version="1.1" spec="http://www.w3.org/TR/2010/REC-xlink11-20100506/">
+  <description>XLink 1.1 conformance: markup conformance (§3.2), and application conformance (§3.3) as far as an application that presents nothing can be tested — element-type classification, the conformance constraints, role and arcrole identifiers (§5.5), href made absolute by the method of XML Base (§5.4), the traversals a link's arcs define (§5.1.3, §2.3), and linkbases (§5.1.5).</description>
+  <implementer name="Selvedge">The implementation this catalogue was written beside, and its first runner; the catalogue is meant for any XLink implementation.</implementer>
+  <license name="MIT" applies-to="this catalogue, its test sets, their cases and the fixtures under tests/">The MIT License, as the Selvedge engine and its Swift package are licensed. See README.md.</license>
+  <license name="W3C Document License" applies-to="examples/">The REC's examples, quoted verbatim from XML Linking Language (XLink) Version 1.1, W3C Recommendation 6 May 2010, under the W3C Document License.</license>
+  <test-set name="type"          file="tests/type/_type-test-set.xml"/>
+  <test-set name="show-actuate"  file="tests/show-actuate/_show-actuate-test-set.xml"/>
+  <test-set name="locator"       file="tests/locator/_locator-test-set.xml"/>
+  <test-set name="arc"           file="tests/arc/_arc-test-set.xml"/>
+  <test-set name="relationships" file="tests/relationships/_relationships-test-set.xml"/>
+  <test-set name="attributes"    file="tests/attributes/_attributes-test-set.xml"/>
+  <test-set name="semantics"     file="tests/semantics/_semantics-test-set.xml"/>
+  <test-set name="href"          file="tests/href/_href-test-set.xml"/>
+  <test-set name="traversal"     file="tests/traversal/_traversal-test-set.xml"/>
+  <test-set name="linkbase"      file="tests/linkbase/_linkbase-test-set.xml"/>
+  <test-set name="examples"      file="tests/examples/_examples-test-set.xml"/>
+</catalog>

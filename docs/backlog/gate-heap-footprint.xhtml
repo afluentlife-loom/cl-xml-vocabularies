@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Explain why the QT3 map test sets allocate half a gigabyte</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-18"/>
+    <link rel="about" href="test/consing-ceilings.lisp"/>
+    <link rel="about" href="tools/verify-everything.lisp"/>
+  </head>
+  <body>
+    <h1>Explain why the QT3 map test sets allocate half a gigabyte</h1>
+
+    <h2>Status</h2>
+    <p><strong>Guarded 2026-09-17:</strong> the gate now carries a
+    bytes-consed ceiling per set (<code>test/consing-ceilings.lisp</code>;
+    <code>map/for-each.xml</code> booked at 814 MB measured × 1.5). The
+    question of why is still open; a regression on it now shows as a red
+    suite line rather than a heap exhaustion.</p>
+    <p>Opened 2026-08-18, out of the environment/static-context pass
+    (narrative: env-static-context-2026-08), with nothing built at the time.
+    This is the question that pass accommodated, by raising the heap, rather
+    than answered.</p>
+
+    <h2>The measurement</h2>
+    <p>Bytes consed by a single QT3 set, cold image, both sides of
+    <code>91f274d</code>:</p>
+    <pre>map/for-each.xml    560,896,736 bytes   /  15 tests
+map/keys.xml        429,839,104 bytes   /  13 tests
+map/merge.xml        44,964,416 bytes   /  31 tests
+fn/for-each.xml       1,136,048 bytes   /  15 tests</pre>
+
+    <h3>Corrected the same day: that contrast was not real</h3>
+    <p><code>map/for-each.xml</code> has one case building 500,000 entries
+    (<code>map-for-each-014</code>); <code>fn/for-each.xml</code>'s largest
+    is a five-item sequence. The sets were never comparable.
+    <code>map/merge.xml</code> runs six 1,000-item cases and lands at 1.4
+    MB per test, exactly proportionate: nothing about the map path is
+    pathological; one test case is large. The screen that produced the false
+    contrast had matched <code>1.2345</code> and a namespace URI as "4+ digit
+    literals". The decomposition that replaced it (narrative:
+    map-foreach-allocation-2026-08) produced the real finding:
+    <code>map:entry</code> allocates a whole SBCL hash table (481 B) to hold
+    one pair (29 B).</p>
+
+    <h2>Why it matters</h2>
+    <p>The full gate peaked at 99.4% of SBCL's 1 GB default because of these
+    sets. The resolution taken was to raise the heap to 3 GB and have
+    <code>run-all</code> refuse below 2 GB (<code>68b6bf9</code>): headroom,
+    not a fix. Until the 560 MB is explained, the gate's footprint is set by
+    a number nobody has accounted for.</p>
+
+    <h2>Where to start</h2>
+    <ul>
+      <li>The differential was already isolated: <code>map/for-each</code>
+      versus <code>fn/for-each</code>, same harness, same image, 490x apart
+      per test (since corrected above as not like-for-like).</li>
+      <li>Allocation-profile the set, but read the self column: this arc lost
+      a prediction to a cumulative percentage.</li>
+      <li>Measure bytes consed, not <code>dynamic-usage</code>. A heap
+      reading taken without forcing a GC first cannot tell a leak from
+      garbage not yet collected; that mistake was made and corrected in the
+      parent arc.</li>
+    </ul>
+  </body>
+</html>

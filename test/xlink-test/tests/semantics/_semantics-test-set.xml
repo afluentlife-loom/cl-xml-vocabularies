@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="semantics">
+  <description>The semantic attributes role and arcrole (§5.5): "The value of the role or arcrole attribute is a [Legacy extended IRIs]. The identifier must not be relative." A value with a scheme is absolute; a relative path, a fragment-only reference and the empty string are relative references and so are not conformant. The violation's id is the section's anchor, link-semantics.</description>
+  <test-case name="semantics-001"><description>An absolute http IRI as a simple link's role is conformant.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x.xml" xlink:role="http://example.com/roles/student"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">simple</assert-type><assert-conformant/></result></test-case>
+  <test-case name="semantics-002"><description>An absolute URN as an arc's arcrole is conformant: absolute means having a scheme, not being http.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x.xml" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="a" xlink:arcrole="urn:example:depends-on"/></e></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="semantics-003"><description>A relative path as a role is a relative identifier.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x.xml" xlink:role="roles/student"/></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-004"><description>A relative path as an arcrole is a relative identifier.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x.xml" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="a" xlink:arcrole="../props/advisor"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/e/g"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-005"><description>A fragment-only reference as a role is relative: it is resolved against a base.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended" xlink:role="#course-load"/></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/e"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-006"><description>A fragment-only reference as an arcrole is relative.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x.xml" xlink:arcrole="#advisor"/></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-007"><description>An empty role is the empty relative reference.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:role="">x</r></e></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/e/r"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-008"><description>An empty arcrole is the empty relative reference.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x.xml" xlink:arcrole=""/></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-009"><description>A simple link with a relative role and a relative arcrole: two violations on the one element, one per attribute.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x.xml" xlink:role="student" xlink:arcrole="advisor"/></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/a"/><assert-violation-count>2</assert-violation-count></result></test-case>
+  <test-case name="semantics-010"><description>A locator's absolute role beside a sibling locator's relative one: only the relative one is reported.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="p.xml" xlink:role="http://example.com/linkprops/professor"/><m xlink:type="locator" xlink:href="s.xml" xlink:role="linkprops/student"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="link-semantics" xpath="/doc/e/m"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="semantics-011"><description>The REC's own studentlink written as an extended link (§5.2) elides its role and arcrole as "...": those are relative references, so the example as printed is not conformant on §5.5 — two violations, one on the locator's role, one on the arc's arcrole.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-semantics"/>
+    <test><document example="simple-links-1" wrap="true"/></test>
+    <result><assert-violation constraint="link-semantics" xpath="/wrap/studentlink/locator"/><assert-violation constraint="link-semantics" xpath="/wrap/studentlink/go"/></result></test-case>
+</test-set>

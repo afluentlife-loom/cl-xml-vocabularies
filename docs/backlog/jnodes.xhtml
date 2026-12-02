@@ -1,0 +1,898 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>JNodes: XDM 4.0 trees of maps and arrays, on the navigator protocol</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-10-14"/>
+    <link rel="about" href="spec:xdm-40#id-JNodes"/>
+    <link rel="about" href="spec:xdm-40#generic-nodes"/>
+    <link rel="about" href="spec:xpath-40#id-jnode-types"/>
+    <link rel="about" href="spec:xpath-40#axes"/>
+    <link rel="about" href="spec:xpath-40#id-selectors-for-JNodes"/>
+    <link rel="about" href="spec:fn-40#processing-jnodes"/>
+    <link rel="about" href="spec:fn-40#func-array-members"/>
+    <link rel="about" href="spec:xslt-40#array-construction"/>
+    <link rel="about" href="src/dom/navigator.lisp"/>
+    <link rel="about" href="src/eval/eval.lisp"/>
+    <link rel="about" href="docs/navigator-protocol.md"/>
+    <link rel="about" href="src/dom/jnode.lisp"/>
+    <link rel="about" href="src/fn/fn40.lisp"/>
+    <link rel="about" href="spec:xpath-40#id-generalized-node-types"/>
+    <link rel="about" href="spec:xpath-40#id-item-subtype-jnodes"/>
+    <link rel="about" href="spec:xpath-40#id-item-coercion-rules"/>
+    <link rel="about" href="src/types/subtype-table.lisp"/>
+    <link rel="about" href="spec:fn-40#func-path"/>
+    <link rel="about" href="spec:fn-40#func-array-of-members"/>
+    <link rel="about" href="src/fn/context.lisp"/>
+    <link rel="about" href="src/array/functions-40.lisp"/>
+    <link rel="about" href="src/parser/grammar.lisp"/>
+  </head>
+  <body>
+    <h1>JNodes: XDM 4.0 trees of maps and arrays, on the navigator protocol</h1>
+
+    <p><strong>Design only, no code</strong> (afl-z5 Z3, 2026-10-14). Every
+    number below was measured on main a49d3e10 plus the Z1/Z2 commits of
+    the same queue:</p>
+    <ul>
+      <li>the spec text by <code>tools/spec-queries.lisp</code>;</li>
+      <li>the protocol by listing its <code>defgeneric</code> forms and every
+      <code>defmethod</code> on them;</li>
+      <li>the call sites by a semantic search over <code>src/</code>;</li>
+      <li>the cases by a cold QT4 band run (c459fa05) over the 31 sets that
+      name a JNode construct.</li>
+    </ul>
+    <p>The scripts are <code>state/afl-z5/jnode-classify.py</code> and
+    <code>jnode-items.py</code>, over <code>band-jnode.out</code>.</p>
+
+    <h2>1. What a JNode is (XDM 4.0)</h2>
+    <ul>
+      <li>spec:xdm-40#id-JNodes “JNodes”: "A JNode is a kind of item used to represent a
+      value within the context of a tree of maps and arrays. A root JNode
+      represents a map or array; a non-root JNode represents a member of an
+      array or an entry in a map."</li>
+      <li>A JNode has a <em>jvalue</em>, which is any sequence. A non-root
+      JNode also has a <em>jparent</em> (a JNode) and a <em>jkey</em> (an
+      atomic item: the 1-based array index or sequence position, or the map
+      key). The 15 September draft's <em>jposition</em> is gone from the
+      tracked XDM (13 October 2026), and from the engine since internal record plan-0186
+      (decision 227).</li>
+      <li>The children are given by one expression, the <em>j-children</em>
+      accessor, by the JNode's kind (spec:xdm-40#id-JNodes “JNodes”: "JNodes
+      can be classified as one of four kinds, based on the ·jvalue·
+      property"): a Sequence JNode (a jvalue of two or more items) yields
+      one JNode per item (jkey = its 1-based position); an Array JNode one
+      per member (jkey = index); a Map JNode one per entry (jkey = key); a
+      Leaf JNode (the empty sequence, or one item other than a map or
+      array) nothing.</li>
+      <li>spec:xdm-40#generic-nodes “Generic Nodes (GNodes)” Generic Nodes: XNodes and JNodes are both GNodes, and
+      both "form part of a tree structure". Document order holds within a
+      JTree ("The root JNode precedes any other JNode … The relative order
+      of siblings is the order in which they occur in the j-children
+      property") and across trees ("If any GNode in a given GTree T1
+      precedes any node in a different tree T2, then all GNodes in T1 are
+      before all GNodes in T2").</li>
+      <li>Identity, spec:xdm-40#id-JNodes “JNodes”:
+        <ul>
+          <li>"The identity of a root JNode is established when the root JNode
+          is constructed".</li>
+          <li>"two non-root JNodes are identical by definition if and only if
+          their ·jparent·s are identical and their ·jkey· properties are
+          equal as determined by the fn:atomic-equal function" (the 15
+          September draft added "jposition and"; internal record plan-0186).</li>
+          <li>Its implementation note: "An efficient implementation is likely
+          to construct JNodes lazily … This implementation strategy mirrors
+          the concept of a Zipper data structure".</li>
+        </ul>
+      </li>
+      <li>spec:fn-40#func-jtree “fn:jtree”: "two calls with equal input may return
+      the same JNode, or distinct (but deep-equal) JNodes".</li>
+      <li>spec:fn-40#func-jkey “fn:jkey” and spec:fn-40#func-jvalue “fn:jvalue”
+      define <code>fn:jkey</code> and <code>fn:jvalue</code>; <code>fn:jposition</code>, defined
+      beside them when this was written, is not in the tracked draft (2026-11-10, internal record plan-0176).</li>
+      <li>spec:xpath-40#id-atomization “Atomization”: "If the item is a JNode, its jvalue
+      property is atomized".
+      spec:fn-40#func-string “fn:string”: "If $value is a JNode,
+      the function returns the result of string(jvalue($value))".</li>
+    </ul>
+    <p>In this engine a map is an <code>xm:xdm-map</code> (the persistent
+    trie, insertion-ordered) and an array is a <code>simple-vector</code>.
+    A JNode wraps either one without copying it.</p>
+
+    <h2>2. The decision: a JNode is a navigator backend that is NOT a node-p node</h2>
+    <p>Two shapes were possible:</p>
+    <ul>
+      <li>(A) a JNode is one more XNode-like backend, so
+      <code>nav:node-p</code> answers T;</li>
+      <li>(B) a JNode answers the few navigator generics the axes are built
+      from, <code>nav:node-p</code> stays NIL for it, and ONE new predicate
+      <code>nav:gnode-p</code> (node-p, or a JNode) is asked only at the
+      doors XPath 4.0 widens from "node" to "GNode".</li>
+    </ul>
+    <p><strong>Measured:</strong> <code>nav:node-p</code> is asked at
+    <strong>167</strong> sites under <code>src/</code>. Nearly all of them
+    then treat the item as an XNode: string-value, node kinds
+    <code>:element</code>/<code>:document</code>, copy, serialize, keys,
+    xsl:number, templates. Under (A), every one of the 167 is a site that
+    could now meet a JNode, and each must be re-judged. Under (B) none of
+    them changes. <strong>(B) is the design.</strong></p>
+    <p>THE SEAM is <code>nav:gnode-p</code>. Changing to (A) later is a
+    local change: <code>nav:node-p</code> on the JNode struct answers T,
+    and <code>gnode-p</code> collapses into it.</p>
+
+    <h3>2.1 The protocol, generic by generic</h3>
+    <p><code>src/dom/navigator.lisp</code> defines 30 generics. 8 are the
+    construction handler (<code>xml-start-document</code> …
+    <code>xml-processing-instruction</code>), which a JNode never sees.
+    22 read nodes. The methods each existing backend defines on those 22,
+    counted per file:</p>
+    <table>
+      <thead><tr><th>backend file</th><th>methods on the 22</th></tr></thead>
+      <tbody>
+        <tr><td>dom/fxml-navigator.lisp</td><td>40</td></tr>
+        <tr><td>dom/stp-navigator.lisp</td><td>33</td></tr>
+        <tr><td>dom/html5-navigator.lisp</td><td>32</td></tr>
+        <tr><td>dom/cxml-navigator.lisp</td><td>31</td></tr>
+        <tr><td>dom/stream-source.lisp</td><td>23</td></tr>
+        <tr><td>dom/scaffold.lisp (slice-node)</td><td>18</td></tr>
+        <tr><td>dom/piece.lisp</td><td>17</td></tr>
+        <tr><td>dom/navigator.lisp (defaults)</td><td>12</td></tr>
+        <tr><td>dom/sxml-navigator.lisp</td><td>11</td></tr>
+      </tbody>
+    </table>
+    <p>What a JNode answers, per generic:</p>
+    <table>
+      <thead><tr><th>generic</th><th>JNode method</th><th>why</th></tr></thead>
+      <tbody>
+        <tr><td><code>parent-node</code></td><td>the jparent (NIL at the root)</td>
+          <td>spec:xpath-40#axes “Axes”: "If the origin is a JNode, this is the
+          value of the jparent property". The parent, ancestor, sibling,
+          following and preceding axes are built from it.</td></tr>
+        <tr><td><code>child-nodes</code></td><td>j-children, computed once per parent and interned</td>
+          <td>spec:xpath-40#axes “Axes”: "If the origin is a JNode, these are the
+          JNodes returned by the j-children accessor". Interning makes
+          <code>eq</code> the identity spec:xdm-40#id-JNodes “JNodes” defines (see spec:xdm-40#concepts “Concepts”).</td></tr>
+        <tr><td><code>node-type</code></td><td><code>:jnode</code></td>
+          <td>The axis functions ask only whether the kind is
+          <code>:attribute</code>, <code>:namespace</code> or
+          <code>:document</code>. A fourth answer leaves them correct.</td></tr>
+        <tr><td><code>node-order-key</code></td><td>(tree ordinal, child-index path)</td>
+          <td>Document order within a JTree (spec:xdm-40#document-order “Document Order”).</td></tr>
+        <tr><td><code>tree-creation-order</code></td><td>the root's construction ordinal</td>
+          <td>Across trees: "stable but implementation-dependent", every
+          GNode of one tree on one side of every GNode of another.</td></tr>
+        <tr><td><code>typed-value-of</code></td><td>the atomized jvalue</td>
+          <td>spec:xpath-40#id-atomization “Atomization”: "its jvalue property is atomized".</td></tr>
+        <tr><td><code>string-value</code></td><td><code>string(jvalue)</code>, FOTY0014 for a map or array</td>
+          <td>spec:fn-40#func-string “fn:string”.</td></tr>
+        <tr><td>the other 15: <code>node-p</code> (NIL, by the decision),
+          <code>local-name</code>, <code>namespace-uri</code>,
+          <code>name</code>, <code>qualified-name</code>,
+          <code>type-annotation</code>, <code>node-id-kind</code>,
+          <code>strip-input-annotations</code>,
+          <code>in-scope-namespace-bindings</code>,
+          <code>namespace-uri-for-prefix</code>,
+          <code>document-element</code>, <code>base-uri</code>,
+          <code>entity-base-uri</code>, <code>attributes</code>,
+          <code>element-children</code></td>
+          <td>none</td>
+          <td>XNode properties. Every door that asks them is guarded by
+          <code>node-p</code>, so a JNode never reaches them. The attribute
+          and namespace axes refuse a JNode with XPTY0004 (
+          spec:xpath-40#axes “Axes”: "If the attribute axis is applied to a JNode, a type
+          error [err:XPTY0004] is raised").</td></tr>
+      </tbody>
+    </table>
+    <p><strong>7 of the 22 generics, no change to any existing
+    method.</strong> The axis functions <code>axis-child</code> …
+    <code>axis-preceding</code> are written over
+    <code>child-nodes</code>/<code>parent-node</code>/<code>node-type</code>
+    and <code>eq</code>, so they serve JNodes unchanged once those three
+    answer.</p>
+
+    <h2>3. Identity and document order</h2>
+    <p>A JNode is a struct carrying <code>value</code>, <code>parent</code>,
+    <code>key</code> (and, until internal record plan-0186, <code>position</code>), the tree's ordinal, and a lazily
+    filled children vector. This is the zipper the XDM note describes.</p>
+    <ul>
+      <li><strong>Root.</strong> <code>fn:jtree</code> and the implicit
+      wrapping construct a fresh root with a fresh tree ordinal. F&amp;O 4.0
+      permits reuse; the design does not reuse.</li>
+      <li><strong>Non-root.</strong> The first <code>child-nodes</code> call
+      on a JNode builds its children by the j-children expression and keeps
+      them. Every later route to the same (jparent, jkey) returns
+      the same object, because spec:xdm-40#id-JNodes “JNodes”'s identity is fixed by the
+      parent's identity plus key — no two children of one parent share a
+      key once a multi-item jvalue is a Sequence JNode (internal record plan-0186). So <code>is</code>,
+      <code>union</code>, <code>intersect</code>, <code>except</code> and
+      <code>fn:distinct-ordered-nodes</code> work by <code>eq</code>, as
+      they do for XNodes. F&amp;O 4.0's distinct-ordered-nodes example
+      (<code>$x/*[1]</code> and <code>$x/jnode(*, xs:integer)</code> are one
+      JNode) is the pin.</li>
+      <li><strong>Order.</strong> <code>node-order-key</code> is the tree
+      ordinal followed by the child-index path, so
+      <code>sort-into-document-order</code> and
+      <code>document-order-lessp</code> need one more arm, keyed on
+      <code>gnode-p</code>, not a rewrite.</li>
+      <li><strong>Map order.</strong> spec:xpath-40#id-document-order “Document Order”: "The
+      children of a JNode that wraps a map follow the ordering of the
+      entries in the map". The xm trie keeps insertion order, so that order
+      is the map's own.</li>
+    </ul>
+
+    <h2>4. How path steps and kind tests reach a JNode</h2>
+    <p>All in the evaluator's path machinery (<code>eval-path</code>,
+    <code>apply-step</code>, <code>check-path-step-homogeneous</code>,
+    <code>node-test-matches-p</code>), behind <code>gnode-p</code> and
+    under the 4.0 generation only. 3.1 keeps XPTY0019 for a map on the left
+    of <code>/</code>.</p>
+    <ol>
+      <li><strong>Implicit wrapping.</strong> spec:fn-40#func-jtree “fn:jtree”:
+      "if the left-hand operand of the / operator is a map or array, then
+      the supplied map or array is implicitly wrapped in a root JNode.
+      Similarly, if the context item for an axis step includes a map or
+      array". Today that is the XPTY0019 "non-node item (XDM-MAP)" refusal:
+      41 failing QT4 cases outside the 400 that name a JNode construct carry
+      that signature.</li>
+      <li><strong>Axes:</strong> section 2.1. <code>attribute::</code> and
+      <code>namespace::</code> on a JNode are XPTY0004.</li>
+      <li><strong>Node tests on JNodes</strong>, spec:xpath-40#id-selectors-for-JNodes “Selectors for JNodes”
+      Selectors for JNodes:
+        <ul>
+          <li><code>*</code> matches every JNode;</li>
+          <li>an NCName matches a jkey that is atomic-equal to that string;</li>
+          <li>any other EQName or wildcard matches an <code>xs:QName</code>
+          jkey;</li>
+          <li><code>{E}</code> (DynamicNodeTest) is E evaluated with an absent
+          focus, atomized, and any member atomic-equal to the jkey;</li>
+          <li><code>jnode(K, T)</code> is the kind test, below.</li>
+        </ul>
+      <code>node-test-matches-p</code> gains a JNode arm; the XNode arms are
+      untouched.</li>
+      <li><strong>The selector interpretation</strong> (
+      spec:xpath-40#effect-of-slash-with-jnodes “Effect of / with JNodes”, non-normative there). A non-navigational E2 in
+      <code>E1/E2</code>, with E1 yielding JNodes, is
+      <code>child::{E2}</code>: <code>$x/author/1/"last name"</code>. Whether
+      E2 is navigational is syntactic, so ONE predicate over E2's IR
+      (<code>navigational-step-ir-p</code>) decides it. It is judged once
+      per IR and memoised, so the evaluator, not the two text front ends,
+      owns it: no IR change, and the reader/translator/parse-xpath
+      differential is not involved. The <code>{E}</code> selector IS new
+      syntax: both text front ends need it, built through one owner, with
+      literal IR cells (the Y2 rule for a shared helper).</li>
+      <li><strong>Homogeneity.</strong> XPTY0018, nodes mixed with
+      non-nodes, counts GNodes. The result of a step is sorted by section
+      3's order.</li>
+    </ol>
+
+    <h2>5. The type-lattice rows — the Mac's lane</h2>
+    <p>The type lattice belongs to the Mac's queue (records, <code>for
+    member</code>). The JNode side supplies predicates (<code>jnode-p</code>,
+    <code>jnode-key</code>, <code>jnode-value</code>, <code>jnode-root-p</code>)
+    and the lattice owns the rows:</p>
+    <ul>
+      <li>spec:xpath-40#id-jnode-types “JNode Types”: <code>JNodeType ::= "jnode" "(" (("*"
+      | JRootSelector | NCName | Constant) ("," SequenceType)?)? ")"</code>.
+      <code>jnode()</code> is any JNode, <code>jnode(())</code> a root,
+      <code>jnode("k", T)</code> a key and a jvalue type.</li>
+      <li>spec:xpath-40#id-generalized-node-types “Generalized Node Types”: "The type node() is
+      equivalent to the choice type jnode() | xnode()". So
+      <code>check-item-type</code>'s <code>node()</code> arm becomes
+      <code>gnode-p</code> under 4.0, which is one of the widened doors.</li>
+      <li>spec:xpath-40#id-item-subtype-jnodes “Subtyping JNodes”: eight rules, from
+      "<code>jnode()</code> ⊆ <code>node()</code>" to "<code>jnode((),
+      T)</code> ⊆ <code>jnode(*, U)</code> if T ⊑ U".</li>
+      <li>Coercion: F&amp;O 4.0's map- and array-function notes, "if the jvalue
+      property of the JNode is a map, then the map is automatically
+      extracted as if by the jvalue function". This is a row in the call
+      door's coercion (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”).</li>
+      <li><strong>A corpus/draft difference to book, not to follow:</strong>
+      16 QT4 cases write <code>gnode()</code>, a name the draft's grammar
+      does not have. Its GNodeType is spelled <code>node()</code>.</li>
+    </ul>
+
+    <h2>6. What it costs the existing backends</h2>
+    <p><strong>Nothing structural.</strong></p>
+    <ul>
+      <li>No method is added to or changed on any XNode backend: fxml, stp,
+      html5, cxml, piece, scaffold/slice, stream-source, sxml.</li>
+      <li><code>nav:node-p</code> keeps its answer, so the 167 XNode doors
+      are untouched.</li>
+      <li>The widened doors ask <code>gnode-p</code>, which tests
+      <code>node-p</code> first. An XNode path pays nothing; only a
+      non-node item pays one struct-type test.</li>
+      <li>The doors, measured: <code>eval-path</code>,
+      <code>apply-step</code>, <code>check-path-step-homogeneous</code>,
+      <code>node-test-matches-p</code>, <code>sort-into-document-order</code>
+      / <code>document-order-lessp</code>, the node comparisons and the three
+      set operators, <code>atomize</code> (one arm), <code>check-item-type</code>
+      (the node() arm), and the F&amp;O 4.0 node functions that name JNodes:
+      <code>fn:root</code>, <code>has-children</code>,
+      <code>siblings</code>, <code>path</code>, <code>generate-id</code>,
+      <code>innermost</code>, <code>outermost</code>,
+      <code>distinct-ordered-nodes</code>, <code>transitive-closure</code>,
+      <code>deep-equal</code>, <code>string</code>, <code>data</code>.
+      Adaptive serialization and <code>fn:type-of</code> too.</li>
+    </ul>
+    <p>The perf-ratchet rows and the XSLT 3.0 / QT3 consing ceilings are the
+    pins that this stays true.</p>
+
+    <h2>7. The work, in items, and the cases each frees</h2>
+    <p><strong>Measured:</strong> 400 QT4 cases name a JNode construct
+    (<code>jtree</code>, <code>jkey</code>, <code>jvalue</code>,
+    <code>jposition</code>, <code>jnode(</code>, <code>gnode(</code>,
+    <code>array:members</code>, <code>array:of-members</code>). Of those, 5
+    pass today and 395 fail; 41 more fail on the implicit-wrapping
+    signature, so <strong>436 cases</strong> are in scope. How they fail
+    first:</p>
+    <ul>
+      <li>234: <code>jtree</code>/<code>jkey</code>/<code>jvalue</code>/<code>jposition</code>
+      unknown (XPST0017);</li>
+      <li>116: syntax, the <code>jnode()</code>/<code>gnode()</code> types and
+      <code>{E}</code> selectors (XPST0003);</li>
+      <li>19: array:members / array:of-members;</li>
+      <li>11: <code>jnode</code> read as a function name;</li>
+      <li>10: a test environment's library module (FOQM0002), not JNodes;</li>
+      <li>5: other.</li>
+    </ul>
+    <p>The largest sets: AxisStep.J 77, PathExpr.J 68 (+26 implicit),
+    fo-spec-examples 28, fn/jtree 26, fn/path 20.</p>
+    <p>A first failure masks the rest, so the table credits each case to the
+    LAST item it needs, judged by the constructs its text and its result use
+    (a lexical estimate, cumulative in this order):</p>
+    <table>
+      <thead><tr><th>item</th><th>what</th><th>cases freed (cumulative)</th></tr></thead>
+      <tbody>
+        <tr><td>J1</td><td>The JNode struct (section 3); <code>fn:jtree</code>,
+          <code>jkey</code>, <code>jvalue</code>, <code>jposition</code>
+          (spec:fn-40#functions-on-jnodes “Functions on JNodes”); <code>gnode-p</code>; atomization, EBV,
+          <code>fn:string</code>/<code>data</code>; adaptive serialization.</td>
+          <td>+38 (the estimate's +48 less the 10 FOQM0002 cases), 38</td></tr>
+        <tr><td>J2</td><td>The type rows (section 5): <code>jnode(…)</code>, node() as GNode,
+          subtyping, JNode→map/array coercion. <strong>The Mac's lane.</strong></td>
+          <td>+10, 48</td></tr>
+        <tr><td>J3</td><td>Path steps (section 4): implicit wrapping, the 7 generics, the
+          JNode selectors and <code>{E}</code> (both text front ends), the
+          selector interpretation, homogeneity.</td>
+          <td>+238, 286</td></tr>
+        <tr><td>J4</td><td>Identity and order: <code>is</code>, <code>&lt;&lt;</code>/<code>&gt;&gt;</code>,
+          union/intersect/except, distinct-ordered-nodes, innermost/outermost.</td>
+          <td>+50, 336</td></tr>
+        <tr><td>J5</td><td>The node functions on JNodes: root, has-children, siblings, path,
+          generate-id, transitive-closure, deep-equal, type-of.</td>
+          <td>+68, 404</td></tr>
+        <tr><td>J6</td><td><code>array:members</code> / <code>array:of-members</code> (spec:fn-40#func-array-members “array:members”,
+          spec:fn-40#func-array-of-members “array:of-members”). This also unblocks <code>xsl:array</code>, Intel's
+          spec:xslt-40#array-construction “Array Construction”, whose <code>xsl:array-member</code> "return[s] a
+          JNode".</td>
+          <td>+22, 426</td></tr>
+      </tbody>
+    </table>
+    <p>The remaining 10 are the FOQM0002 environment cases. J3 is the core:
+    two thirds of the cases need it. J1 → J3 → J4 is the critical path. J5
+    and J6 are independent once J3 lands. J2 can proceed in parallel on the
+    Mac with an agreed predicate interface (section 5).</p>
+
+    <h2>8. Calls for David before J1</h2>
+    <ul>
+      <li><strong>gnode-p (B) rather than node-p (A).</strong> This note
+      recommends (B) on the 167-site measurement. The seam keeps (A)
+      available.</li>
+      <li><strong>fn:jtree identity.</strong> A fresh root per call is
+      recommended; the draft allows reuse.</li>
+      <li><strong>The <code>gnode()</code> spelling</strong> in 16 corpus
+      cases: book them against the draft's <code>node()</code>.</li>
+      <li><strong>Where J2's rows live:</strong> agreed with the Mac's queue
+      before J3 lands, since J3's kind test asks them.</li>
+    </ul>
+    <p>David, 2026-10-14: "yes to the JNode recommendations" — (B) with
+    <code>gnode-p</code> as the seam, a fresh root per <code>fn:jtree</code>
+    call, the 16 <code>gnode()</code> cases booked by name.</p>
+
+    <h2>9. Addendum: what J1 built (intel-j1, 2026-10-14)</h2>
+    <p>Five commits on <code>play/intel-j1</code> from cb838945: J1a the
+    struct, J1b the doors, J1c the four functions, J1d the measurement and
+    the one cost it found, J1e this section.</p>
+
+    <h3>9.1 Built</h3>
+    <ul>
+      <li><code>src/dom/jnode.lisp</code> (a NEW defstruct; no existing
+      struct changed): <code>jnode</code> with value, parent, key (a
+      position slot too, removed by internal record plan-0186),
+      root, tree, order, width and the kept children; <code>make-jtree</code>,
+      the one root constructor, a fresh root and tree ordinal on every call;
+      the j-children of spec:xdm-40#id-JNodes “JNodes”, built on the first
+      <code>child-nodes</code> and kept, so <code>eq</code> is the identity;
+      methods on <code>child-nodes</code>, <code>parent-node</code>,
+      <code>node-type</code> (<code>:jnode</code>),
+      <code>node-order-key</code> and <code>tree-creation-order</code>; and
+      <code>gnode-p</code>. The dom system now depends on
+      <code>cl-xml-vocabularies/xdm-map</code>. No method on any XNode
+      backend moved: the per-file counts of section 2.1 are pinned.</li>
+      <li>The doors, each asking <code>gnode-p</code>: atomization
+      (<code>atomize</code>, <code>%atomize-spliced</code>,
+      <code>atomize-for-function</code>, <code>atomize-for-anyatomic*</code>,
+      the arithmetic door, <code>coerce-integer-list-arg</code>), the
+      effective boolean value (the <code>xt:*ebv-node-predicate*</code>
+      hook), <code>fn:string</code> (through <code>to-xpath-string</code>),
+      <code>fn:data</code>, adaptive serialization (spec:ser-40#adaptive-output “Adaptive Output Method”:
+      <code>jtree(V)</code>, <code>jnode(K:V)</code>), and
+      <code>%not-an-atomic-value-p</code> (no GNode is an atomic value).</li>
+      <li><code>fn:jtree</code>, <code>fn:jkey</code>, <code>fn:jvalue</code>,
+      <code>fn:jposition</code> (spec:fn-40#functions-on-jnodes “Functions on JNodes”;
+      <code>fn:jposition</code> is spec:fn-40@2026-09-15#func-jposition “fn:jposition”,
+      retired by the draft of 13 October 2026 and its definition removed by
+      internal record plan-0180)
+      and fn:type-of's <code>"jnode()"</code> (spec:fn-40#func-type-of “fn:type-of”), with fn40-check cells,
+      draft-example rows and the QT4 bookings.</li>
+      <li>Measured: the 32 QT4 sets that name a JNode construct, 2875 → 2903
+      (+28), no pass→fail; the perf-ratchet XPath rows within ~2% of base in
+      a one-image A/B; bytes consed per set unchanged over 26 QT3 and XSLT30
+      sets.</li>
+    </ul>
+
+    <h3>9.2 What this note got wrong, or left out</h3>
+    <ul>
+      <li><strong>"An XNode path pays nothing; only a non-node item pays one
+      struct-type test."</strong> True where a door asks <code>gnode-p</code>
+      INSTEAD of <code>node-p</code>. Not true where the door's JNode arm
+      comes AFTER its own <code>node-p</code> arm: <code>gnode-p</code> then
+      asks the generic <code>node-p</code> a second time for every non-node.
+      On the arithmetic door that was every number: +15% var-for, +33%
+      var-let-for. So <code>gnode-p</code> takes an optional
+      <code>xnode-asked</code>, and a door after a node arm passes it and
+      pays the struct test only. It is still one seam.</li>
+      <li><strong>"<code>atomize</code> (one arm)".</strong> Atomization has
+      six doors in the evaluator, not one: <code>atomize</code> and five
+      guards that decide whether to call it. And widening
+      <code>atomize</code> opened a seventh. The atomic-type arm of
+      <code>check-item-type</code> reads its item through
+      <code>atomize</code>, so <code>jtree(1) instance of xs:integer</code>
+      answered true until <code>%not-an-atomic-value-p</code> asked
+      <code>gnode-p</code>.</li>
+      <li><strong><code>typed-value-of</code> and <code>string-value</code> as
+      JNode methods in the navigator.</strong> They need fn:data's and
+      fn:string's rules over the jvalue, which src/dom cannot see. They are
+      JNode methods defined in the fn layer (src/fn/fn40.lisp). One value
+      comes back bare, and several as a list, as a node's typed value
+      does.</li>
+      <li><strong>"a lazily filled children vector"; "(tree ordinal,
+      child-index path)".</strong> <code>child-nodes</code> answers a list on
+      every backend, so the kept children are that list.
+      <code>node-order-key</code>'s contract is <code>(values ROOT
+      KEY)</code> compared with <code>&lt;</code>, so the key is a rational
+      interval code: a node owns [order, order+width), and its n children
+      take the slices above order. That is preorder by construction, in O(1)
+      per node, with no walk.</li>
+      <li><strong>fn:jtree's input.</strong> The draft generalised it to
+      <code>item()*</code> after the QT4 corpus was cut (PR 2840, 25 August
+      2026). fn-jtree-003, -004 and -005 are booked against that.</li>
+      <li><strong>The +38 estimate</strong> is +28. Six of the cases it
+      counted need J2 (<code>instance of jnode(…)</code>, and the coercion
+      row behind <code>jtree(…) => array:size()</code>). Three are the
+      booking above. Serialization-adaptive-90 and -91 fail before any JNode
+      is reached: the XQuery band reports the <code>output</code> prefix
+      unbound, and the adaptive serializer still writes 3.1's
+      <code>map{…}</code>. Neither is a JNode question. The JNode format
+      itself is pinned directly.</li>
+      <li><strong>fn:type-of</strong> moved from J5 to J1, one arm. Its
+      draft example became answerable with fn:jtree, and the alternative was
+      a booking keyed on the text "FALSE".</li>
+      <li><strong>A known limit.</strong> j-children takes an item of a
+      jvalue that is a lazy sequence carrier as one non-container item,
+      because src/dom cannot see the sequence carriers. A range holds only
+      integers and is right. A lazy sequence of maps inside a member would
+      contribute no children.</li>
+    </ul>
+
+    <h3>9.3 The interface J2 (the type rows) needs</h3>
+    <ul>
+      <li><code>nav:jnode-p</code> is <code>jnode()</code>;
+      <code>nav:node-p</code> is <code>xnode()</code>; and under 4.0
+      <code>nav:gnode-p</code> is <code>node()</code> (spec:xpath-40#id-generalized-node-types “Generalized Node Types”:
+      "The type node() is equivalent to the choice type jnode() |
+      xnode()"). <code>nav:jnode-root-p</code> is <code>jnode(())</code>.
+      <code>nav:jnode-key</code> is matched by atomic-equal for
+      <code>jnode(K, T)</code>, and <code>nav:jnode-value</code> is the item
+      T is tested against. <code>nav:jnode-position</code>, the
+      jposition, went with the property (internal record plan-0186).</li>
+      <li>Today <code>fn:jkey</code> and <code>fn:jvalue</code> (and, until
+      internal record plan-0180 removed it, <code>fn:jposition</code>) type their
+      <code>jnode()?</code> parameter themselves, in <code>%jnode-argument</code> (src/fn/fn40.lisp). That is
+      the one caller of <code>jnode-p</code> outside jnode.lisp, and
+      test-xquery-reader-j1c-jnode-functions pins the callers. J2's
+      <code>jnode()</code> row should take it over and update that cell.</li>
+      <li>The coercion row (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”: "If J is a JNode and does not
+      match R, then each item in the jvalue of J is coerced to type R") is
+      not built. <code>convert-fn-item</code> atomizes a JNode for an atomic
+      target when its jvalue gives ONE value. It refuses a jvalue of
+      several values for <code>xs:integer*</code>, and it refuses a JNode
+      for <code>array(*)</code> or <code>map(*)</code> (fn-jtree-012, -013).
+      <code>let $x as xs:integer := $j</code> keeps the JNode.</li>
+      <li><code>instance of</code> and <code>treat as</code> an atomic type
+      already refuse a JNode (<code>%not-an-atomic-value-p</code>).</li>
+    </ul>
+
+    <h3>9.4 The interface J3 (path steps) needs</h3>
+    <ul>
+      <li>The axis functions already serve JNodes:
+      <code>axis-descendant</code>, <code>axis-ancestor</code>,
+      <code>axis-following-sibling</code> and <code>axis-following</code>
+      are pinned (J1a). <code>sort-into-document-order</code> and
+      <code>document-order-lessp</code> order JNodes within a tree by
+      <code>node-order-key</code> and across trees by
+      <code>tree-creation-order</code>.</li>
+      <li>J3 widens <code>eval-path</code>, <code>apply-step</code>,
+      <code>%refuse-non-node-e1</code> (today's XPTY0019),
+      <code>check-path-step-homogeneous</code> and
+      <code>combine-path-step-results</code> with <code>gnode-p</code>. A
+      door placed after its own <code>node-p</code> arm passes
+      <code>xnode-asked</code> (section 9.2), and the census cell in
+      test-xquery-reader-j1b-gnode-doors is updated with them.</li>
+      <li>Implicit wrapping calls <code>nav:make-jtree</code>, and ONLY under
+      4.0. "A 3.1 run never holds a JNode" rests on this: fn:jtree is the one
+      caller today, and test-xquery-reader-j1c-jnode-functions pins that
+      census. A second caller must be version-gated where it stands, and the
+      cell is updated with the gate.</li>
+      <li><code>node-test-matches-p</code> gains its JNode arm keyed on
+      <code>node-type</code> <code>:jnode</code> and
+      <code>nav:jnode-key</code>. A JNode has no <code>attributes</code> or
+      <code>local-name</code> method. The attribute and namespace axes must
+      refuse it with XPTY0004 before any XNode accessor is asked, or they
+      raise NO-APPLICABLE-METHOD.</li>
+    </ul>
+
+    <h2>10. Addendum: what J2 built (mac-j2, 2026-10-15)</h2>
+    <p>Four commits on <code>play/mac-j2</code> from bbbabf57: J2a the
+    <code>jnode(…)</code> types, J2b <code>node()</code> as a GNode type and
+    <code>xnode()</code>, J2c subtyping, J2d coercion at the call doors; J2e is
+    this section. Every number is from a cold run; the queue's report is
+    <code>.state/mac-j2-work/REPORT.md</code>.</p>
+
+    <h3>10.1 Built</h3>
+    <ul>
+      <li><strong>The IR.</strong> <code>(:jnode-type KEY TYPE)</code>, KEY one
+      of <code>:*</code>, <code>:root</code> or <code>(:key VALUE)</code>, TYPE
+      a sequence type or NIL — a head of its own, not a <code>:kind-test</code>,
+      because the static and stream typers read a kind test as an XNode kind.
+      <code>parse:jnode-type</code> owns the shape and
+      <code>parse:jnode-type-key</code> folds the constant to a value (an
+      NCName is its string, <code>-1</code>, <code>1.5</code>,
+      <code>true()</code>). A QName literal key is refused by name: it needs
+      the static context, and no QT4 case writes one. <code>xnode()</code> is
+      <code>(:kind-test :xnode)</code> (<code>parse:xnode-type</code>).</li>
+      <li><strong>Reading.</strong> Both text front ends, 4.0 only: the XPath
+      lexer's <code>:jnode-kw</code> and <code>:xnode-kw</code>; the reader
+      offers JNodeType and AnyXNodeType as alternatives of [186] ItemType —
+      <code>install-draft-alternative</code> now takes a term — so they are
+      read where an ItemType stands and NOT as a step's node test.</li>
+      <li><strong>The judgment</strong> (src/eval/eval.lisp, beside the
+      record-type judgment): <code>jnode-type-p</code>,
+      <code>jnode-type-matches-p</code> (the key by the map's own key test,
+      which is what fn:atomic-equal is), <code>jnode-type-subtype-p</code>
+      (the eight rules of spec:xpath-40#id-item-subtype-jnodes “Subtyping JNodes” read as one: key within key,
+      jvalue type within jvalue type, item()* when omitted).</li>
+      <li><strong>node() as a type: THE SEAM</strong> is
+      <code>eval::node-type-matches-p</code>: <code>node()</code> is
+      <code>nav:node-p</code>, or under 4.0 only <code>nav:gnode-p</code> with
+      <code>xnode-asked</code>; <code>xnode()</code> is <code>nav:node-p</code>.
+      Under design (A) both collapse into <code>node-p</code>.</li>
+      <li><strong>The kind lattice</strong> (src/types/subtype-table.lisp):
+      <code>:xnode</code> between the nine XNode kinds and <code>:node</code>,
+      <code>:jnode</code> under <code>:node</code>, and node()'s abstract row
+      <code>(:xnode :jnode)</code>; the typing-kernel guard's fixtures with
+      it.</li>
+      <li><strong>Coercion</strong>: one row,
+      <code>%splice-jnodes-for-item-type</code> — a JNode the required type
+      does not admit is its jvalue, recursively, before the cardinality —
+      asked by both call doors (<code>convert-fn-value</code>, declared
+      functions; <code>convert-fn-args</code>, built-ins). So
+      <code>map:keys($jnode)</code> works.</li>
+    </ul>
+
+    <h3>10.2 What this note got wrong, or left out</h3>
+    <ul>
+      <li><strong>"check-item-type's node() arm becomes gnode-p under 4.0, which
+      is one of the widened doors."</strong> True and not enough. That arm
+      alone admitted a JNode into every built-in whose F&amp;O 3.1 row says
+      <code>node()</code>, and their bodies answered for it:
+      <code>name(jtree(map{}))</code> was <code>""</code>, has-children false,
+      generate-id <code>""</code> — where the base raised XPTY0004, as F&amp;O
+      4.0 (<code>xnode()?</code>) does. No QT4 case saw it; a probe did. So the
+      4.0 signature index reads a 3.1 row's <code>node()</code> as
+      <code>xnode()</code> until that function's 4.0 row is adopted
+      (<code>eval::%fn-31-type-at-40</code>). J5 adopts the GNode rows
+      (root, has-children, path, generate-id …) with the implementations
+      that handle a JNode.</li>
+      <li><strong>"The JNode side supplies predicates (jnode-p, jnode-key,
+      jnode-value, jnode-root-p)".</strong> They were enough; no predicate was
+      added, and src/dom/jnode.lisp is untouched.</li>
+      <li><strong>"This is a row in the call door's coercion"</strong> — two
+      doors, and the row is a pre-pass in both, because a built-in's door
+      checks and then discards the converted value. A first cut cost a 4.0
+      declared call +6.8%; the guard is inline now (+0.7%).</li>
+      <li><strong>%jnode-argument</strong> (fn:jkey &amp; co.) was not taken
+      over: the door now checks <code>jnode()?</code> for a passed argument,
+      but the context-item default never passes the door.</li>
+      <li><strong>The +10 estimate for J2</strong> is +13 on the whole QT4
+      corpus, base 39,911 → 39,924: fn/jtree fn-jtree-006 … -009, -012, -013;
+      prod/SequenceType sequence-type-40, -41, -42; misc/BuiltInKeywords
+      Keywords-fn-jkey-1, -jposition-1, -jtree-1, -jvalue-1. No pass → fail
+      in QT4 or QT3.</li>
+    </ul>
+
+    <h3>10.3 The interface J3 (path steps) needs from J2</h3>
+    <ul>
+      <li>33 failing cases write <code>jnode(…)</code> as a STEP's node test
+      (AxisStep.J 21, PathExpr.J 5, fo-spec-examples 7). Since J2a
+      <code>jnode</code> before <code>(</code> is a type keyword under 4.0, so
+      such a step is XPST0003 where it was XPST0017 (a call). J3's node test
+      should build the IR with <code>parse:jnode-type</code> (and
+      <code>parse:jnode-type-key</code>), read it with the XPath lexer's
+      <code>:jnode-kw</code> and the reader's JNodeType, and match it with
+      <code>eval::jnode-type-matches-p</code> — one judgment for the type and
+      the test. <code>xnode()</code> likewise (<code>node-type-matches-p</code>
+      with <code>:xnode</code>).</li>
+      <li>In the named sets after J2: AxisStep.J 8 / 91, PathExpr.J 7 / 125,
+      fo-spec-examples 1,349 / 1,451, distinct-ordered-nodes 9 / 9 — none of
+      them moved; fn/jtree 6 → 12 / 26. Their first failures are J3's:
+      XPTY0019 on a map, array or JNode left of <code>/</code>, and the step
+      syntax above.</li>
+    </ul>
+    <h2>11. Addendum: what J3 and J4 built (intel-j3, 2026-10-15)</h2>
+    <p>Five commits on <code>play/intel-j3</code> from bbbabf57: J3a implicit
+    wrapping, J3b the axes, J3c the selectors, <code>{E}</code> and the
+    selector interpretation, J3d homogeneity and order, J4 identity and
+    order. Measured on the QT4 corpus c459fa05 under 4.0, XQuery band on: the
+    32 sets that name a JNode construct 2905 → 3114 (+209), the full catalog
+    39781 → 40015 (+234), no pass→fail from base; QT3's path, set-operator
+    and node-comparison sets unchanged under 3.1.</p>
+
+    <h3>11.1 Built</h3>
+    <ul>
+      <li><strong>One owner of the implicit fn:jtree call</strong>,
+      <code>eval::implicit-jtree</code>: a fresh root over a map or array,
+      under 4.0 only, gated where it stands (the second caller of
+      <code>nav:make-jtree</code>; a 3.1 run still never holds a JNode).
+      Three callers: E1 of a path, an axis step's origin, an absolute path's
+      root. <code>nav:jtree-container-p</code> is "a map or an array".</li>
+      <li><strong>The doors</strong>, each asking <code>gnode-p</code>:
+      <code>%refuse-non-node-e1</code> (E1), <code>apply-step</code> and
+      <code>apply-descendant-qname-step</code> (their non-XNode origin goes
+      to <code>%gnode-step-selection</code>, where their XPTY0020 stood),
+      <code>ensure-nodes-or-empty</code> (the one operand door of union,
+      intersect and except), <code>check-path-step-homogeneous</code>,
+      <code>combine-path-step-results</code>,
+      <code>%coerce-node-operand</code> (is, &lt;&lt;, &gt;&gt; and the 4.0
+      spellings), <code>%absolute-path-gnode-root</code>, the selector
+      interpretation's origin, and fn:distinct-ordered-nodes' body. XNode
+      paths pay nothing measurable: two take-backs on the way (an inlined
+      E1 guard, +2–5%; a NODE-P dispatch per item of a function step under
+      4.0, +2–3%), each measured base against tip in one image.</li>
+      <li><strong>Node tests</strong>: <code>eval::jnode-test-matches-p</code>,
+      the one owner of a JNode's node test — <code>*</code>, node(), an
+      NCName by atomic-equal (<code>map:same-key-p</code>), an EQName or
+      wildcard by an xs:QName jkey, <code>{E}</code> by its keys.</li>
+      <li><strong><code>{E}</code></strong>: <code>(:dynamic-node-test
+      E)</code>, built by <code>parser:dynamic-node-test</code> for both text
+      front ends, refused under 3.1 and by the XQueryX emitter; E evaluated
+      once per step with an absent focus; over XNodes through
+      <code>nav:node-test-matches-p</code>.</li>
+      <li><strong>The selector interpretation</strong>: one predicate,
+      <code>eval::navigational-step-ir-p</code>, judged once per IR object
+      and kept; no IR of its own, so the front ends' differential is not
+      involved.</li>
+    </ul>
+
+    <h3>11.2 What this note got wrong, or left out</h3>
+    <ul>
+      <li><strong>"3.1 keeps XPTY0019".</strong> True, and 4.0 changed the
+      codes, which the note did not say: spec:xpath-40#id-path-operator “Path Operator (/)” and spec:xpath-40#id-axis-steps “Axis Steps” (PR
+      2627, 11 May 2026) replace XPTY0019 and XPTY0020 by XPTY0004. J3a kept
+      XPTY0020 under 4.0 for an axis step; J3c corrected it (and one older
+      cell that pinned the old code).</li>
+      <li><strong>The doors of section 4 were five; there were nine.</strong>
+      Missing: the <code>//name</code> fold's own refusal, absolute paths
+      (spec:xpath-40#id-absolute-path-expressions “Absolute Path Expressions”: "If N is a JNode: Let R be the root of the JTree
+      containing N"), the set operators' door (the four -or-self axes are a
+      union of two steps in this engine's IR), and the node comparisons'.</li>
+      <li><strong>"node-test-matches-p gains a JNode arm".</strong> The
+      selectors need atomic-equal, which src/dom cannot see, and the
+      NCName selector reads the test as written, before an unprefixed name
+      becomes an element name in the default namespace. So a JNode's test is
+      its own owner in the evaluator, and node-test-matches-p's XNode arms
+      are untouched.</li>
+      <li><strong>"navigational is syntactic".</strong> It is, but the IR
+      folds two of the draft's distinctions: <code>if (C) { E }</code> and
+      <code>if (C) then E else ()</code> are one IR (both judged by E), and
+      a reverse -or-self axis with predicates is
+      <code>fn:reverse(…)[P]/.</code> (recognised as one axis step).</li>
+      <li><strong>The estimates.</strong> J3's +238 measured +230 on the full
+      catalog; J4's +50 measured +4. Of J4's estimate, the set operators
+      moved with J3b's door (op/union, op/intersect, op/except +10 each from
+      base); fn:innermost, fn:outermost and fn:distinct-ordered-nodes wait
+      on J2 (below). 26 AxisStep.J cases wait on J2's <code>$origin as
+      jnode()</code> in their test module.</li>
+      <li><strong>Passing for the wrong reason.</strong> Eight cases passed
+      while a name step selected nothing (has-children of (), generate-id of
+      () twice, <code>is</code> over ()); once the steps selected JNodes they
+      reached unbuilt operations. They were booked by name with the sentence
+      that decides them, and J4 retired the three that were its own.</li>
+      <li><strong>Found and not built (not a path step):</strong> a lookup
+      whose context item is a JNode — spec:xpath-40#id-postfix-lookup “Postfix Lookup Expressions”: "If $V is a JNode
+      then the result … is the value of for $v in jvalue($V) return $v?KS"
+      (PathExpr-J-406, the matching-segments draft example); XPath 4.0's
+      sequence-of-positions predicate (<code>$in1[1,2,3]</code>,
+      op-union-410 and its two twins).</li>
+    </ul>
+
+    <h3>11.3 The interface J5 (node functions) needs</h3>
+    <ul>
+      <li><strong>J5 needs J2's node() row first.</strong> Measured on the J4
+      tree, every failing case of fn/root, fn/has-children, fn/siblings,
+      fn/path and fn/generate-id that a JNode reaches stops at its
+      <code>node()</code> or <code>node()?</code> parameter: "cannot convert
+      #&lt;JNODE&gt; to (:KIND-TEST :NODE)" (4 + 8 + 2 + 16 + 10 cases), and
+      fn:siblings' own body refuses one (3). spec:xpath-40#id-generalized-node-types “Generalized Node Types”'s node() =
+      jnode() | xnode() is J2's; J5's bodies come after it.</li>
+      <li><strong>fn:root</strong>: a JTree's root is reached through
+      <code>parent-node</code> (<code>eval::%absolute-path-gnode-root</code>
+      does it today); J5 should move that walk to the one place both ask,
+      not write a second.</li>
+      <li><strong>fn:has-children</strong>: <code>child-nodes</code>
+      non-empty. <strong>fn:siblings</strong>: the parent's
+      <code>child-nodes</code> (a root has none). <strong>fn:path</strong>
+      (spec:fn-40#func-path “fn:path”, "For a JNode:"): the jkeys from the root, and "If
+      $node is a document node, or a JNode with no parent, the function
+      returns the string "/"".
+      <strong>fn:generate-id</strong>: "codepoint-equal(generate-id($N),
+      generate-id($M)) returns true if and only if ($M is $N)" — identity is
+      EQ, so the tree ordinal plus the node-order key is an id.
+      <strong>fn:deep-equal</strong>:
+      spec:fn-40#func-deep-equal “fn:deep-equal”, "The other
+      properties of the two JNodes, such as ·jparent· and ·jkey·, are
+      ignored" (deep-equal-jnode-01/-03/-04/-06/-07). Bookings to retire as
+      they pass: generate-id-033, fn-has-children-045/-047,
+      deep-equal-jnode-07 (fn40-check's <code>*qt4-booked-cases*</code>).</li>
+      <li>fn:innermost, fn:outermost and fn:distinct-ordered-nodes already
+      take JNodes in their bodies (pinned directly by
+      test-xquery-reader-j4-identity-order); J2's row frees
+      fn-innermost-101/-102, fn-outermost-101/-102.</li>
+    </ul>
+
+    <h3>11.4 The interface J6 (array:members, array:of-members) needs</h3>
+    <ul>
+      <li>spec:fn-40#func-array-members “array:members”: "The effect of the function is
+      equivalent to the expression jtree($array)/child::*" — <code>eval::implicit-jtree</code> or
+      <code>nav:make-jtree</code> and the child axis. A new caller of
+      <code>make-jtree</code> moves the constructor census
+      (test-xquery-reader-j3a-implicit-wrapping, and J1c's cell), and it must
+      be 4.0-gated where it stands.</li>
+      <li>array:of-members (spec:fn-40#func-array-of-members “array:of-members”): "Each JNode in the input
+      produces one member in the constructed array; the value of the member
+      is the ·jvalue· property of the JNode" — <code>nav:jnode-value</code>. Its <code>jnode()*</code>
+      parameter is J2's row.</li>
+    </ul>
+
+    <h2>12. Addendum: what J5 and J6 built (mac-j56, 2026-10-15)</h2>
+    <p>Two commits on <code>play/mac-j56</code> from 4850574f, built WITHOUT J3
+    or J4 (Intel's, in flight): J5 the node functions on JNodes, J6
+    array:members and array:of-members. Tested through function calls,
+    fn:jtree and — from J6 on — array:members, never a path step. The
+    queue's report is <code>.state/mac-j56-work/REPORT.md</code>.</p>
+
+    <h3>12.1 Built</h3>
+    <ul>
+      <li><strong>The door list, enumerated</strong> from the derived F&amp;O
+      4.0 rows that say <code>node()</code>: distinct-ordered-nodes,
+      generate-id, has-children, innermost, outermost, path, root, siblings,
+      transitive-closure; plus deep-equal, type-of, string and data, whose
+      rules name a JNode. J5 took root, has-children, generate-id, path,
+      siblings, transitive-closure and deep-equal; string, data and type-of
+      were J1's; distinct-ordered-nodes, innermost and outermost are J4's.</li>
+      <li><strong>The rows.</strong> fn:root, fn:has-children and
+      fn:generate-id join <code>+fn-40-signatures-adopted+</code> (fn:path
+      already had); <code>%xnode-rows-at-40</code> leaves an adopted name's
+      context-item row as F&amp;O 4.0 declares it, so <code>jtree(…) ->
+      path()</code> passes the door as <code>path(jtree(…))</code> does.</li>
+      <li><strong>The arms, one owner each, after the XNode arm.</strong>
+      fn:root, fn:generate-id, fn:siblings and fn:transitive-closure only
+      widen their door to <code>nav:gnode-p</code> — their bodies already
+      serve a JNode through the axes and EQ identity. fn:has-children asks
+      the j-children in a clause after <code>node-p</code>
+      (<code>xnode-asked</code>). fn:path writes a JNode root as
+      <code>/</code>, writes no <code>root()</code> prefix for a JTree, and
+      takes a JNode step from <code>fn::%path-jnode-step</code>: spec:fn-40#func-path “fn:path”'s
+      key rules, the family by the atomic-type spine's primitive
+      KEYWORD (discipline guard 28 refused the first cut, which compared the
+      names). fn:deep-equal compares two JNodes by their jvalues, a method
+      on <code>xpath-deep-equal-dispatch</code>.</li>
+      <li><strong>array:members</strong> is <code>(child-nodes (fn:jtree
+      arr))</code> — its formal equivalent, and fn:jtree stays the root
+      constructor's only caller. <strong>array:of-members</strong> takes each
+      JNode's jvalue as the member.</li>
+    </ul>
+
+    <h3>12.2 What this note got wrong, or left out</h3>
+    <ul>
+      <li><strong>"J5 … +68" and "J6 … +22"</strong> were credited to the
+      LAST item a case needs, assuming J3 and J4 first. Built before them,
+      on the 33 sets that name a JNode or a node function: J5 freed 14, J6
+      freed 9 (2882 → 2905), no pass → fail. 44 more cases in J5's sets wait
+      on J3 (40: a step reaches the JNode, implicit wrapping, the
+      <code>jnode(*,T)</code> / <code>{E}</code> step syntax) or J4 (4:
+      <code>$j is root($j)</code>); each is booked by name in
+      <code>tools/fn40-check.lisp</code> and has a J3-free twin among the J5
+      pins (the same tree, the JNode reached through the j-children
+      accessor, the case's expected string). 13 of J6's cases assert the
+      <code>record(value)</code> form of a draft before PR 2814, booked.</li>
+      <li><strong>The F&amp;O notes' map-to-JNode coercion.</strong>
+      has-children, path, innermost and outermost carry the note "If the
+      supplied argument is a map or an array, it will automatically be
+      coerced to a JNode". spec:xpath-40#id-item-coercion-rules “Item Coercion Rules” has no such rule, and QT4
+      (fn-has-children-048, -049) expects XPTY0004. The engine follows the
+      rule.</li>
+      <li><strong>"the F&amp;O 4.0 node functions that name JNodes" as
+      doors</strong>: each body was written for its door's old answer. Two
+      read an XNode-only accessor before dispatching on the kind
+      (<code>%path-step</code> asked <code>local-name</code> of every node;
+      a JNode has no method) — the JNode arm had to move that ask into the
+      kinds that use it.</li>
+      <li><strong>Not in section 6's list, and needed</strong>:
+      fn:path's <code>origin</code> option is <code>node()?</code>, a second
+      door inside the same function.</li>
+    </ul>
+
+    <h3>12.3 What J3 and J4 should know</h3>
+    <ul>
+      <li>When J3 lands, the fn40-check error cell <code>count(jtree([1,
+      2])/*)</code> → XPTY0019 goes red; that is the signal to re-measure the
+      bookings marked WAITS ON J3. J4 likewise for <code>$j is $j</code> →
+      XPTY0004.</li>
+      <li>From J6, <code>array:members($a)</code> yields non-root JNodes in
+      plain text. A J3 or J4 cell can use it as a path-free twin.</li>
+      <li>For xsl:array / xsl:array-member (spec:xslt-40#array-construction “Array Construction”, the XSLT 4.0
+      queue): an array member is a ROOT JNode over V1, so build it through
+      fn:jtree. The recursive jvalue replacement is J2d's
+      <code>eval::%splice-jnodes-for-item-type</code>. xsl:array without
+      for-each is array:of-members widened to admit a non-JNode as its own
+      singleton member. The report has the sentences.</li>
+    </ul>
+
+    <h3>12.4 Onto main with J3 and J4 (2026-10-15)</h3>
+    <ul>
+      <li><strong>Measured</strong>, QT4 c459fa05 under 4.0, band on, main
+      10c1bef1 against the merge: the 33 JNode sets 3,088 → 3,150 (+62), the
+      full catalogue 40,198 → 40,261 (+63: the 62 and op/is-same-node's
+      jnode-is-002, which needs J5's fn:root, J3's step and J4's
+      <code>is</code> together), no pass → fail in 645 sets. With
+      fn:innermost and fn:outermost adopted, +4 more.</li>
+      <li><strong>The bookings.</strong> 37 of the 43 J5 cases booked as
+      waiting on J3 or J4 pass and are retired, with J3's four "until J5"
+      bookings. Six remain, booked by what they wait on now: path103, 111,
+      112 and trans-closure-025 (and the draft's second examples of
+      innermost and outermost) use <code>jnode(*, T)</code> as a step's
+      node test, which neither J3 nor J4 built (XPST0003); fn-siblings-106
+      is now the pipeline's empty context value, not a JNode question; and
+      deep-equal-jnode-06 assumes fn:jtree of a JNode wraps its jvalue, which
+      PR 2840 (25 August 2026, after the corpus) changed: a root over the
+      JNode itself.</li>
+      <li><strong>innermost and outermost</strong> were booked "waits on J2".
+      With J2 in, what stopped them was the 3.1 row: under 4.0 an unadopted
+      3.1 row's <code>node()*</code> reads as <code>xnode()*</code>, and J2d's
+      coercion handed the body the JNode's jvalue. Their F&amp;O 4.0 rows
+      join <code>+fn-40-signatures-adopted+</code>, as root, has-children and
+      generate-id did in J5; J4 had left the bodies ready. A falsification
+      of a row adoption needs a fresh image: in-image, a plan built before
+      the break keeps the adopted row.</li>
+      <li><strong>fn:path's draft examples</strong> pass, and an F&amp;O 3.1
+      name cannot hold passing examples in a draft-example row, so they are
+      fn40-check cells (the implicit wrapping written as fn:jtree).</li>
+      <li><strong>Left open:</strong> <code>jnode(*, T)</code> as a node
+      test in a step (six booked cases, the draft's innermost / outermost
+      examples, PathExpr-J's XPST0003 cases); 11.3's lead that fn:root and
+      <code>%absolute-path-gnode-root</code> should share one walk to the
+      root (fn:root asks the ancestor axis, the absolute path walks
+      <code>parent-node</code>).</li>
+    </ul>
+  </body>
+</html>

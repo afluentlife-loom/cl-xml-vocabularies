@@ -1,0 +1,1028 @@
+;;;; tools/emit-xquery-grammar.lisp — the XQuery grammar as data, for the
+;;;; ports' generated parsers (internal record plan-0027 S2).
+;;;;
+;;;; WHY THIS EXISTS
+;;;;
+;;;; The ports of the XQuery and XPath front ends (docs/backlog/
+;;;; port-front-ends.xhtml) do not read the specification by hand. Each
+;;;; GENERATES its parser from the grammar this engine already extracts
+;;;; from it — src/xquery/grammar-31.lisp and grammar-40.lisp, written by
+;;;; tools/xquery-grammar.lisp — and ports the one PEG interpreter
+;;;; (peg.lisp), the notes (notes.lisp) and the actions (actions.lisp).
+;;;; This file is the crossing: the generated forms as JSON, in the
+;;;; generated files' order, with nothing reinterpreted on the way.
+;;;;
+;;;; WHAT CROSSES
+;;;;
+;;;;   - every production, as DEFINE-PRODUCTION(-40) holds it: number, name,
+;;;;     id, notes, lexical (ws:explicit), and the TERM — the six-operator
+;;;;     tokenizer's decisions already taken (an unlinked nonterminal is
+;;;;     marked, a difference is (:diff a b), 4.0's `A ++ B' arrives
+;;;;     rewritten as A (B A)*) — with the REC's own right-hand side, the
+;;;;     comment the generator writes above each form;
+;;;;   - grammar-31's registrations: the note catalogue (with :governs),
+;;;;     A.3's reserved function names, the anchor graph, A.2.2's terminal
+;;;;     classes, the notes' prose; grammar-40's: A.4's reserved names,
+;;;;     the unreserved-name keywords and A.3.2's terminal classes;
+;;;;   - what the reader adds BESIDE the generated files and a port needs to
+;;;;     read the same language: the names whose 4.0 production is ADOPTED
+;;;;     under :4.0 (ADOPT-40-PRODUCTIONS, actions.lisp), the productions
+;;;;     notes.lisp overrides by hand, and each implemented note's decision.
+;;;;
+;;;; A term is a JSON array, its head the term operator's name: ["seq", T…],
+;;;; ["alt", T…], ["opt", T], ["star", T], ["plus", T], ["diff", A, B],
+;;;; ["lit", "text"], ["nt", "Name"] (["nt", "Name", {"unlinked": true}]
+;;;; for a name the REC wrote as text, not as a link), ["xml-nt", "Name"]
+;;;; (XML's own production) and ["class", "source"] (a character class as
+;;;; the REC writes it). An operator this file does not know is refused, so
+;;;; a term cannot cross half-read.
+;;;;
+;;;; THE CHECK (internal record plan-0027 H2): ROUND-TRIP rebuilds every top-level form of
+;;;; the grammar file FROM the JSON and compares it, form by form, with the
+;;;; form READ from the file — and each production's comment line with the
+;;;; file's. 0 differences is the claim that the JSON is the whole grammar.
+;;;; test/xqueryx-tests.lisp holds it (test-xquery-reader-plan-0027-grammar-json).
+;;;;
+;;;; Usage (a cold pinned sbcl):
+;;;;   sbcl --non-interactive \
+;;;;        --eval '(load "tools/emit-xquery-grammar.lisp")' \
+;;;;        --eval '(cl-xml-vocabularies/xquery-grammar-json:emit-all "…/out/")'
+;;;; writes xquery-grammar-31.json and xquery-grammar-40.json, and
+;;;; xquery-grammar-xpath-31.json: the XPath 3.1 REC's grammar, generated
+;;;; the same way (src/xquery/grammar-xpath-31.lisp; internal record plan-0031 S2), the
+;;;; grammar a port's XPath mode reads.
+;;;;
+;;;; THE UPDATE FACILITY (internal record plan-0489): EMIT-XQUF writes, beside them,
+;;;; xquery-update-grammar.json — XQUF 3.0's grammar delta
+;;;; (src/xquery-update/grammar.lisp) in the same production objects, its
+;;;; deltas as data and the productions they derive over each base — and
+;;;; xquery-update-categories.json, the static category walker
+;;;; (src/xquery-update/static.lisp) as a table with CL's outcome for a
+;;;; cell of each rule. XQUF-ROUND-TRIP and XQUF-CATEGORIES-CHECK are their
+;;;; checks; test/qt4-extension-pins.lisp holds them
+;;;; (test-plan-0489-xquf-grammar-and-categories), since they load the
+;;;; facility's system (decision 321).
+
+(unless (find-package "CL-XML-VOCABULARIES/XQUERY")
+  (asdf:load-system "cl-xml-vocabularies/impl"))
+
+(defpackage #:cl-xml-vocabularies/xquery-grammar-json
+  (:nicknames #:xquery-grammar-json)
+  (:use #:cl)
+  (:export #:grammar-json #:emit-grammar #:emit-all #:round-trip
+           #:file-forms #:forms-from-json #:read-json #:+grammars+
+           ;; the XQuery Update Facility's grammar delta and category rules (internal record plan-0489)
+           #:xquf-grammar-json #:xquf-round-trip #:xquf-categories-json #:xquf-categories-check
+           #:emit-xquf))
+
+(in-package #:cl-xml-vocabularies/xquery-grammar-json)
+
+(defparameter +format-version+ 1
+  "The version of the JSON this writes. 1 (internal record plan-0027, 2026-10-28).")
+
+(defparameter +grammars+
+  '((:31 "src/xquery/grammar-31.lisp" "xquery-31")
+    (:40 "src/xquery/grammar-40.lisp" "xquery-40")
+    (:xpath-31 "src/xquery/grammar-xpath-31.lisp" "xpath-31")
+    (:xpath-40 "src/xquery/grammar-xpath-40.lisp" "xpath-40"))
+  "(KEY file name) for each grammar the reader reads. :XPATH-31 is the
+   XPath 3.1 REC's, generated by the same stylesheet and generator, its
+   registrations the 3.1 grammar's under names ending -XPATH-31 (internal record plan-0031
+   S2, 2026-10-28). :XPATH-40 is the XPath 4.0 draft's, generated as
+   grammar-40 is, its forms grammar-40's with -XPATH-40 for -40 (internal record plan-0035
+   S5).")
+
+(defparameter +pattern-grammars+
+  '((:xslt-patterns-30 "src/xquery/grammar-xslt-patterns-30.lisp" "xslt-patterns-30"
+     "xslt-pattern-grammar-30.json" "xpath-31")
+    (:xslt-patterns-40 "src/xquery/grammar-xslt-patterns-40.lisp" "xslt-patterns-40"
+     "xslt-pattern-grammar-40.json" "xpath-40"))
+  "(KEY file name json-file xpath-grammar) for each XSLT pattern grammar
+   (internal record plan-0041 S1, 2026-10-29): XSLT 3.0 §5.5.2's and the XSLT 4.0 draft's
+   appendix E, generated by tools/xquery-grammar.lisp GENERATE-PATTERNS. A
+   pattern grammar is laid over the XPath grammar XPATH-GRAMMAR names (the
+   JSON's \"xpath-grammar\"): a term [\"nt\",NAME,{\"xpath\":true}] is that
+   grammar's production NAME. Its productions carry \"restricts\", the XPath
+   production a pattern production restricts where the spec's rule reads
+   one. Kept apart from +GRAMMARS+ so the XQuery and XPath files are written
+   exactly as before.")
+
+(defun grammar-file (which)
+  (let ((entry (or (assoc which +grammars+) (assoc which +pattern-grammars+)
+                   (error "xquery-grammar-json: no grammar ~s (~{~s~^, ~})" which (mapcar #'first +grammars+)))))
+    (asdf:system-relative-pathname :cl-xml-vocabularies (second entry))))
+
+(defun xq-symbol (name)
+  (or (find-symbol name "CL-XML-VOCABULARIES/XQUERY")
+      (error "xquery-grammar-json: the reader has no ~a" name)))
+
+;;; ===================================================================
+;;; Reading the generated file
+;;; ===================================================================
+
+(defun file-forms (which)
+  "Every top-level form of grammar WHICH's file, in order, read as the
+   reader's compiler reads it: in the xquery package, *READ-EVAL* off."
+  (with-open-file (in (grammar-file which) :external-format :utf-8)
+    (let ((*package* (find-package "CL-XML-VOCABULARIES/XQUERY"))
+          (*read-eval* nil))
+      (loop for form = (read in nil in)
+            until (eq form in)
+            collect form))))
+
+(defun rhs-comments (which)
+  "Production name -> the REC's right-hand side, from the comment line the
+   generator writes above each form: `;;; [N] Name ::= rhs' (3.1) or
+   `;;; Name ::= rhs' (4.0, whose draft numbers no production)."
+  (let ((table (make-hash-table :test #'equal)))
+    (dolist (line (uiop:read-file-lines (grammar-file which) :external-format :utf-8) table)
+      (let ((at (search " ::= " line)))
+        (when (and at (eql 0 (search ";;; " line)))
+          (let* ((head (subseq line 4 at))
+                 (name (if (and (plusp (length head)) (char= (char head 0) #\[))
+                           (subseq head (1+ (position #\Space head)))
+                           head)))
+            (unless (find #\Space name)
+              (setf (gethash name table) (subseq line (+ at 5))))))))))
+
+;;; ===================================================================
+;;; JSON out
+;;; ===================================================================
+
+(defun json-string (s)
+  (with-output-to-string (out)
+    (write-char #\" out)
+    (loop for ch across s
+          do (case ch
+               (#\" (write-string "\\\"" out))
+               (#\\ (write-string "\\\\" out))
+               (#\Newline (write-string "\\n" out))
+               (#\Return (write-string "\\r" out))
+               (#\Tab (write-string "\\t" out))
+               (t (if (< (char-code ch) 32)
+                      (format out "\\u~4,'0x" (char-code ch))
+                      (write-char ch out)))))
+    (write-char #\" out)))
+
+(defun json-strings (list) (format nil "[~{~a~^,~}]" (mapcar #'json-string list)))
+
+(defun term-json (term)
+  "TERM, a generated grammar term, as a JSON array (see the header).
+   Refuses an operator it does not know."
+  (let ((op (first term)))
+    (case op
+      ((:lit :xml-nt :class)
+       (format nil "[~a,~a]" (json-string (string-downcase (symbol-name op))) (json-string (second term))))
+      (:nt
+       ;; :xpath, a pattern grammar's link into XPath (internal record plan-0041)
+       (destructuring-bind (name &key unlinked xpath) (rest term)
+         (format nil "[\"nt\",~a~:[~;,{\"unlinked\":true}~]~:[~;,{\"xpath\":true}~]]"
+                 (json-string name) unlinked xpath)))
+      ((:opt :star :plus)
+       (format nil "[~a,~a]" (json-string (string-downcase (symbol-name op))) (term-json (second term))))
+      (:diff (format nil "[\"diff\",~a,~a]" (term-json (second term)) (term-json (third term))))
+      ((:seq :alt)
+       (format nil "[~a~{,~a~}]" (json-string (string-downcase (symbol-name op)))
+               (mapcar #'term-json (rest term))))
+      (t (error "xquery-grammar-json: no term operator ~s in ~s" op term)))))
+
+(defun production-json (form rhs)
+  "(DEFINE-PRODUCTION[-40] (number name :id id [:notes …] [:lexical t]) term)
+   as one JSON object."
+  (destructuring-bind ((number name &key id notes lexical restricts) term) (rest form)
+    (format nil "{\"number\":~d,\"name\":~a,\"id\":~a~@[,\"notes\":~a~]~:[~;,\"lexical\":true~]~@[,\"restricts\":~a~],\"rhs\":~a,\"term\":~a}"
+            number (json-string name) (json-string id)
+            (and notes (json-strings notes)) lexical
+            (and restricts (json-string restricts))
+            (json-string (or (gethash name rhs) "")) (term-json term))))
+
+(defun unsuffixed (head)
+  "HEAD, a generated form's operator name, as the XQuery grammar of its
+   generation names it: without the -XPATH-31 that names the XPath 3.1
+   grammar's registrations and productions (grammar-31's forms, into
+   tables of their own, peg.lisp), and with -40 for the -XPATH-40 of the
+   XPath 4.0 draft's (grammar-40's forms; internal record plan-0035 S5)."
+  (flet ((ends (suffix)
+           (and (> (length head) (length suffix))
+                (string= suffix head :start2 (- (length head) (length suffix))))))
+    (cond ((ends "-XPATH-31") (subseq head 0 (- (length head) 9)))
+          ;; a pattern grammar's forms (internal record plan-0041), named as grammar-31's
+          ((ends "-XSLT-PATTERNS-30") (subseq head 0 (- (length head) 17)))
+          ((ends "-XSLT-PATTERNS-40") (subseq head 0 (- (length head) 17)))
+          ((ends "-XPATH-40") (concatenate 'string (subseq head 0 (- (length head) 9)) "-40"))
+          (t head))))
+
+(defun registration-json (form)
+  "One registration form of a generated file as (VALUES key json)."
+  (let ((head (unsuffixed (symbol-name (first form))))
+        (entries (rest form)))
+    (cond
+      ((string= head "REGISTER-GRAMMAR-NOTES")
+       (values "notes"
+               (format nil "[~{~a~^,~%~}]"
+                       (loop for entry in entries
+                             collect (destructuring-bind (&key anchor label governs) entry
+                                       (format nil "{\"anchor\":~a,\"label\":~a,\"governs\":~d}"
+                                               (json-string anchor) (json-string label) governs))))))
+      ((string= head "REGISTER-RESERVED-FUNCTION-NAMES")
+       (values "reserved-function-names" (json-strings entries)))
+      ((string= head "REGISTER-RESERVED-FUNCTION-NAMES-40")
+       (values "reserved-function-names" (json-strings entries)))
+      ((string= head "REGISTER-UNRESERVED-NAME-KEYWORDS-40")
+       (values "unreserved-name-keywords" (json-strings entries)))
+      ((string= head "REGISTER-ANCHOR-GRAPH")
+       (values "anchor-graph"
+               (format nil "[~{~a~^,~%~}]"
+                       (loop for entry in entries
+                             collect (destructuring-bind (anchor &key section inbound referenced-by references) entry
+                                       (format nil "{\"anchor\":~a,\"section\":~a,\"inbound\":~d,\"referenced-by\":[~{~a~^,~}],\"references\":[~{~a~^,~}]}"
+                                               (json-string anchor) (json-string section) inbound
+                                               (loop for (sec . n) in referenced-by
+                                                     collect (format nil "[~a,~d]" (json-string sec) n))
+                                               (loop for (target n annotated) in references
+                                                     collect (format nil "[~a,~d,~:[false~;true~]]"
+                                                                     (json-string target) n annotated))))))))
+      ;; grammar-40's and grammar-xpath-40's too since internal record plan-0361: each 4.0
+      ;; draft's A.3.2 Terminal Delimitation, the same shape
+      ((member head '("REGISTER-TERMINAL-CLASSES" "REGISTER-TERMINAL-CLASSES-40") :test #'string=)
+       (values "terminal-classes"
+               (format nil "[~{~a~^,~%~}]"
+                       (loop for (class . members) in entries
+                             collect (format nil "{\"class\":~a,\"members\":[~{~a~^,~}]}"
+                                             (json-string class) (mapcar #'term-json members))))))
+      ((string= head "REGISTER-GRAMMAR-PROSE")
+       (values "prose"
+               (format nil "[~{~a~^,~%~}]"
+                       (loop for (anchor label text) in entries
+                             collect (format nil "{\"anchor\":~a,\"label\":~a,\"text\":~a}"
+                                             (json-string anchor) (json-string label) (json-string text))))))
+      (t (error "xquery-grammar-json: no registration ~a" head)))))
+
+(defun reader-json (which)
+  "What the reader holds BESIDE the generated file, for grammar WHICH:
+   the overridden productions (both), the implemented notes (3.1) and the
+   adopted 4.0 productions (4.0), as `,\"key\":json' members."
+  (with-output-to-string (out)
+    (format out ",~%\"overrides\":~a"
+            (json-strings (sort (loop for k being the hash-keys of
+                                      (symbol-value (xq-symbol "*OVERRIDES*"))
+                                      collect k)
+                                #'string<)))
+    (ecase which
+      ;; the XPath grammar is read by the same notes (internal record plan-0031 S3)
+      ((:31 :xpath-31)
+       (format out ",~%\"note-implementations\":[~{~a~^,~%~}]"
+               (loop for n in (sort (copy-list (symbol-value (xq-symbol "*NOTE-IMPLEMENTATIONS*")))
+                                    #'string< :key (lambda (n) (getf n :anchor)))
+                     collect (format nil "{\"anchor\":~a,\"governs\":~a,\"decision\":~a}"
+                                     (json-string (getf n :anchor))
+                                     (json-strings (mapcar #'princ-to-string (getf n :governs)))
+                                     (json-string (or (getf n :decision) ""))))))
+      ;; the XPath 4.0 draft's: the adopted names it defines (internal record plan-0035 S5)
+      ((:40 :xpath-40)
+       (let* ((adopted (symbol-value (xq-symbol "*ADOPTED-40-PRODUCTIONS*")))
+              (table (symbol-value (xq-symbol (if (eq which :40)
+                                                  "*PRODUCTIONS-40*"
+                                                  "*PRODUCTIONS-XPATH-40*"))))
+              (number (xq-symbol "PRODUCTION-NUMBER"))
+              (names (if (hash-table-p adopted)
+                         (loop for k being the hash-keys of adopted
+                               when (gethash k table) collect k)
+                         (error "xquery-grammar-json: 4.0 adoption is ~s, not a list" adopted))))
+         (format out ",~%\"adopted\":~a"
+                 (json-strings (sort names #'< :key (lambda (n) (funcall number (gethash n table))))))
+         ;; what the XPath 4.0 mode adopts BESIDES the XQuery reader's
+         ;; (ADOPT-XPATH-40-PRODUCTIONS, actions.lisp; internal record plan-0037): ForExpr,
+         ;; LetExpr, QuantifiedExpr, XPath. Without them a port read 424 more
+         ;; bodies and 1 operand otherwise than qt4-xpath-oracle.json (Swift
+         ;; plan-0046 Q1); additive (internal record plan-0054 S6)
+         (when (eq which :xpath-40)
+           (let ((xpath-only (symbol-value (xq-symbol "*ADOPTED-XPATH-40-PRODUCTIONS*"))))
+             (format out ",~%\"adopted-xpath\":~a"
+                     (json-strings
+                      (sort (loop for k being the hash-keys of xpath-only
+                                  when (gethash k table) collect k)
+                            #'< :key (lambda (n) (funcall number (gethash n table)))))))))))))
+
+(defun engine-revision ()
+  "The engine revision a grammar JSON names in its header (internal record plan-0054 S3,
+   Rust plan-0049 R-C6): tools/emit-swift.lisp's ENGINE-REVISION, the one
+   every banner and the export manifest print, loaded on first use. Until
+   then the file named no revision, and each port's freeze stated one in
+   free text or as `-'."
+  (unless (let ((p (find-package "CL-XML-VOCABULARIES/SWIFT-EMIT")))
+            (and p (fboundp (find-symbol "ENGINE-REVISION" p))))
+    (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/emit-swift.lisp")))
+  (funcall (find-symbol "ENGINE-REVISION" "CL-XML-VOCABULARIES/SWIFT-EMIT")))
+
+(defun grammar-json (which)
+  "Grammar WHICH (:31 or :40) as the JSON text EMIT-GRAMMAR writes."
+  (let ((forms (file-forms which))
+        (rhs (rhs-comments which))
+        (members '())
+        (productions '()))
+    (dolist (form forms)
+      (let ((head (unsuffixed (symbol-name (first form)))))
+        (cond ((string= head "IN-PACKAGE"))
+              ((member head '("DEFINE-PRODUCTION" "DEFINE-PRODUCTION-40") :test #'string=)
+               (push (production-json form rhs) productions))
+              (t (multiple-value-bind (key json) (registration-json form)
+                   (push (format nil "~a:~a" (json-string key) json) members))))))
+    ;; a pattern grammar (internal record plan-0041) names the XPath grammar it is laid
+    ;; over where an XQuery or XPath grammar names what its reader adds
+    (let ((pattern (assoc which +pattern-grammars+))
+          (entry (or (assoc which +grammars+) (assoc which +pattern-grammars+))))
+      ;; each member after the header PRECEDED by `,' newline, as
+      ;; READER-JSON's are: joined `~{~a~^,~%~}' and then READER-JSON's
+      ;; leading comma, no registration member printed `,~%,~%' (internal record plan-0067 S2).
+      ;; The header's members too, each on a line of its own: THE HEADER
+      ;; LAYOUT RULE, tools/export-manifest.lisp (internal record plan-0067 S3)
+      (format nil "{\"format\":~a,~%\"version\":~d,~%\"grammar\":~a,~%\"source\":~a,~%\"engine-revision\":~a~{,~%~a~}~a,~%\"productions\":[~%~{~a~^,~%~}~%]}~%"
+              (json-string (if pattern "xslt-pattern-grammar" "xquery-grammar"))
+              +format-version+ (json-string (third entry))
+              (json-string (second entry))
+              ;; additive (internal record plan-0054 S3): the revision the file was written at
+              (json-string (engine-revision))
+              (nreverse members)
+              (if pattern
+                  (format nil ",~%\"xpath-grammar\":~a" (json-string (fifth pattern)))
+                  (reader-json which))
+              (nreverse productions)))))
+
+(defun emit-grammar (which output)
+  "Write grammar WHICH's JSON to OUTPUT; answer OUTPUT."
+  (ensure-directories-exist output)
+  (with-open-file (out output :direction :output :if-exists :supersede
+                              :if-does-not-exist :create :external-format :utf-8)
+    (write-string (grammar-json which) out))
+  output)
+
+(defun emit-all (directory)
+  "xquery-grammar-31.json, xquery-grammar-40.json and
+   xquery-grammar-xpath-31.json (internal record plan-0031) and
+   xquery-grammar-xpath-40.json (internal record plan-0035 S5) into DIRECTORY, and the
+   XSLT pattern grammars' xslt-pattern-grammar-30.json and -40.json
+   (internal record plan-0041 S1)."
+  (let ((dir (uiop:ensure-directory-pathname directory)))
+    (append
+     (loop for (which) in +grammars+
+           collect (emit-grammar which (merge-pathnames (format nil "xquery-grammar-~(~a~).json" which)
+                                                        dir)))
+     ;; the XSLT pattern grammars (internal record plan-0041 S1), under their own names
+     (loop for (which nil nil json) in +pattern-grammars+
+           collect (emit-grammar which (merge-pathnames json dir))))))
+
+;;; ===================================================================
+;;; JSON in, and the forms rebuilt — the round trip of internal record plan-0027 H2
+;;; ===================================================================
+
+(defun read-json (text)
+  "TEXT as Lisp data: an object a list (:OBJECT (key . value) …), an array
+   a list (:ARRAY value …), a string a string, a number an integer, true
+   T, false and null :FALSE and :NULL. Enough JSON for the files this
+   writes, and strict: anything else is an error."
+  (let ((i 0) (n (length text)))
+    (labels ((ws () (loop while (and (< i n) (member (char text i) '(#\Space #\Tab #\Newline #\Return)))
+                          do (incf i)))
+             (expect (c) (ws) (unless (and (< i n) (char= (char text i) c))
+                                (error "read-json: ~s expected at ~d" c i))
+                     (incf i))
+             (peek () (ws) (and (< i n) (char text i)))
+             (str () (expect #\")
+               (with-output-to-string (out)
+                 (loop for c = (char text i)
+                       do (incf i)
+                          (cond ((char= c #\") (return))
+                                ((char= c #\\)
+                                 (let ((e (char text i)))
+                                   (incf i)
+                                   (case e
+                                     (#\n (write-char #\Newline out)) (#\r (write-char #\Return out))
+                                     (#\t (write-char #\Tab out)) (#\b (write-char #\Backspace out))
+                                     (#\f (write-char #\Page out))
+                                     (#\u (write-char (code-char (parse-integer text :start i :end (+ i 4) :radix 16)) out)
+                                      (incf i 4))
+                                     (t (write-char e out)))))
+                                (t (write-char c out))))))
+             (value ()
+               (case (peek)
+                 (#\{ (incf i)
+                  (if (eql (peek) #\})
+                      (progn (incf i) (list :object))
+                      (cons :object
+                            (loop collect (let ((k (str))) (expect #\:) (cons k (value)))
+                                  while (eql (peek) #\,) do (incf i)
+                                  finally (expect #\})))))
+                 (#\[ (incf i)
+                  (if (eql (peek) #\])
+                      (progn (incf i) (list :array))
+                      (cons :array
+                            (loop collect (value)
+                                  while (eql (peek) #\,) do (incf i)
+                                  finally (expect #\])))))
+                 (#\" (str))
+                 (#\t (incf i 4) t)
+                 (#\f (incf i 5) :false)
+                 (#\n (incf i 4) :null)
+                 (t (let ((end (or (position-if-not (lambda (c) (or (digit-char-p c) (char= c #\-))) text :start i) n)))
+                      (prog1 (parse-integer text :start i :end end) (setf i end)))))))
+      (prog1 (value) (ws) (unless (= i n) (error "read-json: trailing text at ~d" i))))))
+
+(defun member-of (object key)
+  (cdr (assoc key (rest object) :test #'string=)))
+
+(defun items (array) (rest array))
+
+(defun json-term (json)
+  "A JSON term back to the generated form TERM-JSON wrote it from."
+  (destructuring-bind (op &rest args) (items json)
+    (let ((key (intern (string-upcase op) :keyword)))
+      (ecase key
+        ((:lit :xml-nt :class) (list key (first args)))
+        (:nt (cond ((and (second args) (eq (member-of (second args) "unlinked") t))
+                    (list :nt (first args) :unlinked t))
+                   ((and (second args) (eq (member-of (second args) "xpath") t))
+                    (list :nt (first args) :xpath t))
+                   (t (list :nt (first args)))))
+        ((:opt :star :plus) (list key (json-term (first args))))
+        (:diff (list :diff (json-term (first args)) (json-term (second args))))
+        ((:seq :alt) (cons key (mapcar #'json-term args)))))))
+
+(defun forms-from-json (which json)
+  "The top-level forms of grammar WHICH's file, rebuilt from its JSON (READ-
+   JSON's data) in the order the generator writes them. :XPATH-31's are
+   :31's, each operator named with -XPATH-31 (UNSUFFIXED); :XPATH-40's are
+   :40's with -XPATH-40 for -40 (internal record plan-0035 S5)."
+  (let ((suffix (case which (:xpath-31 "-XPATH-31") (:40 "-40") (:xpath-40 "-XPATH-40")
+                  (:xslt-patterns-30 "-XSLT-PATTERNS-30") (:xslt-patterns-40 "-XSLT-PATTERNS-40")
+                  (t ""))))
+    (flet ((strings (key) (items (member-of json key)))
+           (op (name) (xq-symbol (concatenate 'string name suffix))))
+      (append
+       (list (list 'in-package (make-symbol "CL-XML-VOCABULARIES/XQUERY")))
+       (ecase which
+         ((:31 :xpath-31)
+          (list
+           (cons (op "REGISTER-GRAMMAR-NOTES")
+                 (loop for n in (items (member-of json "notes"))
+                       collect (list :anchor (member-of n "anchor") :label (member-of n "label")
+                                     :governs (member-of n "governs"))))
+           (cons (op "REGISTER-RESERVED-FUNCTION-NAMES") (strings "reserved-function-names"))
+           (cons (op "REGISTER-ANCHOR-GRAPH")
+                 (loop for a in (items (member-of json "anchor-graph"))
+                       collect (list (member-of a "anchor") :section (member-of a "section")
+                                     :inbound (member-of a "inbound")
+                                     :referenced-by (loop for r in (items (member-of a "referenced-by"))
+                                                          collect (cons (second r) (third r)))
+                                     :references (loop for r in (items (member-of a "references"))
+                                                       collect (list (second r) (third r)
+                                                                     (eq (fourth r) t))))))
+           (cons (op "REGISTER-TERMINAL-CLASSES")
+                 (loop for c in (items (member-of json "terminal-classes"))
+                       collect (cons (member-of c "class")
+                                     (mapcar #'json-term (items (member-of c "members"))))))
+           (cons (op "REGISTER-GRAMMAR-PROSE")
+                 (loop for p in (items (member-of json "prose"))
+                       collect (list (member-of p "anchor") (member-of p "label") (member-of p "text"))))))
+         ((:40 :xpath-40)
+          (list
+           (cons (op "REGISTER-RESERVED-FUNCTION-NAMES") (strings "reserved-function-names"))
+           (cons (op "REGISTER-UNRESERVED-NAME-KEYWORDS") (strings "unreserved-name-keywords"))
+           ;; A.3.2 Terminal Delimitation, since internal record plan-0361
+           (cons (op "REGISTER-TERMINAL-CLASSES")
+                 (loop for c in (items (member-of json "terminal-classes"))
+                       collect (cons (member-of c "class")
+                                     (mapcar #'json-term (items (member-of c "members"))))))))
+         ;; a pattern grammar registers its copied prose only (internal record plan-0041)
+         ((:xslt-patterns-30 :xslt-patterns-40)
+          (list
+           (cons (op "REGISTER-GRAMMAR-PROSE")
+                 (loop for p in (items (member-of json "prose"))
+                       collect (list (member-of p "anchor") (member-of p "label") (member-of p "text")))))))
+       (let ((define (op "DEFINE-PRODUCTION")))
+         (loop for p in (items (member-of json "productions"))
+               collect (list define
+                             (append (list (member-of p "number") (member-of p "name") :id (member-of p "id"))
+                                     (let ((notes (member-of p "notes"))) (and notes (list :notes (items notes))))
+                                     (and (eq (member-of p "lexical") t) (list :lexical t))
+                                     (let ((r (member-of p "restricts"))) (and r (list :restricts r))))
+                             (json-term (member-of p "term")))))))))
+
+(defun form-equal (a b)
+  "EQUAL, but an uninterned symbol (IN-PACKAGE's #:name) by its name."
+  (cond ((and (symbolp a) (symbolp b) a b (null (symbol-package a)) (null (symbol-package b)))
+         (string= (symbol-name a) (symbol-name b)))
+        ((and (consp a) (consp b)) (and (form-equal (car a) (car b)) (form-equal (cdr a) (cdr b))))
+        (t (equal a b))))
+
+(defun round-trip (which &key (json (grammar-json which)))
+  "Grammar WHICH's file against the forms rebuilt from JSON (its emitted
+   JSON text by default). Answers (VALUES differences forms comments
+   comment-differences): the forms that are not FORM-EQUAL position by
+   position (a length mismatch counts as the forms one side lacks), the
+   number of forms read from the file, the number of the file's
+   production comment lines, and how many of them the JSON's rhs does not
+   rebuild."
+  (let* ((data (read-json json))
+         (file (file-forms which))
+         (rebuilt (forms-from-json which data))
+         (differences (+ (abs (- (length file) (length rebuilt)))
+                         (loop for a in file for b in rebuilt count (not (form-equal a b)))))
+         (rhs (rhs-comments which))
+         (comment-differences
+           (loop for p in (items (member-of data "productions"))
+                 count (not (equal (gethash (member-of p "name") rhs) (member-of p "rhs"))))))
+    (values differences (length file) (hash-table-count rhs) comment-differences)))
+
+;;; ===================================================================
+;;; The XQuery Update Facility 3.0 as data — its grammar delta and its
+;;; category rules (internal record plan-0489, decisions 790 and 791; internal record plan-0477 R1)
+;;; ===================================================================
+;;;
+;;; Both ports generate their readers from the grammars above, and the
+;;; facility's grammar is no part of them: src/xquery-update/grammar.lisp
+;;; is a DELTA (+XQUF-PRODUCTIONS+, +XQUF-GRAMMAR-DELTAS+) the reader lays
+;;; over whichever base the language version selects. XQUF-GRAMMAR-JSON
+;;; writes it in the production object a port's generator already reads,
+;;; with the deltas as data and, per base, the productions they derive;
+;;; XQUF-CATEGORIES-JSON writes the static category walker
+;;; (src/xquery-update/static.lisp) as a table with CL's outcome for a cell
+;;; of each rule. EMIT-XQUF writes both. Nothing here changes the reader or
+;;; the walker: each is asked, never re-implemented.
+(defparameter +xquf-format-version+ 1
+  "The version of xquery-update-grammar.json and
+   xquery-update-categories.json. 1 (internal record plan-0489, 2026-11-23).")
+
+(defparameter +xquf-bases+
+  '((:3.1 "xquery-31") (:4.0 "xquery-40"))
+  "(LANGUAGE-VERSION grammar) for each base the update deltas are derived
+   over, named as xquery-grammar-31.json and -40.json name their grammar.")
+
+(defun ensure-xquf ()
+  "The XQuery Update Facility's system loaded, its key left OFF in
+   EVAL::*LOADED-EXTENSIONS* when it was off before the load, as the QT4
+   gate's ENSURE-QT4-OPTIONAL-EXTENSIONS leaves it: its grammar and walker
+   are read here, and every other reader of the image keeps the core
+   grammar."
+  (let* ((loaded (find-symbol "*LOADED-EXTENSIONS*" "CL-XML-VOCABULARIES/EVAL"))
+         (on-before (member :xquery-update (symbol-value loaded))))
+    (unless (asdf:component-loaded-p (asdf:find-system "cl-xml-vocabularies/xquery-update"))
+      (asdf:load-system "cl-xml-vocabularies/xquery-update"))
+    (unless on-before
+      (setf (symbol-value loaded) (remove :xquery-update (symbol-value loaded))))))
+
+(defun term-text (term &optional nested)
+  "TERM as the REC's EBNF: a literal quoted, a nonterminal by its name, a
+   sequence space-separated, an alternation `|'-separated (parenthesised
+   when NESTED in a sequence), ?, * and + after an operand parenthesised
+   when compound. The update productions' rhs: grammar.lisp carries no REC
+   comment line to copy. An operator the delta does not use is refused."
+  (ecase (first term)
+    (:lit (format nil "\"~a\"" (second term)))
+    (:nt (second term))
+    ((:opt :star :plus)
+     (let ((inner (second term)))
+       (format nil (if (member (first inner) '(:seq :alt)) "(~a)~a" "~a~a")
+               (term-text inner)
+               (ecase (first term) (:opt "?") (:star "*") (:plus "+")))))
+    (:seq (format nil "~{~a~^ ~}" (mapcar (lambda (x) (term-text x t)) (rest term))))
+    (:alt (format nil (if nested "(~{~a~^ | ~})" "~{~a~^ | ~}") (mapcar #'term-text (rest term))))))
+
+(defun production-slot (production slot)
+  "SLOT (\"NUMBER\", \"NAME\", \"ID\", \"TERM\", \"NOTES\", \"EXPLICIT-WS\")
+   of the reader's PRODUCTION structure (src/xquery/peg.lisp)."
+  (funcall (xq-symbol (concatenate 'string "PRODUCTION-" slot)) production))
+
+(defun xquf-production-json (production)
+  "The reader's PRODUCTION as PRODUCTION-JSON writes a grammar's — the
+   object both ports' generators read — its rhs rendered from its term
+   (TERM-TEXT)."
+  (let ((rhs (make-hash-table :test #'equal))
+        (name (production-slot production "NAME"))
+        (term (production-slot production "TERM")))
+    (setf (gethash name rhs) (term-text term))
+    (production-json (list 'define-production
+                           (append (list (production-slot production "NUMBER") name
+                                         :id (production-slot production "ID"))
+                                   (let ((notes (production-slot production "NOTES")))
+                                     (and notes (list :notes notes)))
+                                   (and (production-slot production "EXPLICIT-WS") (list :lexical t)))
+                           term)
+                     rhs)))
+
+(defun xquf-delta-json (delta)
+  "One entry of +XQUF-GRAMMAR-DELTAS+, (NAME KIND . ARGS) in
+   REGISTER-GRAMMAR-EXTENSION's notation, as a JSON object: its
+   \"production\", its \"kind\" and the kind's terms."
+  (destructuring-bind (name kind &rest args) delta
+    (ecase kind
+      (:add-alternatives
+       (format nil "{\"production\":~a,\"kind\":\"add-alternatives\",\"terms\":[~{~a~^,~}]}"
+               (json-string name) (mapcar #'term-json args)))
+      (:replace-term
+       (destructuring-bind (old new) args
+         (format nil "{\"production\":~a,\"kind\":\"replace-term\",\"old\":~a,\"new\":~a}"
+                 (json-string name) (term-json old) (term-json new))))
+      (:insert-level
+       (destructuring-bind (number level suffix) args
+         (format nil "{\"production\":~a,\"kind\":\"insert-level\",\"number\":~d,\"level\":~a,\"suffix\":~a}"
+                 (json-string name) number (json-string level) (term-json suffix)))))))
+
+(defun xquf-extension ()
+  "The update facility's GRAMMAR-EXTENSION, as REGISTER-GRAMMAR-EXTENSION
+   registered it (the system loaded by ENSURE-XQUF)."
+  (ensure-xquf)
+  (or (cdr (assoc :xquery-update (symbol-value (xq-symbol "*GRAMMAR-EXTENSIONS*"))))
+      (error "xquery-grammar-json: the update facility registered no grammar")))
+
+(defun xquf-derived (version)
+  "The productions the update deltas derive under language VERSION, as the
+   reader derives them (DERIVE-EXTENSION-PRODUCTION over the base VERSION
+   selects): each changed base production in the deltas' order, an
+   inserted level after the production it is inserted under."
+  (let ((ext (xquf-extension))
+        (derive (xq-symbol "DERIVE-EXTENSION-PRODUCTION")))
+    (progv (list (find-symbol "*LANGUAGE-VERSION*" "CL-XML-VOCABULARIES/COERCION-KERNEL")) (list version)
+      (loop for (name kind . args) in (symbol-value (xq-symbol "+XQUF-GRAMMAR-DELTAS+"))
+            collect (funcall derive ext name)
+            when (eq kind :insert-level)
+              collect (funcall derive ext (second args))))))
+
+(defun xquf-grammar-json ()
+  "The update facility's grammar as the JSON EMIT-XQUF writes,
+   xquery-update-grammar.json (internal record plan-0489): format
+   \"xquery-grammar-extension\", the header's members as GRAMMAR-JSON's,
+   then \"deltas\" (XQUF-DELTA-JSON's, in +XQUF-GRAMMAR-DELTAS+' order), per
+   base in +XQUF-BASES+ \"derived-GRAMMAR\" — the productions those deltas
+   derive over it (XQUF-DERIVED), each the production object a port reads,
+   to take in place of the base's — and \"productions\": the ten of
+   +XQUF-PRODUCTIONS+ as REGISTER-GRAMMAR-EXTENSION made them, in their
+   order. A generator either applies the deltas or takes the derived
+   productions; both are written so a port is held to the reader's
+   derivation, not to its own."
+  (let* ((ext (xquf-extension))
+         (own (funcall (xq-symbol "GRAMMAR-EXTENSION-PRODUCTIONS") ext)))
+    ;; THE HEADER LAYOUT RULE (tools/export-manifest.lisp): each member
+    ;; after the first on a line of its own
+    (format nil "{\"format\":\"xquery-grammar-extension\",~%\"version\":~d,~%\"extension\":\"xquery-update\",~%\"source\":~a,~%\"engine-revision\":~a,~%\"spec\":~a,~%\"rhs\":~a,~%\"bases\":~a,~%\"deltas\":[~%~{~a~^,~%~}~%]~{,~%~a~},~%\"productions\":[~%~{~a~^,~%~}~%]}~%"
+            +xquf-format-version+
+            (json-string "src/xquery-update/grammar.lisp")
+            (json-string (engine-revision))
+            (json-string "XQUF 3.0 Appendix A (W3C Working Group Note, 24 January 2017)")
+            (json-string "rendered from the term (TERM-TEXT): grammar.lisp carries no REC comment line")
+            (json-strings (mapcar #'second +xquf-bases+))
+            (mapcar #'xquf-delta-json (symbol-value (xq-symbol "+XQUF-GRAMMAR-DELTAS+")))
+            (loop for (version grammar) in +xquf-bases+
+                  collect (format nil "\"derived-~a\":[~%~{~a~^,~%~}~%]"
+                                  grammar (mapcar #'xquf-production-json (xquf-derived version))))
+            (loop for (nil name) in (symbol-value (xq-symbol "+XQUF-PRODUCTIONS+"))
+                  collect (xquf-production-json (gethash name own))))))
+
+(defun xquf-forms-from-json (json)
+  "READ-JSON's data of xquery-update-grammar.json rebuilt: (VALUES
+   productions deltas derived) — +XQUF-PRODUCTIONS+' (NUMBER NAME TERM)
+   entries, +XQUF-GRAMMAR-DELTAS+' entries, and ((GRAMMAR (NUMBER NAME ID
+   TERM) …) …) for each base's derived productions."
+  (values
+   (loop for p in (items (member-of json "productions"))
+         collect (list (member-of p "number") (member-of p "name") (json-term (member-of p "term"))))
+   (loop for d in (items (member-of json "deltas"))
+         collect (let ((name (member-of d "production"))
+                       (kind (member-of d "kind")))
+                   (cond ((string= kind "add-alternatives")
+                          (list* name :add-alternatives (mapcar #'json-term (items (member-of d "terms")))))
+                         ((string= kind "replace-term")
+                          (list name :replace-term (json-term (member-of d "old")) (json-term (member-of d "new"))))
+                         ((string= kind "insert-level")
+                          (list name :insert-level (member-of d "number") (member-of d "level")
+                                (json-term (member-of d "suffix"))))
+                         (t (error "xquery-grammar-json: no delta kind ~s" kind)))))
+   (loop for (nil grammar) in +xquf-bases+
+         collect (cons grammar
+                       (loop for p in (items (member-of json (format nil "derived-~a" grammar)))
+                             collect (list (member-of p "number") (member-of p "name") (member-of p "id")
+                                           (json-term (member-of p "term"))))))))
+
+(defun xquf-round-trip (&key (json (xquf-grammar-json)))
+  "The update grammar against the forms rebuilt from JSON (its emitted
+   text by default), as ROUND-TRIP holds a base grammar: (VALUES
+   differences entries derived-differences derived) — the entries of
+   +XQUF-PRODUCTIONS+ and +XQUF-GRAMMAR-DELTAS+ not EQUAL position by
+   position to the rebuilt (a length mismatch counts as the entries one
+   side lacks) and how many there are; the same for every base's derived
+   productions, (NUMBER NAME ID TERM) against XQUF-DERIVED's."
+  (multiple-value-bind (productions deltas derived) (xquf-forms-from-json (read-json json))
+    (flet ((differences (a b)
+             (+ (abs (- (length a) (length b)))
+                (loop for x in a for y in b count (not (equal x y))))))
+      (let ((own (symbol-value (xq-symbol "+XQUF-PRODUCTIONS+")))
+            (own-deltas (symbol-value (xq-symbol "+XQUF-GRAMMAR-DELTAS+")))
+            (engine (loop for (version grammar) in +xquf-bases+
+                          collect (cons grammar
+                                        (loop for p in (xquf-derived version)
+                                              collect (list (production-slot p "NUMBER") (production-slot p "NAME")
+                                                            (production-slot p "ID") (production-slot p "TERM")))))))
+        (values (+ (differences own productions) (differences own-deltas deltas))
+                (+ (length own) (length own-deltas))
+                (loop for (grammar . rows) in engine
+                      sum (differences rows (cdr (assoc grammar derived :test #'string=))))
+                (loop for (nil . rows) in engine sum (length rows)))))))
+
+(defparameter +xquf-category-descriptors+
+  '(;; the walker's rules, one per function XQUF-CATEGORY-RULE answers
+    ("XQUF-BASIC-CATEGORY" :result "updating" :any "every operand" :section "XQUF 3.0 §2.2"
+     :text "a basic updating expression (insert, delete, replace, replace value of, rename, invoke updating): updating, its operands of any category")
+    ("XQUF-TRANSPARENT-CATEGORY" :result "or" :any "every operand"
+     :section "XQUF 3.0 §7.5, XQUF 3.0 §7.6, XQUF 3.0 §7.8, XQUF 3.0 §7.12"
+     :text "the comma, try/catch, an extension expression, a node constructor and the module's own stamps, the revalidation-mode stamp among them (decision 774): the OR of their operands' categories")
+    ("XQUF-SIMPLE-CATEGORY" :result "simple" :section "XQUF 3.0 §7.13"
+     :text "a variable reference: simple")
+    ("XQUF-COPY-CATEGORY" :result "operand" :any "its source" :section "XQUF 3.0 §5.6"
+     :text "a copy clause's source (:xquf-copy SOURCE): its source's category")
+    ("XQUF-FOCUS-CATEGORY" :result "operand" :any "its expression" :section "XQUF 3.0 §5.7"
+     :text "transform with's focus (:xquf-focus _ EXPR): its expression's category")
+    ("XQUF-MODIFY-CATEGORY" :result "operand" :any "the modify clause" :section "XQUF 3.0 §5.6"
+     :text "a copy modify's (:xquf-modify _ MODIFY RETURN): its modify clause of any category, its return clause's category")
+    ("XQUF-MODULE-CATEGORY" :result "operand" :section "XQUF 3.0 §4"
+     :text "a module: each prolog declaration checked (the declaration checks), its body's category")
+    ("XQUF-FLWOR-CATEGORY" :result "operand" :simple "every clause but return and a copy clause"
+     :errors ("XUST0001") :section "XQUF 3.0 §7.1"
+     :text "a FLWOR: an updating operand of a for, let, window, where, group by or order by clause is XUST0001; updating when its return clause or a copy clause's source is")
+    ("XQUF-BINDING-CATEGORY" :result "operand" :simple "the bindings" :errors ("XUST0001")
+     :section "XQUF 3.0 §7.1"
+     :text "a for or let the reader writes as XPath's (HEAD ((:binding VAR EXPR) …) BODY): updating bindings XUST0001; its body's category")
+    ("XQUF-IF-CATEGORY" :result "or" :simple "the test" :any "the branches" :errors ("XUST0001")
+     :section "XQUF 3.0 §7.4"
+     :text "a conditional: an updating test XUST0001; the OR of its branches")
+    ("XQUF-SWITCH-CATEGORY" :result "or" :simple "the test and every case operand" :any "the branches"
+     :errors ("XUST0001") :section "XQUF 3.0 §7.2, XQUF 3.0 §7.3"
+     :text "typeswitch and switch: an updating test or case operand XUST0001; the OR of the branches")
+    ("XQUF-CALL-CATEGORY" :result "callee" :any "every argument" :section "XQUF 3.0 §7.10"
+     :text "a static call: updating when it calls an updating function (by expanded QName and arity: the module's own %updating declarations, its imported libraries', fn:put#2 and #3) and is no partial application; otherwise the OR of its arguments")
+    ("XQUF-FILTER-CATEGORY" :result "or" :any "the primary and its arguments" :errors ("XUST0001")
+     :section "XQUF 3.0 §7.11, XQUF 3.0 §7.13"
+     :text "a filter of dynamic calls only is a dynamic function invocation, the OR of all its operands; any other filter is one of §7.13's other expressions")
+    ("XQUF-DYNAMIC-CALL-CATEGORY" :result "or" :any "every argument" :section "XQUF 3.0 §7.11"
+     :text "a dynamic call's argument list (:dynamic-call ARG …): the OR of its arguments")
+    ("XQUF-KEYWORD-ARGUMENT-CATEGORY" :result "operand" :any "its expression" :section "XQUF 3.0 §7.10"
+     :text "a keyword argument (:keyword-argument NAME EXPR): its expression's category")
+    ("XQUF-CATCH-CATEGORY" :result "operand" :any "the handler" :section "XQUF 3.0 §7.5"
+     :text "a catch clause (:catch TESTS HANDLER): its handler's category")
+    ("XQUF-INLINE-FUNCTION-CATEGORY" :result "simple" :errors ("XUST0001" "XUST0033")
+     :section "XQUF 3.0 §7.9, XQUF 3.0 §2.3.1"
+     :text "an inline function: simple; under %simple an updating body XUST0001; %updating and %simple together XUST0033; unannotated over an updating body it returns an updating function (the item marked)")
+    ("XQUF-OTHER-CATEGORY" :result "simple" :simple "every operand" :errors ("XUST0001")
+     :section "XQUF 3.0 §7.13"
+     :text "every other expression: simple, and an updating operand XUST0001")
+    ;; the declaration checks XQUF-MODULE-CATEGORY asks of each prolog
+    ;; declaration
+    ("XQUF-CHECK-FUNCTION-DECLARATION" :declarations ("function") :errors ("XUST0001" "XUST0033")
+     :section "XQUF 3.0 §4.2, XQUF 3.0 §2.3.1"
+     :text "a function declaration: %updating and %simple together XUST0033; a body updating without %updating (or the bare keyword) XUST0001")
+    ("XQUF-CHECK-VARIABLE-DECLARATION" :declarations ("variable") :simple "its value" :errors ("XUST0001" "XUST0032")
+     :section "XQUF 3.0 §4.3, XQUF 3.0 §2.3.1"
+     :text "a variable declaration: %updating or %simple on it XUST0032; an updating value XUST0001")
+    ("XQUF-CHECK-DECLARATION" :declarations ("*") :simple "every operand" :errors ("XUST0001")
+     :section "XQUF 3.0 §4.4"
+     :text "any other declaration, the context item declaration among them: an updating operand XUST0001")
+    ;; the reader's own static errors, raised before the walker
+    ("READER" :errors ("XUST0003" "XUST0034")
+     :section "XQUF 3.0 §4.1, XQUF 3.0 §3.1, XQUF 3.0 §2.3.2"
+     :text "raised by the reader, not the walker: two revalidation declarations XUST0003 (src/xquery-update/actions.lisp), two updating function assertions XUST0034 (src/xquery/ast.lisp); XUST0026 never, every revalidation mode being supported (decision 774)"))
+  "(RULE &key RESULT ANY SIMPLE ERRORS SECTION TEXT DECLARATIONS) for each
+   rule of the category walker (src/xquery-update/static.lisp), RULE its
+   function's name. RESULT is the category the rule gives: \"updating\",
+   \"simple\", \"or\" (of the operands ANY names), \"operand\" (the one its
+   text names) or \"callee\"; SIMPLE the operands it requires simple, ANY
+   those it lets be of either category; ERRORS what it raises. The table
+   is the walker's prose: XQUF-CATEGORY-RULES refuses one that names a
+   rule the walker lacks, or lacks one it has, and every error a rule
+   names must be raised by one of its +XQUF-CATEGORY-CELLS+
+   (XQUF-CATEGORIES-CHECK).")
+
+(defparameter +xquf-category-cells+
+  '(("XQUF-BASIC-CATEGORY" "insert node <a/> into <b/>")
+    ("XQUF-BASIC-CATEGORY" "delete node <a/>")
+    ("XQUF-BASIC-CATEGORY" "replace node <a/> with <b/>")
+    ("XQUF-BASIC-CATEGORY" "replace value of node <a/> with 'x'")
+    ("XQUF-BASIC-CATEGORY" "rename node <a/> as 'b'")
+    ("XQUF-BASIC-CATEGORY" "declare %updating function local:f() { () }; invoke updating local:f#0 ()")
+    ("XQUF-TRANSPARENT-CATEGORY" "(delete node <a/>, 1)")
+    ("XQUF-TRANSPARENT-CATEGORY" "(1, 2)")
+    ("XQUF-TRANSPARENT-CATEGORY" "<x>{delete node <a/>}</x>")
+    ("XQUF-TRANSPARENT-CATEGORY" "try { delete node <a/> } catch * { () }")
+    ("XQUF-TRANSPARENT-CATEGORY" "(# Q{urn:x}p #) { delete node <a/> }")
+    ("XQUF-TRANSPARENT-CATEGORY" "declare default collation 'http://www.w3.org/2005/xpath-functions/collation/codepoint'; delete node <a/>")
+    ("XQUF-TRANSPARENT-CATEGORY" "declare copy-namespaces preserve, inherit; delete node <a/>")
+    ("XQUF-TRANSPARENT-CATEGORY" "declare revalidation strict; 1")
+    ("XQUF-TRANSPARENT-CATEGORY" "declare revalidation lax; delete node <a/>")
+    ("XQUF-SIMPLE-CATEGORY" "declare variable $v := 1; $v")
+    ("XQUF-COPY-CATEGORY" "copy $c := delete node <a/> modify () return 1")
+    ("XQUF-FOCUS-CATEGORY" "<a/> transform with { delete node b }")
+    ("XQUF-MODIFY-CATEGORY" "copy $c := <a/> modify delete node $c/b return $c")
+    ("XQUF-MODIFY-CATEGORY" "copy $c := <a/> modify () return delete node <b/>")
+    ("XQUF-MODULE-CATEGORY" "declare %updating function local:f() { () }; local:f()")
+    ("XQUF-MODULE-CATEGORY" "declare function local:f() { 1 }; local:f()")
+    ("XQUF-FLWOR-CATEGORY" "for $x in (1, 2) where $x return delete node <a/>")
+    ("XQUF-FLWOR-CATEGORY" "for $x in (1, 2) let $y := delete node <a/> return 1")
+    ("XQUF-FLWOR-CATEGORY" "for $x in (1, 2) where delete node <a/> return 1")
+    ("XQUF-FLWOR-CATEGORY" "for $x in (1, 2) order by delete node <a/> return 1")
+    ("XQUF-BINDING-CATEGORY" "for $x in (1, 2) return delete node <a/>")
+    ("XQUF-BINDING-CATEGORY" "for $x in (1, 2) let $y := $x return delete node <a/>")
+    ("XQUF-BINDING-CATEGORY" "for $x in delete node <a/> return 1")
+    ("XQUF-BINDING-CATEGORY" "let $x := delete node <a/> return 1")
+    ("XQUF-IF-CATEGORY" "if (delete node <a/>) then 1 else 2")
+    ("XQUF-IF-CATEGORY" "if (1) then delete node <a/> else ()")
+    ("XQUF-IF-CATEGORY" "if (1) then 2 else 3")
+    ("XQUF-SWITCH-CATEGORY" "switch (delete node <a/>) case 1 return 1 default return 2")
+    ("XQUF-SWITCH-CATEGORY" "switch (1) case delete node <a/> return 1 default return 2")
+    ("XQUF-SWITCH-CATEGORY" "switch (1) case 1 return delete node <a/> default return ()")
+    ("XQUF-SWITCH-CATEGORY" "typeswitch (delete node <a/>) case xs:integer return 1 default return 2")
+    ("XQUF-SWITCH-CATEGORY" "typeswitch (1) case xs:integer return delete node <a/> default return ()")
+    ("XQUF-CALL-CATEGORY" "declare %updating function local:f() { delete node <a/> }; local:f()")
+    ("XQUF-CALL-CATEGORY" "declare %updating function local:f($x) { () }; local:f(?)")
+    ("XQUF-CALL-CATEGORY" "fn:put(<a/>, 'x.xml')")
+    ("XQUF-CALL-CATEGORY" "count(delete node <a/>)")
+    ("XQUF-CALL-CATEGORY" "count((1, 2))")
+    ("XQUF-FILTER-CATEGORY" "(function($x) { $x })(delete node <a/>)")
+    ("XQUF-FILTER-CATEGORY" "(1, 2)[delete node <a/>]")
+    ("XQUF-DYNAMIC-CALL-CATEGORY" "let $f := function() { () } return $f()")
+    ("XQUF-DYNAMIC-CALL-CATEGORY" "(function($x) { () })(delete node <a/>)")
+    ("XQUF-KEYWORD-ARGUMENT-CATEGORY" "xquery version '4.0'; declare %updating function local:f($x) { () }; local:f(x := delete node <a/>)")
+    ("XQUF-CATCH-CATEGORY" "try { 1 } catch * { delete node <a/> }")
+    ("XQUF-INLINE-FUNCTION-CATEGORY" "%simple function() { delete node <a/> }")
+    ("XQUF-INLINE-FUNCTION-CATEGORY" "%updating function() { delete node <a/> }")
+    ("XQUF-INLINE-FUNCTION-CATEGORY" "function() { delete node <a/> }")
+    ("XQUF-INLINE-FUNCTION-CATEGORY" "%updating %simple function() { () }")
+    ("XQUF-OTHER-CATEGORY" "(delete node <a/>) + 1")
+    ("XQUF-OTHER-CATEGORY" "-(delete node <a/>)")
+    ("XQUF-OTHER-CATEGORY" "<a/>/(delete node .)")
+    ("XQUF-OTHER-CATEGORY" "1 + 2")
+    ("XQUF-CHECK-FUNCTION-DECLARATION" "declare function local:f() { delete node <a/> }; 1")
+    ("XQUF-CHECK-FUNCTION-DECLARATION" "declare %updating %simple function local:f() { () }; 1")
+    ("XQUF-CHECK-FUNCTION-DECLARATION" "declare updating function local:f() { delete node <a/> }; local:f()")
+    ("XQUF-CHECK-VARIABLE-DECLARATION" "declare %updating variable $v := 1; 1")
+    ("XQUF-CHECK-VARIABLE-DECLARATION" "declare variable $v := delete node <a/>; 1")
+    ("XQUF-CHECK-DECLARATION" "declare context item := delete node <a/>; 1")
+    ("READER" "declare revalidation skip; declare revalidation skip; 1")
+    ("READER" "() instance of %updating %simple function(*)"))
+  "(RULE QUERY): a query for each rule of +XQUF-CATEGORY-DESCRIPTORS+, the
+   rule it is written for, from internal record plan-0489 S1's cells (the revalidation
+   cells as internal record plan-0499 reconciled them with decision 774). XQUF-CATEGORIES-JSON
+   writes each with CL's outcome (XQUF-CELL-OUTCOME), so a port's walker
+   is held to the engine's, cell by cell.")
+
+(defun xquf-cell-outcome (query)
+  "QUERY read by the reader (PARSE-XQUERY) and classified by the walker
+   (CHECK-UPDATE-CATEGORIES), the facility on for this call alone:
+   (VALUES outcome head) — \"updating\" or \"simple\", or the error code
+   either raises (its condition's type when it has none), and the head of
+   the IR read (NIL when the reader refused it) — read beneath a stamp
+   that is only the default every module receives (XQ::DEFAULTED-SETTING-P:
+   since internal record plan-0548 a main module declaring no revalidation mode is
+   stamped skip), which the text did not write; a declared mode's stamp is
+   the head it is."
+  (ensure-xquf)
+  (let ((loaded (find-symbol "*LOADED-EXTENSIONS*" "CL-XML-VOCABULARIES/EVAL"))
+        (code-of (find-symbol "XPATH-ERROR-CODE" "CL-XML-VOCABULARIES/EVAL"))
+        (ir nil))
+    (progv (list loaded) (list (adjoin :xquery-update (symbol-value loaded)))
+      (flet ((head ()
+               (let ((form ir))
+                 (loop while (and (consp form) (consp (cdr form)) (consp (cddr form))
+                                  (funcall (xq-symbol "DEFAULTED-SETTING-P") (first form) (second form)))
+                       do (setf form (third form)))
+                 (and (consp form) (first form)))))
+        (handler-case
+            (progn (setf ir (funcall (xq-symbol "PARSE-XQUERY") query))
+                   (values (string-downcase (symbol-name (funcall (xq-symbol "CHECK-UPDATE-CATEGORIES") ir)))
+                           (head)))
+          (error (e)
+            (values (let ((code (ignore-errors (funcall code-of e))))
+                      (if code (symbol-name code) (string-downcase (symbol-name (type-of e)))))
+                    (head))))))))
+
+(defun xquf-category-rules ()
+  "((RULE HEAD …) …) for each walker rule of +XQUF-CATEGORY-DESCRIPTORS+,
+   in its order: every head the walker names (+XQUF-BASIC-UPDATING-HEADS+,
+   +XQUF-TRANSPARENT-HEADS+, +MODULE-STAMP-HEADS+ and
+   +XQUF-CATEGORY-RULES+' own) under the rule XQUF-CATEGORY-RULE — the
+   walker's dispatch, asked — answers for it; XQUF-OTHER-CATEGORY, the
+   rule for every head not named, among them. Refuses a rule the walker
+   dispatches to that the table does not describe, or one it describes
+   that the walker does not dispatch to, naming each; and a declaration
+   check the walker does not define."
+  (ensure-xquf)
+  (let* ((heads (remove-duplicates
+                 (append (symbol-value (xq-symbol "+XQUF-BASIC-UPDATING-HEADS+"))
+                         (symbol-value (xq-symbol "+XQUF-TRANSPARENT-HEADS+"))
+                         (symbol-value (xq-symbol "+MODULE-STAMP-HEADS+"))
+                         (mapcar #'car (symbol-value (xq-symbol "+XQUF-CATEGORY-RULES+"))))
+                 :from-end t))
+         (dispatch (loop for head in heads
+                         collect (cons head (symbol-name (funcall (xq-symbol "XQUF-CATEGORY-RULE") head)))))
+         (walker (remove-duplicates (cons "XQUF-OTHER-CATEGORY" (mapcar #'cdr dispatch))
+                                    :test #'string= :from-end t))
+         (described (loop for (rule . plist) in +xquf-category-descriptors+
+                          unless (or (getf plist :declarations) (string= rule "READER"))
+                            collect rule))
+         (missing (set-difference walker described :test #'string=))
+         (extra (set-difference described walker :test #'string=))
+         (undefined (loop for (rule . plist) in +xquf-category-descriptors+
+                          when (and (getf plist :declarations) (not (fboundp (xq-symbol rule))))
+                            collect rule)))
+    (when (or missing extra undefined)
+      (error "xquery-grammar-json: the category table is not the walker's:~@[ undescribed ~{~a~^, ~};~]~@[ not the walker's ~{~a~^, ~};~]~@[ no such check ~{~a~^, ~}~]"
+             missing extra undefined))
+    (loop for rule in described
+          collect (cons rule (loop for (head . r) in dispatch when (string= r rule) collect head)))))
+
+(defun xquf-rule-json (rule plist heads)
+  "One descriptor of +XQUF-CATEGORY-DESCRIPTORS+ as a JSON object: a walker
+   rule with HEADS (each as the export's IR writes a head, its keyword's
+   name in lower case), a declaration check with the declarations it
+   checks, the reader's errors with neither."
+  (destructuring-bind (&key result any simple errors section text declarations) plist
+    (format nil "{\"rule\":~a~:[~*~;,\"heads\":~a~]~@[,\"declarations\":~a~]~@[,\"result\":~a~]~@[,\"any\":~a~]~@[,\"simple\":~a~],\"errors\":~a,\"section\":~a,\"text\":~a}"
+            (json-string (string-downcase rule))
+            (not (or declarations (string= rule "READER")))
+            (json-strings (mapcar (lambda (h) (string-downcase (symbol-name h))) heads))
+            (and declarations (json-strings declarations))
+            (and result (json-string result)) (and any (json-string any)) (and simple (json-string simple))
+            (json-strings errors) (json-string section) (json-string text))))
+
+(defun xquf-categories-json ()
+  "The category walker as the JSON EMIT-XQUF writes,
+   xquery-update-categories.json (internal record plan-0489): format \"xquf-categories\";
+   the two categories (XQUF 3.0 has no third: `vacuous' is not a word of
+   it); \"default\", the rule for a head no rule names; \"rules\", each
+   descriptor of +XQUF-CATEGORY-DESCRIPTORS+ (XQUF-RULE-JSON) with the heads
+   the walker dispatches to it (XQUF-CATEGORY-RULES); and \"cells\", each of
+   +XQUF-CATEGORY-CELLS+ with the head the reader gave it and CL's outcome
+   (XQUF-CELL-OUTCOME)."
+  (let ((rules (xquf-category-rules)))
+    ;; THE HEADER LAYOUT RULE (tools/export-manifest.lisp)
+    (format nil "{\"format\":\"xquf-categories\",~%\"version\":~d,~%\"source\":~a,~%\"engine-revision\":~a,~%\"spec\":~a,~%\"ir\":~a,~%\"categories\":[\"simple\",\"updating\"],~%\"default\":\"xquf-other-category\",~%\"rules\":[~%~{~a~^,~%~}~%],~%\"cells\":[~%~{~a~^,~%~}~%]}~%"
+            +xquf-format-version+
+            (json-string "src/xquery-update/static.lisp")
+            (json-string (engine-revision))
+            (json-string "XQUF 3.0 (W3C Working Group Note, 24 January 2017): XQUF 3.0 §2.2, XQUF 3.0 §4, XQUF 3.0 §5, XQUF 3.0 §7")
+            (json-string "a head is the CL reader's IR head as qt3-xquery-cases.json's `ir' writes it (\"h\"); a form not headed by one is a list of forms, the OR of their categories")
+            (loop for (rule . plist) in +xquf-category-descriptors+
+                  collect (xquf-rule-json rule plist (cdr (assoc rule rules :test #'string=))))
+            (loop for (rule query) in +xquf-category-cells+
+                  collect (multiple-value-bind (outcome head) (xquf-cell-outcome query)
+                            (format nil "{\"rule\":~a,\"query\":~a,\"head\":~a,\"outcome\":~a}"
+                                    (json-string (string-downcase rule)) (json-string query)
+                                    (if head (json-string (string-downcase (symbol-name head))) "null")
+                                    (json-string outcome)))))))
+
+(defun xquf-categories-check (&key (json (xquf-categories-json)))
+  "The category table JSON (its emitted text by default) against itself:
+   (VALUES cells disagreeing unwitnessed rules heads) — how many cells; the
+   cells ((RULE QUERY OUTCOME) …) whose outcome their rule does not allow
+   (its RESULT's category, either for \"or\", \"operand\" and \"callee\"
+   and for a declaration check, or an error it names); the errors ((RULE .
+   CODE) …) a rule names that none of its cells raises; how many rules and
+   how many heads they hold."
+  (let* ((data (read-json json))
+         (rules (items (member-of data "rules")))
+         (cells (items (member-of data "cells"))))
+    (flet ((allowed (rule)
+             (let ((result (member-of rule "result")))
+               (append (cond ((equal result "updating") '("updating"))
+                             ((equal result "simple") '("simple"))
+                             ((or result (member-of rule "declarations")) '("updating" "simple")))
+                       (items (member-of rule "errors")))))
+           (rule-named (name) (find name rules :key (lambda (r) (member-of r "rule")) :test #'string=)))
+      (values (length cells)
+              (loop for c in cells
+                    for rule = (rule-named (member-of c "rule"))
+                    unless (and rule (member (member-of c "outcome") (allowed rule) :test #'string=))
+                      collect (list (member-of c "rule") (member-of c "query") (member-of c "outcome")))
+              (loop for rule in rules
+                    for name = (member-of rule "rule")
+                    append (loop for code in (items (member-of rule "errors"))
+                                 unless (find-if (lambda (c) (and (string= (member-of c "rule") name)
+                                                                  (string= (member-of c "outcome") code)))
+                                                 cells)
+                                   collect (cons name code)))
+              (length rules)
+              (loop for rule in rules sum (length (items (member-of rule "heads"))))))))
+
+(defun emit-xquf (directory)
+  "xquery-update-grammar.json (XQUF-GRAMMAR-JSON) and
+   xquery-update-categories.json (XQUF-CATEGORIES-JSON) into DIRECTORY;
+   answers their paths (internal record plan-0489). Beside EMIT-ALL, not inside it: the
+   grammars EMIT-ALL writes need no extension loaded, and these load the
+   facility's system (ENSURE-XQUF)."
+  (let ((dir (uiop:ensure-directory-pathname directory)))
+    (loop for (name writer) in '(("xquery-update-grammar.json" xquf-grammar-json)
+                                 ("xquery-update-categories.json" xquf-categories-json))
+          collect (let ((output (merge-pathnames name dir))
+                        (text (funcall writer)))
+                    (ensure-directories-exist output)
+                    (with-open-file (out output :direction :output :if-exists :supersede
+                                                :if-does-not-exist :create :external-format :utf-8)
+                      (write-string text out))
+                    output))))

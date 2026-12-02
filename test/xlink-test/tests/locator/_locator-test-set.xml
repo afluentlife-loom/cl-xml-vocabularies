@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="locator">
+  <description>Locator-type elements — the required href (§5.1.2 Constraint: Attributes on Locator Element) and the title child they may carry (§4.2).</description>
+  <test-case name="locator-001"><description>A locator with an href is conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-locator-atts"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="students/patjones62.xml"/></e></doc>]]></document></test>
+    <result><assert-type xpath="/doc/e/l">locator</assert-type><assert-conformant/></result></test-case>
+  <test-case name="locator-002"><description>A locator-type element must have the href attribute.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-locator-atts"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:label="a"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-locator-atts" xpath="/doc/e/l"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="locator-003"><description>An empty href is no href: the locator attribute must have a value.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-locator-atts"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href=""/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-locator-atts" xpath="/doc/e/l"/></result></test-case>
+  <test-case name="locator-004"><description>A locator may carry a title-type child.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x"><t xlink:type="title">Pat</t></l></e></doc>]]></document></test>
+    <result><assert-type xpath="/doc/e/l/t">title</assert-type><assert-conformant/></result></test-case>
+  <test-case name="locator-005"><description>Two locators missing href are two violations, each attributed to its own element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-locator-atts"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator"/><m xlink:type="locator"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-locator-atts" xpath="/doc/e/l"/><assert-violation constraint="cn-locator-atts" xpath="/doc/e/m"/><assert-violation-count>2</assert-violation-count></result></test-case>
+</test-set>

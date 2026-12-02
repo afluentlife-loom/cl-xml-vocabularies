@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Keep the Swift port's generated sources in sync, building and watched</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-01"/>
+    <link rel="about" href="tools/emit-swift.lisp"/>
+    <link rel="about" href="tools/emit-xslt30-corpus.lisp"/>
+    <link rel="about" href="tools/verify-everything.lisp"/>
+  </head>
+  <body>
+    <h1>Keep the Swift port's generated sources in sync, building and watched</h1>
+
+    <p>Opened 2026-09-01, out of the static-typing scoping arc (narrative:
+    static-typing-scope-2026-08). Items 1, 2 and 5 are closed. Item 3 is
+    open; item 4 records a second Swift tree that is out of step with the
+    first.</p>
+
+    <h2>1. Regenerate the generated sources: done (<code>faea4de</code>, 2026-09-02)</h2>
+    <p><code>swift-xml-vocabularies</code> is its own git repository nested
+    inside the primary <code>cl-xml-vocabularies/</code> checkout. It sat at
+    <code>248c08d</code> "regen: sync generated sources to CL engine
+    f7c0729", five weeks stale.</p>
+    <p>Resynced to engine <code>107f347</code>: 9 files, 87 lines.
+    <strong>Exactly one line of that was new work</strong> (the
+    <code>namespace</code> IR head); the rest was drift that had never been
+    emitted, including <code>pos</code> (unary plus), which predates the
+    static-typing arc entirely.</p>
+    <p>Two process notes worth keeping:</p>
+    <ul>
+      <li><strong>Regenerate from a clean tree, not the primary.</strong>
+      The primary held another session's uncommitted <code>src/</code>
+      edits; emitting from it would have baked that in-progress work into
+      the tables. The emit was run from a clean worktree pinned with
+      <code>CL_SOURCE_REGISTRY</code>, passing <code>:output-root</code>
+      explicitly.</li>
+      <li><strong><code>*default-output-root*</code> is
+      <code>swift-xml-vocabularies/Sources/XDMGenerated/</code>, not the
+      repository root.</strong> <code>kernel-root</code> and
+      <code>xpath-root</code> are <code>../XDM/</code> and
+      <code>../XPath/</code> relative to it. Passing the repository root
+      silently wrote six files into the repository's top level instead of
+      erroring. They were untracked, so <code>git status</code> found them;
+      nothing else would have.</li>
+    </ul>
+
+    <h2>2. The Swift package did not build: closed 2026-09-11 (Swift <code>33c6d40</code>)</h2>
+    <p>Closed by the Swift argument-conventions arc (narrative:
+    swift-arg-conventions-2026-09): the three arms were ported from
+    <code>coerce-fn-arg-strict</code>; Saxon HE 13 and the Common Lisp
+    engine agree on every measured cell; the full suite runs 625 with 1
+    pre-existing failure (<code>LifetimeProbe</code>). The drift-check claim
+    below turned out true once the package could build:
+    <code>IRCoverageTests</code> named <code>pos</code> and
+    <code>namespace</code> on its first run.</p>
+
+    <h3>As recorded 2026-09-02</h3>
+    <p>Measured both ways:</p>
+    <pre>at 248c08d (pre-regen):        swift build -&gt; exit 1, 2 errors
+with the regen applied:        swift build -&gt; exit 1, 2 errors</pre>
+    <p>Identical failure: <code>Sources/XPath/FunctionRegistry.swift:145
+    switch must be exhaustive</code>, missing <code>.anyatomicStar</code>,
+    <code>.anyatomicStarSum</code> and <code>.integer</code>. All three were
+    already present in <code>248c08d</code>'s own committed
+    <code>ArgConventions.generated.swift</code>, so an earlier regen had
+    introduced them and the hand-written consumer was never brought forward.
+    The regen neither caused nor fixed this.</p>
+    <p>The remaining work was Swift-side and not mechanical. The Common Lisp
+    semantics: <code>:anyatomic*</code> atomizes without numeric coercion;
+    <code>:integer</code> coerces to <code>xs:integer</code>;
+    <code>:anyatomic*-sum</code> encodes <code>fn:sum</code> applying XPath
+    1.0 <code>number()</code> under backwards compatibility
+    (<code>7229ee4</code>). Inventing those in Swift risks a port that
+    compiles and computes wrong answers, which is strictly worse than one
+    that refuses to compile. Whoever takes this needs the port's own test
+    suite, not just the compiler.</p>
+    <p><strong>The generalisation:</strong> <code>swift-emit-drift</code>
+    compares emitted files to a fresh emit. It says nothing about whether
+    the Swift that consumes them still works. The manifest's docstring
+    claimed otherwise ("a head added here fails the other implementation's
+    tests until someone classifies it"), and that claim was false: the head
+    was added, nothing failed, and the package had already stopped building
+    for a neighbouring reason. A green drift guard over generated data is
+    not a green port.</p>
+
+    <h2>3. The guard that passes against a checkout it cannot see (open)</h2>
+    <p><strong>New instance, 2026-09-12</strong> (narrative:
+    swift-source-document-2026-09): <code>check-drift</code> run from the
+    primary returned six stale files (last emit <code>107f347</code>), yet
+    every default gate was green. <code>swift-emit-drift</code> only runs
+    under <code>run-all :include-swift t</code>, which the default gate
+    omits, so the guard ran nowhere. The Swift side caught it through its
+    own function-table precondition when <code>fn:copy-of</code> had no row.
+    Regenerated from <code>69aa90e</code> (Swift <code>1034026</code>);
+    <code>check-drift</code> is <code>:OK</code>. The remedy still stands:
+    put the drift check in the default gate (it is cheap) and make it
+    refuse, not pass, when the checkout is missing.</p>
+
+    <h3>As recorded earlier</h3>
+    <p>Re-confirmed 2026-09-02: <code>CHECK-DRIFT</code> returns
+    <code>:MISSING-CHECKOUT</code> from a git worktree (the Swift tree is
+    nested in the primary and not tracked by the Common Lisp repository) and
+    <code>:OK</code> from the primary, and <code>verify-everything</code>
+    scores the former as a pass.</p>
+    <p>That is how it reported <code>pass 1, fail 0</code> in a worktree on
+    2026-09-01 while the primary was genuinely red, in a session that had
+    explicitly predicted this suite would break and had checked that it ran.
+    A suite reporting <code>pass 1</code> is evidence that it returned, not
+    evidence that it examined the subject.</p>
+    <p>Still to build:</p>
+    <ul>
+      <li>Make the suite <strong>refuse</strong> when the Swift tree is
+      absent, the idiom the repository already uses elsewhere
+      (<code>run-all</code>'s heap refusal, <code>xt-speedo</code>'s
+      wrong-tree refusal, and the corpora refusal that correctly stopped
+      that same session minutes earlier).</li>
+      <li>Then enumerate which other gate suites have a subject outside git
+      and share the failure mode. Nobody has listed them.</li>
+      <li>Consider whether the gate should build the Swift package at all:
+      item 2 was invisible to every suite in a 234,349-check gate.</li>
+    </ul>
+
+    <h2>4. Two Swift trees: the one that builds is not the one the guard watches (2026-09-11)</h2>
+    <p>A downstream consumer of the Swift port reported
+    that the port "builds clean in about four seconds" with math functions
+    "declared in the generated table, not implemented". Re-measured
+    2026-09-11, those two facts are each true of a different tree, and no
+    tree satisfied both:</p>
+    <table>
+      <thead>
+        <tr><th>tree</th><th>branch / HEAD</th><th>clean <code>swift build</code></th><th>notes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>nested <code>cl-xml-vocabularies/swift-xml-vocabularies</code>
+          (the origin; what <code>swift-emit-drift</code> watches)</td>
+          <td><code>concurrency/level-2-readers</code> @ <code>faea4de</code></td>
+          <td><strong>fails</strong>: <code>FunctionRegistry.swift:145 switch
+          must be exhaustive</code></td>
+          <td><code>FunctionTable.generated.swift</code> declares 13
+          <code>math:</code> rows; the breaking cases entered
+          <code>ArgConventions.generated.swift</code> in regen
+          <code>248c08d</code> (2026-08-26), confirmed by <code>git log
+          -S</code></td>
+        </tr>
+        <tr>
+          <td>a separate clone of the nested tree</td>
+          <td><code>deepseek-work</code> @ <code>c035d2d</code></td>
+          <td>passes, about 5 s clean</td>
+          <td>forked at <code>098a5b9</code> (2026-08-18); 20
+          regen/function-space commits behind origin; no
+          <code>FunctionTable.generated.swift</code> and no
+          <code>math:</code> anywhere (math would fail as XPST0017 "no
+          function in scope", not as unimplemented); <code>swift
+          test</code> 553 run, 1 failure
+          (<code>LifetimeProbe.testPieceDocumentIsFreedAfterUse</code>);
+          uncommitted <code>Sources/InternedSymbols/</code> and a
+          <code>trie-swift</code> dependency in
+          <code>Package.swift</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>The fork's generated tables cite engine <code>328a3f1</code>
+    (2026-08-18), 791 commits behind main on 2026-09-11. The fork builds
+    because it predates the regen that broke the consumer; syncing it
+    forward would import the same red build.</p>
+    <p>Confirmed absent in the fork's XSLT compiler (the downstream
+    consumer's real asks): <code>xsl:mode</code> declarations, <code>xsl:accumulator</code>
+    (with <code>accumulator-before</code>/<code>after</code>),
+    <code>array:sort</code>, <code>fn:sort</code>; also
+    <code>xsl:merge</code>, <code>xsl:evaluate</code>, <code>xsl:map</code>,
+    <code>xsl:source-document</code>, <code>xsl:assert</code>,
+    <code>xsl:on-empty</code>, <code>xsl:fork</code> and
+    <code>xsl:package</code>. Unknown instructions do throw
+    <code>XSLTError.unsupportedInstruction</code>
+    (<code>Compiler.swift</code> lines 150, 254, 260, 677), so the claim
+    "refused, never silently skipped" holds.</p>
+    <p>Item 2 was closed on the nested tree (2026-09-11); the fork is now 21
+    commits behind it. A third tree would be worse than either.</p>
+
+    <h2>5. The Swift survey's oracle was stale: closed 2026-09-12</h2>
+    <p>Closed by the export-regeneration arc (narrative:
+    swift-export-regen-2026-09). The export was re-emitted from Common Lisp
+    <code>686c4b3</code> and now stamps its engine
+    (<code>"engine"</code>/<code>"engineDirty"</code>, Common Lisp
+    <code>ab33c23</code>; the survey banner prints it). The floor moved 1784
+    → 1630 from a side-by-side, per-case diff joined to the Common Lisp
+    engine's W3C verdicts. A full emit needs <code>--dynamic-space-size
+    24576</code> and refuses below it. To survey any export without swapping
+    the file, use <code>XSLT30_CORPUS=&lt;path&gt;</code>;
+    <code>DUMP_OUTCOMES=1</code> now prints a line for every case. Keep
+    stderr in its own file, because <code>xsl:message</code> interleaves
+    into the dump. Three Common Lisp regressions surfaced (tunnel-0111,
+    tunnel-0205, whitespace-025), tracked as a separate backlog item.</p>
+
+    <h3>As found 2026-09-11</h3>
+    <p><code>Tests/XSLTTests/Resources/xslt30-cases.json</code> (87 MB,
+    generated by <code>tools/emit-xslt30-corpus.lisp</code>, not committed)
+    carried the Common Lisp engine's answers as of <code>328a3f1</code>
+    (2026-08-18). The engine had moved 791+ commits since. Measured on the
+    accumulator set, five of nine cases the port then ran were
+    byte-identical to the current engine and "disagreed" only with the
+    export (the 2026-09-03 shallow-skip fix).
+    <code>W3CSuiteTests.baselinePassing</code> was a floor against that
+    stale column. Regenerating the export from a clean current checkout was
+    a small arc expected to move the floor in both directions: do it from a
+    clean tree per item 1's process note, and read the per-case diff
+    (<code>DUMP_OUTCOMES=1</code>) before touching the floor.
+    <code>SurveyProbeTests</code> (<code>SURVEY_SETS</code> /
+    <code>SURVEY_OUT</code>) is the instrument for arbitrating a set against
+    a live engine meanwhile (narrative:
+    swift-modes-accumulators-2026-09).</p>
+  </body>
+</html>

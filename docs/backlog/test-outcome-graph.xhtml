@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A test-outcome graph: per-case outcomes, classed causes, a complement pass, and a lower limit on engine gaps</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-22"/>
+    <link rel="about" href="tools/verify-everything.lisp"/>
+    <link rel="about" href="tools/gate-ledger.lisp"/>
+    <link rel="about" href="test/streaming-census.lisp"/>
+  </head>
+  <body>
+    <h1>A test-outcome graph: per-case outcomes, classed causes, a complement pass, and a lower limit on engine gaps</h1>
+
+    <p>Opened 2026-10-22 from a discussion with David. He asked: "Are we
+    collecting enough data through the gates to be able to measure a
+    lower limit on engine gaps?" Then: "To get a full picture we
+    wouldn't want to run the full suite just the parts that wouldn't be
+    run in the normal course of events. My instinct is that this is a
+    graphing job or queryable database (integrated into the testing
+    process)." And: "the other alternative I was thinking of was SQL but
+    I like the idea of dogfooding".</p>
+
+    <h2>What the gates record today, and why it is not a lower limit</h2>
+    <ul>
+      <li>Per-suite pass, fail and skip counts in each run's results XML,
+      and totals in the gate ledger. These are counts only, with no case
+      names.</li>
+      <li>Per-case failing lists, with a reason per set, for the two 4.0
+      corpora in test/qt4-gate.sexp and test/xslt40-gate.sexp. Because
+      they are tracked, they have a history.</li>
+      <li>Counts only (ceilings) for XSLT 3.0, and skip counts for QT3.
+      The cases behind those numbers are known only from the hand-run gap
+      reports (narrative engine-gap-report-2026-10*).</li>
+    </ul>
+    <p>Four things stop these from being a lower limit:</p>
+    <ol>
+      <li>Failures are not classed. A gap, a wrong corpus case, a decided
+      scope, an environment difference and a spec-correct answer are told
+      apart only by the wording of their reasons.</li>
+      <li>Skips hide gaps. In October, 36 QT3 namespace-axis skips passed
+      once the driver's decline was lifted.</li>
+      <li>Causes are not de-duplicated. Many cases can share one missing
+      function.</li>
+      <li>There is no per-case history outside the 4.0 bookings.</li>
+    </ol>
+
+    <h2>The design</h2>
+    <ol>
+      <li><strong>Per-case outcomes.</strong> Every corpus run, in a gate
+      or in the complement pass, writes one record per case into the
+      gate-results XML: the case, its set and corpus, the outcome
+      (pass, fail with its code, refused, skipped, excluded), the
+      commit and the run. The XML stays the source.</li>
+      <li><strong>Cause classes.</strong> Every booking, ceiling, skip and
+      exclusion carries a required class: <code>gap</code>,
+      <code>corpus</code>, <code>decided-scope</code>,
+      <code>environment</code> or <code>spec-correct</code>. It also
+      carries a cause identity, so cases sharing one missing function
+      share one cause. The streaming census's classed reasons are the
+      pattern to follow. An unclassed entry is red.</li>
+      <li><strong>The graph.</strong> One XSLT projection turns the
+      gate-results XML into RDF, loaded into one store and queried with
+      the engine's own SPARQL (dogfooding). It joins:
+        <ul>
+          <li>a case to the spec section it tests (the catalogues name
+          them);</li>
+          <li>that section to the code that cites it (the citation
+          graph);</li>
+          <li>an outcome to its commit and gate;</li>
+          <li>an outcome to its classed cause;</li>
+          <li>the existing graphs: specs.ttl, the reltable and the code
+          graph.</li>
+        </ul>
+      </li>
+      <li><strong>The complement pass.</strong> It runs only what the
+      normal gate does not: driver skips and declined features, excluded
+      scopes, cases the export does not carry, and cases under bookings
+      or ceilings, which the gate checks only as counts. It records what
+      each would do today. It runs occasionally on an idle machine, at a
+      cost proportional to the hidden set. It never makes a gate red: it
+      only reports.</li>
+      <li><strong>The lower limit as a query.</strong> Count the distinct
+      causes classed <code>gap</code> over the latest outcome of every
+      case, together with their case counts. It becomes a gate-ledger
+      column, so it has a trend. The standing queries:
+        <ul>
+          <li>spec sections with gaps and no citing code;</li>
+          <li>what moved between two gates;</li>
+          <li>skips that would now pass;</li>
+          <li>bookings that no longer fail and can be retired.</li>
+        </ul>
+      </li>
+      <li><strong>SQL as the oracle.</strong> The same outcomes go into a
+      small Postgres table (Postgres is already on the gate hosts, as the
+      ICU collation oracle). The key queries are written twice, SPARQL
+      over our engine and SQL over Postgres, and compared as a
+      differential. A disagreement is a SPARQL engine bug found for free.
+      Falsify the differential by breaking one SPARQL operator.</li>
+    </ol>
+
+    <h2>T1 note: the per-case record (afl-tog, 2026-10-22)</h2>
+    <p>Written before the code. Every corpus run the gate makes reports its
+    cases one SET at a time, through one hook in test/harness.lisp
+    (<code>*case-observer*</code>). The gate points that hook at its results
+    stream. Inside the suite that ran the set, before its
+    <code>&lt;result&gt;</code>, the stream gets one element:</p>
+    <pre>&lt;cases corpus="qt3" set="fn/abs.xml"&gt;
+  &lt;pass&gt;fn-abs-1 fn-abs-2 …&lt;/pass&gt;
+  &lt;case name="fn-abs-44" outcome="fail" code="XPTY0004"/&gt;
+  &lt;case name="K-abs-9" outcome="skipped" reason="unicode-version"/&gt;
+  &lt;case name="itunes" outcome="excluded" reason="kept-out"/&gt;
+  &lt;case name="Q-7" outcome="refused" reason="parse"/&gt;
+&lt;/cases&gt;</pre>
+    <ul>
+      <li><strong>Corpus</strong> is one of <code>qt3</code>,
+      <code>qt4</code>, <code>xslt30</code> or <code>xslt40</code>. The app
+      sets (app/Demos, app/CatalogCheck, app/FunctxFn, app/Walmsley) are QT3
+      sets, so they are recorded under <code>qt3</code>. <strong>Set</strong>
+      is the driver's own key: the QT3/QT4 set file, or the XSLT test-set
+      name.</li>
+      <li><strong>Outcome</strong> is one of <code>pass</code>,
+      <code>fail</code> (with <code>code</code>, the raised error code, when
+      the engine raised), <code>refused</code> (no front end could read the
+      case: the parser refused it with no other route, or the XQueryX
+      translator refused it), <code>skipped</code> (with
+      <code>reason</code>, the driver's applicability keyword or dependency
+      text), or <code>excluded</code> (a case kept out by decision).</li>
+      <li>Passes are one token each in <code>&lt;pass&gt;</code>. QT3, QT4
+      and XSLT case names are NCNames, so a space-separated list is
+      lossless. They are written as a list rather than one element each to
+      keep the file small.</li>
+      <li><strong>The run</strong> is the enclosing <code>&lt;gate&gt;</code>:
+      its <code>commit</code>, <code>host</code> and <code>started</code>.
+      A new optional <code>kind</code> attribute says whether the document
+      is a <code>gate</code> (the default) or a <code>complement</code>
+      pass.</li>
+      <li>The per-suite counts are not touched: <code>&lt;result&gt;</code>
+      still closes every suite with the same numbers. The existing readers
+      of a results file are <code>tools/gate-shards.lisp</code>
+      (<code>merge-results</code> slices <code>&lt;suite&gt;</code> text and
+      reads the first <code>&lt;result </code> in it, so a
+      <code>&lt;cases&gt;</code> element is invisible to it) and
+      <code>test/gate-results-tests.lisp</code> (grammar and stream pins).
+      <code>tools/play-worktree.sh</code> and
+      <code>tools/remote-gate.sh</code> only write or copy the file.
+      <code>tools/gate-ledger.lisp</code> reads the text log, not the
+      XML.</li>
+    </ul>
+
+    <h2>T2: cause classes (afl-tog, 2026-10-22)</h2>
+    <p>Every entry the gate knows resolves to one class and a cause identity
+    (test/cause-classes.lisp, <code>case-cause</code>). The five classes:</p>
+    <ul>
+      <li><code>gap</code>: the engine, or its harness or front ends, lacks
+      or gets wrong what the case tests. The fix belongs here.</li>
+      <li><code>corpus</code>: the case is defective, or is behind or ahead
+      of the specification text this engine tracks.</li>
+      <li><code>decided-scope</code>: out of scope by a decision. That
+      covers another language or version, another processor's
+      configuration, a case kept out, or a feature not claimed.</li>
+      <li><code>environment</code>: the outcome depends on the host (the
+      network, the Unicode tables' version, the clock's resolution).</li>
+      <li><code>spec-correct</code>: the engine gives the spec's answer.
+      Either a spec sentence the case contradicts arbitrates it, or it is
+      an implementation-defined choice the case assumes otherwise.</li>
+    </ul>
+    <p>Classes are read once, from each entry's own written reason, into
+    tables. They are never inferred from wording at run time. The tables:</p>
+    <ul>
+      <li>the named <code>+…-BOOKINGS+</code> tables, by table;</li>
+      <li>the 4.0 booking rows with hand-written text, case by case;</li>
+      <li>the QT3 booked and misc bands, case by case;</li>
+      <li>the XSLT 3.0 ceiling cases, case by case;</li>
+      <li>the declined features;</li>
+      <li>the skip-reason vocabularies of both drivers.</li>
+    </ul>
+    <p>Two kinds of entry get one cause per set, which keeps the cause
+    count a lower bound:</p>
+    <ul>
+      <li>a booked failure whose reason only names symptoms (a generated
+      <code>N failing when booked</code> row) is <code>gap</code>, with
+      cause <code>unexplained/CORPUS/SET</code>;</li>
+      <li>an unbooked failure, met only in the complement pass, is
+      <code>gap</code>, with cause <code>unbooked/CORPUS/SET</code>.</li>
+    </ul>
+    <p>The gate suite <code>cause-classes</code> is red on any of
+    these:</p>
+    <ul>
+      <li>a booking row, table, declined feature or exclusion that no
+      table classes;</li>
+      <li>a class outside the five;</li>
+      <li>a named booking table with no class;</li>
+      <li>a non-pass record in the run's results stream that nothing
+      classes.</li>
+    </ul>
+    <p>Entries classed <code>gap</code> only because their reason does not
+    decide are listed in <code>+ambiguous-for-david+</code>.</p>
+
+    <h2>T3: the graph, and its vocabulary (afl-tog, 2026-10-22)</h2>
+    <p>tools/outcome-graph.lisp builds one store. Every step in it is the
+    engine's own: XSLT for the projections, its RDF reader, and its SPARQL
+    for the queries.</p>
+    <p>The sources:</p>
+    <ul>
+      <li>each results file, projected by
+      <code>tools/outcome-graph/results-to-ntriples.xsl</code>;</li>
+      <li>each corpus catalogue's spec <code>&lt;link&gt;</code>s, projected
+      by <code>catalogue-to-ntriples.xsl</code>;</li>
+      <li>data/reltable.xml, projected by
+      <code>reltable-to-ntriples.xsl</code>;</li>
+      <li>docs/ontology/specs.ttl, or the citation graph, which carries the
+      specs and every citation edge;</li>
+      <li>the booked cases, from the booking tables.</li>
+    </ul>
+    <p>Terms are in the ontology's namespace,
+    <code>https://afluentlife.com/cl-xml-vocabularies/ontology/</code>,
+    which is the one specs.ttl and the citation graph use. Resources are
+    <code>urn:cl-xml-vocabularies:test:{corpus,set,case,run,cause}:…</code>,
+    with each part passed through <code>encode-for-uri</code>. An outcome is
+    a blank node.</p>
+    <table>
+      <tr><th>term</th><th>domain</th><th>range / meaning</th></tr>
+      <tr><td>:TestRun</td><td>class</td><td>a gate or a complement pass</td></tr>
+      <tr><td>:runKind</td><td>run</td><td>"gate" or "complement"</td></tr>
+      <tr><td>:commit, :host</td><td>run</td><td>strings</td></tr>
+      <tr><td>:started</td><td>run</td><td>xsd:dateTime; it orders runs, and the latest outcome is the one in the latest run</td></tr>
+      <tr><td>:ofCase, :inRun</td><td>outcome</td><td>its case, its run</td></tr>
+      <tr><td>:inSuite</td><td>outcome</td><td>the gate suite that ran it</td></tr>
+      <tr><td>:outcome</td><td>outcome</td><td>"pass", "fail", "refused", "skipped" or "excluded"</td></tr>
+      <tr><td>:errorCode, :reason</td><td>outcome</td><td>as in the results file</td></tr>
+      <tr><td>:causeClass</td><td>outcome, cause</td><td>one of the five T2 classes</td></tr>
+      <tr><td>:causedBy</td><td>outcome</td><td>its cause</td></tr>
+      <tr><td>:causeId</td><td>cause</td><td>the cause identity</td></tr>
+      <tr><td>:caseName, :inSet</td><td>case</td><td>its name, its set</td></tr>
+      <tr><td>:setName, :inCorpus</td><td>set</td><td>its key, its corpus</td></tr>
+      <tr><td>:corpusName</td><td>corpus</td><td>qt3, qt4, xslt30 or xslt40</td></tr>
+      <tr><td>:testsSpecAnchor</td><td>set</td><td><code>&lt;spec:KEY#idref&gt;</code> for each tracked edition of the link's spec family; it joins a section's <code>owl:sameAs</code></td></tr>
+      <tr><td>:testsSectionRef</td><td>set</td><td>a node with <code>:refSpec :Spec-KEY</code> and <code>:refNumber "§N"</code></td></tr>
+      <tr><td>:inSystem</td><td>source file (<code>rev:</code> IRI)</td><td>its ASDF system, from the reltable</td></tr>
+      <tr><td>:bookedIn</td><td>case</td><td>the booking table that books it</td></tr>
+    </table>
+    <p>The named queries live in tools/outcome-graph/queries/:</p>
+    <ul>
+      <li><code>lower-limit.rq</code>: distinct gap causes and cases over
+      the latest outcome of each case.</li>
+      <li><code>lower-limit-causes.rq</code>: each gap cause with its
+      cases.</li>
+      <li><code>classes-by-corpus.rq</code> and
+      <code>gaps-by-spec.rq</code>: the breakdowns.</li>
+      <li><code>gap-sections-without-code.rq</code></li>
+      <li><code>moved-between-gates.rq</code>, with
+      <code>?before ?after</code> bound by VALUES.</li>
+      <li><code>skips-now-passing.rq</code></li>
+      <li><code>retirable-bookings.rq</code></li>
+    </ul>
+    <p>Dogfooding found three engine defects, each fixed with its
+    pins:</p>
+    <ul>
+      <li><code>rdf:graph-add</code> re-scanned every index bucket, which is
+      quadratic. 368,010 outcome triples took 131 s to build; now 0.25
+      s.</li>
+      <li>A subquery or nested group was joined by nested loop. The
+      lower-limit query took 15 s, and classes-by-corpus 91 s; both now
+      take about 0.5 s, by hash join on the variables both sides always
+      bind.</li>
+      <li><code>STR</code> of an unbound variable answered <code>""</code>
+      where SPARQL 1.1 Query §17.4.1.3 makes it an error, so
+      <code>COALESCE(STR(?x), …)</code> never reached its fallback.</li>
+    </ul>
+
+    <h2>T4 and T4b: the SQL and graph-native oracles (afl-tog, 2026-10-22)</h2>
+    <p>tools/outcome-oracle.lisp asks five key questions a second and a
+    third time:</p>
+    <ul>
+      <li>the lower limit;</li>
+      <li>its causes;</li>
+      <li>the classes by corpus;</li>
+      <li>what moved between two runs;</li>
+      <li>skips that now pass.</li>
+    </ul>
+    <p>The data comes from the same results files, read by XPath rather
+    than through the RDF projection, so a projection defect shows up as a
+    disagreement too. It all happens in one psql session, which is rolled
+    back:</p>
+    <ul>
+      <li>a temp table <code>outcomes(commit, started, kind, suite, corpus,
+      set_name, case_name, outcome, code, reason, class, cause)</code> and a
+      view <code>latest</code>, asked the questions in SQL;</li>
+      <li><code>CREATE EXTENSION IF NOT EXISTS age</code>, then <code>LOAD
+      'age'</code> and the AGE search path, then a property graph:
+        <ul>
+          <li>nodes: <code>Corpus</code>, <code>Set</code>,
+          <code>Case</code>, <code>Run</code>, <code>Commit</code>,
+          <code>Cause</code>;</li>
+          <li>edges: <code>(Set)-[:IN_CORPUS]-&gt;(Corpus)</code> and
+          <code>(Case)-[:IN_SET]-&gt;(Set)</code>;</li>
+          <li><code>(Case)-[:IN_RUN {outcome, code, reason, class, cause,
+          suite}]-&gt;(Run)</code>, which is the outcome;</li>
+          <li><code>(Run)-[:OUTCOME_OF]-&gt;(Commit)</code> and
+          <code>(Case)-[:CAUSED_BY {run, class}]-&gt;(Cause)</code>.</li>
+        </ul>
+      The graph is asked the same questions in openCypher.</li>
+    </ul>
+    <p>When the differential is given a spec graph (the catalogue
+    projections plus specs.ttl or the citation graph), it also builds:</p>
+    <ul>
+      <li><code>Section</code> nodes;</li>
+      <li><code>(Set)-[:TESTS]-&gt;(Section)</code> edges;</li>
+      <li><code>(Section)-[:CITED_BY {file, fn}]-&gt;(Commit {sha:
+      "WORKTREE"})</code> edges, because the citation graph is the working
+      tree's;</li>
+      <li>SQL tables <code>tests</code> and <code>cited</code>.</li>
+    </ul>
+    <p>A sixth question, gap sections with no citing code, is then asked of
+    all three engines. The links are taken from the store as plain BGP
+    rows; the latest-outcome join, the negation and the count are each
+    engine's own.</p>
+    <p>The differential compares SPARQL (the engine), SQL and Cypher as
+    sets of rows. It found 0 disagreements:</p>
+    <ul>
+      <li>on the inline runs;</li>
+      <li>on the QT4+XSLT 4.0 outcomes, 64k cases, with 1,083 set→section
+      links and 5,618 citations (22.8 s including the AGE load). All six
+      questions agree, including 106 gap sections without code.</li>
+    </ul>
+    <p>Each of these breaks makes the questions that depend on it
+    disagree:</p>
+    <ul>
+      <li>a SPARQL operator: MAX computing MIN, or EXISTS always
+      false;</li>
+      <li>a Cypher question;</li>
+      <li>pg.env's single candidate, letting the oracle fall back to
+      another server.</li>
+    </ul>
+    <p>Which server: tools/pg-env.lisp reads
+    <code>~/.config/cl-xml-vocabularies/pg.env</code> (PG_BIN, PG_DATA,
+    PGHOST, PGPORT, LD_LIBRARY_PATH) before either oracle's fixed
+    candidates. A PG_BIN there is the only psql asked, so a wrong one is a
+    skip whose reason names the file and the path. tools/remote-gate.sh's
+    start step reads the remote's pg.env the same way. With PG_DATA it
+    starts a stopped server; without it, the host's service is asked
+    <code>pg_isready</code>.</p>
+
+    <h2>T5: the complement pass, and the first lower limit (2026-10-22)</h2>
+    <p>test/complement-pass.lisp holds the pass. Two SPARQL queries over
+    the graph select what to run (the gate's results files plus every
+    corpus catalogue):</p>
+    <ul>
+      <li><code>complement-sets.rq</code>: catalogue sets that no gate run
+      holds an outcome for.</li>
+      <li><code>complement-declines.rq</code>: declines the runner can
+      lift. These are XQuery-only cases in a set whose XQuery band the
+      gate does not run, and features a driver does not claim
+      (staticTyping, fn-transform-XSLT).</li>
+    </ul>
+    <p>The runner lifts exactly those declines and records exactly the
+    selected cases, classed, in a results file of kind
+    <code>complement</code>: data/complement-pass.xml (397 KB). Declines
+    with no switch stay declined: remote http, the fixed default language,
+    normalization forms, and the assertion-disable switch. A case kept out
+    by decision stays out. Cases under bookings and ceilings need no extra
+    run, because since T1 the gate records them case by case. The pass is
+    never a gate suite.</p>
+    <p>The selection, over this branch's gate outcomes:</p>
+    <ul>
+      <li>QT3: 0 unrun sets (all 428 catalogue sets are held by some gate
+      suite), and 2,440 declined cases in 90 sets;</li>
+      <li>QT4: 0 unrun sets, and 104 declined cases (staticTyping) in 17
+      sets;</li>
+      <li>XSLT 3.0: 28 of 234 sets unrun, and no liftable declines;</li>
+      <li>XSLT 4.0: nothing.</li>
+    </ul>
+    <p>The run was done here, alone, in five chunks: 52 s of running and
+    5,728 records, with no set timed out. The outcomes:</p>
+    <ul>
+      <li>QT3: 2,393 pass, 47 fail;</li>
+      <li>QT4: 31 pass, 73 fail;</li>
+      <li>XSLT 3.0: 737 pass, 2,447 skipped (dependencies no switch lifts,
+      chiefly Unicode versions and other XSLT versions).</li>
+    </ul>
+    <p><strong>The lower limit, 2026-10-22: at least 201 distinct gap
+    causes, holding 2,174 cases.</strong> It is taken over the latest
+    outcome of each case, from two sources:</p>
+    <ul>
+      <li>the corpus suites of a gate (qt3-implemented, the booked and
+      misc bands, xslt30-conformance, xslt30-ceilings, qt4-gate and
+      xslt40-gate), measured on this branch at 371691e8 and c3dd13be
+      through the gate's own machinery;</li>
+      <li>this complement pass at 20570a07.</li>
+    </ul>
+    <p>The gate alone gives 173 causes and 2,057 cases; the complement adds
+    28 causes and 117 cases. Three of the causes, holding 1,706 cases, are
+    whole specifications not built and with no decision on record: the
+    XQuery Update Facility (783), EXPath Binary (673) and EXPath File (250).
+    Without them the figure is 198 causes and 468 cases. Booked failures
+    whose reason only names symptoms count as one cause per set, which keeps
+    this a lower bound.</p>
+    <table>
+      <tr><th>class</th><th>qt3</th><th>qt4</th><th>xslt30</th><th>xslt40</th></tr>
+      <tr><td>gap (cases / causes)</td><td>49 / 19</td><td>2,033 / 128</td><td>9 / 6</td><td>83 / 52</td></tr>
+      <tr><td>spec-correct</td><td>39 / 2</td><td>125 / 10</td><td>27 / 6</td><td>44 / 10</td></tr>
+      <tr><td>corpus</td><td>1 / 1</td><td>318 / 6</td><td>1 / 1</td><td>28 / 3</td></tr>
+      <tr><td>decided-scope</td><td>194 / 3</td><td>748 / 3</td><td>1,170 / 6</td><td>1,407 / 3</td></tr>
+      <tr><td>environment</td><td>8 / 3</td><td>6 / 2</td><td>1,582 / 2</td><td>—</td></tr>
+    </table>
+    <p>By spec area, as gap cases / causes. A case touching several editions
+    counts in each, and "unjoined" means the set's catalogue references join
+    no tracked section (the upd/, bin/ and file/ families among them):</p>
+    <ul>
+      <li>unjoined: 1,931 / 109</li>
+      <li>F&amp;O 4.0: 169 / 73</li>
+      <li>F&amp;O 3.1: 142 / 67</li>
+      <li>F&amp;O 3.0: 120 / 57</li>
+      <li>XQuery 3.1: 64 / 17</li>
+      <li>XQuery 4.0: 63 / 16</li>
+      <li>F&amp;O 2.0: 54 / 27</li>
+    </ul>
+    <p>Two further numbers from the same graph:</p>
+    <ul>
+      <li>2,424 cases the gate skipped now pass (<code>skips-now-passing</code>).
+      Most are XQuery-only cases of sets whose band is not gated, which
+      makes them candidates for <code>*qt3-xquery-band-sets*</code>.</li>
+      <li>203 sections that a gap case tests are cited by no code.</li>
+    </ul>
+    <p>The three-way differential over these 115k records gave 0
+    disagreements on all six questions (62 s). Running the complement
+    selector surfaced a fourth engine defect, now fixed: EXISTS evaluated
+    its inner pattern afresh for every outer solution. Its first run took
+    261 s; it now takes 9.6 s.</p>
+
+    <h2>T6: the lower limit in the gate ledger (afl-tog, 2026-10-22)</h2>
+    <p>Every gate that writes a results stream now ends with one line, in
+    the same block as TOTAL and PEAK:</p>
+    <pre>  LOWER-LIMIT: gap causes N, cases M (this gate + complement STARTED)</pre>
+    <p>N and M are the distinct gap causes and the cases they hold. They are
+    computed from two sources:</p>
+    <ul>
+      <li>the gate's own case records, kept as each suite's records are
+      written;</li>
+      <li>the latest complement pass, data/complement-pass.xml.</li>
+    </ul>
+    <p>The computation is <code>outcome-oracle:lower-limit-of-rows</code>,
+    which takes about 0.1 s at gate scale. The gate also writes a
+    <code>&lt;lower-limit causes cases complement/&gt;</code> element before
+    <code>&lt;peak&gt;</code>. tools/play-worktree.sh books the line as
+    gate-ledger columns 18 and 19, <code>lower_limit_causes</code> and
+    <code>lower_limit_cases</code>. A gate with no results stream books them
+    empty, never as zero.</p>
+    <p>One rule makes the ledger meaningful. A case's latest outcome is its
+    latest <em>measured</em> one (pass, fail or refused) when it has one,
+    else its latest of any kind. A gate always runs after the complement
+    pass. Without the rule, the gate's skip of a case the complement
+    measured would supersede the measurement, and the complement would
+    vanish from every lower limit. The rule is stated four times, held
+    together by pins:</p>
+    <ul>
+      <li>lower-limit.rq and the other latest-outcome queries;</li>
+      <li>the SQL view <code>latest</code>;</li>
+      <li>the Cypher <code>+cypher-latest+</code>;</li>
+      <li>the gate's Lisp.</li>
+    </ul>
+    <p>At scale all four give 201 causes and 2,174 cases, whether the gate
+    outcomes are older or newer than the complement pass.</p>
+
+    <h2>What the answer will mean</h2>
+    <p>"At least N distinct engine gaps in what the official suites
+    test." It says nothing about behaviour the suites never exercise. The
+    complement pass and the classed skips make every declined feature a
+    declared, counted gap rather than an invisible one.</p>
+  </body>
+</html>

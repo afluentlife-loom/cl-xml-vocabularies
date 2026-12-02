@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>XPath 4.0 and Functions and Operators 4.0</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-20"/>
+    <link rel="about" href="spec:xpath-40"/>
+    <link rel="about" href="spec:fn-40"/>
+    <link rel="about" href="docs/xpath40-delta-ledger.md"/>
+    <link rel="about" href="src/eval/fn-signatures-40-derived.lisp"/>
+  </head>
+  <body>
+    <h1>XPath 4.0 and Functions and Operators 4.0</h1>
+
+    <p>David Hart decided on 2026-10-04 that XPath 4.0 is <strong>planned</strong>.
+    The specifications are QT4 Community Group editor's drafts, retrieved
+    2026-09-20 (Editor's Draft of 15 September 2026). The measured
+    inventory of what the 4.0 generation adds is
+    <code>docs/xpath40-delta-ledger.md</code>; this item records the plan and
+    where it stands.</p>
+
+    <h2>What 4.0 adds (from the delta ledger)</h2>
+    <ul>
+      <li>103 user-visible functions (81 <code>fn:</code>, 13 <code>array:</code>,
+      5 <code>map:</code>, 4 <code>math:</code>), and none removed: at the
+      function layer 4.0 is purely additive.</li>
+      <li>XSLT 4.0: 9 new elements and 50 new attributes on 22 elements.</li>
+      <li>Grammar: <code>let</code>, <code>for member</code> / <code>for entry</code>,
+      node constructors in XPath, string templates, <code>otherwise</code>,
+      record, enumeration and choice item types.</li>
+      <li>XDM 4.0 JSON nodes, with <code>fn:jtree</code> and its siblings.</li>
+    </ul>
+
+    <h2>The incompatibility</h2>
+    <p>XPath 4.0 §H.1 compares numeric values of different types as decimals,
+    not doubles, so <code>3.1 = 3.1e0</code> becomes false. This is the
+    transitivity the B.1/B.2 promotion kernel (<code>ck:common-promoted-type</code>,
+    <code>ck:promotable-p</code>) records as failing under 3.1, so every door
+    consulting that kernel has a version-dependent answer. Whatever is built
+    must be selectable beside 3.1, not a replacement for it.</p>
+
+    <h2>Where it stands</h2>
+    <p>The ledger's staging, cheapest first. Stages 1 and 2 are done.</p>
+    <ol>
+      <li><strong>Corpus</strong>: done (2026-09-20). The six 4.0 documents are
+      tracked and registered, and 4.0 citations are checkable.</li>
+      <li><strong>The F&amp;O 4.0 signature table</strong>: done.
+      <code>tools/fn-signatures-40.xsl</code> derives
+      <code>src/eval/fn-signatures-40-derived.lisp</code>.</li>
+      <li>A first function slice: about 60 of the 103, with no new type
+      system behind them.</li>
+      <li>The type system: record, enumeration and choice item types.</li>
+      <li>XPath syntax.</li>
+      <li>JSON nodes in XDM 4.0.</li>
+      <li>XSLT 4.0 instructions.</li>
+      <li>The version switch, living in the promotion kernel.</li>
+    </ol>
+    <p>The F&amp;O 4.0 regex tier (named groups, <code>\k&lt;name&gt;</code>,
+    lookaround) is its own item: <code>docs/backlog/xpath40-regex-tier.xhtml</code>.</p>
+  </body>
+</html>

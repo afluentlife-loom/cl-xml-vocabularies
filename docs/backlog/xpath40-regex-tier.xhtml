@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>The XPath and F&amp;O 4.0 regular-expression tier</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-09-15"/>
+    <link rel="about" href="spec:fn-40"/>
+    <link rel="about" href="docs/regex-engine-scope.md"/>
+  </head>
+  <body>
+    <h1>The XPath and F&amp;O 4.0 regular-expression tier</h1>
+
+    <p>Opened 2026-09-15 [observed &gt;= 7e2ecf1]. The 4.0 regular-expression
+    features, as an arc of their own:</p>
+    <ul>
+      <li>named capturing groups <code>(?&lt;name&gt;…)</code> and
+      back-references <code>\k&lt;name&gt;</code>, with a duplicate name
+      raising <code>err:FORX0002</code>;</li>
+      <li><code>fn:group/@name</code> and <code>fn:lookahead-group</code> in
+      <code>fn:analyze-string</code> output;</li>
+      <li>lookahead and lookbehind, routed to the backtracker or PCRE2, never
+      to the linear core;</li>
+      <li>comments.</li>
+    </ul>
+    <p>David Hart deferred this from the regex-engine arc.</p>
+
+    <h2>Source</h2>
+    <p>The W3C Editor's Draft of XPath and XQuery Functions and Operators 4.0,
+    9 September 2026:</p>
+    <ul>
+      <li>§6.1, "Changes in 4.0": capturing groups can be named with
+      <code>(?&lt;name&gt;…)</code>, and a named group can be referenced within
+      the pattern by <code>\k&lt;name&gt;</code>;</li>
+      <li>§6.1.5: the same name must not be used for more than one capturing
+      group (<code>err:FORX0002</code>);</li>
+      <li>Appendix D.1: <code>group-type</code> gains an optional
+      <code>name</code> (<code>xs:NCName</code>), and a new
+      <code>lookahead-group-type</code> has <code>nr</code>,
+      <code>name</code>, <code>value</code> and <code>position</code>.</li>
+    </ul>
+    <p>The draft was fetched to a session scratchpad, not into
+    <code>specs/</code>. Fetch it into <code>specs/retrieved/</code> and query
+    it by XPath (the project's spec-query instrument) before building.</p>
+
+    <h2>Decisions already taken</h2>
+    <p>Recorded in <code>docs/regex-engine-scope.md</code>, 2026-09-15:</p>
+    <ul>
+      <li>a 4.0 group name is interned in the engine's no-namespace
+      package;</li>
+      <li>the capture table is shared with the library front ends; the 4.0
+      front end adds only the uniqueness check;</li>
+      <li>lookaround never reaches the Pike VM or the DFA. David Hart decided
+      to defer it to this item rather than include it in the regex-engine
+      arc.</li>
+    </ul>
+
+    <h2>Why it waits</h2>
+    <p>The 3.1 dialect has no names and no lookaround. The regex-engine arc
+    (narrative: pike-vm-captures-2026-09) builds the capture table and the
+    symbol names the 4.0 tier will reuse, so this tier waits for at least that
+    arc's C0 and C1 stages.</p>
+
+    <h2>How to start</h2>
+    <p>Open after the regex-engine arc's C0 and C1 land. Start with the
+    extraction and the tier row in <code>+regex-dialect-features+</code>. The
+    <code>fn:analyze-string</code> writer (<code>%analyze-string-match-xml</code>,
+    which nests by <code>regex-group-parents</code>) gains
+    <code>@name</code>.</p>
+  </body>
+</html>

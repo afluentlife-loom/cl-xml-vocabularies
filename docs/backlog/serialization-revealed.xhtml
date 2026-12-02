@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Serialization failures revealed by checking serialization-matches inside combinators</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-16"/>
+    <link rel="about" href="spec:ser-31"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="src/xslt/serializer"/>
+  </head>
+  <body>
+    <h1>Serialization failures revealed by checking serialization-matches inside combinators</h1>
+
+    <p>Measured on 2026-09-16 during the JSON serialization arc (narrative:
+    json-serialization-2026-09), when the XSLT 3.0 test-suite driver's
+    assertion whitelist gained <code>serialization-matches</code>. It had
+    never been checked inside <code>any-of</code> / <code>all-of</code>, so
+    those combinators passed vacuously. About 130 newly counted failures
+    appeared across the output, result-document, character-map,
+    normalize-unicode, backwards, whitespace, namespace and use-package
+    sets. They are bucketed below by mechanism. The dominant one,
+    per-document output overrides (<code>format=</code> /
+    <code>method=</code> on <code>xsl:result-document</code>), landed the
+    same day; what remains is one serialization parameter at a time.</p>
+
+    <h2>Taken 2026-09-16: result-document overrides</h2>
+    <p>(Narrative: result-document-overrides-2026-09.) The first bucket
+    below is done:</p>
+    <ul>
+      <li><code>format=</code> resolves a named output definition. A named
+      <code>xsl:output</code> used to merge into the unnamed one, which is
+      worse than the docstring said.</li>
+      <li>The instruction's attributes override it verbatim
+      (<code>OVERRIDE-OUTPUT-SPEC</code>; <code>MERGE-OUTPUT-SPEC</code>'s
+      "default means unset" cannot express
+      <code>item-separator="#absent"</code>).</li>
+      <li>The effective spec rides with the tree: a weak table that
+      <code>SERIALIZE-RESULT</code> consults, and for the principal result,
+      <code>*PRINCIPAL-OUTPUT-SPEC-OVERRIDE*</code>.</li>
+      <li>XTDE1460.</li>
+    </ul>
+    <p>Also fixed on the way: <code>doctype-public</code> alone under the
+    xml method (§5.1.7), the injected meta's media type (§7.4.13), and a
+    run of atomic values under an item separator. Failures moved:
+    result-document 99 → 53, output 85 → 70, character-map 9 → 6.</p>
+
+    <h2>Still open in result-document, by family (42 FAIL lines)</h2>
+    <ul>
+      <li>byte-order-mark (0256/0258/0260/1203)</li>
+      <li>escape-uri-attributes (0263/0265/0267/1204)</li>
+      <li>the html-version=5 doctype (0242/0244)</li>
+      <li>the xhtml doctype (0278/0280/0282)</li>
+      <li><code>cdata-section-elements</code> as EQNames, namespaced
+      (0217/0240/0401: the slot holds local names)</li>
+      <li>suppress-indentation (0284)</li>
+      <li>the default output method rules (0209/0210: no
+      <code>method=</code> anywhere and an <code>html</code> document
+      element gives html, XSLT 3.0 §26)</li>
+      <li>the indent regex, 0285</li>
+      <li>JSON node output with the xhtml <code>&lt;/meta&gt;</code>
+      (1402)</li>
+      <li>XTSE0020 (0243)</li>
+      <li>expected errors 0271/0273/0275</li>
+      <li>XTRE1495 / XTDE1490 (1001–1006)</li>
+      <li><code>xsl:key</code> without <code>use=</code> (1131–1144,
+      XTDE1480 expected)</li>
+      <li>the base URI of a secondary result (0102)</li>
+      <li>a nested <code>result-document</code> without <code>href</code>
+      (0205)</li>
+      <li>1502</li>
+    </ul>
+
+    <h2>Serialization parameters: what has landed since</h2>
+    <p>Every serialization parameter now has a slot (<code>40373fb</code>,
+    the slotless-serialization-parameters arc; html-version and
+    byte-order-mark <code>6dc0076</code>; the html5 prefix normalization
+    <code>44b8789</code>). What the catalogue still asserts and the
+    serializers do not do:</p>
+    <ul>
+      <li>Encoding-aware character references landed in
+      <code>f0b8df2</code> (encoding-aware-charrefs arc): text, attribute
+      values, CDATA (split), and the text method (SERE0008). Still open in
+      that family: a character outside the encoding in a comment, PI or
+      name (SERE0008 by §5.1.3; no case asserts it). The character-map
+      slice paths landed in <code>a0b313f</code> (character-map-slice-paths
+      arc: §11's order, run-wise, both serializers).
+      normalize-unicode-008, a minute-long timeout already booked under the
+      unguarded-set-failures item, is the one case left in its set.</li>
+      <li>output-0721 landed in <code>96ba8cd</code> (declaration-newline
+      arc): no newline after the declaration unless indenting; 0112 and
+      0119 came with it. <strong>The family this item opened is
+      closed.</strong> Unasserted residue only: SERE0008 in comments, PIs
+      and names under a limited encoding; §26's version-1.0-and-implicit
+      exception; adaptive QName values by <code>fn:string</code>; the
+      <code>undeclare-prefixes</code> writer (XML 1.1).</li>
+      <li><code>undeclare-prefixes</code>: the slot is carried; XML 1.1
+      output (the skipped xml-version set) is where it would be
+      written.</li>
+      <li>character-map-017 and 026 landed in <code>9e9909e</code>
+      (default-method-adaptive arc): the default output method (XSLT 3.0
+      §26), the adaptive method (Serialization 3.1 §10), and the map over
+      the injected meta. character-map is a green set. Still unasserted:
+      §26's version-1.0-and-implicit exception to xhtml; adaptive QName
+      values (<code>fn:string</code>, not <code>Q{}local</code>).</li>
+    </ul>
+
+    <h2>The original measurement (2026-09-16, cold, driver fixed)</h2>
+    <p>Ceilings were re-booked: output 32 → 85, result-document 46 → 99,
+    character-map 2 → 9, normalize-unicode 1 → 10, backwards 18 → 20,
+    whitespace 1 → 2, namespace 8 → 9, use-package 9 → 11. None is a
+    regression; every one was failing before, uncounted. Rough buckets of
+    the 245 fail lines in those runs (the two big sets overlap
+    heavily):</p>
+    <ul>
+      <li><strong>About 27 or more "expected html/xhtml/text, got an XML
+      declaration".</strong> <code>xsl:result-document format=…</code> /
+      <code>method=…</code> overrides were not applied
+      (<code>EXEC-RESULT-DOCUMENT</code>'s own docstring: "the per-document
+      output-spec override isn't applied yet"), and named <code>xsl:output
+      name=</code> formats likewise. The single biggest lever in
+      result-document (1403/1408/1409 item-separator with text, and the
+      html/xhtml ones). XSLT 3.0 §25.1 lists the attributes;
+      <code>MERGE-OUTPUT-SPEC</code> already merges specs. The runtime
+      needed to build a per-document spec from the attribute value
+      templates and serialize the secondary result with it (the registry
+      stored trees, not specs: store both).</li>
+      <li><strong>About 22 meta / media-type</strong>: <code>&lt;meta
+      http-equiv="Content-Type" content="application/xhtml-xml;
+      charset=…"&gt;</code> under xhtml, and the media-type parameter
+      (Serialization §6.1.14, §7.4.13).</li>
+      <li><strong>About 13 escape-uri-attributes</strong> (§7.4.12):
+      <code>href="%C3%A5…"</code>, and <code>&amp;#150;</code> forms in HTML
+      attributes.</li>
+      <li><strong>About 12 assert-serialization mismatches</strong> (CDATA
+      in xhtml; <code>Á</code> versus numeric character references under
+      US-ASCII encoding: encoding-aware escaping).</li>
+      <li><strong>About 11 cdata-section-elements</strong> under xhtml or
+      on namespaced elements.</li>
+      <li><strong>About 10 byte-order-mark</strong> (§5.1.13).</li>
+      <li><strong>About 9 normalization-form</strong> (§5.1.9: NFC, NFD or
+      NFKC of the output).</li>
+      <li><strong>About 8 html5 doctype</strong> (<code>&lt;!DOCTYPE
+      html&gt;</code>, html-version=5, §7.3).</li>
+      <li><strong>8 XTDE0450 for a map at the principal result</strong>
+      under the xml and html methods (output-0710/0711/0712 want SENR0001,
+      the serialization error, so the tree is not built first), and the
+      <code>parameter-document</code> cases (0706/0706a/1406; Serialization
+      §3.1).</li>
+      <li><strong>JSON leftovers</strong>: 0708 (a character map suppressing
+      <code>\/</code>), 1402 (the html node method with
+      <code>&lt;/meta&gt;</code>; 1402b's shape passes), the adaptive
+      method (0707/1407, §10), and item-separator with method=text
+      (0703/0709/1403/1408/1409: <code>~</code>-separated raw items).</li>
+      <li><strong>29 error-code lines</strong> are the set's pre-existing
+      expected-error cases, unchanged by the whitelist.</li>
+    </ul>
+    <p>Order of value, as recorded: the result-document override (dozens
+    of cases, one door), then the html5 doctype plus meta / media-type (the
+    html serializer's parameter table), then byte-order-mark,
+    normalization-form and escape-uri-attributes (each one
+    parameter).</p>
+  </body>
+</html>

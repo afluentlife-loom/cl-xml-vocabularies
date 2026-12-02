@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><meta charset="utf-8" /><title>contains — experiments</title></head>
+<body data-function="tools/script-pin-check.lisp#function(script-pins::contains)" data-use="cl">
+<div class="prose">
+<p>A FUNCTION DOCUMENT: one definition, several experiments. Each variant is a
+sibling section; none of them tangles on its own. An assembly document chooses
+one by XInclude, and only the assembly tangles.</p>
+<p>The cells below are written BEFORE any variant is run: each declares the
+value it expects, so a variant can fail a cell rather than define it. Results
+are recorded per variant with the digest of the variant's text; a result whose
+digest no longer matches its variant is STALE, and says so.</p>
+</div>
+
+<section class="variant" id="variant-search">
+<h3>variant-search — the shipped one</h3>
+<p>SEARCH, guarded so a NIL haystack (a missing file) answers NIL.</p>
+<pre><code class="language-lisp" id="variant-search.code">(defun contains (haystack needle)
+  (and haystack (search needle haystack) t))</code></pre>
+</section>
+
+<section class="variant" id="variant-bare">
+<h3>variant-bare — no guard</h3>
+<p>Written to show the cell that justifies the guard. It shows the opposite:
+NIL is the empty list, a sequence, so (search needle nil) is NIL and this
+variant passes every cell variant-search passes. The guard is redundant.</p>
+<pre><code class="language-lisp" id="variant-bare.code">(defun contains (haystack needle)
+  "NIL is the empty list, so SEARCH needs no guard."
+  (and (search needle haystack) t))</code></pre>
+</section>
+
+<section class="variant" id="variant-fold">
+<h3>variant-fold — case-insensitive</h3>
+<p>Would `SBCL ` in a comment count as running sbcl? This variant says yes.</p>
+<pre><code class="language-lisp" id="variant-fold.code">(defun contains (haystack needle)
+  (and haystack (search needle haystack :test #'char-equal) t))</code></pre>
+</section>
+
+<section class="cells" id="cells">
+<h3>cells</h3>
+<section class="cell" id="cell-hit" data-expect="T">
+<pre><code class="language-lisp">(contains "exec sbcl --script x" "sbcl ")</code></pre>
+<table class="results" data-at="2026-10-03T06:15:23Z"><tr data-variant="variant-search" data-digest="3d745102948b210959aa807f625e2d35" data-verdict="pass"><td>variant-search</td><td><code>T</code></td><td>pass</td></tr><tr data-variant="variant-bare" data-digest="6b4e372a1f6579edfea7e19db6b2b43e" data-verdict="pass"><td>variant-bare</td><td><code>T</code></td><td>pass</td></tr><tr data-variant="variant-fold" data-digest="94b4e8ee90702a1669784c0e00c6636f" data-verdict="pass"><td>variant-fold</td><td><code>T</code></td><td>pass</td></tr></table></section>
+<section class="cell" id="cell-miss" data-expect="NIL">
+<pre><code class="language-lisp">(contains "exec ccl --load x" "sbcl ")</code></pre>
+<table class="results" data-at="2026-10-03T06:15:23Z"><tr data-variant="variant-search" data-digest="3d745102948b210959aa807f625e2d35" data-verdict="pass"><td>variant-search</td><td><code>NIL</code></td><td>pass</td></tr><tr data-variant="variant-bare" data-digest="6b4e372a1f6579edfea7e19db6b2b43e" data-verdict="pass"><td>variant-bare</td><td><code>NIL</code></td><td>pass</td></tr><tr data-variant="variant-fold" data-digest="94b4e8ee90702a1669784c0e00c6636f" data-verdict="pass"><td>variant-fold</td><td><code>NIL</code></td><td>pass</td></tr></table></section>
+<section class="cell" id="cell-nil-haystack" data-expect="NIL">
+<p>Written as the known-bad cell for variant-bare. It is not one: no cell here
+separates the two, so this oracle is one-sided for the guard.</p>
+<pre><code class="language-lisp">(contains nil "sbcl ")</code></pre>
+<table class="results" data-at="2026-10-03T06:15:23Z"><tr data-variant="variant-search" data-digest="3d745102948b210959aa807f625e2d35" data-verdict="pass"><td>variant-search</td><td><code>NIL</code></td><td>pass</td></tr><tr data-variant="variant-bare" data-digest="6b4e372a1f6579edfea7e19db6b2b43e" data-verdict="pass"><td>variant-bare</td><td><code>NIL</code></td><td>pass</td></tr><tr data-variant="variant-fold" data-digest="94b4e8ee90702a1669784c0e00c6636f" data-verdict="pass"><td>variant-fold</td><td><code>NIL</code></td><td>pass</td></tr></table></section>
+<section class="cell" id="cell-case" data-expect="NIL">
+<p>A comment mentioning SBCL is not an invocation.</p>
+<pre><code class="language-lisp">(contains "# SBCL notes" "sbcl ")</code></pre>
+<table class="results" data-at="2026-10-03T06:15:23Z"><tr data-variant="variant-search" data-digest="3d745102948b210959aa807f625e2d35" data-verdict="pass"><td>variant-search</td><td><code>NIL</code></td><td>pass</td></tr><tr data-variant="variant-bare" data-digest="6b4e372a1f6579edfea7e19db6b2b43e" data-verdict="pass"><td>variant-bare</td><td><code>NIL</code></td><td>pass</td></tr><tr data-variant="variant-fold" data-digest="94b4e8ee90702a1669784c0e00c6636f" data-verdict="fail"><td>variant-fold</td><td><code>T</code></td><td>fail</td></tr></table></section>
+</section>
+</body></html>

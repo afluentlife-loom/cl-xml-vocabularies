@@ -1,0 +1,165 @@
+# src/code-dom/code-dom.rnc — the vocabulary of the CL Code DOM, as the
+# builder (src/code-dom/builder.lisp) DECLARES it: FORM-TAG's tables,
+# ATOM-TAG, *DEFINING-FORMS*, and each BUILD-*-CHILDREN function's child
+# order. Written from the builder's source, then checked against the
+# builder's OUTPUT over every file of src/ (test/code-dom-schema-tests.lisp):
+# two sources, so a disagreement names which one moved.
+#
+# The start is the FILE element (FILE-DOCUMENT's document element). No
+# text nodes anywhere: every value is an attribute.
+#
+# Until 2026-10-05 three builder defects shaped this file (narrative
+# code-dom-builder-defects-2026-10): a silent `list' fallback that let a
+# failed definer validate as data, `let*'/`do*' element names (no NCName,
+# so a wildcard stood in for them), and an image-dependent reader that
+# truncated a quarter of src/. All three are fixed; nothing here is a
+# workaround any more.
+
+start = file
+
+# A form's HEAD TOKEN — `defun', a call's operator, a slot's name — as an
+# element of the XDM view (projection.lisp CODE-HEAD, 2026-10-06)
+head = element head { text }
+
+file = element file { mixed { attribute name { text }, attribute path { text }, form* } }
+
+form = leaf | compound
+
+# --- Leaves (ATOM-TAG; FORM-TO-DOM's SYMBOL/NUMBER/STRING/CHARACTER/T methods)
+leaf =
+    element symbol { mixed { attribute name { text }, attribute package { text }? } }
+  | element keyword { mixed { attribute name { text } } }
+  | element integer { mixed { value-att } }
+  | element float { mixed { value-att } }
+  | element ratio { mixed { value-att } }
+  | element number { mixed { value-att } }
+  | element string { mixed { value-att } }
+  | element character { mixed { value-att } }
+  | element atom { mixed { value-att } }
+value-att = attribute value { text }
+docstring = element docstring { mixed { value-att } }
+
+# --- Compound forms
+compound =
+    # @package: the head's package AS WRITTEN (pkg:f), absent when unqualified
+    element call { mixed { head?, attribute name { text }, attribute package { text }?, form* } }
+  | element list { mixed { form* } }
+  | element quote { mixed { head?, attribute operator { "quote" }, form* } }
+  | element function-ref { mixed { head?, attribute operator { "function" }, form* } }
+  | definer
+  | special
+  | lexical
+
+# --- What the READER would have expanded or evaluated, kept as written
+# (FORM-TAG's marker kinds; source-parse node kinds)
+lexical =
+    # #+expr form / #-expr form: both branches, whatever the image's *FEATURES*
+    element feature { mixed { attribute polarity { "+" | "-" },
+                      attribute expression { text }?, form* } }
+  | element backquote { mixed { form* } }
+  | element unquote { mixed { form* } }
+  | element unquote-splicing { mixed { form* } }
+  | element read-eval { mixed { form* } }
+  | element vector { mixed { form* } }
+
+# A definer's @name is set only when its second element is non-NIL.
+def-name = attribute name { text }?
+
+definer =
+    # BUILD-DEFUN-CHILDREN: params, docstring?, declare*, body
+    element defun { mixed { head?, def-name, params, docstring?, form*, body } }
+  | element defmacro { mixed { head?, def-name, params, docstring?, form*, body } }
+    # BUILD-DEFMETHOD-CHILDREN: qualifiers as an attribute
+  | element defmethod { mixed { head?, def-name, attribute qualifiers { text }?,
+                        params?, docstring?, form*, body } }
+    # BUILD-DEFGENERIC-CHILDREN: params?, then each option as a form
+  | element defgeneric { mixed { head?, def-name, params?, form* } }
+    # BUILD-DEFCLASS-CHILDREN (shared by defstruct)
+  | element defclass { mixed { head?, class-content } }
+    # BUILD-DEFSTRUCT-CHILDREN: (name option...)'s options, docstring?, slots
+  | element defstruct { mixed { head?, def-name, element options { mixed { head?, form* } }?, docstring?,
+                        element slots { mixed { slot-or-form* } } } }
+    # DEFINE-RECORD (src/records): written and built as defstruct (2026-10-06)
+  | element define-record { mixed { head?, def-name, element options { mixed { head?, form* } }?, docstring?,
+                        element slots { mixed { slot-or-form* } } } }
+  | element defpackage { mixed { head?, def-name, form* } }
+    # BUILD-DEFVAR-CHILDREN: value?, docstring?
+  | element defvar { mixed { head?, def-name, form?, docstring? } }
+  | element defparameter { mixed { head?, def-name, form?, docstring? } }
+  | element defconstant { mixed { head?, def-name, form?, docstring? } }
+    # the rest of *DEFINING-FORMS*: generic children
+  | element deftype { mixed { head?, def-name, form* } }
+  | element defcondition { mixed { head?, def-name, form* } }
+  | element define-condition { mixed { head?, def-name, form* } }
+  | element define-compiler-macro { mixed { head?, def-name, form* } }
+  | element define-method-combination { mixed { head?, def-name, form* } }
+  | element define-modify-macro { mixed { head?, def-name, form* } }
+  | element define-setf-expander { mixed { head?, def-name, form* } }
+  | element define-symbol-macro { mixed { head?, def-name, form* } }
+
+class-content =
+  def-name, attribute superclasses { text }?,
+  element superclasses { mixed { form* } }?,
+  element slots { mixed { slot-or-form* } }?,
+  form*
+slot = element slot { mixed { head?, attribute name { text }, form* } }
+# BUILD-SLOT: anything that is neither a symbol nor (name option...) — a
+# #+feature around a slot, say — is a form among the slots
+slot-or-form = slot | form
+
+params = element params { mixed { form* } }
+body = element body { mixed { form* } }
+
+special =
+    # BUILD-LET-CHILDREN
+    element let { mixed { head?, op-let, bindings, body } }
+    # `let*' is tagged `let-star' (OPERATOR-TAG): `*' is no NCName character
+  | element let-star { mixed { head?, attribute operator { "let*" }, bindings, body } }
+    # BUILD-COND-CHILDREN: clause = test, body
+  | element cond { mixed { head?, attribute operator { "cond" },
+                   (element clause { mixed { head?, element test { mixed { form } }, body } } | lexical)* } }
+    # BUILD-CASE-CHILDREN: keyform?, clause = @key, body
+  | element case { mixed { head?, attribute operator { "case" }, case-content } }
+  | element ecase { mixed { head?, attribute operator { "ecase" }, case-content } }
+  | element typecase { mixed { head?, attribute operator { "typecase" }, case-content } }
+  | element etypecase { mixed { head?, attribute operator { "etypecase" }, case-content } }
+    # BUILD-IF-CHILDREN: test and then always present, possibly empty; each
+    # argument past the third an extra of its own, after else (internal record plan-0581)
+  | element if { mixed { head?, attribute operator { "if" },
+                 element test { mixed { form? } }, element then { mixed { form? } },
+                 (element else { mixed { form } }, element extra { mixed { form } }*)? } }
+    # BUILD-LAMBDA-CHILDREN
+  | element lambda { mixed { head?, attribute operator { "lambda" }, params, body } }
+    # FORM-TAG's other specials: generic children
+  | element flet { mixed { head?, attribute operator { "flet" }, form* } }
+  | element labels { mixed { head?, attribute operator { "labels" }, form* } }
+  | element block { mixed { head?, attribute operator { "block" }, form* } }
+  | element tagbody { mixed { head?, attribute operator { "tagbody" }, form* } }
+  | element progn { mixed { head?, attribute operator { "progn" }, form* } }
+  | element when { mixed { head?, attribute operator { "when" }, form* } }
+  | element unless { mixed { head?, attribute operator { "unless" }, form* } }
+  | element and { mixed { head?, attribute operator { "and" }, form* } }
+  | element or { mixed { head?, attribute operator { "or" }, form* } }
+  | element loop { mixed { head?, attribute operator { "loop" }, form* } }
+  | element do { mixed { head?, attribute operator { "do" }, form* } }
+  | element do-star { mixed { head?, attribute operator { "do*" }, form* } }
+  | element dolist { mixed { head?, attribute operator { "dolist" }, form* } }
+  | element dotimes { mixed { head?, attribute operator { "dotimes" }, form* } }
+  | element handler-case { mixed { head?, attribute operator { "handler-case" }, form* } }
+  | element handler-bind { mixed { head?, attribute operator { "handler-bind" }, form* } }
+  | element restart-case { mixed { head?, attribute operator { "restart-case" }, form* } }
+  | element unwind-protect { mixed { head?, attribute operator { "unwind-protect" }, form* } }
+  | element prog1 { mixed { head?, attribute operator { "prog1" }, form* } }
+  | element prog2 { mixed { head?, attribute operator { "prog2" }, form* } }
+  | element multiple-value-bind { mixed { head?, attribute operator { "multiple-value-bind" }, form* } }
+  | element destructuring-bind { mixed { head?, attribute operator { "destructuring-bind" }, form* } }
+  | element with-slots { mixed { head?, attribute operator { "with-slots" }, form* } }
+  | element with-accessors { mixed { head?, attribute operator { "with-accessors" }, form* } }
+
+op-let = attribute operator { "let" }
+# a construct where a binding stands — `(let (#+sbcl (a 1)) …)', `(let (,@more) …)' —
+# is its own element (BUILD-LET-CHILDREN, 2026-10-06)
+bindings = element bindings { mixed { (element binding { mixed { head?, attribute name { text }, form? } } | lexical)* } }
+case-content =
+  element keyform { mixed { form } }?,
+  (element clause { mixed { head?, attribute key { text }, body } } | lexical)*

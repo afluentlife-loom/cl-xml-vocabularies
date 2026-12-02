@@ -1,0 +1,17 @@
+# complement-declines.rq — the complement pass's second selector (afl-tog
+# T5): every case a gate run declined for a reason the complement can lift —
+# an XQuery-only case in a set whose XQuery band the gate does not run, a
+# feature the driver does not claim (staticTyping, fn-transform-XSLT). The
+# runner lifts exactly those declines and records exactly these cases.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT DISTINCT ?corpus ?set ?case
+WHERE {
+  ?o :ofCase ?c ; :inRun ?r ; :outcome "skipped" ; :reason ?reason .
+  ?r :runKind "gate" .
+  ?c :caseName ?case ; :inSet ?s .
+  ?s :setName ?set ; :inCorpus ?k .
+  ?k :corpusName ?corpus .
+  FILTER (?reason IN ("xquery-only", "unsupported-feature")
+          || STRSTARTS(?reason, "feature=fn-transform-XSLT"))
+}
+ORDER BY ?corpus ?set ?case

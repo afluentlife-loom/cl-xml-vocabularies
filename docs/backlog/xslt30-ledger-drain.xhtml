@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Drain the XSLT 3.0 conformance ledger: plan, sizing and model guidance</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-19"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="tools/xslt30-survey.sh"/>
+  </head>
+  <body>
+    <h1>Drain the XSLT 3.0 conformance ledger: plan, sizing and model guidance</h1>
+
+    <p>Written 2026-08-19 at the end of the error-set arc (narrative:
+    error-set-codes-2026-08). Every number in the original plan was
+    measured off survey7 (14600 run / 5518 pass / 1920 fail / 7162 skip),
+    not estimated. That baseline was superseded on 2026-08-24; read the
+    update below before trusting any per-item count.</p>
+
+    <h2>Baseline update: survey8, 2026-08-24</h2>
+    <p>Same 14600-case universe. <code>run-xslt30-survey</code> (24 GB
+    heap, 12:26): <strong>7947 pass / 2717 fail / 3936 skip</strong>, that
+    is pass +2429, fail +797, skip −3226 against survey7.</p>
+    <p>That movement is too large to come from the typing-rung work of the
+    session that measured it (a handful of <code>as=</code> and
+    schema-type commits). The real driver is about 89 streaming-prefixed
+    sets (<code>si-</code>, <code>sx-</code>, <code>su-</code>,
+    <code>sf-</code>) that used to skip almost wholesale and now execute
+    non-streaming: 2681 run, only 514 still skip, 536 newly failing. This
+    is exactly the mechanism the header of
+    <code>tools/xslt30-survey.sh</code> predicted for when streaming sets
+    stop skipping. It landed during the previous four days from a
+    different arc in the shared checkout, not identified further.</p>
+    <p>New frontier by fail count: <code>error</code> 200,
+    <code>match</code> 124, <code>import-schema</code> 97,
+    <code>number</code> 84, <code>as</code> 74, <code>accumulator</code>
+    59, <code>arrays</code> 58, <code>sx-SquareArrayConstructor</code> 52,
+    <code>override</code> 49, <code>mode</code> 46,
+    <code>result-document</code> 45, <code>output</code> 37,
+    <code>for-each-group</code> 36, <code>package</code> 35.</p>
+    <p><code>as</code>, <code>mode</code>, <code>accumulator</code>,
+    <code>override</code> and <code>key</code> match the typing-rung gate
+    ceilings of that day exactly (cross-checked, not independently
+    re-measured). <code>match</code> (124) and <code>import-schema</code>
+    (97) are new to the top of the list and untriaged. Tiers A and B below
+    are unverified against this baseline: their per-item deltas were real
+    when measured against survey7, but should not be assumed to still hold
+    before resuming that work.</p>
+
+    <h2>The honest framing first</h2>
+    <p><strong>The ledger is small. Draining it is not where the
+    conformance number moves.</strong> All six items plus the small
+    assertions are worth roughly 15–25 cases. The frontier (survey7) is
+    elsewhere:</p>
+    <pre>error   223 fail    number  86    override 69    mode  63
+match    59         accept  49    package  47    as    42
+seqtor   42         result-document 41    copy  40</pre>
+    <p>Drain the ledger anyway: the items are diagnosed and cheap, and a
+    findings list that never gets worked rots into noise (the project's
+    <code>regex-classes</code> exemption is its own precedent for what
+    stale protected findings cost). But do it as hygiene, on a budget, and
+    do not mistake it for progress on conformance.</p>
+
+    <h2>Tier A: the ledger (one session, mostly mechanical)</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Item</th><th>Status / size</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3</td><td><code>&lt;initial-mode select=…&gt;</code> ignored</td>
+        <td>Done, <code>2fc73bc</code></td>
+        <td>+6 pass suite-wide (mode +1, package +5); no set gained failures.</td></tr>
+        <tr><td>2</td><td><code>result-document href="verse{.}.xml"</code></td>
+        <td>Done; closed itself</td>
+        <td>Was a symptom of item 3, exactly as predicted. No separate fix.</td></tr>
+        <tr><td>1</td><td>Secondary result documents carry no base URI</td>
+        <td>Done (narrative: rtf-base-uri-seeding-2026-08)</td>
+        <td>A real gap: result tree fragments had no link back to the
+        stylesheet that built them, so a constructing instruction's own
+        <code>xml:base</code> was unreachable. Fixed by baking the
+        instruction's static base URI into the IR at compile time (the same
+        idiom as <code>xpath-default-namespace</code>) and stamping it onto
+        the fragment at construction. base-uri +12/−12 (17→29). The
+        mandatory survey delta caught a second-order regression:
+        <code>fn:document-uri</code>'s base-uri fallback wrongly started
+        firing for fragments too, which needed a
+        <code>NAV:CONSTRUCTED-DOCUMENT-P</code> marker (document-uri and
+        base-uri are independent XDM properties). Zero regressions across
+        234 sets on round 2.</td></tr>
+        <tr><td>4</td><td><code>xsl:value-of/@separator</code> drops zero-length text nodes</td>
+        <td>Done, <code>a7ac5f6</code>, but did not close the case</td>
+        <td>§5.7.2 step 1 is correctly implemented in
+        <code>EVAL-SIMPLE-CONTENT</code> and verified against the
+        Recommendation. message-0304 stays open regardless: its
+        <code>$zero-length-text</code> is a body-valued
+        <code>as="text()"</code> variable, and the comment in
+        <code>COERCE-SINGLE-ITEM-FOR-TYPE</code> already names the real
+        gap: such a variable arrives as a fragment document node, not the
+        bare node its <code>as=</code> declares. Target cases
+        variable-0116/0117, a separate, already-scoped arc.</td></tr>
+        <tr><td>5</td><td><code>&lt;xsl:mode name=" Q{}s "&gt;</code> whitespace</td>
+        <td>Done, <code>a7ac5f6</code></td>
+        <td>Not just <code>@name</code>: <code>@on-multiple-match</code> and
+        the <code>warning-on-*</code> booleans in the same function, plus
+        <code>xsl:template</code>'s own independent <code>@mode</code>
+        reading (a third, separate site). +3 pass suite-wide (mode 79→82);
+        no set gained failures.</td></tr>
+        <tr><td>6</td><td><code>assert-xml</code>'s single-element-root assumption vs fragment-shaped primary results</td>
+        <td>Done (narrative: assert-xml-fragment-2026-08)</td>
+        <td>Re-measured from scratch (the old +11/−8 numbers had drifted).
+        Root cause of the −8: child count alone cannot tell a real fragment
+        (copy-2901's comment before an element) from a single element
+        flanked by an incidental leading <code>xsl:text</code>. Fixed by
+        filtering whitespace-only top-level text before deciding. +11/−0:
+        copy +2, seqtor +9, zero losses.</td></tr>
+        <tr><td>—</td><td><code>assert-serialization-error</code></td>
+        <td>Open; 45 uses</td>
+        <td>Needs serializer errors routed to the assertion layer.</td></tr>
+        <tr><td>—</td><td><code>assert-eq</code> / <code>assert-deep-eq</code> / <code>assert-warning</code></td>
+        <td>Open; 18 uses</td>
+        <td>Genuinely small.</td></tr>
+        <tr><td>—</td><td><code>assert-posture-and-sweep</code></td>
+        <td>Do not start; 919 uses</td>
+        <td>Streamability; <code>xsl:stream</code> and <code>xsl:merge</code>
+        are unimplemented (62 skips say so outright).</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Item 6 was a decision, not a task</h3>
+    <p>Making <code>CHECK-ASSERT-XML</code> treat multi-child documents as
+    fragments first moved 20+ cases in both directions across about 5,000
+    comparisons: copy +2, seqtor +9, against tunnel −3, mode −3,
+    xpath-default-namespace −2. That is a change to what
+    <code>assert-xml</code> means. It needed its own measurement and an
+    explicit call, not a patch folded into something else: the +11 was
+    real and worth having, but the −8 had to be understood first (it was;
+    see the table).</p>
+
+    <h2>Tier B: where the numbers actually are</h2>
+    <ol>
+      <li><p><strong>The <code>error</code> set's ~213 "transform
+      succeeded" bucket</strong> is entirely untriaged. Bucket it by code
+      family before touching anything; the wrong-or-no-code half of this
+      set repaid triage-first every round.</p></li>
+      <li>
+        <p><strong>The <code>xsl:package</code> cluster.</strong> Started
+        2026-08-19 (narrative: xsl-package-cluster-2026-08). The reading
+        "one structural gap rather than 49 bugs" was correct:
+        <code>xsl:expose</code> (§3.5.3) was never in the xsl vocabulary,
+        so library packages would not compile, and about 41 of
+        <code>accept</code>'s 49 failures were that plus its cascade.
+        Building it plus its three static errors (<code>7295c92</code>,
+        <code>ba3979b</code>) gave <strong>+36 pass, zero
+        regressions</strong>.</p>
+        <p>But the payoff landed in the <strong><code>expose</code> set
+        (0→30 of 42)</strong>, which this plan never named and which
+        triage missed because it was 100% skipped, and so invisible to a
+        failure-count ranking. <code>accept</code> moved only 1→5;
+        <code>override</code> and <code>use-package</code> not at all.</p>
+        <ul>
+          <li><strong>Round 3</strong> re-bucketed override's failures
+          instead of trusting the prior premise (over-permissiveness) and
+          found the opposite: globals were the one component kind without
+          the home-package mechanism <code>xslt-function</code> and
+          <code>xslt-template</code> already had, so a public global naming
+          its own package's private sibling failed to resolve. Reused
+          <code>package-globals</code> (already built for templates) rather
+          than re-deriving it (<code>5d4e9ee</code>): override 30→34.</li>
+          <li><strong>Round 4</strong> bucketed "the enforcement layer"
+          itself, and it was not one: 73 "expected error" cases over 25
+          codes in four unrelated groups (entry point 14, override
+          validation 13, abstract components 13, accept validation 10, tail
+          about 23). Building the entry-point group (XTDE0040/XTDE0045)
+          surfaced a deeper bug: absent <code>@visibility</code> defaults to
+          private inside an explicit <code>xsl:package</code> but public
+          inside a plain <code>xsl:stylesheet</code> (§3.7's implicit
+          single-component package, for 1.0/2.0 compatibility), and
+          <code>record-visibility</code> had hard-coded private
+          unconditionally. Confirmed against four independent WG fixtures
+          before fixing (<code>6b1fe69</code>): package +5, accept +1,
+          expose +3, mode +2.</li>
+          <li><strong>Round 5</strong> took the accept-validation group.
+          Re-bucketing found the round-4 estimate wrong on both counts: 9 of
+          its 11 cases are in <code>override</code>, not
+          <code>accept</code>, and XTSE3050, the dominant code, is a new
+          mechanism rather than a reuse. Built source-tracking per symbolic
+          identity for XTSE3050, plus XTSE3040 (<code>7dea3f1</code>):
+          override 34→41, accept 6→9, error +2.</li>
+          <li><strong>Round 6</strong> took the abstract-components group;
+          re-bucketing found 25 cases, not the 13 estimated in round 4.
+          XTDE3052's symptom was a misleading error, not a missing one (an
+          abstract function's empty body ran and tripped its own
+          <code>as=</code>, reporting XTTE0570). XTSE3080 could not go in
+          the compiler at all: §3.5.3.2 makes an abstract component legal in
+          a library and fatal in the principal, so it is not a property of
+          the text. It is checked in <code>TRANSFORM</code>, since being
+          handed to <code>TRANSFORM</code> is what makes a package top-level
+          (<code>d024b7f</code>): accept 9→25, override 41→44, use-package
+          38→39.</li>
+          <li><strong>Round 7</strong> took override validation.
+          XTSE3058/3060 turned out to be one lookup in the used package's
+          visibility table (which holds all five component kinds), and
+          XTSE3070's per-kind signature rules were implementable for
+          functions, variables and templates from data the IR already holds
+          (<code>4edebae</code>): override 44→52, error +2.</li>
+        </ul>
+        <p><strong>+96 pass across seven commits, zero regressions in
+        any.</strong> Round 4's four-way split of the enforcement layer is
+        now fully worked. <strong>Remaining: the ~23-case tail across 15
+        assorted codes.</strong></p>
+        <p><strong>Known blocker, price measured:</strong> component
+        matching is lexical. <code>component-name-match-tier</code> compares
+        written prefixes, not resolved namespaces. That makes XTSE3030
+        unbuildable (it cost 7 cases to gain 1, and was removed) and will
+        block anything else that needs "this token matched nothing". The fix
+        is to key the visibility table by resolved expanded QName, which
+        needs in-scope namespaces threaded into
+        <code>record-visibility</code> and every <code>"kind|name"</code>
+        consumer updated.</p>
+      </li>
+      <li><p><strong><code>number</code> 86</strong>: the
+      <code>xsl:number</code> / <code>format-number</code> surface.</p></li>
+      <li><p><strong><code>match</code> 59</strong>, <strong><code>mode</code>
+      63</strong>: pattern and mode machinery.</p></li>
+      <li><p><strong>Unimplemented instructions</strong>:
+      <code>xsl:merge</code> (122 stylesheets),
+      <code>xsl:stream</code>/<code>xsl:source-document</code> (500). These
+      are features; they convert skips into runs, and they are the only
+      route to the ~2,700 non-declared skips.</p></li>
+    </ol>
+
+    <h2>Model guidance, grounded in what happened</h2>
+    <p>Not a general claim about the models; a reading of where the
+    failures actually came from across 11 rounds of this work.</p>
+    <p><strong>Sonnet 5 (rounds 1–8)</strong> landed 40+ case fixes with
+    zero regressions in six of eight rounds. Its two misses had the same
+    shape:</p>
+    <ul>
+      <li>XPST0081 consulted the wrong table (namespace packages instead of
+      namespace bindings): plausible code, wrong premise;</li>
+      <li>the <code>format-number</code> version split was built and then
+      reverted against a requirement that did not exist.</li>
+    </ul>
+    <p>Both times the code was reasonable and the framing was
+    unexamined.</p>
+    <p><strong>Opus 5 (rounds 9–11)</strong> caught the
+    spec-applicability phantom (which retired three logged clusters and
+    explained the earlier revert), and caught its own over-broad
+    <code>assert-xml</code> change by measuring before generalising.</p>
+    <p>So the split is not by difficulty of code. It is by <strong>whether
+    the task requires doubting the premise</strong>:</p>
+    <ul>
+      <li>Use <strong>Opus</strong> for item 6 (what <code>assert-xml</code>
+      means), item 3 (a new <code>TRANSFORM</code> parameter is API design),
+      the <code>error</code> 213 triage (bucketing judgment), and the
+      <code>xsl:package</code> cluster (49 failures on one set is a
+      structural question).</li>
+      <li>Use <strong>Sonnet</strong> for items 1, 2, 4, 5 and the small
+      assertions: the diagnosis is already written down, and the work is
+      careful execution plus verification. Cheaper and demonstrably
+      adequate for this.</li>
+      <li>Use <strong>neither yet</strong> for streaming and
+      posture-and-sweep.</li>
+    </ul>
+
+    <h2>Method: the per-set survey delta is mandatory</h2>
+    <p>Whatever the model, the survey's per-set failure delta is mandatory
+    for any change to shared machinery. It costs 2:11 and it is the only
+    check that caught the <code>maps</code> regression: the gate, QT3 and
+    the <code>error</code> set were all honestly green while 12 cases had
+    broken in a set none of them contained. "Zero regressions" from suites
+    that do not contain the affected tests is not evidence.</p>
+  </body>
+</html>

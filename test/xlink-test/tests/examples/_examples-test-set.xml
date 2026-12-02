@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="examples">
+  <description>The REC's own examples, extracted verbatim into examples/ (tools/xlink-examples.xsl), as clean controls: the classification the surrounding prose describes, and conformance where the example is a complete link. A fragment the REC shows as the child of an extended link is wrapped in an extended-type element (wrap="extended"); one that relies on DTD attribute defaults for its xlink:type values declares that dependency.</description>
+  <test-case name="ex-att-method-1"><description>§2.1's cross-reference: a simple link carrying every simple-link attribute.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="att-method"/>
+    <test><document example="att-method-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/*[1]">simple</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-defaulting-1"><description>§4.3's cross-reference with no xlink:type: href alone makes it a simple link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="defaulting"/>
+    <test><document example="defaulting-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/*[1]">simple</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-integrating-1"><description>§4.1's cross-reference with a host-language attribute beside the XLink ones: still a conformant simple link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="integrating"/>
+    <test><document example="integrating-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/*[1]">simple</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-extended-link-1"><description>§5.1's courseload: the DTD's #FIXED defaults supply xlink:type on every element (extended / locator / resource / arc / title); an application with DTD attribute defaulting sees the full extended link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="extended-link"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="extended-link-1" dtd="extended-link-dtd-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/courseload">extended</assert-type><assert-type xpath="/wrap/courseload/tooltip">title</assert-type><assert-type xpath="/wrap/courseload/person[1]">locator</assert-type><assert-type xpath="/wrap/courseload/gpa">resource</assert-type><assert-type xpath="/wrap/courseload/go[1]">arc</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-local-resource-1"><description>§5.1.2's gpa: a resource-type element, shown as a child of the courseload extended link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="local-resource"/>
+    <test><document example="local-resource-1" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/gpa">resource</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-remote-resource-1"><description>§5.1.2's two person elements: locator-type by the DTD's #FIXED default; without it, href alone reads as a simple link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="remote-resource"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="remote-resource-1" dtd="extended-link-dtd-1" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/person[1]">locator</assert-type><assert-type xpath="/wrap/person[2]">locator</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-xlink-arcs-1"><description>§5.1.3's two arcs A→B and C→B: arc-type elements (their labels live in the surrounding link the prose describes, so only classification is asserted).</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-1" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/go[1]">arc</assert-type><assert-type xpath="/wrap/go[2]">arc</assert-type></result></test-case>
+  <test-case name="ex-xlink-arcs-2"><description>§5.1.3's extendedlink with two parent and three child locators sharing labels: conformant, and every locator classifies.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-2" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/extendedlink">extended</assert-type><assert-type xpath="/wrap/extendedlink/loc[5]">locator</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-xlink-arcs-3"><description>§5.1.3: an arc from parent to child.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-3" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/go">arc</assert-type></result></test-case>
+  <test-case name="ex-xlink-arcs-4"><description>§5.1.3: an arc with to but no from — from stands for every label on a locator-type element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-4" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/go">arc</assert-type></result></test-case>
+  <test-case name="ex-xlink-arcs-5"><description>§5.1.3: an arc with neither from nor to — every resource to every resource; conformant on its own.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-5" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/go">arc</assert-type><assert-conformant/></result></test-case>
+  <test-case name="ex-xlink-arcs-6"><description>§5.1.3's three fully attributed arcs: every one classifies as an arc, and the show/actuate values the REC writes raise no value violation (their from/to name labels in the surrounding courseload link, so conformance of the fragment alone is not asserted).</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-6" wrap="extended"/></test>
+    <result><assert-type xpath="/wrap/go[1]">arc</assert-type><assert-type xpath="/wrap/go[2]">arc</assert-type><assert-type xpath="/wrap/go[3]">arc</assert-type></result></test-case>
+  <test-case name="ex-xlg-1"><description>§5.1.5's basesloaded linkbase example: types from the DTD's #FIXED defaults.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlg"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="xlg-1" dtd="xlg-dtd-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/basesloaded">extended</assert-type><assert-type xpath="/wrap/basesloaded/startrsrc">locator</assert-type><assert-type xpath="/wrap/basesloaded/load">arc</assert-type></result></test-case>
+  <test-case name="ex-xlg-2"><description>§5.1.5's second basesloaded: an XPointer in the starting resource's href changes nothing about classification.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="xlg"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="xlg-2" dtd="xlg-dtd-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/basesloaded">extended</assert-type><assert-type xpath="/wrap/basesloaded/startrsrc">locator</assert-type></result></test-case>
+  <test-case name="ex-simple-links-1"><description>§5.2's studentlink written out as an extended link: resource, locator, arc. The REC elides the locator's href/role/title and the arc's show/actuate as "...", which are not XLink values, so conformance is not asserted — only the classification the prose describes.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="simple-links"/>
+    <test><document example="simple-links-1" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/studentlink">extended</assert-type><assert-type xpath="/wrap/studentlink/resource">resource</assert-type><assert-type xpath="/wrap/studentlink/locator">locator</assert-type><assert-type xpath="/wrap/studentlink/go">arc</assert-type></result></test-case>
+  <test-case name="ex-simple-links-2"><description>§5.2's studentlink as a simple link: the same link, one element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="simple-links"/>
+    <test><document example="simple-links-2" wrap="true"/></test>
+    <result><assert-type xpath="/wrap/studentlink">simple</assert-type><assert-conformant/></result></test-case>
+</test-set>

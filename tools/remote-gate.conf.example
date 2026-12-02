@@ -1,0 +1,18 @@
+# remote-gate.conf — per-machine settings for tools/remote-gate.sh.
+# Copy to ${XDG_CONFIG_HOME:-~/.config}/cl-xml-vocabularies/remote-gate.conf
+# (or point GATE_CONF at a copy). It is sourced as sh, NOT committed: hosts,
+# ports and layouts are this machine's facts, not the repository's.
+# The environment overrides every value here.
+#
+# Paths are on the REMOTE. A relative one is relative to the remote's home;
+# do not write ~ (it would expand HERE, to this machine's home).
+
+GATE_HOST=gate-host.local          # required: ssh destination (name or address)
+GATE_PORT=22                       # ssh port
+GATE_ROOT=play/remote-gate         # deps mirror, private config, worktrees
+# GATE_REMOTE_PRIMARY=play/remote-gate/primary   # the checkout `run' pushes to
+# GATE_PG_BIN=/Applications/Postgres.app/Contents/Versions/18/bin
+
+# tools/shard-gate.sh: where each shard of a plan runs, PLAN.SHARD=HOST
+# ("local" = a play worktree on this machine; HOST:PORT for a non-22 port).
+# SHARD_HOSTS="mac-afl.mac=local mac-afl.afl=gate-host.local"

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Dispatch fn:serialize on its output method</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-13"/>
+    <meta name="closed" content="2026-10-21"/>
+    <link rel="about" href="spec:fn-31"/>
+    <link rel="about" href="spec:ser-31"/>
+  </head>
+  <body>
+    <h1>Dispatch fn:serialize on its output method</h1>
+
+    <p>Opened 2026-09-13, out of the no-string-value arc (narrative:
+    cl-no-string-value-2026-09). <code>fn:serialize</code> honours no
+    output method: <code>serialize($map, map{'method':'json'})</code>
+    prints the Lisp hash table, and <code>serialize([1,2], …json)</code>
+    prints <code>#(1 2)</code>. This is what XSLT30TS
+    <code>maps-017</code> actually needs; it had been misattributed to
+    FOTY0014.</p>
+
+    <h2>How it surfaced, and the misattribution worth keeping</h2>
+    <p>The maintainer asked to make the <code>maps-017</code> string value
+    raise FOTY0014. But <code>maps-017</code> is not a string-value case.
+    Its stylesheet is</p>
+    <pre>&lt;xsl:value-of select="serialize($v, map{'method':'json'})"/&gt;</pre>
+    <p>asserting <code>/out = '{"Hello world":"greeting"}'</code>. The map
+    never reaches a string conversion as a map: <code>fn:serialize</code>
+    is supposed to consume it and return a JSON string. FOTY0014 there
+    would replace a wrong string with a wrong error, so the
+    FOTY0013/FOTY0014 work was done on its own merits and this was split
+    out.</p>
+    <p>The general lesson: <strong>a case that prints a Lisp object is
+    evidence about the output door, not necessarily about the value's
+    string conversion.</strong> Two cases looked identical in the export's
+    diff column and needed different fixes; <code>si-attribute-057</code>
+    really was the atomization door, and is closed.</p>
+
+    <h2>Measured 2026-09-13</h2>
+    <pre>serialize(map{'Hello world':'greeting'}, map{'method':'json'})
+    → #&lt;GENERAL-HASH-TABLE …&gt;
+serialize([1,2], map{'method':'json'})       → #(1 2)
+serialize('hi',  map{'method':'json'})       → hi
+xml-to-json(…)                               → works</pre>
+    <p>So the JSON writing direction exists in the engine
+    (<code>fn:xml-to-json</code>). What is missing is
+    <code>fn:serialize</code> reading the <code>method</code> key of its
+    serialization-parameter map and dispatching on it.</p>
+
+    <h2>What the work is</h2>
+    <ul>
+      <li>Read the output method from the parameter map, and from an
+      <code>xsl:output</code> / <code>xsl:serialization-parameters</code>
+      element — <code>fn:serialize</code> takes both shapes.</li>
+      <li><strong><code>method="json"</code></strong> (Serialization 3.1
+      §5): maps become JSON objects, arrays become JSON arrays, atomics are
+      written by type, with <code>json-node-output-method</code>,
+      <code>allow-duplicate-names</code> and the escaping rules. JSON output
+      raises SERE0022 / SERE0023 for a bad key or a duplicate.</li>
+      <li><strong><code>method="adaptive"</code></strong> is the default
+      for <code>fn:serialize</code> when no method is given. Check what this
+      engine does with no method at all before assuming the json arm is the
+      only gap.</li>
+      <li>A map or array under <code>method="xml"</code> is an error —
+      likely SENR0001 — rather than a printed object. That refusal is cheap
+      and probably worth landing first, since it converts a silent wrong
+      answer into a named one.</li>
+    </ul>
+    <p>Related: draining the XSLT 3.0 ledger. The <code>gap143</code> cells
+    in <code>test/engine-gaps.lisp</code> cover the string and atomization
+    side and should not be extended here; this is a serializer arc.</p>
+    <h2>2026-10-21: done at the one dispatch point; pinned (afl-cq C3)</h2>
+    <p>Re-measured at <code>54dc70ec</code>:</p>
+    <pre>serialize(map{'Hello world':'greeting'}, map{'method':'json'}) → {"Hello world":"greeting"}
+serialize([1,2], map{'method':'json'})                          → [1,2]
+serialize(map{'a':[1,2]}, map{'method':'adaptive'})             → map{"a":[1,2]}
+serialize(map{'a':1}, &lt;output:serialization-parameters&gt; json)    → {"a":1}
+serialize((map{'a':1}, 2), map{'method':'json'})                → SERE0023
+serialize(map{'a':1}, map{'method':'xml' | 'html' | 'text'})    → SENR0001
+serialize(map{'a':1})                                           → SENR0001
+serialize([1,2], map{'method':'xml'})                           → 1 2</pre>
+    <p><code>maps-017</code> passes. The dispatch is
+    <code>SERIALIZE-ITEMS-FOR-FN</code> (<code>src/xslt/xslt.lisp</code>),
+    which takes json and adaptive before sequence normalization
+    (<code>e9393d60</code>, 2026-09-16; Serialization 3.1 §9 "Sequence
+    normalization is not performed for this output method"), and
+    <code>%REFUSE-UNSERIALIZABLE-ITEM</code> raises SENR0001 for a map under
+    the normalizing methods (2026-10-03). One correction to this item:
+    adaptive is <em>not</em> fn:serialize's default. F&amp;O 3.1 §14.7.3's
+    table gives <code>method</code> the default <code>xml</code>, and the
+    4.0 draft's table keeps it, so a map with no method is SENR0001, which
+    is what the engine answers.</p>
+    <p>Pinned by <code>test-xquery-reader-cq3-serialize-methods</code> (18
+    XQuery cells through text and through IR, top level and nested, and
+    maps-017's xsl:value-of shape). Falsified: the json/adaptive arm
+    removed turns 18 cells red, and the map refusal removed turns 12 red.
+    <code>*SERIALIZE-HOOK*</code> holds the function object, so a
+    redefinition has to re-point the hook; the first falsification run
+    did not, and stayed green.</p>
+  </body>
+</html>

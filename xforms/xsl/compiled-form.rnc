@@ -1,0 +1,381 @@
+# xforms/xsl/compiled-form.rnc — the compiled-form IR, the XForms compiler's
+# output (docs/backlog/xforms-compiler.xhtml §4.4; first slice, XL4,
+# 2026-10-16): models, instances, binds with their resolved paths and each
+# computed model item property's references, and the static dependency graph.
+#
+# Not yet a published contract (the design note's decision 5, second half, is
+# David's): no namespace, and the slices' vocabulary only. The form's controls
+# (ui) came with X4a (2026-10-16), containers and templates with X4b, actions
+# and events with X4c, the compiler and source hashes with X4d; each bind's
+# lens and the UI's presentation hints with XD1 (2026-10-17), through the
+# seams two decisions went into: the lens declared on the bind (XE1) and the
+# hints' layer, declared effects (XE2).
+#
+# A PATH (p) is INSTANCE-KEY#/STEP/STEP…, each STEP Q{uri}local, @Q{uri}local
+# for an attribute, `*' for a wildcard or a kind test, `**' for any number of
+# steps; no positions or predicates — the NodeTest pattern XForms 1.1 §7.3
+# references by (xforms/xsl/depend.xsl).
+
+default namespace = ""
+
+start = compiled-form
+
+compiled-form = element compiled-form {
+  ## the profile the version door chose (xfc:profile)
+  attribute profile { "1.1" },
+  ## how the profile evaluates expressions
+  attribute expressions { "xpath-1.0-compat" },
+  ## the source form's hash and the compiler's (X4d; xforms/xsl/hash.xsl):
+  ## ALGORITHM:VALUE, so a target can tell a stale compile
+  attribute source-hash { hash },
+  attribute compiler-hash { hash },
+  model+,
+  ui?,
+  edge*,
+  warning*
+}
+
+hash = xsd:string { pattern = "xfc-poly31x2:[0-9]{10}-[0-9]{10}" }
+
+model = element model {
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  ## held to an XML Schema (XForms 1.1 §3.3.1: a schema attribute or an
+  ## inline xs:schema): its nodes' validity is one of three, valid, pending
+  ## or invalid (form partial validation; intel-fe E1, 2026-10-22)
+  attribute schema { "true" }?,
+  ## none at all is a model XForms 1.1 §3.3.1's own example writes
+  ## (`<model> <message …/> … </model>'): corrected from instance+ (X4a,
+  ## 2026-10-16, measured on the 1.1 test suite's forms)
+  instance*,
+  bind*,
+  ## the actions written in the model (X4c)
+  action*
+}
+
+instance = element instance {
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  ## the path of the instance's root element
+  attribute root { text },
+  attribute default { "true" }?,
+  empty
+}
+
+bind = element bind {
+  ## unique in the form, stable: from the id, else the nodeset's last step
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  ## the nodeset expression, as written
+  attribute nodeset { text },
+  ## the ValueLens the bound node is read and written through (the design
+  ## note's §5.3); written by xfc:lens (lens.xsl) alone (XD1): the author's
+  ## xfc:lens on the source bind, else xml-text (XE1)
+  attribute lens { "xml-text" | "cl-string" | "cl-symbol" },
+  ## the enclosing bind's key, for a nested bind (XForms 1.1 §7.2)
+  attribute context { xsd:NCName }?,
+  ## the type MIP, as an EQName Q{uri}local (the form's prefixes stay in
+  ## the form)
+  attribute type { xsd:string { pattern = "Q\{[^\{\}]*\}[\i-[:]][\c-[:]]*" } }?,
+  ## the nodeset could not be resolved statically
+  attribute dynamic { "true" }?,
+  path*,
+  mip*,
+  bind*
+}
+
+path = element path { attribute p { text }, empty }
+
+mip = element mip {
+  attribute aspect { "calculate" | "relevant" | "readonly" | "required" | "constraint" },
+  attribute expr { text },
+  references
+}
+
+## an expression's references (xforms/xsl/depend.xsl): a mip's, an
+## expression's
+references = (
+  ## depends on everything: some part could not be resolved statically
+  attribute dynamic { "true" }?,
+  dynamic*,
+  read*,
+  index*
+)
+
+## why a part of the expression is unresolved (an element's local name, a
+## function, `unparsed' when no front end reads it)
+dynamic = element dynamic { attribute why { text }, empty }
+
+## a node path the expression references; self: the bind's own node, by `.'
+## or current() (XForms 1.1 Appendix C.1 excludes it from the depList)
+read = element read { attribute p { text }, attribute self { "true" }?, empty }
+
+## index('REPEAT'): the repeat-index node (XForms 1.1 §7.3)
+index = element index { attribute repeat { text }, empty }
+
+## (bind TO, aspect) depends on bind FROM's nodes; FROM "*": on everything
+edge = element edge {
+  attribute from { xsd:NCName | "*" },
+  attribute to { xsd:NCName },
+  attribute aspect { "calculate" | "relevant" | "readonly" | "required" | "constraint" },
+  empty
+}
+
+## a bind on a cycle of calculates (a run-time xforms-compute-exception)
+warning = element warning { attribute kind { "cycle" }, attribute bind { xsd:NCName }, empty }
+
+# ---------------------------------------------------------------------------
+# The user interface (X4a, 2026-10-16; xforms/xsl/ui.xsl, binding.xsl)
+
+## the form's UI elements outside the models, in document order
+ui = element ui { ui-content* }
+
+## what a ui, a container or a repeat's template holds (X4b; host, internal record plan-0251)
+ui-content = control | group | switch | repeat | action | host
+
+## a HOST BINDING (internal record plan-0251; XE2's split for SVG-hosted forms, David
+## 2026-11-14): an SVG element's attributes that hold XForms 2.0 attribute
+## value templates, each as its parts in order — literal text and
+## expressions with their references — evaluated in the in-scope context of
+## where the element stands. Only the bound attributes: the element itself,
+## its static attributes and its content are substrate (the default scene
+## substrate, scene-substrate.xsl), never here. KEY is hN, its own key space.
+host = element host {
+  attribute key { xsd:NCName },
+  attribute element { xsd:NCName },
+  element avt {
+    attribute name { xsd:NCName },
+    (element literal { attribute text { text }, empty } | expression)+
+  }+
+}
+
+## a binding (binding.xsl): the model holding the bound node; ref (the
+## expression as written) or bind (the KEY of the bind it names); context,
+## the key of the bound UI element whose node is a ref's context node
+## (XForms 1.1 §7.2); dynamic when unresolved; the bound paths
+binding = (
+  attribute model { xsd:NCName },
+  attribute ref { text }?,
+  attribute bind { xsd:NCName }?,
+  attribute context { xsd:NCName }?,
+  attribute dynamic { "true" }?,
+  path*
+)
+
+## a core form control (XForms 1.1 §8.1.2 – §8.1.11)
+control = element control {
+  attribute key { xsd:NCName },
+  attribute kind { "input" | "secret" | "textarea" | "output" | "upload" | "range"
+                   | "trigger" | "submit" | "select" | "select1" },
+  attribute id { xsd:NCName }?,
+  attribute incremental { "true" | "false" }?,
+  attribute selection { "open" | "closed" }?,
+  attribute mediatype { text }?,
+  attribute submission { xsd:NCName }?,
+  attribute start { text }?,
+  attribute end { text }?,
+  attribute step { text }?,
+  binding?,
+  state*,
+  listen?,
+  expression?,
+  presentation*,
+  (label | help | hint | alert | filename | mediatype | choices | item | itemset | action)*
+}
+
+## a bind deciding an aspect of the bound node's state (XForms 1.1 §8.1.1);
+## inherited: through an ancestor node (relevant, readonly)
+state = element state {
+  attribute aspect { "relevant" | "readonly" | "required" | "valid" },
+  attribute bind { xsd:NCName },
+  attribute inherited { "true" }?,
+  empty
+}
+
+## a presentation hint (hints.xsl, xfc:hints; XD1): from XForms 1.1's own
+## presentation attributes only, appearance (XForms 1.1 §8.1's UI Common; a
+## QNameButNotNCName as an EQName) and inputmode (XForms 1.1 Appendix E.1, its
+## white space normalized). Its layer is the three-layer rule's declared
+## effects (XE2, 2026-10-17): the only layer the IR carries. Truth is the
+## model; the substrate (a target's look and feel: geometry, colour, font,
+## CSS) is never in the IR, but in a per-target substrate document
+## (substrate.rnc) that names IR elements by key
+presentation = element presentation {
+  attribute layer { "effects" },
+  ( (attribute property { "appearance" },
+     attribute value { "full" | "compact" | "minimal"
+                       | xsd:string { pattern = "Q\{[^\{\}]*\}[\i-[:]][\c-[:]]*" } })
+  | (attribute property { "input-mode" }, attribute value { xsd:string { pattern = "\S+( \S+)*" } }) ),
+  empty
+}
+
+## an XPath expression in a special attribute, with its references
+expression = element expression {
+  attribute attribute { xsd:NCName },
+  attribute expr { text },
+  references
+}
+
+## a support element: its binding, else its value expression or inline text
+support = ( binding | expression | attribute text { text } )?
+label = element label { support, control* }
+help = element help { support, control* }
+hint = element hint { support, control* }
+alert = element alert { support, control* }
+filename = element filename { support }
+mediatype = element mediatype { support }
+value = element value { support }
+copy = element copy { support }
+
+choices = element choices { (label | choices | item | itemset)* }
+## an item's actions observe xforms-select / xforms-deselect (XForms 1.1
+## §4.1: "item or case")
+item = element item { (label | value | help | hint | alert | action)* }
+itemset = element itemset {
+  attribute key { xsd:NCName },
+  binding?,
+  listen?,
+  element template {
+    attribute for { xsd:NCName },
+    (label | value | copy | help | hint | alert | action)*
+  }
+}
+
+# ---------------------------------------------------------------------------
+# The containers (X4b, 2026-10-16; XForms 1.1 §9)
+
+## UI Common's support elements a container may carry
+container-support = label | help | hint | alert
+
+## group (XForms 1.1 §9.1.1): an author-optional Single-Node Binding
+group = element group {
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  binding?,
+  state*,
+  listen?,
+  presentation*,
+  (container-support | ui-content)*
+}
+
+## switch (XForms 1.1 §9.2.1) and its cases (XForms 1.1 §9.2.2); exactly
+## one case selected initially, normalized by §9.2.2's rule
+switch = element switch {
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  binding?,
+  state*,
+  listen?,
+  presentation*,
+  (container-support | case | action)*
+}
+case = element case {
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  attribute selected { "true" | "false" },
+  listen?,
+  ## its label, as a group's: a navigation scene's title
+  (container-support | ui-content)*
+}
+
+## repeat (XForms 1.1 §9.3.1): its collection's binding and state, and the
+## template generated per node of it, whose content names the repeat as its
+## context (context=KEY); a repeat inside a template is a nested repeat
+repeat = element repeat {
+  attribute key { xsd:NCName },
+  attribute id { xsd:NCName }?,
+  attribute startindex { text },
+  attribute number { text }?,
+  binding?,
+  state*,
+  listen?,
+  presentation*,
+  element template {
+    attribute for { xsd:NCName },
+    (container-support | ui-content)*
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Actions and events (X4c, 2026-10-16; xforms/xsl/actions.xsl)
+
+## an XForms action (XForms 1.1 §10) as data
+action = element action {
+  attribute kind { "action" | "setvalue" | "insert" | "delete" | "setindex" | "toggle"
+                   | "setfocus" | "dispatch" | "rebuild" | "recalculate" | "revalidate"
+                   | "refresh" | "reset" | "load" | "send" | "message" },
+  attribute id { xsd:NCName }?,
+  ## the scene gesture this action ends (internal record plan-0253; s:ending in the form):
+  ## a player's finished gesture runs it with the gesture's result as event
+  ## context
+  attribute ending { xsd:NCName }?,
+  attribute position { "before" | "after" }?,
+  attribute level { text }?,
+  attribute show { "new" | "replace" }?,
+  attribute resource { text }?,
+  attribute name { text }?,
+  attribute targetid { text }?,
+  attribute delay { text }?,
+  attribute bubbles { text }?,
+  attribute cancelable { text }?,
+  attribute case { text }?,
+  attribute control { text }?,
+  attribute repeat { text }?,
+  attribute submission { text }?,
+  ## the deferred update flags the action sets
+  attribute flags { text }?,
+  ## it performs the deferred update first
+  attribute update-first { "true" }?,
+  ## setvalue's literal value, a message's inline text
+  attribute text { text }?,
+  ## its binding, or the model a rebuild … reset addresses
+  (binding | attribute model { xsd:NCName })?,
+  listen?,
+  expression*,
+  argument*,
+  idref*,
+  write*,
+  dirty*,
+  (action | control)*
+}
+
+## an XML Events listener (XML Events 1.0 §3.1 – §3.3), defaults filled in;
+## the observer a key, a host element's name, or an id naming nothing
+listen = element listen {
+  attribute event { text },
+  (attribute observer { xsd:NCName } | attribute observer-element { xsd:NCName }
+   | attribute observer-host { text } | attribute observer-id { text }),
+  attribute target { text }?,
+  attribute handler { text }?,
+  attribute phase { "capture" | "default" },
+  attribute propagate { "stop" | "continue" },
+  attribute default-action { "cancel" | "perform" }
+}
+
+## a child element giving an argument by its value expression or content
+argument = element argument {
+  attribute name { "case" | "control" | "name" | "targetid" | "delay" | "resource" },
+  (expression | attribute text { text })
+}
+
+## an IDREF the action names, and what it names when it resolves
+idref = element idref {
+  attribute attribute { "case" | "control" | "repeat" | "targetid" },
+  attribute id { text },
+  (attribute key { xsd:NCName } | attribute key-element { xsd:NCName } | attribute key-host { text })?
+}
+
+## a node path the action writes (structure: nodes created or destroyed),
+## an unresolved write, or a repeat's index
+write = element write {
+  (attribute p { text } | attribute dynamic { "true" } | attribute index { text }),
+  attribute structure { "true" }?,
+  empty
+}
+
+## a bind the action's writes can dirty, and how (graph.xsl's xfc:dirties)
+dirty = element dirty {
+  attribute bind { xsd:NCName },
+  attribute aspect { "value" | "nodeset" | "calculate" | "relevant" | "readonly" | "required" | "constraint" },
+  empty
+}

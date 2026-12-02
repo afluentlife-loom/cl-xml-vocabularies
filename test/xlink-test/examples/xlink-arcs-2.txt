@@ -1,0 +1,9 @@
+
+<extendedlink xlink:type="extended">
+  <loc xlink:type="locator" xlink:href="..." xlink:label="parent" xlink:title="p1" />
+  <loc xlink:type="locator" xlink:href="..." xlink:label="parent" xlink:title="p2" />
+  <loc xlink:type="locator" xlink:href="..." xlink:label="child"  xlink:title="c1" />
+  <loc xlink:type="locator" xlink:href="..." xlink:label="child"  xlink:title="c2" />
+  <loc xlink:type="locator" xlink:href="..." xlink:label="child"  xlink:title="c3" />
+... <!-- arc-type elements would go here -->
+</extendedlink>

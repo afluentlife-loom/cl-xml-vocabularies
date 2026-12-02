@@ -1,0 +1,6 @@
+#!/usr/bin/perl
+use strict;
+use English;
+use Getopt::Std;
+use vars qw($opt_p);
+my $file = shift;

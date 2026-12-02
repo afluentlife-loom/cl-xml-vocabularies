@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Synthetic test schema — primary entry point. Demonstrates:
+    - xs:include (library-common.xsd, same target namespace)
+    - xs:import (dublin-core.xsd, different target namespace)
+    - Top-level xs:element / xs:attribute / xs:complexType /
+      xs:simpleType / xs:group / xs:attributeGroup declarations
+    - Type references (both same-ns and cross-ns)
+
+  Used by symbol-walker.lisp's proof-of-concept demonstration to
+  exercise the registry's interrogation surface end to end.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:dc="http://purl.org/dc/elements/1.1/"
+           targetNamespace="http://example.org/library"
+           xmlns="http://example.org/library"
+           elementFormDefault="qualified">
+
+  <!-- Cross-file include: pulls in the simpleTypes / attributeGroup -->
+  <xs:include schemaLocation="library-common.xsd"/>
+
+  <!-- Cross-namespace import: declares dependency + recurses if
+       schemaLocation resolves. Walker records the URI in
+       imports regardless. -->
+  <xs:import namespace="http://purl.org/dc/elements/1.1/"
+             schemaLocation="dublin-core.xsd"/>
+
+  <!-- Top-level complex type. Phase-1 walker captures the body
+       element unchanged; phase-7 expands it into class slots. -->
+  <xs:complexType name="Author">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="biography" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="role" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- Top-level typed element references — phase-3 simple-type
+       strictness uses these. published is xs:integer-derived (Year);
+       founded is xs:date-derived. Top-level so the walker captures
+       the type-ref for use during parse. -->
+  <xs:element name="published" type="Year"/>
+  <xs:element name="founded" type="xs:date"/>
+
+  <!-- Top-level element with explicit type reference -->
+  <xs:element name="library">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="founded" minOccurs="0"/>
+        <xs:element name="book" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element ref="dc:title"/>
+              <xs:element ref="dc:creator" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element ref="published"/>
+              <xs:element name="author" type="Author" minOccurs="0"
+                          maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="isbn" type="ISBN" use="required"/>
+            <xs:attribute name="status" type="LibraryStatus"
+                          default="active"/>
+            <xs:attributeGroup ref="trackingAttrs"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Top-level attribute -->
+  <xs:attribute name="catalogVersion" type="xs:string"/>
+
+</xs:schema>

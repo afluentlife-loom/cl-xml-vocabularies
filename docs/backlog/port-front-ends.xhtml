@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>The XQuery and XSLT front ends, ported to Swift and Rust</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-28"/>
+    <link rel="about" href="src/xquery/grammar-31.lisp"/>
+    <link rel="about" href="src/xquery/peg.lisp"/>
+    <link rel="about" href="tools/emit-qt3-cases.lisp"/>
+  </head>
+  <body>
+    <h1>The XQuery and XSLT front ends, ported to Swift and Rust</h1>
+
+    <p>David Hart, 2026-10-28: "I'd port the XSLT and XQuery front ends.
+    Scope that". On the scope: "Go with your recommendations. Go ahead".
+    The alternative he rejected was an export carrying compiled IR.</p>
+
+    <h2>Why</h2>
+    <p>After plan-0025 (Rust) and plan-0019 (Swift), what blocks the ports
+    on the XPath 3.1 cases is fn:transform and fn:load-xquery-module:
+    175 cases in Rust and 169 in Swift. Both need a parser the ports lack.
+    Today, the ports' measured set (22,502 cases) is XPath only: the
+    exporter runs with the XQuery band off. The XQuery cases join it only
+    once a port can parse XQuery.</p>
+
+    <h2>Where the ports start</h2>
+    <ul>
+      <li><strong>Swift:</strong> a hand-written XPath lexer and parser; no
+      XQuery; a hand-written XSLT 3.0 compiler and transformer (about 9.8k
+      lines), which passed 2,379 of the W3C cases it ran on 2026-10-17.</li>
+      <li><strong>Rust:</strong> no parser at all, since every expression
+      arrives as IR from the CL exporter; no XQuery; XSLT only ahead of
+      time, compiled by the CL engine into the generated stylesheets
+      crate.</li>
+    </ul>
+
+    <h2>The method</h2>
+    <p>The CL XQuery parser is generated from the spec. grammar-31 and
+    grammar-40 come from appendix A's EBNF by tools/xquery-grammar.xsl: 239
+    productions for 3.1, 0 of them left-recursive. They are read by one PEG
+    interpreter (peg.lisp), one implementation per named grammar note
+    (notes.lisp), and the actions (actions.lisp). The ports reuse that, not
+    the spec read by hand:</p>
+    <ul>
+      <li>The exporter emits the extracted grammar and its notes as data.
+      Each port generates its parser from that data and ports the
+      interpreter, the notes and the actions.</li>
+      <li>The actions build the IR the exporter already writes. Every
+      expression in the corpus is then a parity check: the port's parse
+      against the CL engine's IR, node by node.</li>
+      <li>XPath is a subset of the same grammar, so Rust gains XPath text
+      parsing from the same work.</li>
+    </ul>
+
+    <h2>Phases</h2>
+    <ol>
+      <li><strong>P0 (CL, shared):</strong> the grammar and its notes as
+      JSON, and the XQuery cases with their IR in the export (version
+      4).</li>
+      <li><strong>P1 (each port):</strong> the generated parser, with the
+      notes and actions ported; parity with the CL engine's IR on every
+      corpus expression.</li>
+      <li><strong>P2 (each port):</strong> XQuery evaluation: prolog,
+      declared functions and variables, constructors, typeswitch, ordering,
+      modules. The QT3 XQuery cases join the measured set.</li>
+      <li><strong>P3 (each port):</strong> fn:load-xquery-module.</li>
+      <li><strong>P4:</strong> XSLT. Swift drains its existing compiler
+      against the W3C XSLT 3.0 corpus and wires fn:transform to it; this
+      can start at once. Rust gets a new runtime compiler after its P1; it
+      is the long pole.</li>
+    </ol>
+
+    <h2>Decisions (David, 2026-10-28, on the coordinator's recommendations)</h2>
+    <ul>
+      <li>3.1 first; 4.0 follows as the second generated grammar, through
+      the same generator.</li>
+      <li>Rust's ahead-of-time stylesheets crate stays, as a build-time
+      product beside the runtime compiler.</li>
+      <li>Out of scope: schema awareness, XQuery Update, streaming, and
+      XQueryX in the ports.</li>
+      <li>The Rust runtime compiler and the CLDR tables go behind cargo
+      features, for Wasm and device size.</li>
+    </ul>
+  </body>
+</html>

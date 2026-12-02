@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="href">
+  <description>The locator attribute href (§5.4): its value is a LEIRI, and "If the value of the href attribute is a relative reference (as defined in [RFC 3986], also known as "relative URI" in earlier RFCs), or results in a relative reference after escaping, its absolute version must be computed by the method of [XML Base] before use." The base is xml:base on the element and its ancestors, then the document's base URI (the document's base attribute here). A library that detects a syntax violation "should not recover silently": a warning or a violation, never a silent answer.</description>
+  <test-case name="href-001"><description>No xml:base: a relative href resolves against the document's base URI.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="students/patjones62.xml"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.org/catalogue/students/patjones62.xml</assert-href></result></test-case>
+  <test-case name="href-002"><description>An absolute xml:base on an ancestor takes precedence over the document's base.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink" xml:base="http://example.com/school/"><p><a xlink:href="students/patjones62.xml"/></p></doc>]]></document></test>
+    <result><assert-href xpath="/doc/p/a">http://example.com/school/students/patjones62.xml</assert-href></result></test-case>
+  <test-case name="href-003"><description>A relative xml:base resolves against the one above it, and the href against the result.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink" xml:base="http://example.com/school/"><p xml:base="2026/term1/"><a xlink:href="../roll.xml"/></p></doc>]]></document></test>
+    <result><assert-href xpath="/doc/p/a">http://example.com/school/2026/roll.xml</assert-href></result></test-case>
+  <test-case name="href-004"><description>An xml:base on the linking element itself applies to its own href.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink" xml:base="http://example.com/school/"><a xml:base="http://example.net/profs/" xlink:href="jaysmith7.xml"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.net/profs/jaysmith7.xml</assert-href></result></test-case>
+  <test-case name="href-005"><description>An absolute href is its own absolute version, whatever the base.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink" xml:base="http://example.com/school/"><a xlink:href="http://www.w3.org/TR/xlink11/"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://www.w3.org/TR/xlink11/</assert-href></result></test-case>
+  <test-case name="href-006"><description>A fragment-only href names the base document's fragment.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="#sec-2"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.org/catalogue/doc.xml#sec-2</assert-href></result></test-case>
+  <test-case name="href-007"><description>A LEIRI may hold a space, which an IRI may not: it is escaped as %20 before the reference is resolved.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="course notes/cs 101.xml"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.org/catalogue/course%20notes/cs%20101.xml</assert-href></result></test-case>
+  <test-case name="href-008"><description>The other characters a LEIRI admits and an IRI does not — {, }, |, ^, `, &lt;, &gt;, ", \ — are percent-encoded as UTF-8.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="q{1}|x^`&lt;y&gt;&quot;z\w.xml"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.org/catalogue/q%7B1%7D%7Cx%5E%60%3Cy%3E%22z%5Cw.xml</assert-href></result></test-case>
+  <test-case name="href-009"><description>A non-ASCII letter is an IRI character (RFC 3987's ucschar) and is kept as it is: the absolute version is an IRI, not a URI.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="résumé.xml"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.org/catalogue/résumé.xml</assert-href></result></test-case>
+  <test-case name="href-010"><description>A locator's href is resolved the same way: xml:base on its extended-type parent applies.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended" xml:base="links/"><l xlink:type="locator" xlink:href="../people/p.xml"/></e></doc>]]></document></test>
+    <result><assert-type xpath="/doc/e/l">locator</assert-type><assert-href xpath="/doc/e/l">http://example.org/catalogue/people/p.xml</assert-href><assert-conformant/></result></test-case>
+  <test-case name="href-011"><description>Dot segments are removed as RFC 3986 §5.2.4 says, never past the root.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/a/b/c/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="../../../../g"/></doc>]]></document></test>
+    <result><assert-href xpath="/doc/a">http://example.org/g</assert-href></result></test-case>
+  <test-case name="href-012"><description>Two fragment delimiters: no URI reference (a fragment holds no #). The violation is reported as a warning, not passed silently — and the document is still conformant, since §5.4 imposes no syntax testing on markup.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x.xml#a#b"/></doc>]]></document></test>
+    <result><assert-href-warning xpath="/doc/a"/><assert-conformant/></result></test-case>
+  <test-case name="href-013"><description>A % not followed by two hex digits is no URI reference: a warning.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document base="http://example.org/catalogue/doc.xml"><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="cs%zz101.xml"/></doc>]]></document></test>
+    <result><assert-href-warning xpath="/doc/a"/></result></test-case>
+  <test-case name="href-014"><description>The REC's own simple link (§2.1's crossReference) resolves against the document's base.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="link-locators"/>
+    <test><document example="att-method-1" wrap="true" base="http://example.org/school/index.xml"/></test>
+    <result><assert-href xpath="/wrap/*[1]">http://example.org/school/students.xml</assert-href></result></test-case>
+</test-set>

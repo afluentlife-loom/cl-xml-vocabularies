@@ -1,0 +1,14 @@
+
+<!ATTLIST simplelink
+  xlink:type      (simple)        #FIXED "simple"
+  ...
+  xlink:show      (new
+                  |replace
+                  |embed
+                  |other
+                  |none)          #IMPLIED
+  xlink:actuate   (onLoad
+                  |onRequest
+                  |other
+                  |none)          #IMPLIED
+  ...>

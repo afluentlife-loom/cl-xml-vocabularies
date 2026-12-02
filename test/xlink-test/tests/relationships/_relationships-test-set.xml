@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="relationships">
+  <description>§4.2 XLink Element Type Relationships — which element types are significant children of which; "Other combinations are not conformant."</description>
+  <test-case name="rel-001"><description>The table's allowed children: extended → locator, arc, resource, title; locator → title; arc → title.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x"><t xlink:type="title"/></l><g xlink:type="arc"><t xlink:type="title"/></g><r xlink:type="resource"/><t xlink:type="title"/></e></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="rel-002"><description>A locator-type element whose parent is not an extended-type element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><l xlink:type="locator" xlink:href="x"/></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/l"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="rel-003"><description>An arc-type element directly under a simple link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><s xlink:type="simple" xlink:href="x"><g xlink:type="arc"/></s></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/s/g"/></result></test-case>
+  <test-case name="rel-004"><description>A title-type element under a simple link (simple takes no significant children).</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><s xlink:type="simple" xlink:href="x"><t xlink:type="title"/></s></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/s/t"/></result></test-case>
+  <test-case name="rel-005"><description>A resource-type element under a locator.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x"><r xlink:type="resource"/></l></e></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/e/l/r"/></result></test-case>
+  <test-case name="rel-006"><description>An extended link nested directly inside an extended link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><f xlink:type="extended"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/e/f"/></result></test-case>
+  <test-case name="rel-007"><description>Non-XLink elements between an extended link and its children are ordinary content: a locator under a plain wrapper inside an extended link is NOT a significant child of the link.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><wrap><l xlink:type="locator" xlink:href="x"/></wrap></e></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/e/wrap/l"/></result></test-case>
+  <test-case name="rel-008"><description>A simple link nested inside an extended link's locator is an ordinary element from the extended link's point of view: conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource"><s xlink:href="x"/></r></e></doc>]]></document></test>
+    <result><assert-type xpath="/doc/e/r/s">simple</assert-type><assert-conformant/></result></test-case>
+</test-set>

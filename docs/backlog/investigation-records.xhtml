@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Investigation records: pre-registered hypotheses, kept negative findings, and a taxonomy of investigations with their own reporting requirements</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-24"/>
+    <link rel="about" href="tools/verify-everything.lisp"/>
+    <link rel="about" href="docs/backlog/test-outcome-graph.xhtml"/>
+    <link rel="about" href="docs/backlog/backlog.rnc"/>
+  </head>
+  <body>
+    <h1>Investigation records: pre-registered hypotheses, kept negative findings, and a taxonomy of investigations with their own reporting requirements</h1>
+
+    <p>Opened 2026-10-24 from a discussion with David. The guide is the
+    scientific method and its descendants, and accident and incident
+    investigation reports. Both start from a known issue and an unknown
+    cause, explore hypotheses, and have strict reporting requirements.
+    In the sciences part of the discipline is to announce up front what
+    is being tested for, not post hoc, and to report negative findings
+    as well. David: "We are not, nor should we be, privy to scientists
+    or investigators every thought or action just that the system makes
+    honesty the easiest policy."</p>
+
+    <h2>Purpose</h2>
+    <p>Project history, kept so that work is not repeated and useful
+    work is not undone. The record holds what was observed, what was
+    predicted and how it was tested, what the result was, what was
+    decided, and what must not be undone. It does not hold deliberation:
+    the record is the claims and their outcomes, not the path between
+    them.</p>
+
+    <h2>The record: one investigation</h2>
+    <ol>
+      <li><b>Occurrence.</b> What was observed, with its evidence: a gate
+      total, a red cell, a perf row, a corpus case, a user report. An
+      investigation opens on an observation, never on a conclusion.</li>
+      <li><b>Preamble.</b> The investigation's type (below), its scope,
+      the commit it starts from, and the instruments it will use.</li>
+      <li><b>Hypotheses, registered before testing.</b> Each states what
+      it predicts, the test that decides it, and the result that would
+      refute it. A hypothesis added later is allowed and is marked as
+      added later, with the evidence that prompted it.</li>
+      <li><b>Tests and results.</b> Each hypothesis ends confirmed,
+      refuted or inconclusive, with the measurement. Refuted and
+      inconclusive hypotheses stay in the record: they are the negative
+      findings.</li>
+      <li><b>Findings.</b> Established facts, kept apart from
+      <b>causes</b> and <b>contributing factors</b>, as accident reports
+      keep them apart.</li>
+      <li><b>Recommendations.</b> Each one tracked to closure: a fix (a
+      commit), a pin that guards it (a test that goes red without it), a
+      booking with its reason, or a "do not undo" entry naming what
+      breaks.</li>
+    </ol>
+
+    <h2>Pre-registration that the tools can check</h2>
+    <p>If the hypotheses are committed before the tests run, git proves
+    the order: the commit that registers a hypothesis precedes the
+    commit that records its result. A gate suite can then check, for
+    every investigation record in the tree:</p>
+    <ul>
+      <li>every registered hypothesis has an outcome, or the
+      investigation is still open;</li>
+      <li>no result exists without a hypothesis registered in an earlier
+      commit (or one marked as added later, with its prompt);</li>
+      <li>every recommendation is closed by a commit, a pin, a booking or
+      a do-not-undo entry, or is listed as open;</li>
+      <li>the record validates against its grammar, as backlog items do
+      against docs/backlog/backlog.rnc.</li>
+    </ul>
+    <p>This turns pre-registration from a norm that is trusted into one
+    that is checked. Falsifying the suite is part of building it: a
+    record whose result commit precedes its hypothesis commit must read
+    red.</p>
+
+    <h2>A taxonomy of investigations</h2>
+    <p>Each type has its own reporting requirements. A first list, from
+    the investigations this project already runs:</p>
+    <ul>
+      <li><b>A/B comparison.</b> Two conditions, one variable. Required:
+      the variable named; both arms run in the same image or the same
+      host state where the instrument depends on it; the instrument's
+      own spread (for perf-ratchet, the fresh-image spread of 0.03-0.39%
+      and the state band); the prediction as a direction and a size; a
+      falsification (restore the old condition and see the effect
+      return).</li>
+      <li><b>Regression attribution.</b> A row or cell that got worse.
+      Required: the last good and first bad commits; the bisection or
+      the merged branches compared; the cause stated at one owner; the
+      pin.</li>
+      <li><b>Conformance-gap bucket.</b> The spec-driven-repair loop.
+      Required: the cases by name before and after; the normative
+      anchor; 0 pass to fail; the booking of anything left.</li>
+      <li><b>Claim or chip refutation.</b> A recorded claim tested
+      against the current tree. Required: the commit the claim was
+      observed at; the probes, with a positive control; the verdict.</li>
+      <li><b>Incident.</b> A gate that did not complete, a tool that
+      failed, a crash. Required: the signature verbatim; the
+      reproduction rate; the mitigation, and what would show it
+      failed.</li>
+      <li><b>Oracle arbitration.</b> Two engines or an engine and the
+      spec disagree. Required: the cases; the oracle and its version;
+      the spec sentence that decides; which side was wrong.</li>
+      <li><b>Integration.</b> Branches merged. Required: each conflict
+      hunk and its resolution; the semantic merges named; the cheap
+      checks and the full gate per suite.</li>
+    </ul>
+    <p>The taxonomy is open: a new type is added with its requirements
+    and the investigation that first needed it.</p>
+
+    <h2>In the machinery: ai-interact-mcp</h2>
+    <p>The aim is that the integrity is in the tools, not in a
+    discipline remembered each session. A work session (exploration or
+    editing) opens with the preamble, the observations and the
+    predictions, through the MCP surface: a tool that opens or resumes
+    an investigation record and returns its identity. The authority
+    controller's check-intent (goal, substrate, rationale) is the
+    nearest existing door and may be where this attaches.</p>
+    <ul>
+      <li>The structure editors and the evaluator record which
+      investigation a change or a measurement belongs to, by identity
+      only: what was changed, under which open investigation. Not what
+      was considered.</li>
+      <li>A result is written against a registered hypothesis; the tool
+      makes the registered path the easy one, and an unregistered result
+      is accepted but marked so.</li>
+      <li>The review profile (read-only image and code, notes accepted)
+      reads the records and writes its notes against them.</li>
+    </ul>
+    <h2>Every edit carries a reason (David, 2026-10-24)</h2>
+    <p>David: "any editing should be traceable to a reason but sometimes
+    is just housekeeping but that would be directed." So an edit through
+    the structure editors names what it is for: a reference to one of
+    the kinds below. The list is not exhaustive; a new kind is added
+    with the first edit that needs it.</p>
+    <ul>
+      <li><b>An investigation</b>: one of its hypotheses (a probe or a
+      falsification) or one of its recommendations (the fix).</li>
+      <li><b>A plan, or a step of one.</b> A plan is published before
+      the work, as hypotheses are registered: its steps, what each is
+      for, and how each will be shown done. An edit is attributed to the
+      plan or to one step of it, and the plan's record shows which steps
+      were carried out, changed or dropped, and why.</li>
+      <li><b>A GitHub issue</b> (the project's queue).</li>
+      <li><b>A spec citation</b>: the section or rule the edit
+      implements or corrects, as an identity (spec:&lt;key&gt;#&lt;anchor&gt;).</li>
+      <li><b>A test failure</b>: the suite and case, or the gate run and
+      cell.</li>
+      <li><b>Housekeeping</b>, which is DIRECTED: it names who or what
+      asked for it — David's instruction, a standing rule, a ratchet
+      that asked for a tightening — never a bare "cleanup".</li>
+    </ul>
+    <p>The reason is an identity, checkable like the others: the gate
+    can ask that each commit's edits resolve to an existing record,
+    plan step, issue, spec anchor or test, and list those that do
+    not.</p>
+
+    <h2>Where it lives and how it relates to what exists</h2>
+    <ul>
+      <li>In the tree, as an XML vocabulary of its own with a grammar
+      (decided by David 2026-10-24), so the gate and the test-outcome
+      graph can query it: "how many streaming hypotheses were refuted",
+      "which recommendations are open". Its human view is XHTML,
+      rendered by a stylesheet with the engine's own XSLT, as the
+      citation and backlog views already are.</li>
+      <li>The existing narrative entries stay as history; they are not
+      rewritten. New work uses investigation records, and the narrative
+      index points to them.</li>
+      <li>Workers' briefs require a record of the right type for each
+      item, opened before the work and closed with it.</li>
+      <li>Existing disciplines become requirements of the types:
+      falsify-the-guard, controls first, enumerate before quantifying,
+      the prediction ledger.</li>
+    </ul>
+
+    <h2>Pilot</h2>
+    <p>The perf take-back of 2026-10-24 (worker afl-pt) is a complete
+    A/B investigation and is written up first in the new form:</p>
+    <ul>
+      <li>Occurrence: gate m15i at 36b7d69d, perf-ratchet fn-string
+      3.5623 against a ceiling of 3.5537; fn-strings, fn-numeric and
+      format-number each about 2% up.</li>
+      <li>Hypothesis, registered before the test: the optional XQuery
+      Update Facility's declared-function provider row costs every
+      built-in call. Prediction: in one image, loading the optional
+      systems raises the call rows by more than the fresh-image spread.
+      Refuted if the readings agree within 0.39%.</li>
+      <li>Result: confirmed. fn-string 3.3678 to 3.4177 (+1.5%),
+      fn-strings +1.4%, fn-numeric +0.9%, format-number +1.0%; the
+      channel grows from (:XSLT :XQUERY) to (:XSLT :XQUERY
+      :XQUERY-UPDATE).</li>
+      <li>Recommendation: an optional extension costs nothing on a call
+      that is not its own; closed by afl-pt's commit and its A/B pin,
+      with the falsification (the old row restored, the cost
+      returns).</li>
+    </ul>
+
+    <h2>Decided (David, 2026-10-24)</h2>
+    <ul>
+      <li>Format: an XML vocabulary, with an XHTML view.</li>
+      <li>Editing: every edit traceable to a reason; housekeeping is
+      directed; plans are published and edits attribute to a plan or a
+      step of it; the kinds of reason above, list open.</li>
+      <li>Every edit also carries a COMMIT LINK: the edit record names
+      the commit that contains it, so a reason resolves to commits and a
+      commit to its reasons, both ways. An edit not yet committed is
+      pending until the commit exists.</li>
+      <li>An edit without a reason is ACCEPTED AND MARKED, never refused,
+      for the moment: the editors write it and record it as
+      unattributed, and the gate lists unattributed edits per commit.
+      "We probably don't want to see too many of those": the count is a
+      ratchet — a ceiling that may only fall, so a rise is a red cell
+      with the edits named, and the ceiling is lowered as attribution
+      becomes the habit. Refusing them stays possible later.</li>
+      <li>Order of the types: A/B first, then regression attribution and
+      incident.</li>
+    </ul>
+  </body>
+</html>

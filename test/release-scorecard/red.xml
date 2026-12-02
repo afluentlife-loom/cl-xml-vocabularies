@@ -1,0 +1,6 @@
+<gate xmlns="urn:cl-xml-vocabularies:gate-results" commit="0123456789abcdef0123456789abcdef01234567" host="gate-host" lisp="SBCL 2.6.9" started="2026-11-29T00:00:00Z">
+<suite name="reader-test" started="2026-11-29T00:00:01Z"><result pass="5" fail="0" seconds="0.1"/></suite>
+<suite name="qt3-implemented" started="2026-11-29T00:00:02Z"><cases corpus="qt3" set="fn/abs.xml"><pass>abs-1 abs-2</pass><case name="abs-3" outcome="skipped" reason="kept-out" class="decided-scope" cause="kept-out"/></cases><result pass="2" fail="0" skip="1" seconds="0.1"/></suite>
+<suite name="qt4-gate" started="2026-11-29T00:00:03Z"><cases corpus="qt4" set="fn/abs.xml"><pass>abs-1</pass><case name="abs-2" outcome="fail" code="XPTY0004" class="gap" cause="gap/fixture"/></cases><result pass="1" fail="0" booked="1" seconds="0.1"/></suite>
+<suite name="xsd-test" started="2026-11-29T00:00:04Z"><result pass="0" fail="1"/></suite>
+<total pass="8" fail="1" skip="1" booked="1" status="RED"/></gate>

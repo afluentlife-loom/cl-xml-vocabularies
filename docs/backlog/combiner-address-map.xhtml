@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A navigable address map over compiled XPath combiners</title>
+    <meta name="status" content="musing"/>
+    <meta name="opened" content="2026-08-11"/>
+  </head>
+  <body>
+    <h1>A navigable address map over compiled XPath combiners</h1>
+
+    <p>Filed by David Hart on 2026-08-11 as speculation, not planned work.
+    An XPath expression compiles to a closure composed of functions
+    (combiners). Could those combiners be addressable, with a separate
+    scaffold, "like a ditamap but for functions instead of documents", that
+    is navigable but takes no part in execution?</p>
+
+    <h2>Why the addressing half is easy</h2>
+    <p>Combiners are built by walking the IR, which is a tree, so each one
+    has a natural address: an XPath into its own IR. The natural addressing
+    scheme for the compiled functions of an XPath engine turns out to be
+    XPath, and the map is then an ordinary document navigable with the
+    engine itself.</p>
+    <p>One design commitment is required, and it must be made when the
+    evaluator is built rather than after: a combiner has to be a value with
+    identity (<code>struct Combiner { id; run }</code>), not a bare closure.
+    Common Lisp gets identity free via <code>eq</code>; Swift closures do
+    not compare.</p>
+
+    <h2>What it would buy</h2>
+    <ul>
+      <li><strong>Source spans</strong> per combiner. A debugger, a profiler
+      and "highlight this subexpression" all need them, and none of that
+      wants to live inside the closure.</li>
+      <li><strong>Provenance across passes</strong> if the compiler becomes
+      a chain of tree rewrites: the same edge-provenance discipline already
+      in the graph substrate.</li>
+      <li><strong>Queryable with the engine itself</strong>: "which
+      combiners call <code>fn:doc</code>", "which subtrees are
+      constant-foldable". The same instinct as the project's code-graph,
+      type-graph and source-map tools, applied to compiled combiners rather
+      than source functions.</li>
+    </ul>
+    <p>Keeping it out of the execution path is the right instinct: the hot
+    path stays bare closures with no per-node lookup, and the cost is paid
+    only when navigating.</p>
+
+    <h2>The hard parts</h2>
+    <ul>
+      <li><strong>Address stability under transformation.</strong>
+      Positional paths break the moment anything rewrites the tree. The fix
+      is the lesson from the map-key work: identity, not position. A stable
+      id is assigned at construction, and the path is a derived view.</li>
+      <li><strong>Fusion and inlining break the correspondence.</strong> One
+      address may cover two source nodes, or one node many addresses. This
+      is exactly what JavaScript source maps wrestle with; the honest model
+      is edges, not pointers, which is what the fact log already does.</li>
+      <li><strong>A map nothing consumes is dead weight</strong> that drifts
+      silently. Do not emit data nothing reads.</li>
+    </ul>
+
+    <h2>The smallest version that would pay</h2>
+    <p>Spans only, keyed by stable node id, produced by the parser and
+    carried to whatever the evaluator builds. That alone gives an IDE a
+    failing subexpression to highlight and a profiler something to
+    attribute cost to. Everything else is the same map with more columns.
+    It is addable today: the Swift parser now has spans, and the IR is built
+    one node at a time.</p>
+
+    <h2>A second, larger reason (2026-08-17)</h2>
+    <p>The tree pattern algebra design argues that XPath axis steps and
+    sibling (content-model) patterns are one combinator algebra over two
+    orders. If they compile to one combiner IR, this map covers both, and
+    XSLT match patterns, XPath paths and XSD / RELAX NG content models
+    become three surface syntaxes over a single engine. That consolidation
+    is a stronger motivation than the per-combiner spans this item was
+    originally about, and it sharpens the identity requirement: one IR
+    serving three syntaxes makes stable ids load-bearing rather than
+    convenient.</p>
+
+    <h2>A third consumer, and the first concrete one: stylesheet-location breakpoints (2026-08-21)</h2>
+    <p>The breakpoint work (narrative: xpath-breakpoint-2026-08) split
+    "break when evaluation reaches X" into two readings.</p>
+    <ol>
+      <li>Break when the focus reaches a source node: scoped and cheap (an
+      <code>EQ</code> set checked at the template-entry constructor).</li>
+      <li>Break when execution reaches a stylesheet instruction, the classic
+      debugger notion: this map's territory.</li>
+    </ol>
+    <p>Reading 2 is the map's first concrete consumer with a user behind it,
+    after David Hart decided to start building an engine-debugging skill. A
+    breakpoint address must name a compiled combiner stably, which is
+    exactly the identity-not-position commitment above. The debugger also
+    wants one thing the earlier motivations did not force: a check hook at
+    combiner entry, which must cost nothing when unarmed (the same
+    nil-special-check discipline the reading-1 chokepoint uses).</p>
+    <p>This is still not planned work. But when reading 1's named
+    limitations (interior focus changes, constructed trees) start hurting in
+    real debugging sessions, this is the arc that removes them all at once,
+    and the smallest-version-that-pays calculation above should be re-run
+    with the debugger in the consumer column.</p>
+
+    <p>Related: the WebAssembly compilation and native GUI items, the
+    code-graph dogfooding design, and the tree pattern algebra design.</p>
+  </body>
+</html>

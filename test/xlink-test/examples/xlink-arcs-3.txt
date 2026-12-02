@@ -1,0 +1,2 @@
+
+<go xlink:type="arc" xlink:from="parent" xlink:to="child" />

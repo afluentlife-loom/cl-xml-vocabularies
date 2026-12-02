@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Repair the streamability regression in the sx- comma, union and square-array test sets</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-15"/>
+    <meta name="closed" content="2026-09-16"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="spec:xpath-31"/>
+    <link rel="about" href="src/xslt/streamability.lisp"/>
+    <link rel="about" href="test/xslt30-driver.lisp"/>
+  </head>
+  <body>
+    <h1>Repair the streamability regression in the sx- comma, union and square-array test sets</h1>
+
+    <p>Measured cold 2026-09-15 at <code>e70edf7</code>. Landed
+    2026-09-16 as <code>811de29</code> (narrative:
+    sx-streamability-regression-2026-09). This record keeps the
+    measurement.</p>
+
+    <h2>What the gate booked</h2>
+    <p><code>sx-UnionExpr</code> 72 failures / 2 passes,
+    <code>sx-CommaExpr</code> 54 / 1, <code>sx-SquareArrayConstructor</code>
+    55 / 1: 181 booked failures, the largest uniform bucket in
+    <code>*xslt30-ceiling-sets*</code> after <code>error</code> (119) and
+    <code>number</code> (80). Only 1 + 2 + 1 cases in those sets expect an
+    error.</p>
+
+    <h2>History</h2>
+    <p><code>sx-CommaExpr</code> read 48 passes and
+    <code>sx-UnionExpr</code> 64 passes on 2026-08-19 (the stylesheet
+    whitespace arc, a §9.4 fix). The streamability arc
+    <code>a228703</code> (2026-09-07) measured its baseline on the
+    su-, si-, sf- and <code>streamable</code> sets; the sx- sets were not
+    in that list. The coverage sweep <code>c833cb3</code> (2026-09-08)
+    then booked the post-regression counts as ceilings. A ceiling can book
+    a regression, and the gate had been green over it since.</p>
+
+    <h2>Two mechanisms</h2>
+    <p>Measured with a cold <code>run-xslt30-test-set … :verbose t</code>
+    in a 6 GB heap.</p>
+    <ol>
+      <li><strong>XTSE3430 false refusal — 54 + 72 + 27 = 153 cases.</strong>
+      Every case has the shape
+      <pre>&lt;xsl:source-document streamable="yes" href="../docs/books.xml"&gt;
+  &lt;out&gt;&lt;xsl:value-of select="(data(/BOOKLIST/BOOKS/ITEM/PRICE), $insertion)"/&gt;&lt;/out&gt;</pre>
+      (with <code>|</code> for union and <code>[…]</code> for the square
+      array), and the analysis answers that its sequence constructor is
+      roaming, not grounded. <code>data(path)</code> is grounded and
+      <code>$insertion</code> is a grounded variable, so the comma, union
+      and square-array rules of XSLT 3.0 §19.8.8 should classify the
+      operand as grounded (consuming). The arc is anchored in those rules;
+      the fix belongs in the expression-level analysis
+      (<code>src/xslt/stream-type.lisp</code> /
+      <code>src/xslt/streamability.lisp</code>), not in the sets.</li>
+      <li><strong><code>[…]?*</code> does not parse — 28 cases.</strong>
+      <code>[/BOOKLIST/…/data(), $insertion]?*</code> raises
+      <code>XPST0003 Unexpected terminal :QUESTION</code>. The shared
+      <code>sx-square-array-A.xsl</code> carries it, so every case on that
+      stylesheet errors before running. This is a postfix lookup after a
+      square array constructor (XPath 3.1 §3.11.3); there is also a bare
+      <code>?*</code> at line 175.</li>
+    </ol>
+
+    <h2>Reproduce (cold, from the repository root)</h2>
+    <pre>CL_SOURCE_REGISTRY="$(pwd -P)//:" sbcl --dynamic-space-size 6144 --non-interactive \
+  --load ~/quicklisp/setup.lisp --eval '(asdf:load-system :cl-xml-vocabularies/test)' \
+  --eval '(load "test/xslt30-driver.lisp")' \
+  --eval '(cl-xml-vocabularies/test::run-xslt30-test-set "sx-CommaExpr" :verbose t)'</pre>
+
+    <h2>How it was to be applied</h2>
+    <p>As a spec-driven repair arc: a regression with a named anchor, not
+    greenfield work. Measure the three sets, plus the
+    <code>streamable</code>, su- and si- sets, against a stashed baseline
+    before and after, since the analysis is shared. Expect the three
+    ceilings to fall to roughly 2–4 combined. Read the gate result per
+    suite.</p>
+  </body>
+</html>

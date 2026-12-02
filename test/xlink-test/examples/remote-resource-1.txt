@@ -1,0 +1,20 @@
+
+<person
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xlink:href="students/patjones62.xml"
+  xlink:label="student62"
+  xlink:role="http://www.example.com/linkprops/student"
+xlink:title="Pat Jones" />
+
+<person
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xlink:href="profs/jaysmith7.xml"
+  xlink:label="prof7"
+  xlink:role="http://www.example.com/linkprops/professor"
+  xlink:title="Dr. Jay Smith" />
+
+<course
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xlink:href="courses/cs101.xml"
+  xlink:label="CS-101"
+  xlink:title="Computer Science 101" />

@@ -1,0 +1,4 @@
+
+<locator xlink:type="locator" ... />
+<loc xlink:type="locator" ... />
+<my:pointer xlink:type="locator" ... />

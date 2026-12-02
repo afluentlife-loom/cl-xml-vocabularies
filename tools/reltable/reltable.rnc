@@ -1,0 +1,192 @@
+# tools/reltable/reltable.rnc — the GRAMMAR of data/reltable.xml: an XLink
+# 1.1 linkbase laid out as a DITA relationship table (tools/reltable.lisp
+# writes it; docs/design-reltable.md; narrative reltable-2026-10).
+#
+# Each row is an XLink EXTENDED link; its cells are LOCATORS (a remote
+# resource: a file, or a definition in one by its revision-URI pointer) or,
+# for a dependency outside this repository, a RESOURCE (local: only its
+# name is known). Arcs are typed by xlink:arcrole. What the grammar cannot
+# state — that every arc's from/to names a label present in its row — is
+# XLink's own constraint, checked by cl-xml-vocabularies/xlink.
+
+default namespace = "urn:cl-xml-vocabularies:reltable"
+namespace xlink = "http://www.w3.org/1999/xlink"
+
+start =
+  element reltable {
+    attribute xml:base { "../" },
+    complete?,
+    system*,
+    load-order*,
+    package*,
+    capability*,
+    citations*,
+    literate*
+  }
+
+# Only in the COMPLETE table: a managed file's literate links — each block
+# of its sibling .xhtml (addressed by its section's id) and the definition
+# it declares, by data-for, that it tangles to.
+literate =
+  element literate {
+    attribute xlink:type { "extended" },
+    attribute file { text },
+    attribute source { text },
+    (element block { locator, attribute xlink:label { xsd:token { pattern = "b[0-9]+" } } },
+     element definition { locator, attribute xlink:label { xsd:token { pattern = "d[0-9]+" } } })+,
+    element arc {
+      attribute xlink:type { "arc" },
+      attribute xlink:from { xsd:token { pattern = "b[0-9]+" } },
+      attribute xlink:to { xsd:token { pattern = "d[0-9]+" } },
+      attribute xlink:arcrole { text }
+    }+
+  }
+
+# Only in the COMPLETE table — tools/reltable-complete.xsl's output, made on
+# demand and stored nowhere. data/reltable.xml never carries these.
+complete =
+  attribute complete { "true" },
+  attribute repo { text },
+  attribute commit { text }
+
+# A file's spec citations: each citing scope (a definition by its pointer, a
+# section of the file, the file itself), each cited section
+# (spec:<key>#<anchor>; untracked: no document here; unresolved: the
+# document's derived section table does not hold the reference) or cited
+# project-document section (<path>#<heading slug>, role doc-section), and an arc
+# `cites' per (scope, section), its mentions counted.
+citations =
+  element citations {
+    attribute xlink:type { "extended" },
+    attribute file { text },
+    element site { locator, attribute xlink:label { xsd:token { pattern = "s[0-9]+" } } }+,
+    (element section {
+       locator,
+       attribute xlink:label { xsd:token { pattern = "t[0-9]+" } },
+       attribute xlink:title { text },
+       attribute state { "untracked" | "unresolved" }?
+     }
+     # a cited project DOCUMENT that is not in the tree (a memory-dir
+     # design_*.md): nothing to address, so an XLink RESOURCE — local,
+     # no href — naming it as written (2026-10-04, doc-section targets)
+     | element section {
+       attribute xlink:type { "resource" },
+       attribute xlink:role { text },
+       attribute xlink:label { xsd:token { pattern = "t[0-9]+" } },
+       attribute xlink:title { text },
+       attribute document { text },
+       attribute state { "untracked" }
+     }
+     # a cited spec SECTION whose spec nothing names (attribution none):
+     # no spec, so nothing to address — a RESOURCE titled by the reference
+     # as written (2026-10-04, the unattributed rendering)
+     | element section {
+       attribute xlink:type { "resource" },
+       attribute xlink:role { text },
+       attribute xlink:label { xsd:token { pattern = "t[0-9]+" } },
+       attribute xlink:title { text },
+       attribute state { "unattributed" }
+     })+,
+    element arc {
+      attribute xlink:type { "arc" },
+      attribute xlink:from { text },
+      attribute xlink:to { text },
+      attribute xlink:arcrole { text },
+      attribute mentions { xsd:positiveInteger }
+    }+
+  }
+
+# A system's load order, file by file: ASDF's :serial and :depends-on, a
+# module standing for its files. Its own row because each file needs its
+# own label (n<i>, its place in the system's component list) for the arcs
+# — `loads-after', from a file to one it needs loaded first — to name it.
+load-order =
+  element load-order {
+    attribute xlink:type { "extended" },
+    attribute system { text },
+    (element component { locator, attribute xlink:label { xsd:token { pattern = "n[0-9]+" } } }
+     | element static-file { locator, attribute xlink:label { xsd:token { pattern = "n[0-9]+" } } })+,
+    arc+
+  }
+
+# A defsystem: its definition, components and static files in LOAD ORDER,
+# then its dependencies.
+system =
+  element system {
+    attribute xlink:type { "extended" },
+    attribute name { text },
+    element definition { locator, attribute xlink:label { "system" } },
+    (element component { locator, attribute xlink:label { "component" }, state? }
+     | element static-file { locator, attribute xlink:label { "static" }, state? })*,
+    (element dependency { locator, attribute xlink:label { "dependency" } }
+     | element external {
+         attribute xlink:type { "resource" },
+         attribute xlink:label { "external" },
+         attribute xlink:role { text },
+         attribute name { text }
+       })*,
+    arc*
+  }
+
+# A defpackage: where it is defined (more than one definition is a finding,
+# and is kept, not resolved) and every file read in it.
+package =
+  element package {
+    attribute xlink:type { "extended" },
+    attribute name { text },
+    element definition { locator, attribute xlink:label { "definition" } }*,
+    element reader { locator, attribute xlink:label { "reader" } }*,
+    arc*
+  }
+
+# A DECLARED capability (data/capabilities.xml, by hand): one specification
+# version — spec:<key>, the identity the citations use. An INTENT row
+# carries its @status (planned / considered / declined) and the backlog
+# item holding the reasoning (reasoning → spec plans / considers / declines
+# / assesses). An IMPLEMENTATION row carries no status in the declared
+# table: its systems (implementation → spec implementation-of) and its
+# conformance evidence (evidence → spec evidences: a definition by its
+# revision-URI pointer, @kind, @scope = set-path prefixes).
+#
+# Only in the COMPLETE table (tools/reltable-complete.xsl): the DERIVED
+# status — derived="true", status implements (coverage="suite": over what
+# the suites test) | partial | undeclared — and each evidence's @booked,
+# or its @state computed | unreadable when its value is not a literal.
+capability =
+  element capability {
+    attribute xlink:type { "extended" },
+    attribute spec { xsd:NCName },
+    attribute status { "implements" | "partial" | "undeclared" | "planned" | "considered" | "declined" }?,
+    attribute derived { "true" }?,
+    attribute coverage { "suite" }?,
+    attribute assessed { xsd:date },
+    element specification { locator, attribute xlink:label { "spec" } },
+    element implementation { locator, attribute xlink:label { "implementation" } }*,
+    element evidence {
+      locator,
+      attribute xlink:label { "evidence" },
+      attribute kind { "ceilings" | "unsupported-features" | "expected-failures" | "clean-suite" },
+      attribute scope { text }?,
+      (state | attribute state { "computed" | "unreadable" })?,
+      attribute booked { xsd:nonNegativeInteger }?
+    }*,
+    element reasoning { locator, attribute xlink:label { "reasoning" }, state? }*,
+    arc*
+  }
+
+locator =
+  attribute xlink:type { "locator" },
+  attribute xlink:href { text },
+  attribute xlink:role { text }
+
+# A file the .asd names that the source does not hold — at commit time,
+# one not staged.
+state = attribute state { "missing" }
+
+arc =
+  element arc {
+    attribute xlink:type { "arc" },
+    attribute xlink:from { text },
+    attribute xlink:to { text },
+    attribute xlink:arcrole { text }
+  }

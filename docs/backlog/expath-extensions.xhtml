@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>EXPath Binary and File as optional extension systems, File behind trust</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-10-23"/>
+    <meta name="closed" content="2026-10-23"/>
+    <link rel="about" href="src/eval/environment.lisp"/>
+    <link rel="about" href="src/eval/eval.lisp"/>
+    <link rel="about" href="src/dom/scaffold.lisp"/>
+    <link rel="about" href="test/gate-40.lisp"/>
+    <link rel="about" href="test/cause-classes.lisp"/>
+  </head>
+  <body>
+    <h1>EXPath Binary and File as optional extension systems, File behind trust</h1>
+
+    <p>David, 2026-10-23: "would it need to be an EXPath Binary and
+    EXPathFile? couldn't it just be another system" — then "yes, Binary and
+    File as optional extension systems and queue them. File behind trust."
+    The QT4 corpus's <code>bin/</code> sets (31) and <code>file/file.xml</code>
+    are booked today as "EXPath … module: not implemented", and are the bulk
+    of the lower limit's gap cases. This item builds both modules as
+    OPTIONAL ASDF systems and changes what the gate says about them.</p>
+
+    <h2>What is built</h2>
+    <ul>
+      <li><strong>EXPath Binary 1.0</strong> (Module of 3 December 2013,
+      <a href="http://expath.org/spec/binary/1.0">expath.org/spec/binary/1.0</a>),
+      namespace <code>http://expath.org/ns/binary</code>: all 26 functions
+      of §5–§9 at every arity the module declares, raising the eight error
+      codes of its Appendix B and no others.</li>
+      <li><strong>EXPath File 1.0</strong> (Module of 20 February 2015,
+      <a href="http://expath.org/spec/file/1.0">expath.org/spec/file/1.0</a>),
+      namespace <code>http://expath.org/ns/file</code>: all 35 functions of
+      §3–§6, raising the eight codes of its Appendix B.</li>
+    </ul>
+    <p>The QT4 corpus tests the modules' <em>4.0</em> drafts (EXPath Binary
+    4.0 and File 4.0, QT4 CG): <code>bin:count-bits-set</code>,
+    <code>bin:infer-encoding</code>, <code>bin:is-bit-set</code>,
+    <code>bin:set-bits</code>, <code>bin:rotate</code>,
+    <code>file:descendants</code>, <code>file:is-absolute</code>,
+    <code>file:list-roots</code>, the codes
+    <code>bin:empty-search-item</code>, <code>bin:integer-too-large</code>,
+    <code>file:cyclic</code>, <code>file:is-relative</code>, and changed
+    rules for 1.0 functions (whitespace and <code>_</code> in
+    <code>bin:hex</code>, …). Those are NOT in the 1.0 modules and are not
+    invented here: their cases stay booked, by name, as the 4.0 module
+    (a later item, if wanted).</p>
+
+    <h2>The extension mechanism</h2>
+    <p>The engine already resolves a function name by its namespace URI to
+    an implementation package (<code>+function-namespace-uri-packages+</code>,
+    read by <code>env-resolve-function</code>) and checks a call against
+    declared signatures keyed by the namespace
+    (<code>+fn-signature-namespaces+</code>, read by
+    <code>build-fn-signature-index</code>, <code>fn-declared-arg-plans</code>
+    and <code>fn-signature-admits-arity-p</code>). An extension does not add
+    a second path: it REGISTERS into that one.</p>
+    <ul>
+      <li><code>eval:register-function-library</code> (in
+      <code>src/eval/environment.lisp</code>) takes the namespace URI, the
+      package holding the implementations (named by the URI, the repository's
+      URI-as-package convention) and the signature rows, in the shape the
+      derived F&amp;O tables already use. Loading the system calls it; the
+      signature index is rebuilt on registration.</li>
+      <li><strong>Loaded:</strong> the functions are in the static context
+      like any built-in — <code>declare namespace</code>, a
+      <code>Q{uri}local</code> EQName, a host's namespace binding, named
+      function references and <code>function-lookup</code> all reach them,
+      and the function conversion rules apply to their arguments
+      (wrong arity XPST0017, wrong type XPTY0004).</li>
+      <li><strong>Not loaded:</strong> the call is XPST0017, the standard
+      code (XPath 3.1 §3.1.5), raised by the same refusal as any unknown
+      function. When the namespace is one an optional system provides
+      (<code>+optional-function-libraries+</code>, core data naming the
+      system), the MESSAGE says which system to load. The code does not
+      change.</li>
+      <li>Errors are raised in the module's own namespace — an
+      <code>xs:QName</code> such as
+      <code>Q{http://expath.org/ns/binary}index-out-of-range</code>,
+      through fn:error's condition — as each module's §2 requires ("as if
+      the standard XPath function error() had been called").</li>
+    </ul>
+
+    <h2>The two systems in the tier layout</h2>
+    <p>Two systems are added to <code>cl-xml-vocabularies.asd</code>, after
+    <code>cl-xml-vocabularies/http</code> (the existing optional system they
+    resemble), and nothing else in it changes:</p>
+    <ul>
+      <li><code>cl-xml-vocabularies/expath-binary</code> — depends on
+      <code>cl-xml-vocabularies/xpath</code>; <code>src/expath/binary.lisp</code>.
+      Byte vectors and the engine's own <code>xs:base64Binary</code> /
+      <code>xs:hexBinary</code> carriers; text encodings through
+      <code>babel</code> (MIT), already in the engine's dependency graph.</li>
+      <li><code>cl-xml-vocabularies/expath-file</code> — depends on
+      <code>cl-xml-vocabularies/xpath</code>,
+      <code>cl-xml-vocabularies/xslt</code> (the serializer
+      <code>file:write</code> uses), <code>uiop</code> and
+      <code>babel</code> (both MIT); <code>src/expath/file.lisp</code>. It
+      does not depend on <code>expath-binary</code>: loading File must not
+      register Binary.</li>
+    </ul>
+    <p>Neither is loaded by any system of the default graph, including
+    <code>/impl</code> and <code>/test</code>: a test or gate that wants
+    them loads them, as <code>/http</code> is loaded.</p>
+
+    <h2>Off, and untrusted</h2>
+    <ul>
+      <li><strong>Off</strong> (system not loaded): XPST0017, message
+      naming the system — above.</li>
+      <li><strong>Loaded, untrusted</strong> (File only): every
+      <code>file:</code> function is refused BEFORE it touches the
+      filesystem — before a path is resolved, a directory probed or the
+      working directory read — including the "pure" path functions
+      (<code>file:name</code>, <code>file:dir-separator</code>), which would
+      otherwise disclose the host's layout. One door,
+      at the head of every implementation.</li>
+      <li><strong>The code is FODC0016.</strong> Chosen from the
+      candidates the two specifications and the engine offer:
+      <ul>
+        <li>F&amp;O 4.0's FODC0016 is the engine's existing trust refusal
+        (<code>dom:*trust-external*</code>, fn:doc, fn:parse-xml): "Raised
+        by (for example) fn:doc and fn:parse-xml if external resources are
+        required … and the trust-external option is not set to true." Its
+        "(for example)" admits other functions, and the condition is
+        exactly this one: the resource is outside the query and trust was
+        not given.</li>
+        <li><code>file:io-error</code> was rejected: File 1.0 §2.4 makes it
+        the code "for I/O faults, or for specific errors caused by the
+        underlying platform", and a policy refusal is neither. A
+        <code>catch file:io-error</code> written to retry a transient fault
+        would swallow the refusal.</li>
+        <li>XPST0017 was rejected: the functions ARE in the static context
+        once the system is loaded (a named reference, function-lookup and
+        function-available see them); hiding them by trust would make the
+        static context depend on a run-time setting.</li>
+      </ul></li>
+      <li><strong>The trust setting:</strong>
+      <code>cl-xml-vocabularies/dom:*trust-expath-file*</code>, defined
+      beside <code>*trust-external*</code> in
+      <code>src/dom/scaffold.lisp</code>, DEFAULT NIL. A host binds it to T
+      to admit the module. It is a separate setting from trust-external on
+      purpose: trust-external governs what a PARSE may fetch, and is T by
+      default under 3.1; File can write and delete.</li>
+      <li><strong>The sandbox root (optional), in the same setting:</strong>
+      bound to a DIRECTORY rather than T, it trusts the module within that
+      directory only: a call whose resolved path (after <code>..</code> and
+      symbolic links) lies outside it is refused with the same FODC0016.
+      (As built, 2026-10-23: one special with three states rather than a
+      second <code>*sandbox-root*</code>, so a harness binds one name, in
+      core, without loading the module.) The functions that compute a path
+      without touching the filesystem — <code>file:parent</code>,
+      <code>file:path-to-uri</code>, <code>file:base-dir</code>,
+      <code>file:name</code> — pass the trust door but not the sandbox.
+      The working directory relative paths resolve against, which File 1.0
+      §2.2 leaves implementation-defined, is
+      <code>*default-pathname-defaults*</code> when absolute, else the
+      process's.</li>
+    </ul>
+    <p><code>fn:doc</code>, <code>fn:unparsed-text</code> and the other
+    F&amp;O retrievals of <code>file:</code> URIs are NOT governed by this
+    setting; they keep their own (trust-external, F&amp;O's rules).</p>
+
+    <h2>Test plan</h2>
+    <ol>
+      <li><strong>E1, the mechanism</strong> — suite
+      <code>test-xquery-reader-expath-mechanism</code>: a library registered
+      under a <code>urn:intel-ex-…</code> namespace is callable by prefix,
+      by EQName and by a named reference, and its declared signature is
+      enforced (arity XPST0017, type XPTY0004); unregistered, the same
+      calls are XPST0017, and for a namespace in
+      <code>+optional-function-libraries+</code> the message names the
+      system. Top-level and nested twins, IR as well as text.</li>
+      <li><strong>E2, Binary</strong> — suite
+      <code>test-xquery-reader-expath-binary</code>: the module's own
+      examples (§5.1 <code>bin:hex('11223F4E')</code> ⇒ "ESI/Tg==", §9.5
+      <code>bin:shift</code>, …) and every error code; then the QT4
+      <code>bin/</code> sets, loaded, every case that moves by name, the
+      rest booked with the reason.</li>
+      <li><strong>E3, File</strong> — suite
+      <code>test-xquery-reader-expath-file</code>: untrusted ⇒ FODC0016 and
+      the filesystem untouched (a marker file not created); trusted in a
+      temporary directory the suite creates and removes, each function and
+      error code; outside the sandbox ⇒ FODC0016. The QT4
+      <code>file/file.xml</code> set with trust on, its
+      <code>&lt;sandpit&gt;</code> copied by the harness to a temporary
+      directory that is the working directory and the sandbox root, and
+      removed afterwards.</li>
+      <li><strong>E4, the gate and the gap</strong> — suite
+      <code>test-xquery-reader-expath-gap</code>: the QT4 gate runs
+      <code>bin/</code> and <code>file/</code> with both systems loaded
+      (<code>file/</code> trusted, in its sandbox), so those cases are
+      guarded passes; a case declaring the <code>binary</code> or
+      <code>expath-file</code> feature when its system is not loaded is a
+      skip classed <code>:decided-scope</code> "optional-extension"; the
+      lower limit's core figure excludes such cases and the gate prints the
+      figure with extensions beside it. The 4.0 corpora re-booked.</li>
+    </ol>
+    <p>Falsification for each: unregister the library (the not-loaded
+    pins must go green and the loaded ones red), bind
+    <code>*trust-expath-file*</code> to T in the untrusted cells, swap one
+    error code.</p>
+
+    <h2>Outcome (2026-10-23, intel-ex)</h2>
+    <ul>
+      <li>QT4 <code>bin/</code>, loaded: 646 booked failures to 121, the
+      121 all the module's 4.0 draft (five functions, and rule changes the
+      corpus marks <code>covers-40</code>).</li>
+      <li>QT4 <code>file/file.xml</code>, loaded and trusted in each case's
+      sandpit: 250 to 69 — the 4.0 draft; 19 cases that open by deleting a
+      path the sandpit lacks, File 1.0's not-found (4.0's PR2548 makes it
+      no error); 4 the harness's sandbox refuses.</li>
+      <li>28 more QT4 cases pass that call the modules without declaring
+      them (fn/serialize serialize-json-300…332, fn/parse-html
+      fn-parse-html-010).</li>
+      <li>The QT4 gate runs with both systems loaded; what they leave is
+      classed decided scope (<code>optional-extension/…</code>) or, for
+      File 1.0's not-found, spec-correct. The lower limit's core figure
+      leaves the optional extensions out; the gate prints
+      <code>LOWER-LIMIT WITH EXTENSIONS</code> beside it.</li>
+      <li>Next, if wanted: the 4.0 drafts of both modules, as the same
+      optional systems.</li>
+    </ul>
+
+    <h2>The 4.0 drafts (intel-e40, 2026-10-24)</h2>
+    <p>David, 2026-10-23, on the intel-ex report: the EXPath modules' 4.0
+    drafts are the next item, as the same optional systems, consistent with
+    the QT4 drafts adopted 13 October. Each module now carries TWO versions
+    behind one seam: the version REGISTER puts in the static context, the
+    4.0 draft by default (what the QT4 corpus tests), 1.0 selectable
+    (<code>(register :version "1.0")</code>). REGISTER sets the version and
+    enters that version's signatures in one act, so what a call is admitted
+    by and what it does name one version.</p>
+
+    <h3>Sources</h3>
+    <table>
+      <tr><th>module</th><th>source</th><th>fetched</th><th>licence</th></tr>
+      <tr><td>EXPath Binary 4.0</td>
+      <td><a href="https://qt4cg.org/specifications/expath-binary-40/Overview.html">qt4cg.org/specifications/expath-binary-40/</a>
+      — "W3C Editor's Draft 22 October 2026", QT4 Working Group (the W3C
+      XSLT 4.0 Extensions Community Group); its own "This version" link is
+      qt4cg.org/specifications/EXPath/binary-40/</td>
+      <td>2026-10-24</td>
+      <td>the page's own notice: "Copyright © 2000 W3C® (MIT, ERCIM, Keio,
+      Beihang). W3C liability, trademark and document use rules apply" —
+      the W3C document licence. Read, cited by section in code comments;
+      not copied into <code>specs/</code>.</td></tr>
+      <tr><td>EXPath File 4.0</td>
+      <td><a href="https://qt4cg.org/specifications/expath-file-40/Overview.html">qt4cg.org/specifications/expath-file-40/</a></td>
+      <td>2026-10-24</td>
+      <td>as above (the same notice)</td></tr>
+    </table>
+
+    <h3>X1 — EXPath Binary 4.0</h3>
+    <ul>
+      <li>Built: the seven functions the draft adds
+      (<code>bin:to-base64url</code>, <code>from-base64url</code>,
+      <code>infer-encoding</code>, <code>rotate</code>,
+      <code>is-bit-set</code>, <code>set-bits</code>,
+      <code>count-bits-set</code>) and its changed rules: whitespace and
+      <code>_</code> in <code>bin:hex</code>/<code>bin</code>/<code>octal</code>
+      (PR 1753), the octal octet adjustment (at most two leading zero bits
+      stripped), <code>xs:unsignedByte</code> results from
+      <code>bin:to-octets</code>, empty optional arguments as their defaults,
+      byte order marks in <code>bin:decode-string</code> (PR 2222, through
+      <code>bin:infer-encoding</code>), and the type errors of its
+      Appendix F, 2.</li>
+      <li>QT4 <code>bin/</code>: the 121 booked cases (104 new-function, 17
+      rule-change) all pass. 23 cases that passed under 1.0 now fail: each
+      expects 1.0's <code>bin:octet-out-of-range</code> or
+      <code>bin:unknown-significance-order</code>, where the draft says
+      "invalid values for these arguments will now result in a type error
+      [err:XPTY0004], rather than a dynamic error with a code in the bin
+      namespace" and its Appendix B lists neither code. Arbitrated by the
+      draft (the corpus, here and upstream, is behind it); booked by name,
+      <code>+EXPATH-BINARY-40-TYPE-ERROR-BOOKINGS+</code>, spec-correct.
+      Each passes with 1.0 selected.</li>
+      <li>Three signature spellings differ from the draft's, each because the
+      engine checks the draft's spelling differently than the draft means
+      (measured): a choice item type <code>(xs:hexBinary | xs:base64Binary)</code>
+      is not checked at all, so it is written <code>xs:base64Binary</code>
+      (XPath 4.0 promotion admits an <code>xs:hexBinary</code>);
+      <code>xs:unsignedByte</code> needs XPath 4.0's relabelling, so octets
+      are <code>xs:integer</code> and the module refuses 256 with XPTY0004;
+      an <code>enum(…)</code> is not checked, so the order is
+      <code>xs:string</code> and the module refuses a bad one with
+      XPTY0004.</li>
+      <li>Not built: keyword arguments (<code>offset := 1</code>) — a library
+      row carries no parameter names (E1's shape); no QT4 case uses them.
+      <code>bin:integer-too-large</code> is never raised (unbounded
+      integers); <code>bin:invalid-encoding</code> has no condition the
+      rules reach.</li>
+    </ul>
+
+    <h3>X2 — EXPath File 4.0</h3>
+    <ul>
+      <li>Built: <code>file:is-absolute</code>, <code>file:descendants</code>
+      (recurse / filter / depth options; a symbolic link to a directory is
+      listed but not descended into, so a sandboxed traversal cannot leave
+      its root), <code>file:list-roots</code>; the optional and emptiable
+      arguments; <code>$options</code> as a map for
+      <code>file:write</code>/<code>append</code>; <code>file:read-text</code>'s
+      options (encoding inferred by <code>bin:infer-encoding</code>'s rules,
+      now one owner, <code>fn:infer-octets-encoding</code>, so File does not
+      load Binary; normalize-newlines; fallback) and
+      <code>read-text-lines</code> as its equivalent expression;
+      PR 2548's delete (a missing path is nothing); <code>file:cyclic</code>
+      (PR 2606) and <code>file:is-relative</code>; children and descendants
+      composed from the SUPPLIED path; a copy or move creating its target's
+      missing directories (4.0 lists no <code>file:no-dir</code> for
+      either).</li>
+      <li>Trust is unchanged and not versioned: every function, old and new,
+      passes <code>dom:*trust-expath-file*</code>'s door first. Sandboxed,
+      <code>file:list-roots()</code> names the sandbox root — the one root
+      the query can reach — rather than <code>/</code>, which every other
+      function would refuse (a decision, for David to confirm).</li>
+      <li>Fixed in both versions: a directory copied or moved onto itself
+      had been copied into itself without end; 4.0 says "the function has no
+      effect". 1.0's copy into its own subdirectory is now
+      <code>file:io-error</code> (4.0's <code>file:cyclic</code>).</li>
+      <li>QT4 <code>file/file.xml</code>: 69 booked to 12; the 19 cases
+      spec-correct against File 1.0's not-found move with the 4.0 default.
+      Left: 8 the harness's sandbox refuses (the system temporary
+      directory, <code>/test.txt</code>, <code>/i/do/not.exist</code>, and
+      resolvePath-002, run with no sandpit and so untrusted), and 4 that
+      call <code>file:read-text</code>/<code>read-text-lines</code> with
+      three arguments, an earlier draft's <code>$fallback</code> parameter,
+      which the 22 October draft folds into the options map (corpus behind
+      the draft; upstream qt4tests has rewritten them).</li>
+    </ul>
+
+    <h3>X3 — the cause rows</h3>
+    <ul>
+      <li><code>+FAMILY-REASON-CAUSES+</code>: both EXPath rows
+      (<code>optional-extension/expath-binary-40-draft</code>,
+      <code>…/expath-file-40-draft</code>) and their two reasons retired —
+      nothing of either draft is missing, and the gate writes no family line
+      for <code>bin/</code> or <code>file/</code>.
+      <code>+BOOKED-CASE-CAUSES+</code>: File 1.0's 19-case not-found row
+      gone; the sandbox row now 8 cases.</li>
+      <li>What the QT4 ledger books in <code>bin/</code> and
+      <code>file/</code>, 35 cases, none a gap: 23 spec-correct (Binary 4.0's
+      XPTY0004), 4 corpus (an earlier File draft's arity), 8 decided scope
+      (the sandbox).</li>
+      <li>The lower limit's EXPath part, by the gate's own classing over the
+      measured outcomes: base f2908d6a core (0 0), with the extensions
+      (3 171); now core (0 0), with the extensions (1 8). The
+      <code>LOWER-LIMIT WITH EXTENSIONS</code> figure falls by 2 causes and
+      163 cases; the core figure does not move.</li>
+    </ul>
+  </body>
+</html>

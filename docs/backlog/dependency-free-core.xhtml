@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A dependency-free core: cxml, cxml-stp and fxml as optional boundary formats</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-17"/>
+    <link rel="about" href="src/dom/piece-xml.lisp"/>
+    <link rel="about" href="src/xslt/serializer"/>
+    <link rel="about" href="src/xslt/builder.lisp"/>
+  </head>
+  <body>
+    <h1>A dependency-free core: cxml, cxml-stp and fxml as optional boundary formats</h1>
+
+    <h2>The position</h2>
+    <p>David Hart decided on 2026-08-17 that cxml, cxml-stp and fxml should
+    be boundary formats, used when a document leaves the system, not
+    internals. Inside XPath, XSLT and XQuery, and between the project's own
+    transforms, none of them should appear. fxml is largely
+    cxml-compatible, but the two should not become interdependent through
+    this project, and the project should depend on neither. Their builders
+    become optional add-ons; the project rolls its own producer.</p>
+    <p>This was prompted by a measurement in the piece-pipeline arc
+    (narrative: piece-pipeline-2026-08): the piece builder is 1.7× faster
+    than STP (1,871 ms against 3,148 ms on the 3.2 MB OOXML benchmark document), and the piece →
+    STP conversion costs 25,694 ms, fourteen times the whole transform. The
+    internal substrate is already better; the dependency is what
+    costs.</p>
+
+    <h2>Where the entanglement is (measured)</h2>
+    <ul>
+      <li><code>cl-xml-vocabularies/dom</code> depends on
+      <code>cxml-stp</code> and <code>fxml</code> for the stp-navigator and
+      cxml-navigator backends. Those are legitimately optional consumers:
+      they exist so the engine can read trees it did not build.</li>
+      <li>The XSLT serialiser looked like the hard case: 590 lines across
+      <code>src/xslt/serializer/</code>, whose header states its shape as a
+      chain of <code>fxml:sax-proxy</code> subclasses between STP's
+      serialiser (upstream) and fxml's character-stream sink (terminal). It
+      makes zero <code>nav:</code> calls (checked), so it is not
+      navigator-polymorphic and cannot simply be pointed at piece nodes.
+      Its composition model is the dependency, not just its callees. (See
+      the corrections below.)</li>
+    </ul>
+
+    <h2>Two tiers of very different size</h2>
+    <ol>
+      <li><strong>Plain piece → XML bytes.</strong> Well-formed output,
+      correct escaping, namespace declarations, no XSLT serialisation
+      parameters. This is what materialising XML from a piece node means;
+      it can be zero-copy from the slices and needs no dependency at all.
+      Small.</li>
+      <li><strong>Full XSLT serialisation from pieces.</strong> The four
+      output methods (xml, xhtml, html, text) with their escaping rules,
+      empty-element syntax, DOCTYPE placement, CDATA sections, URI attribute
+      encoding, character maps and meta injection. The rules are the
+      project's already (the 590 lines). What must be replaced is the
+      plumbing beneath them: the proxy-chain mechanism and the terminal
+      character sink. Substantial.</li>
+    </ol>
+    <p>Doing (1) first is what makes (2) optional rather than urgent.</p>
+
+    <h2>The structural move</h2>
+    <p>Split the systems so the dependency direction points outward:</p>
+    <ul>
+      <li><code>cl-xml-vocabularies/dom</code>: the navigator protocol,
+      scaffold and piece, with no XML-library dependency.</li>
+      <li><code>…/dom-stp</code>, <code>…/dom-cxml</code>,
+      <code>…/dom-fxml</code>: the navigator backends and the SAX/DOM export
+      adapters, each depending on the core and on its own library, and
+      never on each other.</li>
+    </ul>
+    <p>Then STP is one consumer among several, reachable but not required,
+    and a caller who never leaves the system never loads it.</p>
+
+    <h2>Backlog, explicitly</h2>
+    <p>The export adapters to <code>CXML-STP:MAKE-BUILDER</code>,
+    <code>CXML-DOM:MAKE-DOM-BUILDER</code> and
+    <code>FXML.RUNE-DOM:MAKE-DOM-BUILDER</code> are backlog items, not part
+    of the design. All three are external and fbound today (verified), so
+    they remain easy to add, but they must be add-ons, and the core must not
+    reach for them.</p>
+    <p>A wrinkle from the piece-pipeline arc: there are two SAX protocols in
+    the image, <code>SAX:</code> (cxml, which cxml-stp's builder speaks) and
+    <code>FXML.SAX:</code> (fxml's). Writing the project's own producer
+    against its own event protocol, with thin adapters per library, is what
+    keeps those two from meeting through the project.</p>
+
+    <h2>Not scheduled</h2>
+    <p>David Hart decided this is not a priority. It is recorded so the
+    direction survives the next time a shortcut through STP looks
+    convenient, which is exactly how <code>piece-record-to-stp</code> got
+    there: as a deliberate first version that was later measured as if it
+    were the design.</p>
+    <p>Related: the slice-scaffold and scaffold-mutation items, and the
+    tree pattern algebra design.</p>
+
+    <h2>Corrections from measurement, 2026-08-18</h2>
+    <p>Acted on that day (narrative: stp-removal-2026-08). Three things this
+    item got wrong or has since outgrown:</p>
+    <ol>
+      <li><strong>"The XSLT serialiser is the hard case" is true for the
+      broad goal and false for cxml-stp specifically.</strong>
+      <code>src/xslt/serializer/</code> holds five STP references. Its
+      dependency is <code>fxml:sax-proxy</code>, which is fxml. Removing STP
+      and removing fxml are two different jobs, and the serialiser belongs
+      to the second.</li>
+      <li><strong>Tier 1 is built.</strong>
+      <code>src/dom/piece-xml.lisp</code>, 808 lines, zero cxml, cxml-stp or
+      fxml, zero-copy from the slices. So is a piece builder with the full
+      <code>pb-*</code> API.</li>
+      <li><strong>The load-bearing internal was
+      <code>src/xslt/builder.lisp</code></strong> (64 of 147 references),
+      and it turned out to be already dual-sink: the switch was one form.
+      What the reference count could not show is that the dependency-free
+      path was unreachable: 856 materialisations to STP and 0 uses of the
+      fast path across the XSLT 3.0 gate, because
+      <code>builder-finish</code> converted first.</li>
+    </ol>
+    <p>The end state, as David Hart refined it on 2026-08-18: interop should
+    be loadable but not automatically included. That makes the test a
+    load-graph property (<code>(asdf:load-system
+    :cl-xml-vocabularies/impl)</code> must not pull in cxml-stp), which is
+    checkable, so it belongs in the drift guards rather than remaining an
+    intention.</p>
+    <p>Measurement note: <code>cg:callers</code> cannot answer "who depends
+    on cxml-stp" in this codebase, because it matches by symbol name and the
+    navigator deliberately mirrors STP's accessor names
+    (<code>local-name</code>, <code>string-value</code>,
+    <code>namespace-uri</code>). It reported <code>local-name</code> at 73
+    when the identity-precise answer via
+    <code>sb-introspect:who-calls</code> is 53 and means something
+    different. Use cross-reference over the symbol objects here.</p>
+  </body>
+</html>

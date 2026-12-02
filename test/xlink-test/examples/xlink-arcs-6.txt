@@ -1,0 +1,27 @@
+
+<go
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xlink:type="arc"
+  xlink:from="student62"
+  xlink:to="PatJonesGPA"
+  xlink:show="new"
+  xlink:actuate="onRequest"
+  xlink:title="Pat Jones's GPA" />
+<go
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xlink:type="arc"
+  xlink:from="CS-101"
+  xlink:arcrole="http://www.example.com/linkprops/auditor"
+  xlink:to="student62"
+  xlink:show="replace"
+  xlink:actuate="onRequest"
+  xlink:title="Pat Jones, auditing the course" />
+<go
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xlink:type="arc"
+  xlink:from="student62"
+  xlink:arcrole="http://www.example.com/linkprops/advisor"
+  xlink:to="prof7"
+  xlink:show="replace"
+  xlink:actuate="onRequest"
+  xlink:title="Dr. Jay Smith, advisor" />

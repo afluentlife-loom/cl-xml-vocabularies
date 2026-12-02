@@ -1,0 +1,31 @@
+# gap-sections-without-code.rq — spec sections a set with a latest gap
+# outcome tests, that no code cites (the citation graph's :citesSpecSection):
+# where a gap has no implementation to repair yet. Needs the citation graph in
+# the store.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?section ?number ?label (COUNT(DISTINCT ?case) AS ?cases)
+WHERE {
+  ?o :ofCase ?case ; :inRun ?r ; :outcome ?outcome ; :causeClass "gap" .
+  ?r :started ?latest .
+  ?case :inSet ?set . ?set :testsSpecAnchor ?anchor .
+  ?section owl:sameAs ?anchor ; :sectionNumber ?number .
+  OPTIONAL { ?section rdfs:label ?label }
+  # the case's latest run (its latest measured one when it has one), joined
+  # after the selective pattern above (the
+  # evaluator threads solutions left to right; the join is a hash join)
+  { SELECT ?case (MAX(?t) AS ?latest)
+    WHERE { ?x :ofCase ?case ; :inRun ?xr ; :outcome ?xo . ?xr :started ?t .
+            # a case's latest MEASURED outcome (pass, fail, refused) when it
+            # has one: a later gate's skip of a case the complement pass ran
+            # does not undo the measurement (afl-tog T6)
+            FILTER (?xo IN ("pass", "fail", "refused")
+                    || NOT EXISTS { ?y :ofCase ?case ; :outcome ?yo .
+                                    FILTER (?yo IN ("pass", "fail", "refused")) }) }
+    GROUP BY ?case }
+  FILTER (?outcome != "pass")
+  FILTER NOT EXISTS { ?citation :citesSpecSection ?section }
+}
+GROUP BY ?section ?number ?label
+ORDER BY DESC(?cases) ?number

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Give the spec-rule guard a transform entailment, and close the appendix F body gap</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-28"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="spec:xpath-31"/>
+    <link rel="about" href="spec:fn-31"/>
+    <link rel="about" href="spec:ser-31"/>
+    <link rel="about" href="spec:xquery-31"/>
+    <link rel="about" href="tools/spec-code-conformance.lisp"/>
+  </head>
+  <body>
+    <h1>Give the spec-rule guard a transform entailment, and close the appendix F body gap</h1>
+
+    <p>Measured 2026-08-28, after the XSLT 3.0 appendix F
+    (implementation-defined features) work closed 61 of 61 entries and its
+    review landed (<code>69bc111</code>). See the narrative entry
+    appendix-f-review-2026-08 and the declared-domain-tables design.</p>
+
+    <h2>Status</h2>
+    <p><strong>First half built: <code>4610c3c</code>, landed 2026-08-29,
+    gate green 233,264 / 0 / 3,012; guard 292 → 300.</strong> The
+    <code>:transforms</code> entailment kind exists, and five of the six
+    rules now carry entailments. The abstention of F41–F43 was re-argued and
+    upheld: <code>streamable='yes'</code> runs, but a streaming processor
+    would run it too, so it does not discriminate. The instrument arriving
+    does not make every abstention obsolete; it makes each one answerable.
+    Remaining: the appendix F body gap, and the questions raised under the
+    rejected alternatives and the draft-document finding below.</p>
+
+    <h2>The prescription</h2>
+    <p>Add a <code>:transforms</code> entailment kind: not more rules, but a
+    second instrument. <code>%evaluate</code> already resolves
+    <code>evaluate-xpath</code> by <code>find-symbol</code> at check time;
+    <code>:transforms</code> is the same shape pointed at
+    <code>xslt:transform-string</code>, about 20 lines, with the tool's
+    existing "absent → report, never silently pass" posture.</p>
+
+    <h2>Why this bucket, measured</h2>
+    <p>The registry has 57 rules. <strong>16 carry <code>:implemented-by
+    nil</code>; 7 carry neither an implementation site nor an
+    entailment.</strong> Those 7 make no checkable claim about the engine;
+    they are documentation with a struct around them. One
+    (<code>F1-F61-outside-the-harness</code>) is honestly unwitnessable by
+    design. The other six are all XSLT 3.0, and each of their notes claims a
+    measurement that was made by hand, once, in a REPL:</p>
+    <pre>:xslt30-F41-F43-extension-streamability
+:xslt30-F12-F13-backwards-compatible
+:xslt30-F59-disable-output-escaping
+:xslt30-F26-F27-mode-warnings
+:xslt30-F6-F8-packages
+:xslt30-F31-xml-id-normalization</pre>
+    <p>The appendix F arc named the cause and called it a limit of the
+    harness: the observation needs two stylesheets, and the guard evaluated
+    XPath expressions. That was honest, and it is removable.</p>
+    <p>The proof that it can be mechanised was already in hand. The review
+    reproduced two of the six by running transforms: F12/F13's
+    <code>(1,2)</code> → <code>1</code> at <code>version='1.0'</code> versus
+    <code>1 2</code> at 3.0, and F31's <code>xml:id='  a  '</code>
+    surviving a shallow copy with its spaces. Both are two-line stylesheets.
+    What blocked them was the entailment vocabulary, not the
+    measurement.</p>
+    <p>A rule with no entailment is a note; the appendix F arc produced six
+    of them and correctly said so. The answer to a declared harness limit is
+    to widen the harness, not to keep declaring it.</p>
+
+    <h2>Second half: appendix F is complete against the checklist, not against XSLT 3.0 (open)</h2>
+    <p>Confirmed by exact phrase, with working positive and negative
+    controls: four body statements are implementation-defined and have no
+    appendix entry.</p>
+    <ul>
+      <li>"The effect of using an XQuery library module in which there are
+      functions that are updating or nondeterministic is
+      implementation-defined."</li>
+      <li>"The set of namespaces that are recognized for such data elements
+      is implementation-defined." (user-defined data elements)</li>
+      <li>"Extension attributes may also be used to influence the behavior
+      of the serialization methods xml, xhtml, html, or text…"</li>
+      <li>"The way in which such differences are handled is
+      implementation-defined; a conformant implementation may use either the
+      XQuery semantics or the XSLT semantics."</li>
+    </ul>
+    <p><strong>The total is unmeasured and must not be guessed.</strong> Two
+    fuzzy matchers were tried and both over-reported (one flagged entry 17's
+    own sentence; the other flagged F&amp;O table-of-contents lines).
+    Appendix F carries 61 <code>(See §N)</code> back-references over 43
+    distinct sections, against about 54 body sections mentioning the term:
+    suggestive, not sound. A real count needs a back-reference-keyed
+    instrument, and building it is part of the work, not a prerequisite
+    that can be skipped. F&amp;O appendix D is stated by its own
+    specification to be "automatically aligned with the text", so this
+    asymmetry is probably XSLT-only; that is worth confirming, not
+    assuming.</p>
+
+    <h2>Rejected alternatives, with reasons</h2>
+    <ul>
+      <li>
+        <p><strong>Implementation-dependent statements.</strong> Tempting,
+        since this is exactly where implementations differ silently. XSLT
+        3.0 has 47 and F&amp;O 3.0 14 body statements with no checklist, so
+        for those the extraction is not mechanical and there is no external
+        number to be complete against. <strong>Partly answered
+        2026-08-29:</strong> Serialization 3.1 appendix E.2 is a real
+        four-entry checklist of them, and XPath 3.1 carries 32 and F&amp;O
+        3.1 65 body statements. Start with E.2's four, which are enumerable,
+        before the unlisted ones.</p>
+      </li>
+      <li>
+        <p><strong>Error codes.</strong> Already guarded in both directions
+        by <code>tools/spec-code-conformance.lisp</code> (raised but not
+        declared fails; declared but not raised reports). The 132
+        spec-defined but undeclared codes are unimplemented features, bucket
+        N of the tractability datasheet, not a spec-algebra bucket.</p>
+      </li>
+      <li>
+        <p><strong>The missing specifications.</strong> These have since
+        been added:</p>
+        <ul>
+          <li><strong>XPath 3.1: done, <code>28b642d</code>
+          (2026-08-29).</strong> Fetched from the dated Recommendation and
+          registered as <code>:xpath31</code>. It brings 384,689 characters,
+          35 implementation-defined and 32 implementation-dependent
+          statements, 17 XP* codes, and an "Implementation-Defined Items"
+          appendix of 14 entries (counted from <code>&lt;li&gt;</code>
+          markup; a period split said 17, breaking on "(e.g." and fusing two
+          items). That appendix has the same mechanical shape that made
+          appendices D and F cheap, and it is the smallest of the three (14
+          against 52 and 61), so it is the cheapest remaining sweep. Several
+          entries (Unicode version, statically known collations, implicit
+          timezone, XML version) restate decisions the registry already
+          records for F&amp;O and XSLT, so expect the F-17 ≡ D-45 coupling
+          shape again rather than 14 fresh choices.</li>
+          <li><strong>F&amp;O 3.1 and Serialization 3.1: done,
+          <code>6a19b52</code>.</strong> Declared codes citing no carried
+          document: 29 → 8. F&amp;O 3.1 carries 204 implementation-defined
+          statements, more than XSLT 3.0's 177. New enumerable checklist
+          surface, 101 entries: XPath 14, F&amp;O 3.1 appendix E 70,
+          Serialization E.1 13 defined plus E.2 4 dependent. E.2 is the
+          first implementation-dependent checklist in the tree, so the "no
+          checklist" objection above is now partly answered. Cheapest-first
+          order for sweeping: Serialization (17) → XPath (14) → F&amp;O 3.1
+          (70).</li>
+          <li><strong>XQuery 3.1: done, <code>5d0c332</code>.</strong> Eight
+          documents now; orphan codes 8 → 6, and every survivor is
+          explained: XPDY0000 and XTDE0000 are the engine's own last-resort
+          fallbacks (in no specification by design), XTSE3022, XTSE3025 and
+          XTSE3087 are the gap between the Last Call draft and the
+          Recommendation, and FOXX0001 is a dead declaration, mentioned only
+          in a comment and raised by nothing.</li>
+        </ul>
+        <p><strong>The sum is not the surface.</strong> 13 of XPath 3.1's 14
+        appendix entries appear verbatim in XQuery 3.1's 34; XPath
+        contributes exactly one unique entry. So "14 + 34 + 70 + 17 = 135 new
+        questions" is wrong, and the distinct count stays unmeasured until
+        F&amp;O 3.0 versus 3.1 gets the same comparison. Sweep by distinct
+        question, not by document, or the same choice gets recorded four
+        times.</p>
+        <p>Caveat for any XPath 3.1 rule: the document is gitignored corpus,
+        not version-controlled. <code>spec-files</code> drops it cleanly
+        when absent, but a rule citing <code>:xpath31</code> on a checkout
+        without the corpus fails as "unverifiable, not passing".</p>
+      </li>
+    </ul>
+
+    <h2>Falsification</h2>
+    <p>Break each converted rule's discriminator deliberately and confirm
+    the entailment fails. The F12/F13 pair is the sharpest, since reverting
+    backwards-compatible handling must flip <code>1</code> to <code>1
+    2</code> and fail the rule. Also check that the new kind reports rather
+    than passes when XSLT is absent from the image, the way the linkage
+    check reports <code>UNCHECKED</code>.</p>
+
+    <h2>Outranking everything above: the XSLT 3.0 text is a draft (found 2026-08-29, <code>6a19b52</code>)</h2>
+    <p><strong>The XSLT 3.0 document in this tree is a Last Call Working
+    Draft</strong>, not the Recommendation: <code>xslt-lcwd30.xml</code>,
+    "XSL Transformations (XSLT) Version 3.0 -- Review Version", following
+    the second Last Call of 2 October 2014. XSLT 3.0 reached Recommendation
+    on 8 June 2017.</p>
+    <p>So all 22 appendix F rules quote a draft, and the verbatim-quote
+    check, the registry's strongest guarantee, has been verifying them
+    against it. This is corroborated, not just inferred:
+    <code>XTSE3022</code>, <code>XTSE3025</code> and <code>XTSE3087</code>
+    are live raise sites (<code>compiler.lisp</code>, <code>ir.lisp</code>)
+    that appear nowhere in the document, the shape of codes added between
+    Last Call and Recommendation.</p>
+    <p>Fixing it means fetching the Recommendation and re-verifying 22
+    rules' quotes. That is its own arc, with a real chance that several no
+    longer match. It is worth doing before sweeping any new appendix,
+    because the same instrument would otherwise write more rules against a
+    draft. A verbatim check is exact about the wrong document as readily as
+    the right one.</p>
+
+    <h2>A gate property worth knowing before predicting</h2>
+    <p><strong>Two gate suites sample
+    <code>test/xslt30-test/**/*.xml</code> at <code>:stride 12 :limit
+    200</code></strong>, <code>scaffold-differential</code> and
+    <code>c14n-parity</code>, so adding a corpus file shifts which 200 each
+    runs. Of the five corpus-walking tools, only these two read this tree;
+    the rest read <code>qt3tests</code> or <code>rdf-tests</code>.</p>
+    <p>Recorded because the prediction "movement confined to
+    scaffold-differential" was wrong: <code>c14n-parity</code> moved on the
+    fourth specification (196 → 198) having sat still for the first three. A
+    suite that happened not to move is not a suite that cannot move; naming
+    the movers requires enumerating what walks the corpus, not observing
+    what moved last time.</p>
+  </body>
+</html>

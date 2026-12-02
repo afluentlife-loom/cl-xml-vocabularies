@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Concurrency over the flat record maps</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-08-14"/>
+    <link rel="about" href="docs/scaffold-mutation-spec.md"/>
+  </head>
+  <body>
+    <h1>Concurrency over the flat record maps</h1>
+
+    <p>Recorded on 2026-08-14, from the question at the close of the
+    schema-aware arc whether this design allows multi-threading. The
+    two-pass parse/validate factoring (kept deliberately; narrative:
+    schema-aware-2026-08) makes the record maps unusually friendly to
+    threads: after freezing they are structurally immutable values, and
+    writes to the type column are disjoint by construction. Nothing here is
+    scheduled; each tier waits for a workload that pays for it.</p>
+    <p><strong>Why:</strong> the flat append-only record arrays (scaffold,
+    piece table) partition into contiguous, disjoint subtree ranges, and
+    dynamic-variable scoping already gives per-thread transform state for
+    free.</p>
+
+    <h2>The tiers, in adoption order</h2>
+    <ol>
+      <li><strong>Parallel validation of a finished document</strong>
+      (easiest, biggest headroom): freeze, partition top-level subtrees by
+      record range, run one thread per range writing disjoint type-column
+      indices, merge the per-thread violation lists. The coordinator
+      pre-allocates the type column so its lazy-allocation race never
+      exists.</li>
+      <li><strong>Parallel documents or pipeline stages</strong>: essentially
+      safe today. Transform-scoped state (<code>*document-order-index*</code>,
+      the XPath runtime, decimal formats) is dynamically bound, so it is per
+      thread. It needs only the hazard fixes below.</li>
+      <li><strong>The chase</strong> (validating concurrently while the
+      scanner appends): requires a representation change. The scanner's
+      adjustable arrays relocate on growth, so a chasing reader can hold a
+      moved backing store. It needs chunked or preallocated stores and an
+      atomically published watermark. Semantics are unchanged; only
+      scheduling. This is the same shape as the schema-aware SAX builder
+      design approached from the other side, and it is also the streaming
+      validation story.</li>
+    </ol>
+
+    <h2>Correction (2026-08-16, measured)</h2>
+    <p>(Narrative: swift-level2-readers-2026-08.) The wrapper cache is two
+    problems, and the original note knew about only one.</p>
+    <ul>
+      <li><strong>(a) Correctness</strong> is solved, and more cheaply than
+      by compare-and-swap. The Swift port's
+      <code>ScaffoldDocument.seal()</code> pre-populates the wrapper array
+      and hands back a <code>SealedScaffold</code>, so the read path is
+      unchanged (no CAS, no lock, no flag test) and only the sharer pays:
+      2.6 ms for 196k records. Proven with ThreadSanitizer, and falsified by
+      removing the seal.</li>
+      <li><strong>(b) Scaling</strong> is solved by neither the seal nor
+      CAS, and this is the new fact. Eight queries over one shared sealed
+      document ran at 1.1×; the same eight over separate documents ran at
+      6.3×. Neither the allocator nor the evaluator is the limit: every
+      thread traverses the same wrapper objects, so atomic retain/release
+      on their reference counts serialises the work. CAS would have fixed
+      the race and left this untouched; a wrapper you win a CAS for is
+      still a shared reference count.</li>
+    </ul>
+    <p>So tier 2 (parallel documents or pipeline stages) is the tier that
+    pays today, measured at 6.3×. Tier 1 (parallel work over one document)
+    needs the node representation to stop being a shared reference-counted
+    object; see the node-handle representation item.</p>
+
+    <h2>The original prerequisite: wrapper CAS</h2>
+    <p>Superseded on the Swift side by (a) above. The lazy wrapper caches
+    (<code>scaffold-node</code> / <code>piece-node-at</code>, and Swift's
+    <code>node(at:)</code>) are the one correctness race: two threads
+    materialising the same index would create two objects, and
+    <code>EQ</code> identity is load-bearing (the document-order cache,
+    deduplication, pattern memos). The fix is compare-and-swap on the cache
+    slot (<code>sb-ext:cas</code> on the Common Lisp side; the Swift side
+    needs the same plus a <code>Sendable</code> audit), so the first winner
+    is the only object ever seen. It is cheap, and it turns the only
+    correctness race into a non-event.</p>
+
+    <h2>Benign races that must be documented decisions</h2>
+    <ul>
+      <li>Lazy string memos (<code>sn-content</code> and so on): concurrent
+      duplicate decodes write idempotent, equal values, and word-sized
+      stores are atomic on SBCL. Acceptable; say so in the source when
+      threading lands.</li>
+      <li>Lazy allocation of the type column: racy only if annotators start
+      before a coordinator allocates it; the tier-1 protocol removes
+      it.</li>
+    </ul>
+
+    <h2>The write side (2026-08-16)</h2>
+    <p><code>docs/scaffold-mutation-spec.md</code> §4.6.1 and §12.5. Per-run
+    borrows supply the independence test this item lacked: a borrow covers
+    a node's logical subtree; a conflict is an ancestry relation with an
+    edit involved; write sets are stated per operation (the splice writes
+    the previous sibling's link, so it is directional). Edits split into
+    read, build and commit: workers read under shared borrows and build into
+    a per-worker nursery slab (which is what stops the shared
+    <code>vector-push-extend</code> being the contended point), and the
+    owner commits the splices serially in document order of parents. That
+    is deterministic, so "parallel equals serial" is the law. Wrapper CAS
+    remains the prerequisite for the read side; the build/commit split is
+    what removes the write-side race. The same discipline applies at three
+    scales: thread, process and wire (leases and generational handles;
+    <code>xsl:result-document</code> as disjoint borrows).</p>
+
+    <p>Related: the slice-scaffold item (the map architecture), the
+    schema-aware SAX builder design, the schema-aware arc, and the
+    scaffold-mutation item (borrows, rebuild).</p>
+  </body>
+</html>

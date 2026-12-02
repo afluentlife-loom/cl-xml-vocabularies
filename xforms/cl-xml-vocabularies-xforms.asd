@@ -1,0 +1,164 @@
+;;;; xforms/cl-xml-vocabularies-xforms.asd — XForms, in this repository but
+;;;; not of the engine (David, 2026-10-15: "while we use the umbrella
+;;;; xml-vocabularies I think we can keep xforms in the same repository but we
+;;;; should bear in mind that we may wish to separate it later so xforms/").
+;;;;
+;;;; Found by ASDF the way every system here is: each play worktree, gate and
+;;;; tool script pins CL_SOURCE_REGISTRY="$TREE//:", a RECURSIVE tree, and
+;;;; Quicklisp's local-projects indexes nested .asd files — so no path to this
+;;;; file is written anywhere.
+;;;;
+;;;; THE SEPARATION RULE (xforms/README.md; guarded by
+;;;; xforms/test/separation.lisp, which the gate's ONE xforms suite runs):
+;;;; the engine depends on nothing here, every component of these systems
+;;;; lives under xforms/, and the gate reaches xforms through one entry.
+
+(asdf:defsystem #:cl-xml-vocabularies-xforms
+  :description "XForms on cl-xml-vocabularies: the XForms compiler's extension functions (xfc:)."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :depends-on (#:cl-xml-vocabularies/xquery
+               ;; the compiler's stylesheets run on the engine's XSLT
+               #:cl-xml-vocabularies/xslt
+               ;; the FormModel's digest() and hmac() (XForms 1.1 §7.8.3,
+               ;; §7.8.4) and its patterns
+               #:ironclad #:cl-ppcre)
+  :components ((:module "src"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; xfc:xqueryx — registers the :XFC declared-function
+                 ;; provider when it loads (moved from src/xquery, XL2)
+                 (:file "xqueryx-function")
+                 ;; the compiler's stylesheets (xsl/) run on this engine (Q4, XL4)
+                 (:file "compiler")
+                 ;; the in-process FormModel over xml-text instances (XF1):
+                 ;; its state and model processing, its function library,
+                 ;; its events, its actions and write surface
+                 (:file "form-model")
+                 (:file "form-functions")
+                 (:file "form-events")
+                 (:file "form-actions")
+                 ;; its change feed as an event stream (XF3)
+                 (:file "form-feed")
+                 ;; the per-control state every compiler target reads,
+                 ;; pending as distinct from invalid (intel-fe E1)
+                 (:file "form-targets")
+                 ;; the scene target: stable item ids, the generic scene,
+                 ;; its canonical frames (internal record plan-0250); the style element's
+                 ;; CSS subset and its cascade (internal record plan-0254)
+                 (:file "scene-style")
+                 (:file "form-scene")
+                 (:file "scene-slice")
+                 ;; the headless scene player and a session (internal record plan-0254 H7)
+                 (:file "scene-player")
+                 ;; X3D's pointing-device sensors in the headless player
+                 ;; (internal record plan-0572; ISO/IEC 19775-1:2023 clause 20)
+                 (:file "scene-sensors")
+                 ;; every control x every target, generated from the
+                 ;; emitters' own reports (intel-xsw X3)
+                 (:file "conformance")))))
+
+(asdf:defsystem #:cl-xml-vocabularies-xforms/test
+  :description "The XForms suites: the separation guard and the XForms pins, run as the gate's one xforms suite."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :depends-on (#:cl-xml-vocabularies-xforms
+               ;; the harness (CHECK, REPORT) and the reader helpers the
+               ;; pins share with test/xqueryx-tests.lisp
+               #:cl-xml-vocabularies/test
+               ;; the separation guard's instruments: the code DOM for names,
+               ;; tools/source-map.lisp (sm:, over SPARQL) for components
+               #:cl-xml-vocabularies/code-dom
+               #:cl-xml-vocabularies/sparql
+               ;; the compiled-form IR's and the catalogue's grammars
+               #:cl-xml-vocabularies/relaxng
+               ;; the IB oracle's emitter-rules.sch over every emitted .xib (XI2)
+               #:cl-xml-vocabularies/schematron
+               ;; the engine's HTML5 parser, the HTML emitter's round trip (intel-xsw X2)
+               #:cl-xml-vocabularies/dom-html5
+               #:cl-ppcre)
+  :components ((:module "test"
+                :serial t
+                :components
+                ((:file "package")
+                 (:file "separation")
+                 ;; XF Q2 / Q3, moved from test/xqueryx-tests.lisp (XL2)
+                 (:file "xf2-xpath10-idioms")
+                 (:file "xf3-xqueryx")
+                 (:file "provider-door")
+                 ;; XF Q5: the catalogue and the runner stub (XL3)
+                 (:file "xf5-model-catalogue")
+                 ;; Q4's first slice: the compiler passes (XL4)
+                 (:file "xl4-compiler")
+                 ;; Q4 continued (XC): the controls (X4a)
+                 (:file "x4a-controls")
+                 ;; the containers (X4b)
+                 (:file "x4b-containers")
+                 ;; actions and events (X4c)
+                 (:file "x4c-actions")
+                 ;; the compiled form's hashes (X4d)
+                 (:file "x4d-hashes")
+                 ;; the lens and presentation-hints seams (XD1)
+                 (:file "xd1-seams")
+                 ;; the lens, declared (XE1)
+                 (:file "xe1-lens")
+                 ;; the three layers and the substrate seam (XE2)
+                 (:file "xe2-layers")
+                 ;; the design note records both decisions (XE3)
+                 (:file "xe3-note")
+                 ;; the in-process FormModel over xml-text instances (XF1)
+                 (:file "xf1-form-model")
+                 ;; the scene target's frames (XSC1, internal record plan-0250)
+                 (:file "xsc1-scene-frames")
+                 ;; SVG-hosted forms, split and rendered (XSC2, internal record plan-0251)
+                 (:file "xsc2-scene-host")
+                 ;; scene substrates that extend (XSC3, internal record plan-0252)
+                 (:file "xsc3-substrate-extends")
+                 ;; gesture endings as events (XSC4, internal record plan-0253)
+                 (:file "xsc4-gesture-endings")
+                 ;; the scene's style element (XSC5, internal record plan-0254)
+                 (:file "xsc5-scene-style")
+                 ;; the headless scene player (XSC6, internal record plan-0254 H7)
+                 (:file "xsc6-scene-player")
+                 ;; X3D's pointing-device sensors (XSC7, internal record plan-0572)
+                 (:file "xsc7-scene-sensors")
+                 ;; the Q5 catalogue on the FormModel, as a ratchet (XF2)
+                 (:file "xf2-catalogue-gate")
+                 ;; the change feed as an event stream (XF3)
+                 (:file "xf3-change-feed")
+                 ;; the design note records the IB oracle's Q1 (QJ1)
+                 (:file "qj1-ib-oracle")
+                 ;; the design note compares decision 3's options (QJ2)
+                 (:file "qj2-decision-3")
+                 ;; the design note records decision 3 as decided (QJ3)
+                 (:file "qj3-decision-3-decided")
+                 ;; the separation guard and nested worktrees (XI1, issue #13)
+                 (:file "xi1-nested-worktrees")
+                 ;; the AppKit .xib emitter's first slice (XI2, issue #17)
+                 (:file "xi2-appkit-emitter")
+                 ;; pending as distinct from invalid, the schema consulted (afl-fp P5)
+                 (:file "xp5-partial-validity")
+                 ;; the compiler targets carry pending (intel-fe E1)
+                 (:file "fe1-compiler-targets")
+                 ;; orientation in the UI: hints and values as written (intel-fe E2)
+                 (:file "fe2-orientation")
+                 ;; the three uses end to end (intel-fe E3)
+                 (:file "fe3-three-uses")
+                 ;; the SwiftUI emitter: every control, live (intel-xsw X1)
+                 (:file "xsw1-swiftui-emitter")
+                 ;; the HTML emitter: every control, HTML5, live (intel-xsw X2)
+                 (:file "xsw2-html-emitter")
+                 ;; the conformance table, every control x every target (intel-xsw X3)
+                 (:file "xsw3-conformance-table")
+                 ;; the UIKit storyboard emitter, for selvedge-remote (XUK1)
+                 (:file "xuk1-uikit-emitter")
+                 ;; the Jetpack Compose emitter, Android (internal record plan-0008 C2)
+                 (:file "xco1-compose-emitter")
+                 ;; a host-facility cell is a named skip, never an absence (intel-gh H1)
+                 (:file "gh1-host-population")
+                 ;; the FormModel's expression profile, 3.1 by default (internal record plan-0015)
+                 (:file "xf6-expression-profile")
+                 ;; a failed computed expression, the profile's failure policy (internal record plan-0022)
+                 (:file "xf7-failure-policy")
+                 (:file "run")))))

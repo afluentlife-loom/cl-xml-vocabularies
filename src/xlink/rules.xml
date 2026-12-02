@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rules spec="XLink 1.1" source="xlink-rec11.xml" constraints="7">
+  <constraint id="cn-locator-atts" title="Attributes on Locator Element">
+    <prose>The <code>locator</code>-type element <a title="Must, May, etc." href="#dt-must">must</a> have the locator attribute (see <a href="#link-locators">
+      <b>5.4 Locator Attribute (href)</b>
+    </a>). The locator attribute (<code>href</code>) <a title="Must, May, etc." href="#dt-must">must</a> have a value supplied.</prose>
+  </constraint>
+  <constraint id="cn-arc-duplicates" title="No Arc Duplication">
+    <prose>Each <code>arc</code>-type element <a title="Must, May, etc." href="#dt-must">must</a> have a pair of <code>from</code> and <code>to</code> values that does not repeat the <code>from</code> and <code>to</code> values (respectively) for any other <code>arc</code>-type element in the same extended link; that is, each pair in a link <a title="Must, May, etc." href="#dt-must">must</a> be unique.</prose>
+  </constraint>
+  <constraint id="require-xls-xml" title="Linkbases Must Be XML">
+    <prose>Any linkbase specified as the ending resource of an arc with this special value <a title="Must, May, etc." href="#dt-must">must</a> be an XML document.</prose>
+  </constraint>
+  <constraint id="cn-type-value" title="type Value">
+    <prose>The value of the <code>type</code> attribute <a title="Must, May, etc." href="#dt-must">must</a> be supplied unless the element is a <a title="Simple link" href="#dt-simplelink">simple link</a> and an <code>href</code> attribute in the XLink namespace is supplied. In the latter case, the value "simple" is implied for the <code>type</code> attribute. If a value is supplied for the <code>type</code> attribute, its value <a title="Must, May, etc." href="#dt-must">must</a> be one of "simple", "extended",
+"locator", "arc", "resource", "title", or "none".</prose>
+  </constraint>
+  <constraint id="cn-show-value" title="show Value">
+    <prose>If a value is supplied for a <code>show</code> attribute, it <a title="Must, May, etc." href="#dt-must">must</a> be one of the values "new", "replace", "embed", "other", and "none".</prose>
+  </constraint>
+  <constraint id="cn-actuate-value" title="actuate Value">
+    <prose>If a value is supplied for an <code>actuate</code> attribute, it <a title="Must, May, etc." href="#dt-must">must</a> be be one of the values "onLoad", "onRequest", "other", and "none".</prose>
+  </constraint>
+  <constraint id="cn-fromto-values" title="label, from, and to Values">
+    <prose>The value of a <code>label</code>, <code>from</code>, or <code>to</code> attribute must be an <a href="https://www.w3.org/TR/REC-xml-names/#NT-NCName">NCName</a>. If a value is supplied for a <code>from</code> or <code>to</code> attribute, it <a title="Must, May, etc." href="#dt-must">must</a> correspond to the same value for some <code>label</code> attribute on a <code>locator</code>- or <code>resource</code>-type element that appears as a direct child inside the same <code>extended</code>-type element
+as does the <code>arc</code>-type element.</prose>
+  </constraint>
+  <value-semantics attribute="show">
+    <value id="show-new" name="new">
+      <prose>An application traversing to the ending resource <a title="Must, May, etc." href="#dt-must">should</a> load it in a new window, frame, pane, or other relevant presentation context. This is similar to the effect achieved by the following HTML fragment:</prose>
+    </value>
+    <value id="show-replace" name="replace">
+      <prose>An application traversing to the ending resource <a title="Must, May, etc." href="#dt-must">should</a> load the resource in the same window, frame, pane, or other relevant presentation context in which the starting resource was loaded. This is similar to the effect achieved by the following HTML fragment:</prose>
+    </value>
+    <value id="show-embed" name="embed">
+      <prose>An application traversing to the ending resource <a title="Must, May, etc." href="#dt-must">should</a> load its presentation in place of the presentation of the starting resource. This is similar to the effect achieved by the following HTML fragment:</prose>
+    </value>
+    <value id="show-other" name="other">
+      <prose>The behavior of an application traversing to the ending resource is unconstrained by this specification. The application <a title="Must, May, etc." href="#dt-must">should</a> look for other markup present in the link to determine the appropriate behavior.</prose>
+    </value>
+    <value id="show-none" name="none">
+      <prose>The behavior of an application traversing to the ending resource is unconstrained by this specification. No other markup is present to help the application determine the appropriate behavior.</prose>
+    </value>
+  </value-semantics>
+  <value-semantics attribute="actuate">
+    <value id="actuate-onLoad" name="onLoad">
+      <prose>An application <a title="Must, May, etc." href="#dt-must">should</a> traverse to the ending resource immediately on loading the starting resource. This is similar to the effect typically achieved by the following HTML fragment, when the user agent is configured to display images:</prose>
+    </value>
+    <value id="actuate-onRequest" name="onRequest">
+      <prose>An application <a title="Must, May, etc." href="#dt-must">should</a> traverse from the starting resource to the ending resource only on a post-loading event triggered for the purpose of traversal. An example of such an event might be when a user clicks on the presentation of the starting resource, or a software module finishes a countdown that precedes a redirect.</prose>
+    </value>
+    <value id="actuate-other" name="other">
+      <prose>The behavior of an application traversing to the ending resource is unconstrained by this specification. The application <a title="Must, May, etc." href="#dt-must">should</a> look for other markup present in the link to determine the appropriate behavior.</prose>
+    </value>
+    <value id="actuate-none" name="none">
+      <prose>The behavior of an application traversing to the ending resource is unconstrained by this specification. No other markup is present to help the application determine the appropriate behavior.</prose>
+    </value>
+  </value-semantics>
+  <keyword-definition id="dt-must">
+    <prose>[<a name="dt-must" id="dt-must" title="Must, May, etc.">Definition</a>: The key words <b>must</b>, <b>must not</b>, <b>required</b>, <b>shall</b>, <b>shall not</b>, <b>should</b>, <b>should not</b>, <b>recommended</b>, <b>may</b>, and <b>optional</b> in this specification are to be interpreted as described in <a href="#rfc2119">[RFC 2119]</a>.]</prose>
+  </keyword-definition>
+  <anchor-graph>
+    <edge from="cn-locator-atts" to="dt-must"/>
+    <edge from="cn-locator-atts" to="link-locators"/>
+    <edge from="cn-locator-atts" to="dt-must"/>
+    <edge from="cn-arc-duplicates" to="dt-must"/>
+    <edge from="cn-arc-duplicates" to="dt-must"/>
+    <edge from="require-xls-xml" to="dt-must"/>
+    <edge from="cn-type-value" to="dt-must"/>
+    <edge from="cn-type-value" to="dt-simplelink"/>
+    <edge from="cn-type-value" to="dt-must"/>
+    <edge from="cn-show-value" to="dt-must"/>
+    <edge from="cn-actuate-value" to="dt-must"/>
+    <edge from="cn-fromto-values" to="dt-must"/>
+    <edge from="show-new" to="dt-must"/>
+    <edge from="show-replace" to="dt-must"/>
+    <edge from="show-embed" to="dt-must"/>
+    <edge from="show-embed" to="xinclude"/>
+    <edge from="show-embed" to="rfc3023"/>
+    <edge from="show-other" to="dt-must"/>
+    <edge from="actuate-onLoad" to="dt-must"/>
+    <edge from="actuate-onRequest" to="dt-must"/>
+    <edge from="actuate-other" to="dt-must"/>
+    <edge from="dt-must" to="rfc2119"/>
+  </anchor-graph>
+</rules>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared probe schema S1 for docs/saxon-ee-capture-list.md Part B.
+     Every declaration here is consumed by a named probe row; do not
+     add declarations without a probe that reads them. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:s="http://probe.example/s1"
+           targetNamespace="http://probe.example/s1"
+           elementFormDefault="qualified">
+
+  <!-- B1: unions for cast-retagging probes -->
+  <xs:simpleType name="dateOrDateTime">
+    <xs:union memberTypes="xs:date xs:dateTime"/>
+  </xs:simpleType>
+  <xs:simpleType name="stringOrDecimal">
+    <xs:union memberTypes="xs:string xs:decimal"/>
+  </xs:simpleType>
+  <xs:simpleType name="intOrString">
+    <xs:union memberTypes="xs:integer xs:string"/>
+  </xs:simpleType>
+
+  <!-- B2: the castable-006 list-type family -->
+  <xs:simpleType name="intListType1">
+    <xs:list itemType="xs:integer"/>
+  </xs:simpleType>
+
+  <!-- B3: user atomic types, one- and two-step derivation -->
+  <xs:simpleType name="hatsize">
+    <xs:restriction base="xs:integer"/>
+  </xs:simpleType>
+  <xs:simpleType name="smallHat">
+    <xs:restriction base="s:hatsize">
+      <xs:maxInclusive value="10"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="unionWithUser">
+    <xs:union memberTypes="s:hatsize xs:string"/>
+  </xs:simpleType>
+
+  <!-- B4/B5: element declarations for PSVI and pattern probes -->
+  <xs:element name="typedInt" type="xs:integer"/>
+  <xs:element name="unionEl" type="s:dateOrDateTime"/>
+  <xs:element name="nilInt" type="xs:integer" nillable="true"/>
+  <xs:element name="hat" type="s:hatsize"/>
+  <xs:element name="test" type="xs:string"/>
+  <xs:element name="withList">
+    <xs:complexType>
+      <xs:attribute name="a" type="s:intListType1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="withDefault">
+    <xs:complexType>
+      <xs:attribute name="d" type="xs:integer" default="42"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- B4.7/B5.4/B5.5: xsi:type derivation -->
+  <xs:complexType name="baseT">
+    <xs:attribute name="x" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="derivedT">
+    <xs:complexContent>
+      <xs:extension base="s:baseT">
+        <xs:attribute name="y" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="poly" type="s:baseT"/>
+
+  <!-- B5.2/B5.3: substitution group -->
+  <xs:element name="headEl" type="xs:string"/>
+  <xs:element name="memberEl" substitutionGroup="s:headEl"/>
+
+  <!-- B5.6: schema-declared xs:ID (no DTD anywhere) -->
+  <xs:element name="idHolder">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="xid" type="xs:ID"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idDoc">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:idHolder" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

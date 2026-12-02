@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Compile stylesheets to WebAssembly</title>
+    <meta name="status" content="musing"/>
+    <meta name="opened" content="2026-08-06"/>
+  </head>
+  <body>
+    <h1>Compile stylesheets to WebAssembly</h1>
+
+    <p>Lisp as a compiler, second target: stylesheet → performant
+    WebAssembly. A sibling of the native GUI path, which is the same
+    thesis with a Swift target. From a design conversation on
+    2026-08-06.</p>
+    <p>The framing: modern compilers are sophisticated, and the project
+    need not match that, but must not block growth in that direction.
+    Discipline substitutes for that sophistication: each pass oracle-gated, growth one
+    verified pass at a time — the certified-compiler posture reached by
+    differential testing rather than proof.</p>
+
+    <h2>Key implications</h2>
+    <ol>
+      <li><strong>Compile the stylesheet, not the engine</strong> (the
+      Saxon-JS shape): templates become functions, patterns become dispatch
+      automata, XPath becomes typed code, all over a small runtime kernel.
+      Compile time versus run time becomes an explicit system split — the
+      destination of the ASDF system decomposition.</li>
+      <li><strong>The IR must close</strong>: a form manifest plus a drift
+      guard. An interpreter tolerates an open vocabulary; a compiler cannot.
+      A compilability classifier reuses the evaluate-hybrid pattern
+      (verdict as data).</li>
+      <li><strong>Streaming is the performance story</strong>:
+      one-hole-context templates compile to flat state machines (bitmask
+      and depth integers in linear memory — no GC, no tree). The
+      streamability classifier doubles as the performance-tier
+      classifier.</li>
+      <li><strong>The categorical layer is staged away</strong>: combinators
+      become compile-time program constructors, and Kleisli chains fuse to
+      loops (deforestation). The laws of <code>cl-kleisli-lib</code> are
+      the soundness proofs of those fusion rewrites. (SSA ≈ ANF ≈ CPS: the
+      monadic structure already belongs to the functional-compiler
+      lineage.)</li>
+      <li>The gap-19 conversion layer doubles as the static analyzer
+      (<code>as=</code> → unboxed i64/f64 paths). The choice of
+      error-first total arrows into a sum type is the Wasm-aligned error
+      ABI (error codes as values).</li>
+      <li><strong>Verification comes free</strong>: an
+      interpreter-as-oracle differential harness per compiled stylesheet
+      (the gap-13 instrument doctrine).</li>
+      <li>WAT is s-expressions, so the emitter is list construction plus a
+      printer.</li>
+      <li>Product convergence: compiled standing queries in the browser
+      are Loom dashboards running client-side (the UI binding layer design;
+      direction #3 of the tuple-stream arc).</li>
+    </ol>
+
+    <h2>Growth-path commitments (cheap now, unblocking later)</h2>
+    <ul>
+      <li>IR manifest and versioning: a closed, enumerable
+      vocabulary.</li>
+      <li>Reify implicit context on any lowering: the dynamic focus
+      channels (<code>with-xpath-context</code> position and size, the
+      environment's context item) must become explicit parameters in
+      lowered forms. This is the main leak risk.</li>
+      <li>Passes as total IR→IR functions, each oracle-gated (nanopass
+      discipline). The SPARQL token-rewriter DSL and its pattern
+      distribution rewrites are in-house precedents.</li>
+      <li>Semantics stay in the named combinators, as the single source
+      for specialization.</li>
+    </ul>
+
+    <h2>Ordering</h2>
+    <p>David Hart decided the order: streaming first, Loom on top, the
+    compiler after. The dependency graph agrees: the streaming fragment is
+    on the critical path of both the Loom substrate and the Wasm
+    target.</p>
+
+    <h2>The browser: an embassy, and a Lisp-tradition engine in the page</h2>
+    <p>Added 2026-11-29 (decision 1104), from a conversation about the
+    CL–Rust bridge. These are backlog items, not plans; they are picked up
+    once the polyfill (internal record plan-0635) shows what is needed.</p>
+    <ul>
+      <li><strong>A browser embassy.</strong> A page already has
+      three parties: JavaScript, which owns the DOM; route A's WebAssembly
+      module, which owns its linear memory; and any other module. The
+      cross-language embassy of plan-0654 (a shared region's state machine on
+      the internal record plan-0625 machine layer, a runtime legality gate on one side,
+      typestate on the other) has browser counterparts to build on: linear
+      memory viewed from JavaScript as typed arrays without copying;
+      Transferable ArrayBuffers, whose transfer to a worker detaches the
+      sender's view (an ownership move the platform already enforces);
+      SharedArrayBuffer between workers (cross-origin isolation required);
+      and WebAssembly GC for garbage-collected structures shared with the
+      JavaScript host.</li>
+      <li><strong>Results as columns, not text.</strong> A transform's
+      result kept in linear memory in the piece document's columnar shape,
+      read by JavaScript in place, with the DOM built from the columns
+      rather than by re-parsing result text.</li>
+      <li><strong>cxml's endpoint.</strong> cxml began as the XML parser of
+      Closure, a web browser written in Common Lisp. An endpoint for that
+      line of work is a Lisp-tradition XML engine living in the browser:
+      route A in the page first (the polyfill), the stylesheet compiler of
+      this page second (streaming templates as flat state machines), and a
+      Lisp itself compiled to WebAssembly (WebAssembly GC) as a later,
+      larger question.</li>
+    </ul>
+  </body>
+</html>

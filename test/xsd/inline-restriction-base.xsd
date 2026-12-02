@@ -1,0 +1,57 @@
+<?xml version='1.0'?>
+<!-- Gap 97 (test/engine-gaps.lisp): a restriction whose base is the inline
+     <xs:simpleType> child rather than a base attribute — the shape of the
+     schema-for-xslt's `modes' type (xsl:template/@mode): a union whose first
+     member restricts (minLength 1) an inline list of a union of NCName and
+     the #default/#unnamed keywords, and whose second member is #all. -->
+<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:inline-restriction-base' xmlns:m='urn:inline-restriction-base' elementFormDefault='qualified'>
+  <xs:simpleType name='keyword'>
+    <xs:restriction base='xs:token'><xs:enumeration value='#default'/><xs:enumeration value='#unnamed'/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name='item'><xs:union memberTypes='xs:NCName m:keyword'/></xs:simpleType>
+  <xs:simpleType name='modes'>
+    <xs:union>
+      <xs:simpleType>
+        <xs:restriction>
+          <xs:simpleType><xs:list itemType='m:item'/></xs:simpleType>
+          <xs:minLength value='1'/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType><xs:restriction base='xs:token'><xs:enumeration value='#all'/></xs:restriction></xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+  <!-- the schema-for-xslt's exact shape: the list's item is an INLINE simpleType
+       (no itemType attribute), the union's second member is inline too -->
+  <xs:simpleType name='modes-inline'>
+    <xs:union>
+      <xs:simpleType>
+        <xs:restriction>
+          <xs:simpleType>
+            <xs:list>
+              <xs:simpleType>
+                <xs:union memberTypes='xs:NCName'>
+                  <xs:simpleType><xs:restriction base='xs:token'><xs:enumeration value='#default'/><xs:enumeration value='#unnamed'/></xs:restriction></xs:simpleType>
+                </xs:union>
+              </xs:simpleType>
+            </xs:list>
+          </xs:simpleType>
+          <xs:minLength value='1'/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType><xs:restriction base='xs:token'><xs:enumeration value='#all'/></xs:restriction></xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+  <xs:simpleType name='bounded'>
+    <xs:restriction>
+      <xs:simpleType><xs:restriction base='xs:integer'/></xs:simpleType>
+      <xs:maxInclusive value='9'/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name='t'>
+    <xs:complexType>
+      <xs:attribute name='mode' type='m:modes'/>
+      <xs:attribute name='n' type='m:bounded'/>
+      <xs:attribute name='modes2' type='m:modes-inline'/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

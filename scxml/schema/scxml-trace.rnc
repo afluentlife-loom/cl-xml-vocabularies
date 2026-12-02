@@ -1,0 +1,68 @@
+# scxml/schema/scxml-trace.rnc — the run trace of an SCXML session
+# (internal record plan-0560; internal record plan-0545's build plan, stage 2).
+#
+# One <trace> per session: a <step> per microstep of SCXML 1.0 Appendix D
+# and one for each piece of work outside a microstep (initializing the data
+# model, starting invocations, a <finalize>, exiting the interpreter, a
+# host's delivery). The transitions are listed in the order their content
+# ran (SCXML 1.0 §3.13: document order), each by its source state and its
+# place in the document's order; the states exited and entered in the
+# order SCXML 1.0 Appendix D's exitStates and enterStates take them; the
+# notes in the order they were made; the data model's new state when it
+# changed. The serialization is canonical (scxml/src/trace.lisp), so a
+# corpus of traces is compared byte for byte: the golden traces the Rust
+# and Swift interpreters are held to.
+
+default namespace = "urn:cl-xml-vocabularies:scxml-trace"
+
+start = traces | trace
+
+traces = element traces { run* }
+
+run = element run { attribute name { text }, trace* }
+
+trace =
+  element trace {
+    attribute session { text },
+    attribute name { text }?,
+    attribute datamodel { text },
+    attribute parent { text }?,
+    attribute invokeid { text }?,
+    attribute status { "running" | "finished" | "cancelled" | "limit-exceeded" },
+    attribute outcome { text }?,
+    step*
+  }
+
+step =
+  element step {
+    attribute n { xsd:positiveInteger },
+    attribute kind { "initialize" | "microstep" | "event" | "invoke"
+                     | "finalize" | "exit" | "host" },
+    event?,
+    element transition { attribute source { text },
+                         attribute order { xsd:positiveInteger } }*,
+    element exit { attribute state { text } }*,
+    element enter { attribute state { text } }*,
+    note*,
+    element datamodel { text }?
+  }
+
+event =
+  element event {
+    attribute name { text },
+    attribute type { "platform" | "internal" | "external" },
+    attribute sendid { text }?,
+    attribute origin { text }?,
+    attribute origintype { text }?,
+    attribute invokeid { text }?,
+    element data { text }?
+  }
+
+note =
+    element raise { attribute event { text }, attribute type { text } }
+  | element send { attribute event { text }, attribute target { text },
+                   attribute delay { xsd:nonNegativeInteger } }
+  | element cancel { attribute sendid { text } }
+  | element log { attribute label { text }?, attribute text { text }? }
+  | element error { attribute event { text } }
+  | element invoke { attribute invokeid { text } }

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Make the test-expectation export byte-reproducible</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-13"/>
+  </head>
+  <body>
+    <h1>Make the test-expectation export byte-reproducible</h1>
+
+    <p>Measured 2026-09-13 by emitting the export twice from engines four
+    commits apart (narrative: cl-fn-deviations-2026-09). Of 4,813 cases,
+    exactly six had a different expected column, none of them for any
+    reason to do with the change in between.</p>
+    <table>
+      <thead>
+        <tr><th>case</th><th>what varies</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>si-fork/si-fork-801</code></td><td><code>fn:generate-id</code> in a link href</td></tr>
+        <tr><td><code>streamable/streamable-007</code></td><td><code>fn:generate-id</code> as an <code>@id</code></td></tr>
+        <tr><td><code>streamable/streamable-022</code></td><td><code>fn:generate-id</code> in an attribute</td></tr>
+        <tr><td><code>root/root-0502</code></td><td><code>fn:generate-id</code> in a message</td></tr>
+        <tr><td><code>maps/maps-017</code></td><td>a printed Lisp object: <code>#&lt;GENERAL-HASH-TABLE …&gt;</code></td></tr>
+        <tr><td><code>si-attribute/si-attribute-057</code></td><td>a printed Lisp object: <code>#S(XPATH-FUNCTION-ITEM …)</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Why it matters twice over</h2>
+    <ol>
+      <li>Any diff between two exports has a floor of six cases that moved
+      for no reason. A reader who does not know that will attribute them to
+      whatever changed in between.</li>
+      <li>The Swift port can never match those six: its ids are its own.
+      They are permanent disagreements in the survey, not gaps.</li>
+    </ol>
+
+    <h2>The engine side — fixed 2026-09-13 at <code>5122ac2</code></h2>
+    <p><code>fn:generate-id</code> was address-derived (for example
+    <code>id12C1B89DC70D7259</code>); it is now <code>id&lt;n&gt;</code>,
+    counted per execution. Two emits of the same sets now agree on all
+    four generate-id cases: measured over 130 cases emitted twice, 2
+    differed instead of 6.</p>
+    <p>A warning for anyone tempted by a prettier scheme: numbering by
+    document-order position collides, because a node the order index
+    cannot reach has no position. XSLT30TS <code>si-coco-014</code> (an
+    <code>xsl:map</code> keyed by generate-id) caught that within the hour
+    with XTDE3365. The test cells <code>gap142</code> carry that
+    known-bad case as a cell.</p>
+
+    <h2>What it did not fix</h2>
+    <p>These six cases can still never pass in the port's survey: the
+    port derives its ids from <code>ObjectIdentifier.hashValue</code>, so
+    they are address-based and nondeterministic on that side too. Making
+    them comparable would mean both engines adopting the same counted
+    scheme and agreeing on the order in which ids are requested —
+    possible, since both follow the same stylesheet, and fragile for the
+    same reason. Worth it only if a differential over generate-id is ever
+    wanted.</p>
+
+    <h2>Still open: the two printed-object cases</h2>
+    <p>A Lisp object reaching output at all means something was
+    stringified by the Lisp printer rather than serialised.
+    <code>maps-017</code> prints <code>#&lt;GENERAL-HASH-TABLE …&gt;</code>
+    where the test asks for a map's string value (which should be
+    FOTY0014, since a map has no string value), and
+    <code>si-attribute-057</code> prints
+    <code>#S(XPATH-FUNCTION-ITEM …)</code>. These are the remaining two
+    cases of export noise, and the defect is a missing refusal rather
+    than a formatting choice. Cheap; logged.</p>
+  </body>
+</html>

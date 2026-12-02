@@ -1,0 +1,29 @@
+[
+  {
+    "created_at": "2025-02-12T23:39:46Z",
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 1238,
+        "state": "closed"
+      }
+    }
+  },
+  {
+    "created_at": "2026-09-14T16:28:21Z",
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 2912,
+        "pull_request": {
+          "merged_at": "2026-09-22T16:26:51Z"
+        },
+        "state": "closed"
+      }
+    }
+  },
+  {
+    "created_at": "2026-09-22T16:26:52Z",
+    "event": "closed"
+  }
+]

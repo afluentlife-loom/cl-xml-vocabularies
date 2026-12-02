@@ -1,0 +1,125 @@
+#!/bin/sh
+# tools/land-shard.sh — the LAND-TIME shard: the process-artefact suites, run
+# ONCE, at landing, instead of in every blocking gate (internal record plan-0376, decision 625).
+#
+#   tools/land-shard.sh BRANCH X     # shard land.process on commit X of play/BRANCH
+#
+# The last line is the verdict: `LAND-SHARD GREEN <sha>' — <sha> is X, or X'
+# when a fix was committed on top of X — or `LAND-SHARD RED <why>'. Exit 0
+# GREEN, 1 RED, 2 usage. tools/land.sh calls it before it takes the lease.
+#
+# WHICH SUITES: data/gate-shards.sexp's :LAND-TIME blocks (block "process"),
+# which RUN-ALL without :SHARD skips unrun and leaves out of TOTAL. Why each
+# one is process, not engine: internal record plan-0376.
+#
+# WHAT IT FIXES — formatting only, and only when every red suite is one of:
+#   layered-view                   tools/layered-view.sh regen (CLAUDE.md and
+#                                  internal record docs/view/ are generated from internal record docs/rules.md
+#                                  and the tools; a stale copy is bytes, not a rule)
+#   crap-cc-ratchet,               (land-fix:tighten), tools/land-fix.lisp: the
+#   crap-cc-fixpoint               CC ledger re-emitted ONLY when every change is
+#                                  a tightening; growth or a function new to the
+#                                  band is a judgement and is REFUSED, named
+# Every other red is a judgement (a record, a message, a citation, a note):
+# RED, nothing written. A fix is ONE commit on top of X touching only
+# $FIX_PATHS, then the shard runs again, cold, and must be GREEN; tools/land.sh
+# lands X' only when it is exactly that.
+#
+# WHERE: a play worktree `land-<X>' here (tools/play-worktree.sh gate, so the
+# run is pinned, leak-checked and has its ledger row). With LAND_SHARD_HOST set
+# (and LAND_SHARD_PORT), on that remote through tools/remote-gate.sh run/wait
+# instead — VERIFY ONLY: a red remote shard is RED here; rerun without it to fix.
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
+# pinned as every tool that starts sbcl must be (script-pins); the images
+# below are play-worktree.sh's, which pin themselves to the worktree
+CL_SOURCE_REGISTRY="$ROOT//:${CL_SOURCE_REGISTRY:-}"
+export CL_SOURCE_REGISTRY
+[ $# -eq 2 ] || { sed -n '4,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+BRANCH=${1#play/} X=$(git -C "$ROOT" rev-parse --verify "$2^{commit}")
+XS=$(git -C "$ROOT" rev-parse --short=8 "$X")
+FIXABLE="layered-view crap-cc-ratchet crap-cc-fixpoint"
+FIX_PATHS="CLAUDE.md docs/view/ tools/crap-cc-ledger.lisp"
+PLAY=${PLAY_WORKTREE:-$ROOT/tools/play-worktree.sh}
+STATE_ROOT=${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/.state
+name="land-$XS"
+
+red() { echo "LAND-SHARD RED $*"; exit 1; }
+# the labels of a results stream's suites with fail > 0
+failing() {
+  tr '<' '\n' < "$1" | awk '
+    /^suite name="/ { n = $0; sub(/^suite name="/, "", n); sub(/".*/, "", n) }
+    /^result / { f = $0; if (sub(/.* fail="/, "", f)) { sub(/".*/, "", f); if (f + 0 > 0) print n } }'
+}
+# GREEN, RED or empty from a gate log's STATUS line
+status_of() { sed -n 's/^  STATUS: \([A-Z]*\).*/\1/p' "$1" | tail -1; }
+
+if [ -n "${LAND_SHARD_HOST:-}" ]; then
+  GATE_HOST=$LAND_SHARD_HOST GATE_PORT=${LAND_SHARD_PORT:-22} "$ROOT/tools/remote-gate.sh" run "$name" "$X" :shard :land.process
+  GATE_HOST=$LAND_SHARD_HOST GATE_PORT=${LAND_SHARD_PORT:-22} "$ROOT/tools/remote-gate.sh" wait "$name" || true
+  res=${TMPDIR:-/tmp}/remote-gate/$name-results.xml
+  [ -f "$res" ] || red "the remote shard left no results stream ($res)"
+  grep -q 'status="GREEN"' "$res" && { echo "LAND-SHARD GREEN $X"; exit 0; }
+  red "on $LAND_SHARD_HOST: $(failing "$res" | tr '\n' ' ')(remote: verify only — rerun without LAND_SHARD_HOST to fix formatting)"
+fi
+
+"$PLAY" rm "$name" --drop-branch > /dev/null 2>&1 || true   # a previous attempt's
+"$PLAY" new "$name" "$X" > /dev/null
+WT=$(cd "${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/$name" && pwd -P)
+S=$STATE_ROOT/$name
+# the evidence outlives the worktree: `rm' removes $S with it, so each run's
+# log and results stream are kept here (internal record plan-0376: the first real run's were lost)
+KEEP=$STATE_ROOT/land-shard/$name; mkdir -p "$KEEP"
+keep() { cp "$S/gate.log" "$KEEP/$1.log" 2>/dev/null || true
+         cp "$S/gate-results.xml" "$KEEP/$1-results.xml" 2>/dev/null || true; }
+cleanup() { "$PLAY" rm "$name" > /dev/null 2>&1 || true; echo "logs: $KEEP" >&2; }
+trap cleanup EXIT
+
+"$PLAY" gate "$name" :shard :land.process || { rc=$?; keep run1; red "the shard's run exited $rc (3: it leaked into the primary cache)"; }
+keep run1
+st=$(status_of "$KEEP/run1.log")
+[ "$st" = GREEN ] && { echo "LAND-SHARD GREEN $X"; exit 0; }
+[ "$st" = RED ] || red "the shard did not finish (no STATUS in $KEEP/run1.log)"
+bad=$(failing "$KEEP/run1-results.xml")
+[ -n "$bad" ] || red "STATUS RED with no failing suite in $KEEP/run1-results.xml"
+for b in $bad; do
+  case " $FIXABLE " in (*" $b "*) ;; (*) red "$(echo $bad | tr '\n' ' ')— $b is a judgement, not formatting";; esac
+done
+
+# ---- the fixers ----
+case " $(echo $bad) " in (*" layered-view "*)
+  (cd "$WT" && tools/layered-view.sh regen) || red "tools/layered-view.sh regen failed";;
+esac
+case " $(echo $bad) " in (*" crap-cc-"*)
+  "$PLAY" sbcl "$name" --dynamic-space-size 3072 --non-interactive \
+    --load tools/land-fix.lisp --eval '(land-fix:tighten)' > "$KEEP/land-fix.log" 2>&1 || true
+  verdict=$(grep -a '^LAND-FIX ' "$KEEP/land-fix.log" | tail -1)
+  echo "$verdict"
+  case "$verdict" in ("LAND-FIX WROTE"*) ;; (*) red "crap-cc: ${verdict:-no LAND-FIX line in $KEEP/land-fix.log}";; esac;;
+esac
+
+# ---- one commit, the fixers' paths only ----
+changed=$(git -C "$WT" status --porcelain | cut -c4-)
+[ -n "$changed" ] || red "$(echo $bad) red and the fixers changed nothing"
+for p in $changed; do
+  ok=no; for f in $FIX_PATHS; do case "$p" in ("$f"|"$f"*) ok=yes;; esac; done
+  [ $ok = yes ] || red "a fixer wrote $p, outside $FIX_PATHS"
+done
+git -C "$WT" add -A -- $FIX_PATHS
+git -C "$WT" commit -q -F - <<EOF
+land-time shard: formatting fixed at landing ($(echo $bad | tr ' ' ','))
+
+tools/land-shard.sh on $XS: the only red suites were formatting, fixed
+by their generators (plan-0376, decision 625).
+
+Reason: housekeeping land-shard — $(echo $bad | tr ' ' ',') regenerated at landing of play/$BRANCH
+EOF
+X2=$(git -C "$WT" rev-parse HEAD)
+
+# ---- and the shard again, cold, on the fixed commit ----
+"$PLAY" gate "$name" :shard :land.process || { rc=$?; keep run2; red "the rerun exited $rc"; }
+keep run2
+[ "$(status_of "$KEEP/run2.log")" = GREEN ] \
+  || red "still RED after the fix: $(failing "$KEEP/run2-results.xml" | tr '\n' ' ')"
+# the worktree goes; its branch play/$name keeps X' for tools/land.sh
+echo "LAND-SHARD GREEN $X2"

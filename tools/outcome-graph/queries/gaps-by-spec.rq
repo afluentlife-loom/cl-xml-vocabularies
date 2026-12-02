@@ -1,0 +1,30 @@
+# gaps-by-spec.rq — the lower limit by spec area: the latest gap outcomes
+# joined through their set's catalogue spec references (catalogue-to-
+# ntriples.xsl's :testsSpecAnchor) to specs.ttl's sections (owl:sameAs) and
+# their specification. A set whose references join no tracked section is
+# "unjoined". A case touching two specs counts in both.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT ?area (COUNT(DISTINCT ?case) AS ?cases) (COUNT(DISTINCT ?cause) AS ?causes)
+WHERE {
+  ?o :ofCase ?case ; :inRun ?r ; :outcome ?outcome ; :causeClass "gap" ; :causedBy ?cause .
+  ?r :started ?latest .
+  ?case :inSet ?set .
+  OPTIONAL { ?set :testsSpecAnchor ?anchor . ?section owl:sameAs ?anchor ; :belongsToSpec ?spec }
+  BIND (COALESCE(STR(?spec), "unjoined") AS ?area)
+  # the case's latest run (its latest measured one when it has one), joined
+  # after the selective pattern above (the
+  # evaluator threads solutions left to right; the join is a hash join)
+  { SELECT ?case (MAX(?t) AS ?latest)
+    WHERE { ?x :ofCase ?case ; :inRun ?xr ; :outcome ?xo . ?xr :started ?t .
+            # a case's latest MEASURED outcome (pass, fail, refused) when it
+            # has one: a later gate's skip of a case the complement pass ran
+            # does not undo the measurement (afl-tog T6)
+            FILTER (?xo IN ("pass", "fail", "refused")
+                    || NOT EXISTS { ?y :ofCase ?case ; :outcome ?yo .
+                                    FILTER (?yo IN ("pass", "fail", "refused")) }) }
+    GROUP BY ?case }
+  FILTER (?outcome != "pass")
+}
+GROUP BY ?area
+ORDER BY DESC(?cases) ?area

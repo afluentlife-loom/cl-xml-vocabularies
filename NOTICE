@@ -1,0 +1,108 @@
+cl-xml-vocabularies
+Copyright (c) 2026 David Hart. Licensed under the MIT License (LICENSE).
+
+This repository also carries third-party material. Each item below keeps
+its own licence; the MIT License does not apply to it. Where a licence
+requires a notice to travel with a copy, the notice is in the file itself
+or beside it, as listed.
+
+specs/ — specifications, copied so the engine's spec tooling can query them
+  (in the development tree only: the published tree leaves specs/ out, and
+  publishing any copy is decided per its licence, decision 1164)
+  * W3C Recommendations (XPath, XQuery, XSLT, XML, Namespaces, XML Schema 1.1,
+    XLink, XPointer, XInclude, RDF/XML, Turtle, SPARQL, Serialization, XDM,
+    F&O, XForms 1.1, SCXML 1.0): W3C Document License,
+    https://www.w3.org/copyright/document-license/ — each file carries its
+    copyright notice, a link to the original and its status section.
+  * QT4 Community Group drafts (*-40.xml) and the XForms 2.0 community
+    group wiki draft: W3C Community Group copyright and patent conditions.
+  * specs/xqueryx-31.xsd, specs/xqueryx-31.xsl: W3C Software and Document
+    License, notice in each file's leading comment.
+  * RELAX NG specifications (relaxng-*.xml): OASIS, notice in each file.
+  * specs/rfc3986.xml: IETF Trust, BCP 78, full copyright statement in the
+    file.
+  tools/spec-licence-check.lisp asserts every notice above is present and
+  that every file in specs/ is either licensed or first-party (the
+  to-semantic-*.xsl stylesheets and verify.xq are this project's own).
+
+data/cldr/ — Unicode CLDR data: Unicode License V3, data/cldr/LICENSE.
+
+src/collation/tables/*.lisp — collation elements GENERATED from the CLDR
+  root collation (allkeys_CLDR.txt, UCA 16.0.0; src/collation/generator.lisp;
+  the source table is not tracked): Unicode License V3, data/cldr/LICENSE.
+
+src/fn/fn40-unicode-tables.lisp — range tables GENERATED from the Unicode
+  Character Database 15.1.0 (GraphemeBreakProperty.txt, emoji-data.txt,
+  DerivedCoreProperties.txt; fetched at pinned SHA-256s by
+  tools/fn40-unicode-tables.sh, not tracked): Unicode License V3,
+  data/cldr/LICENSE.
+
+src/text/ucd/ — the Unicode Character Database tables, versions 3.1.0 to
+  15.1.0, the engine's Unicode seam reads (src/text/unicode-database.lisp),
+  GENERATED from the UCD's files — UnicodeData, CompositionExclusions,
+  Blocks and CaseFolding of each version (fetched at pinned SHA-256s,
+  tools/unicode-pins.tsv, not tracked): Unicode License V3, the copyright
+  and permission notice in each file.
+
+src/xsd/schema-for-json.xsd, src/xsd/schema-for-csv.xsd,
+  src/xsd/schema-for-analyze-string.xsd,
+  src/xsd/schema-for-analyze-string-40.xsd — W3C's schemas for the XML
+  results of fn:json-to-xml, fn:csv-to-xml and fn:analyze-string (XPath and
+  XQuery Functions and Operators): W3C Software Notice and License, its
+  statement in each file's leading comment.
+
+test/relaxng/spectest.xml, test/relaxng/compacttest.xml — James Clark's
+  RELAX NG test suites from jing-trang: BSD licence,
+  test/relaxng/COPYING.jing-trang (provenance in test/relaxng/README.md).
+
+test/schematron/conformance/ — David Maus's Schematron conformance suite:
+  MIT licence, notice in test/schematron/README.md.
+
+test/schematron/editions/2016/, test/schematron/editions/2020/,
+  test/schematron/editions/2025/ — the RELAX NG compact schemas of three ISO
+  Schematron editions (ISO/IEC 19757-3), copied verbatim: (c) ISO/IEC, the
+  permission notice in each directory's LICENSE and each schema's header
+  (provenance in test/schematron/editions/README.md).
+
+src/dom/html5-character-references.lisp — the HTML Standard's named
+  character reference table, (c) WHATWG: BSD 3-Clause, notice in the file.
+
+src/parser/lexer.lisp — its two-stage lexer architecture follows Plexippus
+  XPath (Ivan Shvedunov, David Lichteblau), BSD licence.
+
+scxml/test/w3c/ — W3C's SCXML 1.0 implementation report (IRP) tests,
+  copied from selvedge-ccms's committed copy (fe79a64), as published at
+  https://www.w3.org/Voice/2013/scxml-irp/: W3C Software and Document
+  License, provenance and licence in scxml/test/w3c/README.md.
+
+test/resource-mirror/*.html — two W3C web pages kept as an offline test
+  fixture: W3C Document License (notices in the pages).
+
+test/xlink-test/examples/, src/xsd/xml.xsd, src/xquery/grammar-*.xml,
+  src/xslt/*-30.xml, test/fn40-examples.xml — examples, a schema and rules
+  extracted from W3C specifications: W3C Document / Software and Document
+  License.
+
+docs/saxon-ee-answers/ — outputs of Saxonica's Saxon-EE recorded as a
+  test oracle (the licence serial number in each banner is redacted).
+
+Fetched, never tracked. data/corpora.sexp names each upstream with a pinned
+commit or digest; each is fetched into a local cache on first use and none
+is in this repository. Each keeps its own licence:
+  :qt3tests      the W3C QT3 test suite (w3c/qt3tests)
+  :xslt30-test   the W3C XSLT 3.0 test suite (w3c/xslt30-test)
+  :qt4tests      the QT4 Community Group's test suite (qt4cg/qt4tests)
+  :xslt40-test   the QT4 Community Group's XSLT 4.0 tests
+  :rdf-tests     the W3C RDF test suites (w3c/rdf-tests)
+  :xt-speedo     Saxonica's XT-Speedo benchmark
+  :xspec         XSpec
+  :xmlts         the W3C XML Conformance Test Suite (its catalogs carry their
+                 contributors' notices)
+  :xforms11-tests the W3C XForms 1.1 test suite
+  :xsdtests      the W3C XML Schema test suite: W3C Document Notice and
+                 License (its 00COPYRIGHT)
+  :tzdata        IANA tzdata, release 2026e (eggert/tz): public domain
+  :blake3        the BLAKE3 team's repository, for test_vectors.json only:
+                 CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception
+  tools/spec-licence-check.lisp checks that every corpus data/corpora.sexp
+  names is listed here.

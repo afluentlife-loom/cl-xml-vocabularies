@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<table function="cast as xs:numeric"
+       spec="XPath 3.1 §19.3.5"
+       oracle="Saxon-HE 13.0 (Homebrew), run 2026-10-03"
+       generator="tools/literate/experiments/oracle/numeric.xq">
+   <row type="xs:string" lexical="0" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="0" result="xs:double:0"/>
+   <row type="xs:string" lexical=" 0 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" 0 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;0&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;0&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="0e3" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="0e3" result="xs:double:0"/>
+   <row type="xs:string" lexical=" 0e3 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" 0e3 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;0e3&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;0e3&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="0E-2" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="0E-2" result="xs:double:0"/>
+   <row type="xs:string" lexical=" 0E-2 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" 0E-2 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;0E-2&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;0E-2&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="0e+1" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="0e+1" result="xs:double:0"/>
+   <row type="xs:string" lexical=" 0e+1 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" 0e+1 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;0e+1&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;0e+1&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="12" result="xs:double:12"/>
+   <row type="xs:untypedAtomic" lexical="12" result="xs:double:12"/>
+   <row type="xs:string" lexical=" 12 " result="xs:double:12"/>
+   <row type="xs:untypedAtomic" lexical=" 12 " result="xs:double:12"/>
+   <row type="xs:string" lexical="&#xA;12&#xA;" result="xs:double:12"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;12&#xA;" result="xs:double:12"/>
+   <row type="xs:string" lexical="12e3" result="xs:double:12000"/>
+   <row type="xs:untypedAtomic" lexical="12e3" result="xs:double:12000"/>
+   <row type="xs:string" lexical=" 12e3 " result="xs:double:12000"/>
+   <row type="xs:untypedAtomic" lexical=" 12e3 " result="xs:double:12000"/>
+   <row type="xs:string" lexical="&#xA;12e3&#xA;" result="xs:double:12000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;12e3&#xA;" result="xs:double:12000"/>
+   <row type="xs:string" lexical="12E-2" result="xs:double:0.12"/>
+   <row type="xs:untypedAtomic" lexical="12E-2" result="xs:double:0.12"/>
+   <row type="xs:string" lexical=" 12E-2 " result="xs:double:0.12"/>
+   <row type="xs:untypedAtomic" lexical=" 12E-2 " result="xs:double:0.12"/>
+   <row type="xs:string" lexical="&#xA;12E-2&#xA;" result="xs:double:0.12"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;12E-2&#xA;" result="xs:double:0.12"/>
+   <row type="xs:string" lexical="12e+1" result="xs:double:120"/>
+   <row type="xs:untypedAtomic" lexical="12e+1" result="xs:double:120"/>
+   <row type="xs:string" lexical=" 12e+1 " result="xs:double:120"/>
+   <row type="xs:untypedAtomic" lexical=" 12e+1 " result="xs:double:120"/>
+   <row type="xs:string" lexical="&#xA;12e+1&#xA;" result="xs:double:120"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;12e+1&#xA;" result="xs:double:120"/>
+   <row type="xs:string" lexical="1.5" result="xs:double:1.5"/>
+   <row type="xs:untypedAtomic" lexical="1.5" result="xs:double:1.5"/>
+   <row type="xs:string" lexical=" 1.5 " result="xs:double:1.5"/>
+   <row type="xs:untypedAtomic" lexical=" 1.5 " result="xs:double:1.5"/>
+   <row type="xs:string" lexical="&#xA;1.5&#xA;" result="xs:double:1.5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.5&#xA;" result="xs:double:1.5"/>
+   <row type="xs:string" lexical="1.5e3" result="xs:double:1500"/>
+   <row type="xs:untypedAtomic" lexical="1.5e3" result="xs:double:1500"/>
+   <row type="xs:string" lexical=" 1.5e3 " result="xs:double:1500"/>
+   <row type="xs:untypedAtomic" lexical=" 1.5e3 " result="xs:double:1500"/>
+   <row type="xs:string" lexical="&#xA;1.5e3&#xA;" result="xs:double:1500"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.5e3&#xA;" result="xs:double:1500"/>
+   <row type="xs:string" lexical="1.5E-2" result="xs:double:0.015"/>
+   <row type="xs:untypedAtomic" lexical="1.5E-2" result="xs:double:0.015"/>
+   <row type="xs:string" lexical=" 1.5E-2 " result="xs:double:0.015"/>
+   <row type="xs:untypedAtomic" lexical=" 1.5E-2 " result="xs:double:0.015"/>
+   <row type="xs:string" lexical="&#xA;1.5E-2&#xA;" result="xs:double:0.015"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.5E-2&#xA;" result="xs:double:0.015"/>
+   <row type="xs:string" lexical="1.5e+1" result="xs:double:15"/>
+   <row type="xs:untypedAtomic" lexical="1.5e+1" result="xs:double:15"/>
+   <row type="xs:string" lexical=" 1.5e+1 " result="xs:double:15"/>
+   <row type="xs:untypedAtomic" lexical=" 1.5e+1 " result="xs:double:15"/>
+   <row type="xs:string" lexical="&#xA;1.5e+1&#xA;" result="xs:double:15"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.5e+1&#xA;" result="xs:double:15"/>
+   <row type="xs:string" lexical=".5" result="xs:double:0.5"/>
+   <row type="xs:untypedAtomic" lexical=".5" result="xs:double:0.5"/>
+   <row type="xs:string" lexical=" .5 " result="xs:double:0.5"/>
+   <row type="xs:untypedAtomic" lexical=" .5 " result="xs:double:0.5"/>
+   <row type="xs:string" lexical="&#xA;.5&#xA;" result="xs:double:0.5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;.5&#xA;" result="xs:double:0.5"/>
+   <row type="xs:string" lexical=".5e3" result="xs:double:500"/>
+   <row type="xs:untypedAtomic" lexical=".5e3" result="xs:double:500"/>
+   <row type="xs:string" lexical=" .5e3 " result="xs:double:500"/>
+   <row type="xs:untypedAtomic" lexical=" .5e3 " result="xs:double:500"/>
+   <row type="xs:string" lexical="&#xA;.5e3&#xA;" result="xs:double:500"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;.5e3&#xA;" result="xs:double:500"/>
+   <row type="xs:string" lexical=".5E-2" result="xs:double:0.005"/>
+   <row type="xs:untypedAtomic" lexical=".5E-2" result="xs:double:0.005"/>
+   <row type="xs:string" lexical=" .5E-2 " result="xs:double:0.005"/>
+   <row type="xs:untypedAtomic" lexical=" .5E-2 " result="xs:double:0.005"/>
+   <row type="xs:string" lexical="&#xA;.5E-2&#xA;" result="xs:double:0.005"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;.5E-2&#xA;" result="xs:double:0.005"/>
+   <row type="xs:string" lexical=".5e+1" result="xs:double:5"/>
+   <row type="xs:untypedAtomic" lexical=".5e+1" result="xs:double:5"/>
+   <row type="xs:string" lexical=" .5e+1 " result="xs:double:5"/>
+   <row type="xs:untypedAtomic" lexical=" .5e+1 " result="xs:double:5"/>
+   <row type="xs:string" lexical="&#xA;.5e+1&#xA;" result="xs:double:5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;.5e+1&#xA;" result="xs:double:5"/>
+   <row type="xs:string" lexical="1." result="xs:double:1"/>
+   <row type="xs:untypedAtomic" lexical="1." result="xs:double:1"/>
+   <row type="xs:string" lexical=" 1. " result="xs:double:1"/>
+   <row type="xs:untypedAtomic" lexical=" 1. " result="xs:double:1"/>
+   <row type="xs:string" lexical="&#xA;1.&#xA;" result="xs:double:1"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.&#xA;" result="xs:double:1"/>
+   <row type="xs:string" lexical="1.e3" result="xs:double:1000"/>
+   <row type="xs:untypedAtomic" lexical="1.e3" result="xs:double:1000"/>
+   <row type="xs:string" lexical=" 1.e3 " result="xs:double:1000"/>
+   <row type="xs:untypedAtomic" lexical=" 1.e3 " result="xs:double:1000"/>
+   <row type="xs:string" lexical="&#xA;1.e3&#xA;" result="xs:double:1000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.e3&#xA;" result="xs:double:1000"/>
+   <row type="xs:string" lexical="1.E-2" result="xs:double:0.01"/>
+   <row type="xs:untypedAtomic" lexical="1.E-2" result="xs:double:0.01"/>
+   <row type="xs:string" lexical=" 1.E-2 " result="xs:double:0.01"/>
+   <row type="xs:untypedAtomic" lexical=" 1.E-2 " result="xs:double:0.01"/>
+   <row type="xs:string" lexical="&#xA;1.E-2&#xA;" result="xs:double:0.01"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.E-2&#xA;" result="xs:double:0.01"/>
+   <row type="xs:string" lexical="1.e+1" result="xs:double:10"/>
+   <row type="xs:untypedAtomic" lexical="1.e+1" result="xs:double:10"/>
+   <row type="xs:string" lexical=" 1.e+1 " result="xs:double:10"/>
+   <row type="xs:untypedAtomic" lexical=" 1.e+1 " result="xs:double:10"/>
+   <row type="xs:string" lexical="&#xA;1.e+1&#xA;" result="xs:double:10"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;1.e+1&#xA;" result="xs:double:10"/>
+   <row type="xs:string" lexical="007" result="xs:double:7"/>
+   <row type="xs:untypedAtomic" lexical="007" result="xs:double:7"/>
+   <row type="xs:string" lexical=" 007 " result="xs:double:7"/>
+   <row type="xs:untypedAtomic" lexical=" 007 " result="xs:double:7"/>
+   <row type="xs:string" lexical="&#xA;007&#xA;" result="xs:double:7"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;007&#xA;" result="xs:double:7"/>
+   <row type="xs:string" lexical="007e3" result="xs:double:7000"/>
+   <row type="xs:untypedAtomic" lexical="007e3" result="xs:double:7000"/>
+   <row type="xs:string" lexical=" 007e3 " result="xs:double:7000"/>
+   <row type="xs:untypedAtomic" lexical=" 007e3 " result="xs:double:7000"/>
+   <row type="xs:string" lexical="&#xA;007e3&#xA;" result="xs:double:7000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;007e3&#xA;" result="xs:double:7000"/>
+   <row type="xs:string" lexical="007E-2" result="xs:double:0.07"/>
+   <row type="xs:untypedAtomic" lexical="007E-2" result="xs:double:0.07"/>
+   <row type="xs:string" lexical=" 007E-2 " result="xs:double:0.07"/>
+   <row type="xs:untypedAtomic" lexical=" 007E-2 " result="xs:double:0.07"/>
+   <row type="xs:string" lexical="&#xA;007E-2&#xA;" result="xs:double:0.07"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;007E-2&#xA;" result="xs:double:0.07"/>
+   <row type="xs:string" lexical="007e+1" result="xs:double:70"/>
+   <row type="xs:untypedAtomic" lexical="007e+1" result="xs:double:70"/>
+   <row type="xs:string" lexical=" 007e+1 " result="xs:double:70"/>
+   <row type="xs:untypedAtomic" lexical=" 007e+1 " result="xs:double:70"/>
+   <row type="xs:string" lexical="&#xA;007e+1&#xA;" result="xs:double:70"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;007e+1&#xA;" result="xs:double:70"/>
+   <row type="xs:string"
+        lexical="123456789012345678901234567890"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical="123456789012345678901234567890"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical=" 123456789012345678901234567890 "
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical=" 123456789012345678901234567890 "
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical="&#xA;123456789012345678901234567890&#xA;"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;123456789012345678901234567890&#xA;"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical="123456789012345678901234567890e3"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical="123456789012345678901234567890e3"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical=" 123456789012345678901234567890e3 "
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical=" 123456789012345678901234567890e3 "
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical="&#xA;123456789012345678901234567890e3&#xA;"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;123456789012345678901234567890e3&#xA;"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical="123456789012345678901234567890E-2"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical="123456789012345678901234567890E-2"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical=" 123456789012345678901234567890E-2 "
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical=" 123456789012345678901234567890E-2 "
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical="&#xA;123456789012345678901234567890E-2&#xA;"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;123456789012345678901234567890E-2&#xA;"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical="123456789012345678901234567890e+1"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical="123456789012345678901234567890e+1"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:string"
+        lexical=" 123456789012345678901234567890e+1 "
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical=" 123456789012345678901234567890e+1 "
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:string"
+        lexical="&#xA;123456789012345678901234567890e+1&#xA;"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;123456789012345678901234567890e+1&#xA;"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:string" lexical="+0" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="+0" result="xs:double:0"/>
+   <row type="xs:string" lexical=" +0 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" +0 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;+0&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+0&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="+0e3" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="+0e3" result="xs:double:0"/>
+   <row type="xs:string" lexical=" +0e3 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" +0e3 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;+0e3&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+0e3&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="+0E-2" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="+0E-2" result="xs:double:0"/>
+   <row type="xs:string" lexical=" +0E-2 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" +0E-2 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;+0E-2&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+0E-2&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="+0e+1" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="+0e+1" result="xs:double:0"/>
+   <row type="xs:string" lexical=" +0e+1 " result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical=" +0e+1 " result="xs:double:0"/>
+   <row type="xs:string" lexical="&#xA;+0e+1&#xA;" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+0e+1&#xA;" result="xs:double:0"/>
+   <row type="xs:string" lexical="+12" result="xs:double:12"/>
+   <row type="xs:untypedAtomic" lexical="+12" result="xs:double:12"/>
+   <row type="xs:string" lexical=" +12 " result="xs:double:12"/>
+   <row type="xs:untypedAtomic" lexical=" +12 " result="xs:double:12"/>
+   <row type="xs:string" lexical="&#xA;+12&#xA;" result="xs:double:12"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+12&#xA;" result="xs:double:12"/>
+   <row type="xs:string" lexical="+12e3" result="xs:double:12000"/>
+   <row type="xs:untypedAtomic" lexical="+12e3" result="xs:double:12000"/>
+   <row type="xs:string" lexical=" +12e3 " result="xs:double:12000"/>
+   <row type="xs:untypedAtomic" lexical=" +12e3 " result="xs:double:12000"/>
+   <row type="xs:string" lexical="&#xA;+12e3&#xA;" result="xs:double:12000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+12e3&#xA;" result="xs:double:12000"/>
+   <row type="xs:string" lexical="+12E-2" result="xs:double:0.12"/>
+   <row type="xs:untypedAtomic" lexical="+12E-2" result="xs:double:0.12"/>
+   <row type="xs:string" lexical=" +12E-2 " result="xs:double:0.12"/>
+   <row type="xs:untypedAtomic" lexical=" +12E-2 " result="xs:double:0.12"/>
+   <row type="xs:string" lexical="&#xA;+12E-2&#xA;" result="xs:double:0.12"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+12E-2&#xA;" result="xs:double:0.12"/>
+   <row type="xs:string" lexical="+12e+1" result="xs:double:120"/>
+   <row type="xs:untypedAtomic" lexical="+12e+1" result="xs:double:120"/>
+   <row type="xs:string" lexical=" +12e+1 " result="xs:double:120"/>
+   <row type="xs:untypedAtomic" lexical=" +12e+1 " result="xs:double:120"/>
+   <row type="xs:string" lexical="&#xA;+12e+1&#xA;" result="xs:double:120"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+12e+1&#xA;" result="xs:double:120"/>
+   <row type="xs:string" lexical="+1.5" result="xs:double:1.5"/>
+   <row type="xs:untypedAtomic" lexical="+1.5" result="xs:double:1.5"/>
+   <row type="xs:string" lexical=" +1.5 " result="xs:double:1.5"/>
+   <row type="xs:untypedAtomic" lexical=" +1.5 " result="xs:double:1.5"/>
+   <row type="xs:string" lexical="&#xA;+1.5&#xA;" result="xs:double:1.5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.5&#xA;" result="xs:double:1.5"/>
+   <row type="xs:string" lexical="+1.5e3" result="xs:double:1500"/>
+   <row type="xs:untypedAtomic" lexical="+1.5e3" result="xs:double:1500"/>
+   <row type="xs:string" lexical=" +1.5e3 " result="xs:double:1500"/>
+   <row type="xs:untypedAtomic" lexical=" +1.5e3 " result="xs:double:1500"/>
+   <row type="xs:string" lexical="&#xA;+1.5e3&#xA;" result="xs:double:1500"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.5e3&#xA;" result="xs:double:1500"/>
+   <row type="xs:string" lexical="+1.5E-2" result="xs:double:0.015"/>
+   <row type="xs:untypedAtomic" lexical="+1.5E-2" result="xs:double:0.015"/>
+   <row type="xs:string" lexical=" +1.5E-2 " result="xs:double:0.015"/>
+   <row type="xs:untypedAtomic"
+        lexical=" +1.5E-2 "
+        result="xs:double:0.015"/>
+   <row type="xs:string" lexical="&#xA;+1.5E-2&#xA;" result="xs:double:0.015"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;+1.5E-2&#xA;"
+        result="xs:double:0.015"/>
+   <row type="xs:string" lexical="+1.5e+1" result="xs:double:15"/>
+   <row type="xs:untypedAtomic" lexical="+1.5e+1" result="xs:double:15"/>
+   <row type="xs:string" lexical=" +1.5e+1 " result="xs:double:15"/>
+   <row type="xs:untypedAtomic" lexical=" +1.5e+1 " result="xs:double:15"/>
+   <row type="xs:string" lexical="&#xA;+1.5e+1&#xA;" result="xs:double:15"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.5e+1&#xA;" result="xs:double:15"/>
+   <row type="xs:string" lexical="+.5" result="xs:double:0.5"/>
+   <row type="xs:untypedAtomic" lexical="+.5" result="xs:double:0.5"/>
+   <row type="xs:string" lexical=" +.5 " result="xs:double:0.5"/>
+   <row type="xs:untypedAtomic" lexical=" +.5 " result="xs:double:0.5"/>
+   <row type="xs:string" lexical="&#xA;+.5&#xA;" result="xs:double:0.5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+.5&#xA;" result="xs:double:0.5"/>
+   <row type="xs:string" lexical="+.5e3" result="xs:double:500"/>
+   <row type="xs:untypedAtomic" lexical="+.5e3" result="xs:double:500"/>
+   <row type="xs:string" lexical=" +.5e3 " result="xs:double:500"/>
+   <row type="xs:untypedAtomic" lexical=" +.5e3 " result="xs:double:500"/>
+   <row type="xs:string" lexical="&#xA;+.5e3&#xA;" result="xs:double:500"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+.5e3&#xA;" result="xs:double:500"/>
+   <row type="xs:string" lexical="+.5E-2" result="xs:double:0.005"/>
+   <row type="xs:untypedAtomic" lexical="+.5E-2" result="xs:double:0.005"/>
+   <row type="xs:string" lexical=" +.5E-2 " result="xs:double:0.005"/>
+   <row type="xs:untypedAtomic" lexical=" +.5E-2 " result="xs:double:0.005"/>
+   <row type="xs:string" lexical="&#xA;+.5E-2&#xA;" result="xs:double:0.005"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+.5E-2&#xA;" result="xs:double:0.005"/>
+   <row type="xs:string" lexical="+.5e+1" result="xs:double:5"/>
+   <row type="xs:untypedAtomic" lexical="+.5e+1" result="xs:double:5"/>
+   <row type="xs:string" lexical=" +.5e+1 " result="xs:double:5"/>
+   <row type="xs:untypedAtomic" lexical=" +.5e+1 " result="xs:double:5"/>
+   <row type="xs:string" lexical="&#xA;+.5e+1&#xA;" result="xs:double:5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+.5e+1&#xA;" result="xs:double:5"/>
+   <row type="xs:string" lexical="+1." result="xs:double:1"/>
+   <row type="xs:untypedAtomic" lexical="+1." result="xs:double:1"/>
+   <row type="xs:string" lexical=" +1. " result="xs:double:1"/>
+   <row type="xs:untypedAtomic" lexical=" +1. " result="xs:double:1"/>
+   <row type="xs:string" lexical="&#xA;+1.&#xA;" result="xs:double:1"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.&#xA;" result="xs:double:1"/>
+   <row type="xs:string" lexical="+1.e3" result="xs:double:1000"/>
+   <row type="xs:untypedAtomic" lexical="+1.e3" result="xs:double:1000"/>
+   <row type="xs:string" lexical=" +1.e3 " result="xs:double:1000"/>
+   <row type="xs:untypedAtomic" lexical=" +1.e3 " result="xs:double:1000"/>
+   <row type="xs:string" lexical="&#xA;+1.e3&#xA;" result="xs:double:1000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.e3&#xA;" result="xs:double:1000"/>
+   <row type="xs:string" lexical="+1.E-2" result="xs:double:0.01"/>
+   <row type="xs:untypedAtomic" lexical="+1.E-2" result="xs:double:0.01"/>
+   <row type="xs:string" lexical=" +1.E-2 " result="xs:double:0.01"/>
+   <row type="xs:untypedAtomic" lexical=" +1.E-2 " result="xs:double:0.01"/>
+   <row type="xs:string" lexical="&#xA;+1.E-2&#xA;" result="xs:double:0.01"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.E-2&#xA;" result="xs:double:0.01"/>
+   <row type="xs:string" lexical="+1.e+1" result="xs:double:10"/>
+   <row type="xs:untypedAtomic" lexical="+1.e+1" result="xs:double:10"/>
+   <row type="xs:string" lexical=" +1.e+1 " result="xs:double:10"/>
+   <row type="xs:untypedAtomic" lexical=" +1.e+1 " result="xs:double:10"/>
+   <row type="xs:string" lexical="&#xA;+1.e+1&#xA;" result="xs:double:10"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+1.e+1&#xA;" result="xs:double:10"/>
+   <row type="xs:string" lexical="+007" result="xs:double:7"/>
+   <row type="xs:untypedAtomic" lexical="+007" result="xs:double:7"/>
+   <row type="xs:string" lexical=" +007 " result="xs:double:7"/>
+   <row type="xs:untypedAtomic" lexical=" +007 " result="xs:double:7"/>
+   <row type="xs:string" lexical="&#xA;+007&#xA;" result="xs:double:7"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+007&#xA;" result="xs:double:7"/>
+   <row type="xs:string" lexical="+007e3" result="xs:double:7000"/>
+   <row type="xs:untypedAtomic" lexical="+007e3" result="xs:double:7000"/>
+   <row type="xs:string" lexical=" +007e3 " result="xs:double:7000"/>
+   <row type="xs:untypedAtomic" lexical=" +007e3 " result="xs:double:7000"/>
+   <row type="xs:string" lexical="&#xA;+007e3&#xA;" result="xs:double:7000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+007e3&#xA;" result="xs:double:7000"/>
+   <row type="xs:string" lexical="+007E-2" result="xs:double:0.07"/>
+   <row type="xs:untypedAtomic" lexical="+007E-2" result="xs:double:0.07"/>
+   <row type="xs:string" lexical=" +007E-2 " result="xs:double:0.07"/>
+   <row type="xs:untypedAtomic" lexical=" +007E-2 " result="xs:double:0.07"/>
+   <row type="xs:string" lexical="&#xA;+007E-2&#xA;" result="xs:double:0.07"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+007E-2&#xA;" result="xs:double:0.07"/>
+   <row type="xs:string" lexical="+007e+1" result="xs:double:70"/>
+   <row type="xs:untypedAtomic" lexical="+007e+1" result="xs:double:70"/>
+   <row type="xs:string" lexical=" +007e+1 " result="xs:double:70"/>
+   <row type="xs:untypedAtomic" lexical=" +007e+1 " result="xs:double:70"/>
+   <row type="xs:string" lexical="&#xA;+007e+1&#xA;" result="xs:double:70"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;+007e+1&#xA;" result="xs:double:70"/>
+   <row type="xs:string"
+        lexical="+123456789012345678901234567890"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical="+123456789012345678901234567890"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical=" +123456789012345678901234567890 "
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical=" +123456789012345678901234567890 "
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical="&#xA;+123456789012345678901234567890&#xA;"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;+123456789012345678901234567890&#xA;"
+        result="xs:double:1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical="+123456789012345678901234567890e3"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical="+123456789012345678901234567890e3"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical=" +123456789012345678901234567890e3 "
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical=" +123456789012345678901234567890e3 "
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical="&#xA;+123456789012345678901234567890e3&#xA;"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;+123456789012345678901234567890e3&#xA;"
+        result="xs:double:1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical="+123456789012345678901234567890E-2"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical="+123456789012345678901234567890E-2"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical=" +123456789012345678901234567890E-2 "
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical=" +123456789012345678901234567890E-2 "
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical="&#xA;+123456789012345678901234567890E-2&#xA;"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;+123456789012345678901234567890E-2&#xA;"
+        result="xs:double:1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical="+123456789012345678901234567890e+1"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical="+123456789012345678901234567890e+1"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:string"
+        lexical=" +123456789012345678901234567890e+1 "
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical=" +123456789012345678901234567890e+1 "
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:string"
+        lexical="&#xA;+123456789012345678901234567890e+1&#xA;"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;+123456789012345678901234567890e+1&#xA;"
+        result="xs:double:1.2345678901234568E30"/>
+   <row type="xs:string" lexical="-0" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="-0" result="xs:double:-0"/>
+   <row type="xs:string" lexical=" -0 " result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical=" -0 " result="xs:double:-0"/>
+   <row type="xs:string" lexical="&#xA;-0&#xA;" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-0&#xA;" result="xs:double:-0"/>
+   <row type="xs:string" lexical="-0e3" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="-0e3" result="xs:double:-0"/>
+   <row type="xs:string" lexical=" -0e3 " result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical=" -0e3 " result="xs:double:-0"/>
+   <row type="xs:string" lexical="&#xA;-0e3&#xA;" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-0e3&#xA;" result="xs:double:-0"/>
+   <row type="xs:string" lexical="-0E-2" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="-0E-2" result="xs:double:-0"/>
+   <row type="xs:string" lexical=" -0E-2 " result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical=" -0E-2 " result="xs:double:-0"/>
+   <row type="xs:string" lexical="&#xA;-0E-2&#xA;" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-0E-2&#xA;" result="xs:double:-0"/>
+   <row type="xs:string" lexical="-0e+1" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="-0e+1" result="xs:double:-0"/>
+   <row type="xs:string" lexical=" -0e+1 " result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical=" -0e+1 " result="xs:double:-0"/>
+   <row type="xs:string" lexical="&#xA;-0e+1&#xA;" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-0e+1&#xA;" result="xs:double:-0"/>
+   <row type="xs:string" lexical="-12" result="xs:double:-12"/>
+   <row type="xs:untypedAtomic" lexical="-12" result="xs:double:-12"/>
+   <row type="xs:string" lexical=" -12 " result="xs:double:-12"/>
+   <row type="xs:untypedAtomic" lexical=" -12 " result="xs:double:-12"/>
+   <row type="xs:string" lexical="&#xA;-12&#xA;" result="xs:double:-12"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-12&#xA;" result="xs:double:-12"/>
+   <row type="xs:string" lexical="-12e3" result="xs:double:-12000"/>
+   <row type="xs:untypedAtomic" lexical="-12e3" result="xs:double:-12000"/>
+   <row type="xs:string" lexical=" -12e3 " result="xs:double:-12000"/>
+   <row type="xs:untypedAtomic" lexical=" -12e3 " result="xs:double:-12000"/>
+   <row type="xs:string" lexical="&#xA;-12e3&#xA;" result="xs:double:-12000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-12e3&#xA;" result="xs:double:-12000"/>
+   <row type="xs:string" lexical="-12E-2" result="xs:double:-0.12"/>
+   <row type="xs:untypedAtomic" lexical="-12E-2" result="xs:double:-0.12"/>
+   <row type="xs:string" lexical=" -12E-2 " result="xs:double:-0.12"/>
+   <row type="xs:untypedAtomic" lexical=" -12E-2 " result="xs:double:-0.12"/>
+   <row type="xs:string" lexical="&#xA;-12E-2&#xA;" result="xs:double:-0.12"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-12E-2&#xA;" result="xs:double:-0.12"/>
+   <row type="xs:string" lexical="-12e+1" result="xs:double:-120"/>
+   <row type="xs:untypedAtomic" lexical="-12e+1" result="xs:double:-120"/>
+   <row type="xs:string" lexical=" -12e+1 " result="xs:double:-120"/>
+   <row type="xs:untypedAtomic" lexical=" -12e+1 " result="xs:double:-120"/>
+   <row type="xs:string" lexical="&#xA;-12e+1&#xA;" result="xs:double:-120"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-12e+1&#xA;" result="xs:double:-120"/>
+   <row type="xs:string" lexical="-1.5" result="xs:double:-1.5"/>
+   <row type="xs:untypedAtomic" lexical="-1.5" result="xs:double:-1.5"/>
+   <row type="xs:string" lexical=" -1.5 " result="xs:double:-1.5"/>
+   <row type="xs:untypedAtomic" lexical=" -1.5 " result="xs:double:-1.5"/>
+   <row type="xs:string" lexical="&#xA;-1.5&#xA;" result="xs:double:-1.5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.5&#xA;" result="xs:double:-1.5"/>
+   <row type="xs:string" lexical="-1.5e3" result="xs:double:-1500"/>
+   <row type="xs:untypedAtomic" lexical="-1.5e3" result="xs:double:-1500"/>
+   <row type="xs:string" lexical=" -1.5e3 " result="xs:double:-1500"/>
+   <row type="xs:untypedAtomic" lexical=" -1.5e3 " result="xs:double:-1500"/>
+   <row type="xs:string" lexical="&#xA;-1.5e3&#xA;" result="xs:double:-1500"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.5e3&#xA;" result="xs:double:-1500"/>
+   <row type="xs:string" lexical="-1.5E-2" result="xs:double:-0.015"/>
+   <row type="xs:untypedAtomic" lexical="-1.5E-2" result="xs:double:-0.015"/>
+   <row type="xs:string" lexical=" -1.5E-2 " result="xs:double:-0.015"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -1.5E-2 "
+        result="xs:double:-0.015"/>
+   <row type="xs:string" lexical="&#xA;-1.5E-2&#xA;" result="xs:double:-0.015"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-1.5E-2&#xA;"
+        result="xs:double:-0.015"/>
+   <row type="xs:string" lexical="-1.5e+1" result="xs:double:-15"/>
+   <row type="xs:untypedAtomic" lexical="-1.5e+1" result="xs:double:-15"/>
+   <row type="xs:string" lexical=" -1.5e+1 " result="xs:double:-15"/>
+   <row type="xs:untypedAtomic" lexical=" -1.5e+1 " result="xs:double:-15"/>
+   <row type="xs:string" lexical="&#xA;-1.5e+1&#xA;" result="xs:double:-15"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.5e+1&#xA;" result="xs:double:-15"/>
+   <row type="xs:string" lexical="-.5" result="xs:double:-0.5"/>
+   <row type="xs:untypedAtomic" lexical="-.5" result="xs:double:-0.5"/>
+   <row type="xs:string" lexical=" -.5 " result="xs:double:-0.5"/>
+   <row type="xs:untypedAtomic" lexical=" -.5 " result="xs:double:-0.5"/>
+   <row type="xs:string" lexical="&#xA;-.5&#xA;" result="xs:double:-0.5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-.5&#xA;" result="xs:double:-0.5"/>
+   <row type="xs:string" lexical="-.5e3" result="xs:double:-500"/>
+   <row type="xs:untypedAtomic" lexical="-.5e3" result="xs:double:-500"/>
+   <row type="xs:string" lexical=" -.5e3 " result="xs:double:-500"/>
+   <row type="xs:untypedAtomic" lexical=" -.5e3 " result="xs:double:-500"/>
+   <row type="xs:string" lexical="&#xA;-.5e3&#xA;" result="xs:double:-500"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-.5e3&#xA;" result="xs:double:-500"/>
+   <row type="xs:string" lexical="-.5E-2" result="xs:double:-0.005"/>
+   <row type="xs:untypedAtomic" lexical="-.5E-2" result="xs:double:-0.005"/>
+   <row type="xs:string" lexical=" -.5E-2 " result="xs:double:-0.005"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -.5E-2 "
+        result="xs:double:-0.005"/>
+   <row type="xs:string" lexical="&#xA;-.5E-2&#xA;" result="xs:double:-0.005"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-.5E-2&#xA;"
+        result="xs:double:-0.005"/>
+   <row type="xs:string" lexical="-.5e+1" result="xs:double:-5"/>
+   <row type="xs:untypedAtomic" lexical="-.5e+1" result="xs:double:-5"/>
+   <row type="xs:string" lexical=" -.5e+1 " result="xs:double:-5"/>
+   <row type="xs:untypedAtomic" lexical=" -.5e+1 " result="xs:double:-5"/>
+   <row type="xs:string" lexical="&#xA;-.5e+1&#xA;" result="xs:double:-5"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-.5e+1&#xA;" result="xs:double:-5"/>
+   <row type="xs:string" lexical="-1." result="xs:double:-1"/>
+   <row type="xs:untypedAtomic" lexical="-1." result="xs:double:-1"/>
+   <row type="xs:string" lexical=" -1. " result="xs:double:-1"/>
+   <row type="xs:untypedAtomic" lexical=" -1. " result="xs:double:-1"/>
+   <row type="xs:string" lexical="&#xA;-1.&#xA;" result="xs:double:-1"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.&#xA;" result="xs:double:-1"/>
+   <row type="xs:string" lexical="-1.e3" result="xs:double:-1000"/>
+   <row type="xs:untypedAtomic" lexical="-1.e3" result="xs:double:-1000"/>
+   <row type="xs:string" lexical=" -1.e3 " result="xs:double:-1000"/>
+   <row type="xs:untypedAtomic" lexical=" -1.e3 " result="xs:double:-1000"/>
+   <row type="xs:string" lexical="&#xA;-1.e3&#xA;" result="xs:double:-1000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.e3&#xA;" result="xs:double:-1000"/>
+   <row type="xs:string" lexical="-1.E-2" result="xs:double:-0.01"/>
+   <row type="xs:untypedAtomic" lexical="-1.E-2" result="xs:double:-0.01"/>
+   <row type="xs:string" lexical=" -1.E-2 " result="xs:double:-0.01"/>
+   <row type="xs:untypedAtomic" lexical=" -1.E-2 " result="xs:double:-0.01"/>
+   <row type="xs:string" lexical="&#xA;-1.E-2&#xA;" result="xs:double:-0.01"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.E-2&#xA;" result="xs:double:-0.01"/>
+   <row type="xs:string" lexical="-1.e+1" result="xs:double:-10"/>
+   <row type="xs:untypedAtomic" lexical="-1.e+1" result="xs:double:-10"/>
+   <row type="xs:string" lexical=" -1.e+1 " result="xs:double:-10"/>
+   <row type="xs:untypedAtomic" lexical=" -1.e+1 " result="xs:double:-10"/>
+   <row type="xs:string" lexical="&#xA;-1.e+1&#xA;" result="xs:double:-10"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-1.e+1&#xA;" result="xs:double:-10"/>
+   <row type="xs:string" lexical="-007" result="xs:double:-7"/>
+   <row type="xs:untypedAtomic" lexical="-007" result="xs:double:-7"/>
+   <row type="xs:string" lexical=" -007 " result="xs:double:-7"/>
+   <row type="xs:untypedAtomic" lexical=" -007 " result="xs:double:-7"/>
+   <row type="xs:string" lexical="&#xA;-007&#xA;" result="xs:double:-7"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-007&#xA;" result="xs:double:-7"/>
+   <row type="xs:string" lexical="-007e3" result="xs:double:-7000"/>
+   <row type="xs:untypedAtomic" lexical="-007e3" result="xs:double:-7000"/>
+   <row type="xs:string" lexical=" -007e3 " result="xs:double:-7000"/>
+   <row type="xs:untypedAtomic" lexical=" -007e3 " result="xs:double:-7000"/>
+   <row type="xs:string" lexical="&#xA;-007e3&#xA;" result="xs:double:-7000"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-007e3&#xA;" result="xs:double:-7000"/>
+   <row type="xs:string" lexical="-007E-2" result="xs:double:-0.07"/>
+   <row type="xs:untypedAtomic" lexical="-007E-2" result="xs:double:-0.07"/>
+   <row type="xs:string" lexical=" -007E-2 " result="xs:double:-0.07"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -007E-2 "
+        result="xs:double:-0.07"/>
+   <row type="xs:string" lexical="&#xA;-007E-2&#xA;" result="xs:double:-0.07"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-007E-2&#xA;"
+        result="xs:double:-0.07"/>
+   <row type="xs:string" lexical="-007e+1" result="xs:double:-70"/>
+   <row type="xs:untypedAtomic" lexical="-007e+1" result="xs:double:-70"/>
+   <row type="xs:string" lexical=" -007e+1 " result="xs:double:-70"/>
+   <row type="xs:untypedAtomic" lexical=" -007e+1 " result="xs:double:-70"/>
+   <row type="xs:string" lexical="&#xA;-007e+1&#xA;" result="xs:double:-70"/>
+   <row type="xs:untypedAtomic" lexical="&#xA;-007e+1&#xA;" result="xs:double:-70"/>
+   <row type="xs:string"
+        lexical="-123456789012345678901234567890"
+        result="xs:double:-1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical="-123456789012345678901234567890"
+        result="xs:double:-1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical=" -123456789012345678901234567890 "
+        result="xs:double:-1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -123456789012345678901234567890 "
+        result="xs:double:-1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical="&#xA;-123456789012345678901234567890&#xA;"
+        result="xs:double:-1.2345678901234568E29"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-123456789012345678901234567890&#xA;"
+        result="xs:double:-1.2345678901234568E29"/>
+   <row type="xs:string"
+        lexical="-123456789012345678901234567890e3"
+        result="xs:double:-1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical="-123456789012345678901234567890e3"
+        result="xs:double:-1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical=" -123456789012345678901234567890e3 "
+        result="xs:double:-1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -123456789012345678901234567890e3 "
+        result="xs:double:-1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical="&#xA;-123456789012345678901234567890e3&#xA;"
+        result="xs:double:-1.2345678901234569E32"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-123456789012345678901234567890e3&#xA;"
+        result="xs:double:-1.2345678901234569E32"/>
+   <row type="xs:string"
+        lexical="-123456789012345678901234567890E-2"
+        result="xs:double:-1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical="-123456789012345678901234567890E-2"
+        result="xs:double:-1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical=" -123456789012345678901234567890E-2 "
+        result="xs:double:-1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -123456789012345678901234567890E-2 "
+        result="xs:double:-1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical="&#xA;-123456789012345678901234567890E-2&#xA;"
+        result="xs:double:-1.2345678901234569E27"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-123456789012345678901234567890E-2&#xA;"
+        result="xs:double:-1.2345678901234569E27"/>
+   <row type="xs:string"
+        lexical="-123456789012345678901234567890e+1"
+        result="xs:double:-1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical="-123456789012345678901234567890e+1"
+        result="xs:double:-1.2345678901234568E30"/>
+   <row type="xs:string"
+        lexical=" -123456789012345678901234567890e+1 "
+        result="xs:double:-1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical=" -123456789012345678901234567890e+1 "
+        result="xs:double:-1.2345678901234568E30"/>
+   <row type="xs:string"
+        lexical="&#xA;-123456789012345678901234567890e+1&#xA;"
+        result="xs:double:-1.2345678901234568E30"/>
+   <row type="xs:untypedAtomic"
+        lexical="&#xA;-123456789012345678901234567890e+1&#xA;"
+        result="xs:double:-1.2345678901234568E30"/>
+   <row type="xs:string" lexical="INF" result="xs:double:INF"/>
+   <row type="xs:untypedAtomic" lexical="INF" result="xs:double:INF"/>
+   <row type="xs:string" lexical="-INF" result="xs:double:-INF"/>
+   <row type="xs:untypedAtomic" lexical="-INF" result="xs:double:-INF"/>
+   <row type="xs:string" lexical="+INF" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="+INF" result="!FORG0001"/>
+   <row type="xs:string" lexical="NaN" result="xs:double:NaN"/>
+   <row type="xs:untypedAtomic" lexical="NaN" result="xs:double:NaN"/>
+   <row type="xs:string" lexical="-0" result="xs:double:-0"/>
+   <row type="xs:untypedAtomic" lexical="-0" result="xs:double:-0"/>
+   <row type="xs:string" lexical="" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="" result="!FORG0001"/>
+   <row type="xs:string" lexical=" " result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical=" " result="!FORG0001"/>
+   <row type="xs:string" lexical="abc" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="abc" result="!FORG0001"/>
+   <row type="xs:string" lexical="1,000" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="1,000" result="!FORG0001"/>
+   <row type="xs:string" lexical="0x1F" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="0x1F" result="!FORG0001"/>
+   <row type="xs:string" lexical="1e" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="1e" result="!FORG0001"/>
+   <row type="xs:string" lexical="e3" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="e3" result="!FORG0001"/>
+   <row type="xs:string" lexical="1.5.2" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="1.5.2" result="!FORG0001"/>
+   <row type="xs:string" lexical="--1" result="!FORG0001"/>
+   <row type="xs:untypedAtomic" lexical="--1" result="!FORG0001"/>
+   <row type="xs:string" lexical="1e400" result="xs:double:INF"/>
+   <row type="xs:untypedAtomic" lexical="1e400" result="xs:double:INF"/>
+   <row type="xs:string" lexical="4.9e-325" result="xs:double:0"/>
+   <row type="xs:untypedAtomic" lexical="4.9e-325" result="xs:double:0"/>
+   <row type="xs:integer" lexical="3" result="xs:integer:3"/>
+   <row type="xs:integer" lexical="-0" result="xs:integer:0"/>
+   <row type="xs:decimal" lexical="1.50" result="xs:decimal:1.5"/>
+   <row type="xs:float" lexical="1.5" result="xs:float:1.5"/>
+   <row type="xs:float" lexical="INF" result="xs:float:INF"/>
+   <row type="xs:float" lexical="NaN" result="xs:float:NaN"/>
+   <row type="xs:float" lexical="-0" result="xs:float:-0"/>
+   <row type="xs:double" lexical="1.5" result="xs:double:1.5"/>
+   <row type="xs:double" lexical="-INF" result="xs:double:-INF"/>
+   <row type="xs:double" lexical="NaN" result="xs:double:NaN"/>
+   <row type="xs:double" lexical="-0" result="xs:double:-0"/>
+   <row type="xs:boolean" lexical="true" result="xs:double:1"/>
+   <row type="xs:boolean" lexical="false" result="xs:double:0"/>
+   <row type="xs:date" lexical="2020-01-01" result="!FORG0001"/>
+   <row type="xs:time" lexical="12:00:00" result="!FORG0001"/>
+   <row type="xs:duration" lexical="PT1S" result="!FORG0001"/>
+   <row type="xs:dayTimeDuration" lexical="PT1S" result="!FORG0001"/>
+   <row type="xs:gYear" lexical="2020" result="!FORG0001"/>
+   <row type="xs:anyURI" lexical="12" result="!FORG0001"/>
+   <row type="xs:hexBinary" lexical="0F" result="!FORG0001"/>
+   <row type="xs:base64Binary" lexical="AA==" result="!FORG0001"/>
+</table>

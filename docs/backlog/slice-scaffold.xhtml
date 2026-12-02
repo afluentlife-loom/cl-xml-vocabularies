@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Zero-copy slice-scaffold source documents and a piece-table result side</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-08-13"/>
+    <link rel="about" href="src/dom/navigator.lisp"/>
+    <link rel="about" href="src/xslt/builder.lisp"/>
+  </head>
+  <body>
+    <h1>Zero-copy slice-scaffold source documents and a piece-table result side</h1>
+
+    <p>David Hart's idea, 2026-08-13: since the transform never mutates
+    its source, do not build a node tree from the parse at all. Scan once
+    and record token boundaries as offsets into the original character
+    buffer. Node names, delimiters and text are never copied and never
+    allocated; a "node" is an index into flat arrays.</p>
+    <p>Prior art: VTD-XML (Virtual Token Descriptor, 64-bit token records,
+    the canonical version of exactly this) and simdjson's tape. This
+    project's version can be simpler: source-side only, and XDM-shaped.</p>
+
+    <h2>Measured on the OOXML benchmark document (3.2 MB, 88,563 elements)</h2>
+    <p>A proof-of-floor scan of about 100 lines (Benchmarks
+    <code>MODE=scaffold</code>; it trusts well-formedness and handles tags,
+    attributes, comments, processing instructions and CDATA):</p>
+    <table>
+      <thead>
+        <tr><th></th><th>tree today</th><th>scaffold</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>parse</td><td>191 ms</td><td>21.6 ms</td><td>9x</td></tr>
+        <tr><td>memory</td><td>45.3 MB</td><td>4.4 MB (1.36x the file)</td><td>10x</td></tr>
+        <tr><td><code>count(//w:p)</code></td><td>28.4 ms</td><td>0.2 ms (memcmp per element)</td><td>140x</td></tr>
+      </tbody>
+    </table>
+    <p>Both count 5,873. For the UI case (open a document, first view) the
+    difference is a visible stutter versus imperceptible, and the 10x
+    memory saving matters on iOS.</p>
+
+    <h2>Payoffs beyond the obvious</h2>
+    <ol>
+      <li><strong>Document order is offset order.</strong> A node is its
+      token index, so document-order sorting is integer comparison. The
+      whole document-order-index machinery (the source of a quadratic in
+      the Common Lisp engine that same week) disappears for source nodes.
+      <code>is</code> becomes index equality; <code>generate-id</code> is
+      the index printed.</li>
+      <li><strong>Attribute order is preserved.</strong> The Swift engine's
+      12 unfixable corpus differences exist because Foundation's
+      <code>XMLParser</code> hands attributes over as a dictionary. An own
+      scanner keeps source order, so that limitation goes with the parser
+      that caused it.</li>
+      <li><strong>Encoding control.</strong> The 18 corpus refusals caused
+      by Latin-1 mangling also come from <code>XMLParser</code>; scanning
+      bytes directly, declared encodings are the engine's to honour.</li>
+      <li><strong>Interning falls out.</strong> A name slice hashes to a
+      symbol ID on first touch; name tests become integer compares (the
+      URI-object memo, generalised).</li>
+    </ol>
+
+    <h2>Design constraints (the honest list)</h2>
+    <ul>
+      <li><strong>Entities and CDATA.</strong> A text slice containing
+      <code>&amp;</code> (or split by CDATA) is not literal. Mark each token
+      clean or dirty at scan time; dirty slices materialise on access. In
+      OOXML almost everything is clean. Attribute values additionally need
+      whitespace normalisation when dirty.</li>
+      <li><strong>Namespaces.</strong> <code>xmlns</code> attributes are
+      visible at scan time: either build a parallel scope-frame array then,
+      or resolve lazily by walking the depth array (ancestors are cheap:
+      scan backwards for opens at depth − 1).</li>
+      <li><strong>XDM identity.</strong> Lazy per-index wrapper nodes that
+      conform to the existing seams: <code>XDMNode</code> in Swift, the
+      <code>nav:</code> navigator protocol in Common Lisp (the CLOS
+      navigator design is exactly this seam). Wrappers are cached per index
+      so identity holds.</li>
+      <li><strong>Source side only.</strong> Result trees are built, not
+      parsed; the scaffold serves the input document and
+      <code>fn:doc</code> loads. The transform already reads sources through
+      the navigator seam.</li>
+      <li><strong>Well-formedness checking</strong> must be added to the
+      scan; it is bounded, perhaps 2x the 21.6 ms floor.</li>
+      <li><strong>Full-document transforms</strong> still touch every node,
+      so wrappers materialise widely there. The parse and memory wins
+      survive; the 140x query win is for selective access (the UI
+      case).</li>
+    </ul>
+
+    <h2>Where it connects</h2>
+    <ul>
+      <li>WebAssembly compilation, where "streaming is the performance
+      story": a scaffold over a growing buffer is the streaming
+      substrate.</li>
+      <li>The per-step wall both engines hit (the Swift Item/Focus refactor,
+      the Common Lisp step machinery): slice nodes shrink that too, with no
+      QName strings and no child-list allocation (children are an index
+      range scan).</li>
+    </ul>
+
+    <h2>Prototype plan (when picked up)</h2>
+    <p>Swift first: it is the UI target, and the scanner replaces
+    <code>XMLParser</code>, fixing attribute order and encoding as side
+    effects. Put it behind <code>XDMNode</code>, gated by the full corpus
+    (472 tests, the W3C differential, QT3). Common Lisp second, via the
+    navigator protocol.</p>
+
+    <h2>The result side (measured 2026-08-14)</h2>
+    <p>David Hart asked whether building a result document the same way
+    saves anything. It does, potentially more than on the source side, but
+    it is a different data structure: a result is built, so it is a
+    <strong>piece table</strong>, not a scaffold.</p>
+
+    <h3>The measurement that shapes it</h3>
+    <p>The volume 4 outline-fix transform, instrumented: 95 subtree copies
+    against 88,550 individually built elements. The identity template
+    decides each node separately, so per-node records are unavoidable. But
+    nearly all the output bytes already exist in the source buffer (the
+    output is 3.3 MB and byte-wise about 95% the input). What a piece table
+    saves is not node decisions but byte copying and node allocation.</p>
+
+    <h3>The design</h3>
+    <p>Result records like scaffold records, whose content slices point
+    into any of three buffers: the source scaffold, the stylesheet buffer
+    (literal text), or an append-only new-bytes buffer (computed strings).
+    Text runs become piece chains: the Common Lisp text-run buffering fix,
+    generalised to zero copies.</p>
+
+    <h3>The key property: a map over the source</h3>
+    <p>Because scaffold slices preserve exact source bytes including
+    markup, an unmodified subtree copied from a scaffold source can be one
+    record referencing a source byte range, and the serialiser emits it as
+    a single blit of the original bytes, tags and all. An identity-shaped
+    transform's output becomes the source as a handful of large blits, plus
+    patches where templates fired. Copy and serialisation both become O(1)
+    in the untouched subtree's size. Volume 4 touches a few hundred of 4,648
+    paragraphs; its serialisation (currently about 215 ms in Common Lisp and
+    370 ms in Swift) would become a few dozen memcpys.</p>
+    <p>Caveat: the namespace context at a blit boundary must match (the
+    serialiser's in-scope check, applied at splice points);
+    <code>xsl:copy</code>'s §11.9.2 namespace copying already forces exactly
+    that bookkeeping.</p>
+
+    <h3>Scope</h3>
+    <p>A rewrite of the result builder (<code>builder.lisp</code> /
+    <code>ResultBuilder</code>) behind the same interfaces. It is its own
+    arc, started in whichever engine's transform driver first accepts
+    scaffold sources end to end (that prerequisite is shared).</p>
+
+    <h2>The pipeline insight (2026-08-14)</h2>
+    <p>Even without source-range blits, writing every output byte to a
+    fresh buffer, building the result as a scaffold-shaped map pays in two
+    ways David Hart named and a third that follows:</p>
+    <ol>
+      <li><strong>Low name entropy.</strong> A document has thousands of
+      nodes and a few dozen distinct names. A record-based result stores
+      each name once (an interned slice or ID); the STP/<code>TreeNode</code>
+      form re-materialises name strings per node. Cheap names are also what
+      made the byte-compare fast paths work on the source side.</li>
+      <li><strong>No repetition across a pipeline.</strong> Transform A's
+      piece-table output is already the scaffold format transform B
+      consumes: no serialise, no reparse, no tree conversion between stages.
+      Today every stage boundary costs a full parse (65–250 ms on volume-4
+      sized documents) or a tree handoff between representations.</li>
+      <li><strong>So multi-transform functional style becomes
+      cheap.</strong> People avoid composing five small single-purpose
+      stylesheets because of the per-stage materialisation cost. With
+      map-in/map-out stages the intermediate documents never exist as
+      anything heavier than record arrays and a byte buffer. A document-repair
+      pipeline (outline-fix → numbering → structure → view) is exactly this
+      shape, and currently pays at every arrow.</li>
+    </ol>
+    <p>Interning note: if pipeline stages share one intern table, name IDs
+    are stable across stages, and a downstream stage's name tests are
+    integer compares against upstream output, with no comparison at all on
+    first touch.</p>
+
+    <h2>Typed output records (2026-08-14)</h2>
+    <p>The third part of the result-side design. When the engine constructs
+    a node from a typed value (<code>&lt;xsl:value-of
+    select="current-date()"/&gt;</code>, a computed
+    <code>xs:decimal</code>, a formatted duration) it knows the type at that
+    moment, and today throws it away at the tree boundary, leaving
+    downstream consumers to reparse the lexical form as
+    <code>untypedAtomic</code>. A piece-table record can carry a sparse type
+    annotation: a type-id column plus a side table of retained typed
+    values.</p>
+
+    <h3>The seam already exists</h3>
+    <p><code>nav:typed-value-of</code> (<code>navigator.lisp</code>) by
+    default returns the string value (spec-correct for unschematic nodes),
+    and is documented as the slot "backends with schema-derived type
+    information specialise". The atomization layer already calls it. The
+    piece-table backend would specialise it with construction-provenance
+    types instead of schema-validation types: the schema-aware story
+    arriving from the producer side, with no validator involved. This
+    connects to the XPath/XSD type-unification and typed-reader
+    convergence designs; the typed-atoms machinery is the value
+    representation this retains.</p>
+
+    <h3>The critical subtlety: annotations change semantics, not just cost</h3>
+    <p>Per the specification, <code>@a = 5</code> compares differently when
+    <code>@a</code> is <code>untypedAtomic</code> (coerced to the other
+    operand's type) than when it is a typed <code>xs:date</code> (date
+    comparison, or a type error). So "retain the type" has two honest
+    modes:</p>
+    <ol>
+      <li><strong>Cache mode (default, a free lunch).</strong> The
+      annotation is a memoised parse. Observable semantics stay
+      <code>untypedAtomic</code> in every rule, but when atomization or a
+      cast requests the same type, the retained value answers directly: no
+      reparse, no precision round-trip. Behaviour is identical and cost is
+      lower. This is what a pipeline wants by default.</li>
+      <li><strong>Spec mode (opt-in via the specification's own
+      switches).</strong> Where the stylesheet says so
+      (<code>xsl:attribute/@type</code>, <code>validation="preserve"</code>
+      on copy) the annotation is a real XDM type annotation and the
+      semantic changes are conformant. <code>xsl:copy-of</code> with
+      <code>validation="preserve"</code> is today a silent downgrade to
+      untyped in both engines; the piece table would make preserve actually
+      preserve.</li>
+    </ol>
+
+    <h3>Fidelity rule (no drift, by construction)</h3>
+    <p>One source of truth: the typed value writes the lexical slice (its
+    canonical form) at construction. Slice and value cannot disagree,
+    because the slice is derived and never independently edited. Copied
+    source text has no typed value and stays <code>untypedAtomic</code> as
+    today.</p>
+
+    <h3>Pipeline consequence</h3>
+    <p>Stage boundaries preserve annotations, so stage B's <code>@date &gt;
+    current-date()</code> neither reparses nor re-derives. With the shared
+    intern table the name test is an integer compare and the value
+    comparison starts from the retained <code>xs:date</code>. Combined with
+    the blit property, a multi-stage pipeline touches bytes once at first
+    parse, types once at first construction and names once at first
+    intern; everything after that is references.</p>
+  </body>
+</html>

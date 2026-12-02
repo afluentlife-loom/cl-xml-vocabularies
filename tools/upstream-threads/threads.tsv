@@ -1,0 +1,27 @@
+# tools/upstream-threads/threads.tsv — the QT4CG threads the engine's draft readings follow
+# (internal record plan-0103 S2), each with its state as last checked. tools/upstream-threads/check.sh
+# GETs each and reports CHANGED against these columns; docs/xslt-40-draft-errata.md's
+# Upstream blocks name every URL here, and this file names every one of theirs
+# (the drift guard, in the investigation-records suite). TAB-separated:
+#   URL KIND STATE COMMENTS UPDATED LINKED CHECKED ERRATA
+# KIND issue: STATE open|closed, COMMENTS the count, UPDATED updated_at, LINKED the PRs
+#   that cross-reference it as NUMBER:STATE:merged|unmerged (- for none).
+# KIND pull: STATE open|closed|merged, COMMENTS the count, UPDATED updated_at.
+# KIND source: STATE the last commit to the file on master, UPDATED its date.
+# KIND minutes: STATE the HTTP status (a fixed page, re-checked only for reachability).
+# After re-engaging, edit the row to what was read and set CHECKED to that date.
+https://github.com/qt4cg/qtspecs/issues/2926	issue	open	4	2026-10-12T13:50:12Z	-	2026-11-06	12,13,17
+https://github.com/qt4cg/qtspecs/issues/2943	issue	open	6	2026-10-12T11:40:59Z	-	2026-11-06	15
+https://github.com/qt4cg/qtspecs/pull/2912	pull	merged	5	2026-09-22T16:26:51Z	-	2026-11-06	12,13,14
+https://github.com/qt4cg/qtspecs/issues/1777	issue	closed	4	2026-09-22T16:26:52Z	2912:closed:merged	2026-11-06	12
+https://github.com/qt4cg/qtspecs/issues/2922	issue	closed	15	2026-11-03T17:01:35Z	-	2026-11-06	12,13
+https://github.com/qt4cg/qtspecs/issues/2615	issue	closed	1	2026-09-04T11:48:23Z	-	2026-11-06	12,16,17
+https://github.com/qt4cg/qtspecs/issues/2695	issue	closed	1	2026-07-28T16:25:49Z	2696:closed:merged	2026-11-06	16
+https://github.com/qt4cg/qtspecs/pull/2696	pull	merged	2	2026-07-28T21:55:10Z	-	2026-11-06	16
+https://github.com/qt4cg/qtspecs/blob/master/specifications/xslt-40/src/xslt.xml	source	5ad7a099838aa701b863ffe0e436fb6e3ecd7c4a	-	2026-11-03T17:45:58Z	-	2026-11-06	12,13,14,15
+https://qt4cg.org/meeting/minutes/2026/07-28.html	minutes	200	-	-	-	2026-11-06	16
+https://qt4cg.org/meeting/minutes/2026/09-22.html	minutes	200	-	-	-	2026-11-06	12,13,14
+https://qt4cg.org/meeting/minutes/2026/11-03.html	minutes	200	-	-	-	2026-11-06	12,13
+https://github.com/qt4cg/qtspecs/issues/1876	issue	closed	2	2025-04-08T16:26:02Z	1897:closed:merged	2026-11-07	18
+https://github.com/qt4cg/qtspecs/pull/1897	pull	merged	1	2025-04-08T17:45:07Z	-	2026-11-07	18
+https://github.com/qt4cg/qtspecs/issues/2923	issue	open	18	2026-10-19T07:19:13Z	-	2026-11-07	18

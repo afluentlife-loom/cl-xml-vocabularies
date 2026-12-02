@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Costed performance work on the scanner and the streamed path</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-20"/>
+    <link rel="about" href="src/dom/scaffold.lisp"/>
+    <link rel="about" href="src/xpath-stream/xpath-stream.lisp"/>
+    <link rel="about" href="docs/lazy-dfa-scope.md"/>
+  </head>
+  <body>
+    <h1>Costed performance work on the scanner and the streamed path</h1>
+
+    <p>Opened 2026-08-20 out of the streamed-executor work (narrative:
+    streamed-executor-2026-08). The maintainer's judgment at opening:
+    "6-7% means something at scale but not at the moment."</p>
+
+    <p>Every item here carries a measured price and a measured payoff, so
+    that nothing on the list is re-argued from memory. Items that were
+    measured and closed are kept, with their numbers, for the same reason:
+    a closed item with a number attached is what stops somebody rebuilding
+    it six months later.</p>
+
+    <h2>Open 1: two scan bodies, so a document without entities pays nothing</h2>
+    <p><strong>Payoff: 6.0% (tree) / 7.1% (events). Price: a function of
+    about 900 lines compiled twice.</strong></p>
+    <p>Measured on <code>xmark4.xml</code>, three invocations per side,
+    each best of 5, stable to ±0.15 ms:</p>
+    <table>
+      <thead>
+        <tr><th></th><th>5f937e0 (before)</th><th>d6a8f84 (input-source stack)</th><th>delta</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>tree</td><td>39.74–40.00 ms / 42.10 MB</td><td>42.23–42.28 ms / 42.94 MB</td><td>+6.0% / +2.0%</td></tr>
+        <tr><td>events</td><td>30.39–30.51 ms / 28.99 MB</td><td>32.56–32.67 ms / 29.83 MB</td><td>+7.1% / +2.9%</td></tr>
+      </tbody>
+    </table>
+    <p>The decision point is free: the DOCTYPE is read before any content,
+    so by the time the document element starts the scanner already knows
+    whether a single entity was declared. There is no restart, no re-scan
+    and no heuristic. The cost is having two bodies to choose between:
+    from one source, a macro instantiated twice, plus a standing rule that
+    every future edit to <code>SCAFFOLD-SCAN</code> stays
+    entity-agnostic.</p>
+    <p><strong>Why gating individual features cannot work.</strong> Two
+    hypotheses for where the 6-7% lives were tested, and both were
+    wrong:</p>
+    <ul>
+      <li><em><code>BYTES</code> became assignable</em>, defeating register
+      allocation across 53 <code>(aref bytes i)</code> sites. Removing
+      every <code>setf bytes</code> (breaking entities on purpose, to
+      price it) gave 42.75 / 33.99: no better.</li>
+      <li><em><code>%EVENT-NAME</code> grew a buffer field</em>, called six
+      times per element. Reverting to the three-field bucket gave
+      42.1–42.3 / 32.5–32.7: indistinguishable.</li>
+    </ul>
+    <p>The cost is diffuse. The likeliest explanation is size: about 200
+    lines added to a 700-line function change what SBCL can do with
+    register allocation and inlining across the whole body. If that is
+    right, two bodies would work precisely because each is smaller than
+    the merged one, and building them is the only way to test the
+    theory.</p>
+
+    <h2>Closed 2 (measured 2026-08-22): EQ on interned symbols for the stream fold's name tests</h2>
+    <p><strong>Do not build it.</strong> <code>eq</code> is genuinely the
+    faster comparison and still loses: the comparison is about 1% of the
+    pass, and interning costs more than it saves. Independently, the swap
+    would change namespace semantics in the one regime the project
+    deliberately chose leniency for. Both halves were measured cold (the OOXML benchmark document,
+    3,077,280 bytes, 83,441 elements, SBCL 2.6.7):</p>
+    <table>
+      <thead>
+        <tr><th>component</th><th><code>//t</code> (1 step)</th><th><code>//p/r/t</code> (3 steps)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A: <code>string=</code> on locals</td><td>0.765 ms</td><td>1.295 ms</td></tr>
+        <tr><td>B: <code>eq</code> on symbols</td><td>0.601 ms</td><td>0.751 ms</td></tr>
+        <tr><td><strong>B saves</strong></td><td>0.164 ms (1.27x)</td><td>0.544 ms (1.73x)</td></tr>
+        <tr><td>interning cost (fixed)</td><td>0.847 ms</td><td>0.847 ms</td></tr>
+        <tr><td><strong>net</strong></td><td><strong>−0.68 ms</strong></td><td><strong>−0.30 ms</strong></td></tr>
+      </tbody>
+    </table>
+    <p>This is against a 125.3 ms real <code>run-stream-query</code> pass,
+    so the whole question is worth ±1%, and the sign is negative.
+    Break-even needs about 3.4 comparisons per element (a query with four
+    or more live steps); the fold's own state bound makes those rare.</p>
+    <p>Method: two textually identical folds over one captured real event
+    stream, differing only in the comparison and in which name vector they
+    read, each validated against the real fold's hit count (6,858 / 6,857;
+    a replica that disagrees is measuring something else). Interning was
+    measured separately as <code>scaffold-emit-events</code>
+    <code>:symbols nil</code> versus <code>t</code> with a null handler:
+    signal 0.847 ms against 0.165 ms run-to-run drift.</p>
+
+    <h3>Nothing is wasted today</h3>
+    <p><code>map-events</code> calls <code>scaffold-emit-events</code>
+    without <code>:symbols</code>, which defaults to NIL. The bridge's
+    <code>(declare (ignore … symbol))</code> discards NIL, not a symbol
+    someone paid to intern. The earlier framing of this item, "we are
+    already paying, so use it", was wrong.</p>
+
+    <h3>The semantic blocker, which outranks the numbers</h3>
+    <p>The fold's step names carry no URI (<code>step-name-form</code>
+    accepts only <code>*</code> or a bare string; a prefixed test is
+    rejected as out of coverage), so matching is namespace-blind. A symbol
+    necessarily carries a namespace. Measured: <code>Q{}p</code> interns
+    to <code>com.afluentlife.no-namespace::p</code> and
+    <code>Q{urn:w}p</code> to <code>urn:w::p</code>, which are not
+    <code>eq</code>. An <code>eq</code> fold must therefore pick one package
+    and can no longer match "any namespace". On
+    <code>&lt;r xmlns:w='urn:w'&gt;&lt;p/&gt;&lt;w:p/&gt;&lt;/r&gt;</code>
+    the fold today answers both for <code>/r/p</code>; an <code>eq</code>
+    fold could answer at most one.</p>
+    <p>That leniency is deliberate. The element-default-namespace work
+    (narrative: element-default-namespace-2026-08) shipped
+    <code>nav:*default-element-namespace*</code>, where NIL means
+    unresolved (bare XPath, no XSLT host) and keeps matching any
+    namespace, and a string means resolved and strict. The stream fold
+    compiles bare XPath, so it sits in the lenient regime, and the tree
+    evaluator agrees with it there (<code>count(/r/p)</code> = 2 for both).
+    Making the fold strict would put the two engines into disagreement in
+    exactly the regime <code>evaluate-hybrid</code> routes between them:
+    the same query would answer differently depending on which side took
+    it.</p>
+
+    <h3>Where it would pay</h3>
+    <p>Only where the symbols are wanted anyway (so interning is already
+    sunk), the query is deep enough to clear break-even, and the caller
+    wants strict namespace matching. If the
+    <code>xpath-default-namespace</code> wiring is ever extended to the
+    streaming side, revisit: the fold would then have a URI per step, the
+    semantics question would dissolve, and only the ±1% would remain.</p>
+
+    <h3>Would a verbose vocabulary flip it? No, it makes it worse</h3>
+    <p>The maintainer asked (2026-08-22) whether OOXML's short names favour
+    <code>string=</code> and a more verbose standard would flip the result.
+    The premise is correct: OOXML names are 1-3 characters
+    (<code>r</code>, <code>t</code>, <code>p</code>), near best case, and
+    <code>string=</code> does get more expensive with length. But
+    <code>intern</code> gets more expensive faster, because hashing is
+    unconditionally O(full length) while comparison exits early, and
+    intern's base cost is already about 5x that of <code>string=</code>.
+    Measured directly (200,000 iterations per cell, adversarial names
+    differing only in the last character, so <code>string=</code> cannot
+    exit early):</p>
+    <table>
+      <thead>
+        <tr><th>name length</th><th><code>string=</code></th><th><code>eq</code></th><th><code>intern</code></th><th>break-even k</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2</td><td>2.60 ns</td><td>0.41</td><td>12.87</td><td>5.9</td></tr>
+        <tr><td>8</td><td>2.80</td><td>0.42</td><td>16.17</td><td>6.8</td></tr>
+        <tr><td>16</td><td>3.24</td><td>0.43</td><td>25.44</td><td>9.1</td></tr>
+        <tr><td>32</td><td>4.12</td><td>0.41</td><td>50.79</td><td>13.7</td></tr>
+        <tr><td>64</td><td>6.34</td><td>0.41</td><td>91.61</td><td>15.5</td></tr>
+      </tbody>
+    </table>
+    <p><code>string=</code> grows 4.1x from length 2 to 128;
+    <code>intern</code> grows 14.1x; <code>eq</code> is flat at about
+    0.42 ns. Break-even k, the number of live steps at which
+    <code>eq</code> repays its own interning, rises from 5.9 to 17.8 as
+    names lengthen. Real queries carry 1-3 live steps, so the more verbose
+    the vocabulary, the further out of reach the <code>eq</code> option
+    gets. (The length-128 row of the distinct-first-character control is
+    anomalous, <code>string=</code> at 15.14 ns, above its shared-prefix
+    counterpart: at 200k × 128 characters the working set leaves cache.
+    The trend through length 64 is clean and monotone, so the argument
+    rests there.)</p>
+
+    <h3>The semantic divergence is live in the project's own corpus</h3>
+    <p>In <code>test/xslt30-test/report/all-test-xsl.xml</code> the local
+    name <code>template</code> occurs in nine distinct namespaces: 9,078 in
+    <code>…/1999/XSL/Transform</code>, plus 16 spread over
+    <code>TransformAlias</code>, <code>TransAlias</code>,
+    <code>foobar.com</code>, the test-catalog namespace, <code>temp</code>,
+    <code>bogus_ns</code>, <code>anything</code> and
+    <code>wrong-namespace-uri</code>. The namespace-blind fold answers 9,094
+    for <code>//template</code>; an <code>eq</code> fold keyed to the real
+    XSLT namespace would answer 9,078. This was found because the A/B
+    harness's replica-validation check refused to certify that corpus: the
+    two folds disagreed, which was the divergence showing up, not a defect
+    in the harness.</p>
+
+    <h3>The verbosity result inverts under a dictionary representation</h3>
+    <p>The maintainer observed (2026-08-22) that with multiple queries
+    against an already loaded document, or a stored binary XML format for
+    quick cold starts, interning is already essentially done. Both halves
+    are correct, and the scaffold already is that binary format.
+    <code>SN-NAME-SYMBOL</code> is
+    <code>(svref name-symbols (aref symbol-ids record-index))</code>: a
+    per-record integer id into a per-document symbol dictionary. Interning
+    is paid once per distinct name at parse, never per element. Measured
+    per element, name to symbol:</p>
+    <table>
+      <thead>
+        <tr><th>name length</th><th><code>intern</code> (hash the string)</th><th>dictionary <code>svref</code></th><th>speedup</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2</td><td>12.91 ns</td><td>0.37 ns</td><td>34.9x</td></tr>
+        <tr><td>32</td><td>51.59</td><td>0.36</td><td>144.5x</td></tr>
+        <tr><td>128</td><td>181.45</td><td>0.41</td><td>437.2x</td></tr>
+      </tbody>
+    </table>
+    <p>The dictionary route is flat in name length (about 0.36 ns, roughly
+    what <code>eq</code> itself costs) while hashing is linear in it. The
+    sign of the verbosity effect depends entirely on the regime:</p>
+    <ul>
+      <li><strong>Text scan, per query</strong> (the stream fold today):
+      break-even k rises 5.9 → 17.8 with length; <code>eq</code> never
+      repays. Verbosity hurts <code>eq</code>.</li>
+      <li><strong>Dictionary</strong> (scaffold and piece documents today):
+      break-even k is 0.16 at length 2 and 0.035 at length 128;
+      <code>eq</code> wins at a single step, and wins more as names
+      lengthen. Verbosity helps <code>eq</code>.</li>
+    </ul>
+    <p>This is why the two sides of the engine correctly make opposite
+    choices. The tree evaluator interns once at parse and compares with
+    <code>eq</code> (<code>slice-name-test-symbol</code> +
+    <code>sn-name-symbol</code>); the stream fold re-scans per query with
+    no persistent dictionary, so it compares with <code>string=</code>.
+    Amortisation across N queries formalises the same thing: break-even N
+    = break-even k / k, so about 3 queries (short names, 2 steps) to about
+    7 (verbose names, 2 steps) against one loaded document repay
+    interning, which is precisely the tree side's situation and precisely
+    not the stream side's.</p>
+
+    <h3>Follow-on: <code>tree-event-source</code> threw the symbol away (built and closed 2026-08-22)</h3>
+    <p><code>MAP-EVENTS</code> on a <code>tree-event-source</code>
+    (<code>xpath-stream.lisp</code>) built its events with
+    <code>(dom:local-name n)</code>, a string, for a node whose symbol was
+    already one <code>svref</code> away in the document's dictionary via
+    <code>nav:sn-name-symbol</code>. That is the "multiple queries against
+    an already loaded document" case: interning is sunk, so <code>eq</code>
+    is free there and the measured 6-25x comparison win applies at zero
+    admission cost. The semantic obstacle remained, so it was built only
+    together with settling the namespace question. <strong>Built and closed
+    2026-08-22 as <code>00c3e67</code></strong> (narrative:
+    stream-fold-symbols-2026-08): the tree evaluator's strict/lenient
+    dispatch from <code>apply-step</code> was ported into the fold. Cold
+    gate green at 223611 pass / 0 fail / 2759 skipped, zero regressions, +8
+    from the new differential suite and +57 from
+    streamability-conformance now accepting <code>Q{}</code> and prefixed
+    forms it used to reject outright.</p>
+
+    <h3>Method note</h3>
+    <p>A first pass measured interning by subtracting two ~108 ms scans
+    (<code>:symbols</code> nil versus t) to find a ~1 ms effect at 6-8
+    repetitions. It produced a negative interning cost on one corpus,
+    which is physically impossible and therefore noise, and per-corpus
+    break-even values (0.08, 0.75) that contradict the direct measurement
+    above. Differencing two large numbers for a 1% effect needs either
+    many repetitions with a drift check or, better, direct measurement of
+    the primitive in a tight loop. The direct figures agree with the one
+    subtraction run that was properly repeated (the OOXML benchmark document: 10.2 ns per element
+    by subtraction at 15 repetitions, against 12.9-16 ns direct), which is
+    what makes them trustworthy.</p>
+
+    <h3>On the older "about 7% per element" interning figure</h3>
+    <p>It does not reproduce in this configuration: 0.8% here, on the
+    event-emitting path (<code>:index-p nil</code>, about 50 distinct names
+    so every intern hits an existing entry, about 10 ns per element). This
+    is not a refutation of the original measurement, which was taken on
+    the tree-building path; the number is configuration-specific and
+    should be re-measured wherever it is relied on.</p>
+
+    <h3>Closed sub-question: close tags (2026-08-22)</h3>
+    <p>Close-tag comparison has no open question. The scaffold's
+    <code>scan-close-tag</code> already does the optimal thing: the open
+    element's stack frame carries its own name spans and its interned
+    symbol, and <code>&lt;/foo&gt;</code> is checked with
+    <code>slices-equal</code> against the resident frame, on raw bytes the
+    scanner had to traverse anyway, with no decode and no re-intern
+    (<code>%emit-end</code> reuses the frame's symbol). <code>eq</code> at
+    close would cost more (interning is an extra full pass plus hash plus
+    lookup, against one cache-hot byte compare). A trie parser is the only
+    route where symbol identity is a free by-product of scanning, and it is
+    unneeded here because the open frame already is the established
+    identity; close only confirms the spelling. The windowed-reader future,
+    where the frame must carry the symbol because spans die with discarded
+    bytes, is already noted in the code comment at
+    <code>scan-close-tag</code> in <code>scaffold.lisp</code>.</p>
+
+    <h2>Open 3: a cheap "cannot be numeric" pre-reject for <code>:typed</code> delivery</h2>
+    <p><code>:typed</code> costs more than <code>:string-value</code> when
+    the demand misses, because every non-matching item pays the byte pass
+    and then builds and parses the string anyway. Measured on the scanner
+    source, 10 repetitions:</p>
+    <pre>//row/*  (20,000 of 70,000 convert)   42.2 -&gt; 57.1 ms,  61.45 -&gt; 76.18 MB
+//text   (0 of 4,296 convert, prose)  65.0 -&gt; 112.8 ms, 86.19 -&gt; 143.74 MB</pre>
+    <p><strong>Why this is deferred rather than obvious.</strong> The
+    mitigation is a fast reject for runs that cannot possibly be numeric,
+    which means re-deriving the grammar accepted by
+    <code>XNUM:PARSE-XNUM</code> by hand. The last hand-derived lexical
+    space in this codebase produced the lone-dot bug that two
+    implementations shared and only a third, with independent provenance,
+    caught. If this is built it must be derived from the parser, not
+    written beside it.</p>
+
+    <h2>Partly closed 4: a (buffer, start, end) entry point for the regex protocol</h2>
+    <p><strong>Closed 2026-08-20 as an API; open as an optimisation for the
+    default backend.</strong> <code>XPATH-REGEX-MATCH-RANGE-P</code> now
+    exists on the protocol with a decode-and-delegate default, so every
+    backend answers, plus a <code>:thompson</code> override that decodes
+    into a reused buffer. Measured (ns):</p>
+    <pre>                 :pcre2  :ppcre  :native  :thompson
+string in hand     156      57      164       264
+build + match      286     182      283       380
+RANGE entry        330     189      281       290</pre>
+    <p><code>:thompson</code> beats building the string (290 against 380,
+    about 24%). The other three are unmoved, and that is structural rather
+    than unfinished: they can only take a string in the end, so the generic
+    method buys them an API and not a saving. Removing the decode entirely
+    needs a byte-level automaton (D1's v2 in the scope brief), which is the
+    part still open.</p>
+    <p>The far larger result came from the neighbouring entry point, the
+    stepper: a 4,000-byte value rejected at its first character costs
+    43.5 ns, against 25,325 ns for decode-whole-then-match. That is 582x,
+    because it never reads what it does not need. The lesson: the win was
+    never in making the marshalling cheaper, it was in not needing the
+    value at all.</p>
+
+    <h3>Original entry, kept for the measurement</h3>
+    <p><strong>Payoff: about 152 ns and 570 bytes per value on any caller
+    holding bytes. Price: one more method per backend, and the FFI path has
+    to stop round-tripping.</strong></p>
+    <p>The protocol is <code>(compiled-regex input)</code> with INPUT a
+    string. There was no range form, and SCAN takes <code>:START</code> but
+    no <code>:END</code>, so matching a substring costs a
+    <code>SUBSEQ</code> and matching a borrowed byte run costs a whole
+    string. Measured 2026-08-20, <code>:pcre2</code> backend, pattern
+    pre-compiled, <code>^(?:[0-9]{4}-[0-9]{2}-[0-9]{2})$</code>, 200,000
+    repetitions:</p>
+    <table>
+      <thead>
+        <tr><th></th><th>time</th><th>allocation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>match, string in hand</td><td>181.4 ns</td><td>117.5 B</td></tr>
+        <tr><td>mismatch, string in hand</td><td>123.1 ns</td><td>127.8 B</td></tr>
+        <tr><td>starting from octets</td><td>333.7 ns</td><td>687.7 B</td></tr>
+      </tbody>
+    </table>
+    <p>The round trip is the interesting part. The project's bytes are
+    UTF-8, PCRE2 matches on UTF-8 byte buffers, and in between they are
+    decoded to SBCL's 32-bit characters and re-encoded across the FFI. A
+    range API could hand the octets through untouched: not a
+    micro-optimisation of the marshalling, but its deletion.</p>
+    <p>Where it would pay: XSD pattern-facet validation on the streaming
+    path, where every value currently becomes a string purely to be
+    matched. That is the same materialise-then-consume shape the
+    typed-delivery work removed for numbers, still present for patterns.
+    Nothing measures it end to end yet (no workload in the corpora
+    validates patterns at volume), so the per-call numbers are the honest
+    scope: real, and not yet multiplied by a demonstrated call count.</p>
+    <p><strong>Scaling evidence, added 2026-08-20.</strong> The 181 ns
+    figure is for a 10-character input. Across lengths, on the same
+    anchored pattern against non-matching input:</p>
+    <pre>N      :pcre2     :ppcre
+10     178 ns     24.1 ns
+40     154 ns     24.4 ns
+160    290 ns     22.6 ns
+640    765 ns     23.8 ns</pre>
+    <p><code>:ppcre</code> is flat; <code>:pcre2</code> grows 4.3x over 64x
+    the length. That growth is not the matcher (PCRE2 honours the anchor);
+    it is the marshalling scaling with input length, which is exactly the
+    cost this item exists to remove. It also corrects a claim made earlier
+    the same day, that "PCRE2 fails fast" without qualification: it does on
+    the match decision, and does not on the copy.</p>
+    <p>The native NFA's own version of this was a real defect rather than a
+    marshalling cost, and is fixed (commit <code>a264c9f</code>): it looped
+    every start position for an anchored pattern, 8,266 ns at N=640, now
+    flat at about 24 ns. Pinned by discipline-guard 10.</p>
+
+    <h2>Open 5: revisit <code>classify-lexical</code> now that the gap is 1.7-2.7x</h2>
+    <p>It was 10-30x behind every general strategy (measured 2026-08-20
+    morning) and is now 1.7-2.7x behind the lazy DFA (measured 2026-08-20
+    afternoon). The lazy-DFA work (<code>docs/lazy-dfa-scope.md</code>)
+    closed the gap that had made <code>classify-lexical</code> look
+    untouchable. It crossed the tagged-alternation brief's own
+    retirement-eligibility line (about 4x) and was deliberately not
+    retired: that work's job was the DFA, not a decision about deleting a
+    different, working, gate-pinned piece of code.</p>
+    <p>The question: is 1.7-2.7x still worth a bespoke 50-line bitmask
+    instrument, given the general engine now gets close? Not resolved
+    here:</p>
+    <ul>
+      <li>For keeping it: it is on the scanner's hot path specifically, has
+      no compile step and no cache to warm, and the DFA's own cold start,
+      while too small to measure in isolation, is not zero.</li>
+      <li>For retiring it: one fewer bespoke instrument to maintain, and the
+      general engine's numbers keep improving (Open 6 might close the gap
+      further for exactly <code>classify-lexical</code>'s five-type
+      shape).</li>
+    </ul>
+    <p>Do not retire without re-measuring at that time; the numbers here
+    will be stale by definition.</p>
+
+    <h2>Open 6: the acyclic-pattern DFA-budget finding</h2>
+    <p><strong>A budget forced down to 16 measured faster than the 512
+    default, for a pattern with no state reuse.</strong>
+    <code>^(?:[0-9]{600})$</code> (600 positions, each visited exactly once,
+    no cycles): budget 512 gave 243,668 ns per match with 468 states cached;
+    budget 16 gave 149,228 ns per match with only 4. Both correct. Clean
+    best of 5, isolated SBCL processes, re-measured specifically because
+    the first single-process observation looked like it might be GC noise,
+    and it was not.</p>
+    <p>Likely mechanism, not yet confirmed by profiling: DFA state identity
+    is an EQUAL hash table keyed on a bit-vector the length of the whole
+    program (600+ bits for this pattern), so every intern pays a hash and
+    compare cost that scales with pattern size; and for a pattern with zero
+    state reuse, caching buys nothing while a table allowed to grow to
+    hundreds of entries also pays rehash cost as it grows.</p>
+    <p>Two candidate fixes, neither taken:</p>
+    <ul>
+      <li>a cheaper state key (for example an incrementally maintained hash
+      over the raw id list, avoiding the bit-vector materialisation and
+      EQUAL's full-length compare on every lookup);</li>
+      <li>a compile-time acyclic check that skips the DFA cache entirely for
+      patterns with no loop in their state graph, since caching a state that
+      will never be revisited is pure overhead by construction.</li>
+    </ul>
+    <p>This does not generalise to the patterns that motivate the DFA work:
+    B1/B2/B4/B4b in stage D of <code>docs/lazy-dfa-scope.md</code> all have
+    real cyclic or shared structure (quantified loops, shared prefixes,
+    multiple tagged branches), where interning clearly pays, sometimes by
+    10x or more. It is specific to long, non-repeating, effectively linear
+    patterns: a real XSD shape (<code>xs:hexBinary</code> with a large fixed
+    length, a long <code>{N}</code> bound) but a narrow one.</p>
+
+    <h2>Closed, with the number: do not rebuild these</h2>
+    <ul>
+      <li><strong>Demand-routed typed values on the scaffold path.</strong>
+      Ceiling 0.08% of a transform. <code>sd-content-at</code> memoises the
+      decoded string per record (14,007,212 cache hits across XT-Speedo), so
+      by the time anything asks for a number the string already exists. A
+      cache had already won that fight, paid for in memory. Only the
+      no-cache event path benefits, and it does: 3.2x time and 73x
+      allocation on the conversion itself.</li>
+      <li><strong>A learned per-element-name type prior.</strong> 98.9%
+      predictive on the W3C corpora, 99.8% on real documents, converging
+      after a single observation, and measured slower than no prior at all
+      (272 ms against 261) once the classifier stopped backtracking. It was
+      compensating for a parser that restarted, not solving a problem the
+      parser had.</li>
+    </ul>
+  </body>
+</html>

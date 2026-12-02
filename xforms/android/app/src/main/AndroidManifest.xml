@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INTERNET: the generated RemoteSession's WebSocket to the selvedge-remote
+     server; usesCleartextTraffic: ws:// to the host (10.0.2.2 on the
+     emulator), as the UIKit app's development builds use.
+     ACCESS_LOCAL_NETWORK: from Android 17 an app's connection to a private
+     address (the emulator's 10.0.2.2 among them) times out without it
+     (measured 2026-10-26, API 37); it is a runtime permission, granted by
+     the user or by adb (pm grant). Over adb reverse, to 127.0.0.1, none is
+     needed. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
+    <application android:label="XForms" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

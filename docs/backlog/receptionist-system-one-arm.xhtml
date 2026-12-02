@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A System One model as the editor receptionist</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-27"/>
+    <link rel="about" href="docs/backlog/investigation-records.xhtml"/>
+  </head>
+  <body>
+    <h1>A System One model as the editor receptionist</h1>
+
+    <p>David Hart, 2026-10-27, on choosing an editing tool: "maybe this is a
+    JEV shaped decision". He then put the comparison on the backlog: "put it
+    on the backlog. For the moment see if we can fix with looking at requisite
+    variety and keep changes simpler".</p>
+
+    <h2>The idea</h2>
+    <p>The structure editors' receptionist (ai-interact-mcp, plan-0010)
+    advises which editor and operation fit an intended change. In plan-0010 it
+    answered in free text. The best local model chose the right tool about 90%
+    of the time but got the arguments right only 75% of the time, and its
+    advice on refused edits would have avoided only 16% of them.</p>
+    <p>Nearly every argument is really a choice from a closed set:</p>
+    <ul>
+      <li>the tool;</li>
+      <li>the operation;</li>
+      <li>the form type;</li>
+      <li>the target form, taken from the file's outline.</li>
+    </ul>
+    <p>A System One model (TypeSafe's Jev, introduced at
+    <code>https://typesafe.ai/blog/introducing-system-one-models-and-jev</code>) answers exactly that shape: state in,
+    a choice over declared options out, each option with a calibrated
+    probability, in 70 to 500 ms.</p>
+
+    <h2>What is known</h2>
+    <ul>
+      <li>Jev is reachable through the coordinator session's Composio connector
+      (models <code>jev-latest</code> and <code>jev-preview</code>). A smoke call
+      on 2026-10-27, on a synthetic four-form file, picked the right tool and
+      form, each at probability 1.0, for 597 input tokens. One obvious case
+      says nothing about calibration.</li>
+      <li>The m4 workers cannot call it: the connector lives in the coordinator
+      session only.</li>
+    </ul>
+
+    <h2>Before it runs</h2>
+    <ul>
+      <li><strong>Data:</strong> David decides what may be sent. The test set's
+      files come from private repositories, and each question would carry a
+      change description, the target file's outline (form types and names, no
+      bodies) and, for refusals, the refusal message. The options are: all
+      three repositories; only cl-xml-vocabularies and ai-interact-mcp; or
+      synthetic stand-ins.</li>
+      <li><strong>Comparison:</strong> for a fair one, use the same schema
+      (generated from the tools), the same held-out and refusal sets, and the
+      same scorer as the local arms of plan-0016. Add calibration (ECE, a
+      reliability table, the share of answers it can act on at a 95%
+      threshold), which plan-0016 dropped to keep its change simple.</li>
+    </ul>
+  </body>
+</html>

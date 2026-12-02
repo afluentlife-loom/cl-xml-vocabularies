@@ -1,0 +1,82 @@
+# xforms/emit/appkit-manifest.rnc — the AppKit emitter's CLASS MANIFEST
+# (xforms/emit/appkit.xsl, $output = 'manifest'; XI2, issue #17, 2026-10-19).
+#
+# Every class the emitted .xib names — File's Owner's customClass and every
+# controller's objectClassName — with the keys each serves. The host
+# registers exactly these, as thin subclasses of the one generic adapter,
+# before the nib loads (decision 3, the design note's §3.7): an unregistered
+# objectClassName aborts the load and an unregistered customClass is only
+# logged (the IB oracle's R17), so the names are checked here, not at run
+# time.
+
+default namespace = ""
+
+start = appkit-manifest
+
+appkit-manifest = element appkit-manifest {
+  ## the IR's stamps: a stale .xib is told by them
+  attribute source-hash { text },
+  attribute compiler-hash { text },
+  ## the generic adapter every class subclasses
+  attribute adapter { xsd:NCName },
+  ## the Xcode targeted (the oracle's R3)
+  attribute tools-version { xsd:string { pattern = "[0-9]+" } },
+  class+,
+  transformer?,
+  unemitted*
+}
+
+class = element class {
+  attribute name { objc-name },
+  ## owner: File's Owner; model: the objectController's content; item: a
+  ## repeat's rows (a tree's levels share one); choice: a select1's choices
+  attribute role { "owner" | "model" | "item" | "choice" },
+  attribute super { xsd:NCName },
+  attribute repeat { xsd:NCName }?,
+  attribute control { xsd:NCName }?,
+  key*,
+  affects*
+}
+
+objc-name = xsd:string { pattern = "[A-Za-z_][A-Za-z0-9_]*" }
+
+## a KVC key the class serves, and what it serves
+key = element key {
+  attribute name { objc-name },
+  attribute serves { "model" | "runtime-attribute" | "items" | "selection-index-paths"
+                     | "selected-choice" | "choices" | "value" | "relevant" | "readonly"
+                     | "children" | "label"
+                     # a text field's validity of three, valid, pending or
+                     # invalid; a submit's "nothing pending or invalid"
+                     # (intel-fe E1, 2026-10-22)
+                     | "validity" | "submittable"
+                     # a field's or a bound group's orientation, worded by
+                     # the model (intel-fe E2, 2026-10-22)
+                     | "hint" },
+  attribute control { xsd:NCName }?,
+  attribute repeat { xsd:NCName }?,
+  ## a tree's child key: the inner repeats whose items it answers
+  attribute repeats { text }?,
+  empty
+}
+
+## a dependent key from the IR's static graph (the oracle's R12)
+affects = element affects { attribute key { objc-name }, attribute by { objc-name }, empty }
+
+## the value transformer every validity binding goes through, for the host to
+## register: one colour (an NSColor name) per state, pending never the error
+## colour (intel-fe E1, 2026-10-22)
+transformer = element transformer {
+  attribute name { objc-name },
+  attribute serves { "validity" },
+  element map { attribute validity { "valid" | "pending" | "invalid" }, attribute colour { objc-name }, empty }+
+}
+
+## a UI element the first slice does not emit, and why
+unemitted = element unemitted {
+  attribute key { xsd:NCName },
+  attribute element { "control" | "switch" },
+  attribute kind { text }?,
+  attribute reason { text },
+  empty
+}

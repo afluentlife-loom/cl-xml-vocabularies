@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Cast xs:untypedAtomic operands of arithmetic to xs:double</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-11"/>
+    <meta name="closed" content="2026-09-11"/>
+    <link rel="about" href="spec:xpath-31"/>
+    <link rel="about" href="src/eval/eval.lisp"/>
+  </head>
+  <body>
+    <h1>Cast xs:untypedAtomic operands of arithmetic to xs:double</h1>
+
+    <h2>Resolution</h2>
+    <p>Closed 2026-09-11 at commit <code>686c4b3</code>, with the gate
+    green (narrative: untyped-atomic-arithmetic-double-2026-09). The fix
+    used one helper for both arithmetic doors, and a separate door for
+    the range operator: XPath 3.1 §3.4.1 casts its operands to
+    <code>xs:integer</code>, and that operator had been right only because
+    arithmetic was wrong. The test cells are <code>gap137</code>, 28 cells.
+    The XSLT30TS <code>bug</code> set went from 7 failures to 6.</p>
+    <p>Left open beside it:</p>
+    <ul>
+      <li><code>coerce-numeric-arg</code> answers NaN where FORG0001 is
+      owed;</li>
+      <li><code>%bc-number-one</code> under backwards compatibility;</li>
+      <li>variance in the ceilings survey.</li>
+    </ul>
+    <p>The record below is as it stood when the item was opened.</p>
+
+    <h2>How it was found</h2>
+    <p>Found 2026-09-11 by the Swift port's unary-plus rung (narrative:
+    swift-unary-plus-2026-09). The port's
+    <code>asNumberForArithmetic</code> casts untypedAtomic with
+    <code>Double(s)</code>, and its tests asserted <code>xs:double</code>.
+    Asking the Common Lisp engine the same <code>instance of</code>
+    questions returned the opposite.</p>
+
+    <h2>The rule</h2>
+    <p>XPath 3.1 §3.5.1 (arithmetic): each operand is atomized, and if the
+    atomized operand is of type <code>xs:untypedAtomic</code> it is cast
+    to <code>xs:double</code>. No narrowing to integer or decimal is
+    offered.</p>
+
+    <h2>The engine's behaviour</h2>
+    <p><code>atomize-for-arithmetic</code> (<code>src/eval/eval.lisp</code>)
+    documents the cast and then calls <code>xn:parse-xnum</code>, which
+    reads "3" as an integer and "1.5" as a decimal. Untyped text therefore
+    entered arithmetic in the narrowest exact type. Every arithmetic door
+    inherited this: binary <code>+ - * div idiv mod</code>, unary
+    <code>-</code>, and unary <code>+</code> (<code>eval-pos-ir</code>).</p>
+
+    <h2>Observable difference, arbitrated against Saxon HE 13.0</h2>
+    <p>Query mode, adaptive serialization:</p>
+    <table>
+      <thead>
+        <tr><th>expression</th><th>this engine</th><th>Saxon</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>string(1 div xs:untypedAtomic('0'))</code></td><td>FOAR0001</td><td>INF</td></tr>
+        <tr><td><code>string(xs:untypedAtomic('1') div 3)</code></td><td>0.333333333333333333</td><td>0.3333333333333333</td></tr>
+        <tr><td><code>(xs:untypedAtomic('3') + 0) instance of xs:double</code></td><td>false</td><td>true</td></tr>
+      </tbody>
+    </table>
+    <p>In XSLT every element's and attribute's text is untypedAtomic, so
+    <code>1 div a</code> over <code>&lt;a&gt;0&lt;/a&gt;</code> raised an
+    error where it should print INF, and every quotient over node text
+    serialised as a decimal rather than a double.</p>
+
+    <h2>Why the suites did not catch it</h2>
+    <p>Not measured at the time. The likely reason: QT3's numeric
+    assertions compare by value with a tolerance, and XSLT30TS outputs are
+    compared after serialisation, where 3 and 3.0E0 both print "3". The
+    rows in the table above are the shapes that would catch it, and were
+    to be written as the arc's first cells.</p>
+
+    <h2>Planned shape of the fix</h2>
+    <ul>
+      <li>One door: the untyped arm of <code>atomize-for-arithmetic</code>
+      produces an <code>xs:double</code>, either by coercing the result of
+      <code>xn:parse-xnum</code> to double or with a dedicated double
+      parser.</li>
+      <li>Check <code>%bc-number-one</code> and the backwards-compatible
+      path for the same slip; XPath 1.0 <code>number()</code> is a
+      double.</li>
+      <li>Run an impact analysis on <code>atomize-for-arithmetic</code>
+      before touching it, gate with <code>--dynamic-space-size 3072</code>,
+      and expect the gate's numeric ceilings to move — read them per
+      suite.</li>
+      <li>Measure the test sets that contain the construct before
+      enforcing the sentence.</li>
+    </ul>
+
+    <h2>Residue found by the Swift math rung</h2>
+    <p>Found 2026-09-11 (narrative: swift-math-2026-09).
+    <code>math:sqrt(xs:untypedAtomic('4'))</code> answers NaN in this
+    engine, measured through <code>evaluate-xpath</code>, where §3.1.5.2
+    casts the untypedAtomic to <code>xs:double</code> and Saxon and the
+    port answer 2. The math functions' argument door is therefore not
+    <code>coerce-numeric-arg</code> (whose untyped arm now casts), or not
+    only that. Measure the door first — possibly <code>math:|sqrt|</code>
+    → <code>xnum-sqrt</code> via <code>xnum-real-operand</code> — before
+    touching it. The same cell for <code>math:log10(&lt;a&gt;100&lt;/a&gt;)</code>
+    over node text would show whether every untyped source is
+    affected.</p>
+  </body>
+</html>

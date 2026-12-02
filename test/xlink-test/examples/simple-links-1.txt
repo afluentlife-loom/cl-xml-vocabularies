@@ -1,0 +1,20 @@
+
+<studentlink xlink:type="extended">
+  <resource
+    xlink:type="resource"
+    xlink:label="local">Pat Jones</resource>
+  <locator
+    xlink:type="locator"
+    xlink:href="..."
+    xlink:label="remote"
+    xlink:role="..."
+    xlink:title="..." />
+
+  <go
+    xlink:type="arc"
+    xlink:from="local"
+    xlink:to="remote"
+    xlink:arcrole="..."
+    xlink:show="..."
+    xlink:actuate="..." />
+</studentlink>

@@ -1,0 +1,1547 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Streamed validation: obligations over fold taps</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-10-19"/>
+    <meta name="closed" content="2026-10-29"/>
+    <link rel="about" href="spec:xml-10#elementvalid"/>
+    <link rel="about" href="spec:xslt-30#accumulators"/>
+    <link rel="about" href="spec:xslt-30#streamability"/>
+    <link rel="about" href="spec:xslt-30#streamed-validation"/>
+    <link rel="about" href="src/dom/stream-source.lisp"/>
+    <link rel="about" href="src/dom/dtd-validate.lisp"/>
+    <link rel="about" href="src/xsd/instance-validator.lisp"/>
+    <link rel="about" href="src/xsd/identity-constraints.lisp"/>
+    <link rel="about" href="src/xslt/accumulators.lisp"/>
+    <link rel="about" href="src/dom/sink.lisp"/>
+    <link rel="about" href="docs/backlog/dtd-validation.xhtml"/>
+    <link rel="about" href="docs/backlog/stream-sink.xhtml"/>
+  </head>
+  <body>
+    <h1>Streamed validation</h1>
+
+    <p><strong>Decided (David, 2026-10-19):</strong> this is priority #1. He said yes to three questions:</p>
+    <ol>
+      <li>Reopen DTD validation, moving from option 3 (a walk after the scan) to option 2 (a validating tap). The walk
+      stays, as the oracle.</li>
+      <li>Use taps, not XSLT accumulators, as the mechanism.</li>
+      <li>Do it now.</li>
+    </ol>
+    <p>He also said that the critical-path decisions should fall out of getting this working. On taps and accumulators:
+    <q>If we use taps I imagine that the machinery could potentially serve accumulators as well - self reference becomes a
+    kind of parity check on both (but if not just specialise for each).</q></p>
+
+    <h2>0. What XSLT 3.0 already says (§2.12 Streamed Validation, spec:xslt-30#streamed-validation)</h2>
+    <p>The section bears out the model. Read it whole, with spec-queries, before building. In summary:</p>
+    <ul>
+      <li>The governing type <q>can be determined as soon as the start tag of the element is encountered</q>, and by the
+      end tag validity is established.</li>
+      <li>XSD validation is streamable <q>with one or two exceptions</q>. Read the list.</li>
+      <li>A validator running in tandem presents element nodes with a <em>provisional type annotation</em>. <q>As soon
+      as a node is encountered that violates this assumption, the validator should stop the flow of data to the
+      transformer, so that the transformer never sees invalid data.</q></li>
+      <li>Invalidity is <q>a dynamic error of the instruction that processes the entire input stream</q>, so the
+      transformation cannot catch it and continue on that stream.</li>
+      <li>A transformation that reads only part of its input need not read on, so errors in the unread part
+      <q>may go undetected</q>.</li>
+    </ul>
+    <p>For this design that means:</p>
+    <ul>
+      <li>The validator layer must be able to <em>stop the flow</em> at the first violation, before the violating node
+      reaches the consumer. That is the early-failure property: a content model fails at the offending child's
+      start-element.</li>
+      <li>Provisional annotations are the normal case.</li>
+      <li>The pristine predicate and the sink holdback are what extend the spec's guarantee from <q>the transformer never
+      sees invalid data</q> to <q>an irreversible sink never emits it</q>.</li>
+    </ul>
+
+    <h2>1. The model</h2>
+    <p><strong>The unit of validation is settled by the schema, per element declaration.</strong> Each event settles a
+    different part:</p>
+    <ul>
+      <li><strong>start-element:</strong> the declaration; the type, including <code>xsi:type</code> and XSD 1.1
+      alternatives, which read attributes only; attribute validity; whether the parent's content model can still accept
+      this child.</li>
+      <li><strong>end-element:</strong> the content model is complete; simple content, <code>xsi:nil</code>,
+      fixed and default values; assertions, which cannot see outside their subtree and are out of scope here.</li>
+      <li><strong>the end of an identity-constraint scope:</strong> <code>xs:key</code>, <code>xs:unique</code> and
+      <code>xs:keyref</code> declared on that element.</li>
+      <li><strong>end-document:</strong> ID, IDREF and IDREFS.</li>
+    </ul>
+    <p>Failure can be known at the earliest event, because a content model is an automaton. Success is known only when the
+    unit ends.</p>
+
+    <p><strong>Validity is a set of pending obligations, along three relations:</strong></p>
+    <ul>
+      <li><strong>sibling-ordered:</strong> one content-model state per open element. Size: O(depth).</li>
+      <li><strong>ancestor-scoped:</strong> a key table per open scoping element, filled from descendants anywhere inside
+      it. Size: the keys in scope.</li>
+      <li><strong>document-wide:</strong> IDs seen, and pending IDREFs, which may point forwards or backwards. Size: IDs
+      plus unresolved references.</li>
+    </ul>
+    <p>A unit's start creates obligations, and its end discharges them. <strong>A node is <em>pristine</em> when no open
+    obligation's scope covers it.</strong></p>
+
+    <p><strong>The consequence axis.</strong></p>
+    <ul>
+      <li>A sink that can roll back streams, with the validator running alongside. On a late failure it discards.</li>
+      <li>A sink that cannot roll back holds each subtree until it is pristine <em>and</em> the consumer's unit has
+      closed (a record, say). Holding the whole document is only the worst case, forced by IDREF-wide schemas or by a
+      sink whose failure mode is all-or-nothing (Layer S; <code>*safety*</code> no longer sets it, 2026-10-20).</li>
+      <li>trust-external is a separate, prior axis: a fetch cannot be rolled back. Under 4.0 it defaults to false
+      (David, 2026-10-20, issue #30), refused at the one fetch point; see docs/backlog/dtd-validation.xhtml §7.</li>
+    </ul>
+
+    <h2>2. The layers and their contracts</h2>
+    <p>Workers build these in parallel, so the interfaces below are the contract. Names are proposals. Change one in the
+    note, here, before changing it in code.</p>
+
+    <h3>Layer T: fold taps (src/dom/stream-source.lisp)</h3>
+    <p>A <em>fold tap</em> is a stack-shaped fold over document order, defined by three Lisp functions:</p>
+    <ul>
+      <li><code>(open TAP NODE PARENT-STATE) → STATE</code></li>
+      <li><code>(close TAP NODE STATE CHILD-STATES?) → AFTER-STATE</code></li>
+      <li><code>(end-document TAP ROOT-STATE)</code></li>
+    </ul>
+    <p>It follows four rules:</p>
+    <ul>
+      <li><strong>One tap, two drivers.</strong> The stream driver fires through <code>%ss-fire</code>, and a
+      <em>tree driver</em> walks a built tree firing the same calls in the same order. The same tap code runs on a stream
+      and on a tree.</li>
+      <li><strong>Bounded.</strong> A frame is dropped when its node closes, unless it is <em>pinned</em>: read later, or
+      covered by an obligation. Memory is O(depth + pinned).</li>
+      <li><strong>Readable.</strong> <code>(tap-before TAP NODE)</code> and <code>(tap-after TAP NODE)</code> work while
+      the node is open or pinned, and are an error otherwise. They are the accumulator-before and accumulator-after of
+      §18.2.</li>
+      <li><strong>A pure fold, never a push.</strong> A tap's state is a function of document order alone, which keeps
+      §19.4's determinism (see observation-boundaries).</li>
+    </ul>
+    <p><strong>As built (step T, afl-st, 2026-10-19).</strong> The contract above, made exact before the code. The
+    exported names (package <code>cl-xml-vocabularies/dom</code>, nickname <code>nav</code>):</p>
+    <ul>
+      <li>A tap is an instance of a subclass of <code>fold-tap</code>. The three functions are the generic functions
+      <code>(tap-open TAP NODE PARENT-STATE) → STATE</code>, <code>(tap-close TAP NODE STATE) → AFTER-STATE</code>
+      and <code>(tap-end-document TAP ROOT-STATE)</code>: <code>open</code> and <code>close</code> are Common Lisp's
+      own.</li>
+      <li><strong>CHILD-STATES is dropped.</strong> A child reports to its parent through the PARENT-STATE it receives at
+      open (a validator's frame is mutable; its content-model state advances there). Handing the children's states to
+      the parent's close would hold every child's state until its parent closes, which breaks Bounded.</li>
+      <li><strong>end-document</strong> fires when the root's frame closes, with the root's AFTER-STATE as ROOT-STATE.
+      A stream that is not read to its end never fires it (§2.12: a transformation that reads only part of its input
+      need not read on).</li>
+      <li><strong>The drivers:</strong> <code>(stream-add-fold-tap DOC TAP)</code> registers TAP on an open stream
+      document through <code>stream-add-tap</code> (so <code>%ss-fire</code> drives it, and it returns the function
+      <code>stream-run-pending-tap</code> takes); <code>(tree-drive-fold-tap TAP ROOT)</code> walks a built tree,
+      children through <code>child-nodes</code>, attributes not visited (§18.2.3), as the stream does not fire
+      them.</li>
+      <li><strong>Pins and retention.</strong> <code>(tap-pin TAP NODE)</code> and <code>(tap-unpin TAP NODE)</code>
+      count. What happens to an unpinned frame at close is the tap's <code>:retain</code>: <code>:pinned</code> (the
+      default) drops it; <code>:all</code> keeps every frame (a tree, which holds every node anyway, read in any order
+      afterwards); <code>:reachable</code> keeps a closed frame as long as something still holds its node, which is
+      exactly when it can still be read (a weak pin that the collector discharges: streamed accumulators, whose readers
+      are the templates and copies that hold a node past its close).</li>
+      <li><strong>The error.</strong> A read that the rules refuse signals <code>fold-tap-unreadable</code>, whose
+      reason is <code>:absent</code> (never opened, or closed and dropped), <code>:opening</code> (read inside its own
+      <code>tap-open</code>) or <code>:open</code> (<code>tap-after</code> before the close).</li>
+      <li><strong>Validation off costs nothing:</strong> a stream source's taps are a slot of the source, so an event
+      with none costs one slot read (it was a lookup in a global synchronized weak hash table).</li>
+    </ul>
+    <p><strong>The parity check (David's self-reference):</strong></p>
+    <ol>
+      <li>Streamed XSLT accumulators are re-hosted on fold taps, so a node's accumulator values are a tap's
+      before/after.</li>
+      <li>On every accumulator suite, the tree driver and the stream driver must give the same value at every node.</li>
+      <li>The accumulator suites must stay identical before and after the re-hosting.</li>
+    </ol>
+    <p>That fixes the unbounded per-node tables of today's streamed accumulators along the way. If accumulators turn out
+    not to fit, specialise each, and say why here.</p>
+    <p><strong>The parity is a gate suite (afl-sw SW2, 2026-10-19).</strong> <code>tools/accumulator-parity.lisp</code>
+    is the gate suite <code>accumulator-parity</code>. It covers the XSLT 3.0 <code>accumulator</code> set, plus the
+    XSLT 4.0 one under <code>:include-qt3</code>. Its cells:</p>
+    <ul>
+      <li>A control. One value planted, through the fingerprint, into one streamed step must come back as exactly one
+      mismatch, naming its case.</li>
+      <li>Per set: 0 mismatches, and no stream tap longer than its tree partner.</li>
+      <li>Per set, two floors. At least the measured number of node values must be compared, and at least the measured
+      number of pairs must run on the stream driver.</li>
+    </ul>
+    <p>A zero is evidence only if the instrument could have seen a difference, recorded something, and actually
+    streamed. The recording encapsulates the accumulator stepper only while the suite runs.</p>
+
+    <h4>The content-marks channel: the options (WSL SD2d, 2026-10-19)</h4>
+    <p><em>Decided once, in <q>Step D on T and O</q> below (afl-sw SW1): A's carriage, the marks on the element's end
+    event, delivered to a fold tap as its own event, <code>tap-marks</code>. The table stays as the record of the
+    options. Its recommendation (A, with B later if a consumer needs a mark's position) is what was built, except that
+    the marks reach a fold tap as an event rather than as an argument to its close.</em></p>
+    <p>Some things a validator needs are invisible to the event stream: a CDATA section, a character or entity
+    reference, and white space in element content (the scanner drops it). Element Valid depends on them (XML 1.0 §3: in
+    element content <q>a CDATA section containing only white space or a reference to an entity whose replacement text is
+    character references expanding to white space do not match the nonterminal S</q>; EMPTY has <q>no content (not even
+    entity references, comments, PIs or white space)</q>). The scanner reports each one to <code>*dtd-mark-hook*</code>,
+    and only under validation. The fold-tap protocol has to carry them somehow. There are two options:</p>
+    <table>
+      <thead><tr><th></th><th>A. On the element's <code>:end</code> (built in step D)</th><th>B. A <code>:mark</code> event kind</th></tr></thead>
+      <tbody>
+        <tr><td>Carried as</td><td>a list of mark kinds in the end event's unused TEXT slot, read from
+        <code>ss-end-marks</code> at the element's close</td><td>one event per mark, in document order among the
+        children, seen by a tap as a phase</td></tr>
+        <tr><td>Scan cost, validation off</td><td>none in the producer (the plain producer is unchanged). The consumer pays one
+        slot read per <code>:end</code> in <code>ss-next</code>; this was measured inside the A/A spread with bytes identical
+        (SD D4)</td><td>none: no mark is emitted</td></tr>
+        <tr><td>Scan cost, validation on</td><td>one cons per element (the producer's mark stack), plus at most three
+        <code>pushnew</code>s per element, one per mark kind</td><td>one event per mark, about 58 bytes measured. xmlconf gives
+        5565 marks over 1834 files (about 3 a file), but a document dense with entity references has one per reference:
+        10,000 references is about 0.6 MB</td></tr>
+        <tr><td>Consumer code</td><td>none outside the validator's tap</td><td>every reader of the event stream must step over
+        <code>:mark</code>: <code>ss-peek</code>/<code>ss-next</code>, <code>%ss-drain</code>, the skip loop,
+        <code>stream-map-children</code>, <code>stream-has-children-p</code>'s probe, <code>stream-map-events</code>,
+        and the string-value door. Each <code>ecase</code> refuses an unknown kind today</td></tr>
+        <tr><td>Earliest failure</td><td>at the element's end-element: a violation that only a mark shows (EMPTY holding
+        <code>&amp;z;</code> with empty replacement text, or whitespace-only CDATA in element content) is known no sooner</td>
+        <td>at the mark itself, which is §2.12's earliest point</td></tr>
+        <tr><td>Fold-tap fit</td><td>the mark set is part of the element's <code>close</code> input: <code>(close TAP NODE
+        STATE CHILD-STATES?)</code> gains a MARKS argument, or the node carries them</td><td>a fourth call,
+        <code>(mark TAP KIND PARENT-STATE)</code>, folded like a leaf child</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Recommendation: A for now, B if a consumer needs the mark's position.</strong> A costs nothing off and
+    almost nothing on, and touches one tap. It is late only for violations that marks alone decide. In xmlconf four cases are
+    decided by an element-content mark (empty, inv-not-sa14, rmt-e2e-15g, rmt-e2e-15h). EMPTY cases that only a mark
+    decides were not counted: the oracle's message does not tell them apart. B is the purer fold, but it adds an arm to every door, and an
+    allocation per reference under validation. If B is chosen, the doors should be audited together (a door that misses
+    <code>:mark</code> refuses the document), and the producer should emit marks only when a tap asks, as A's producer
+    attaches them only when validating.</p>
+
+    <h3>Layer V: validation taps</h3>
+    <p>A validator is a fold tap whose state is a <em>frame</em>: declaration, type, automaton state, attribute
+    verdicts, a text flag and the IC scopes opened. Its interface:</p>
+    <ul>
+      <li><strong>Obligations:</strong> <code>(open-obligation KIND SCOPE DATA)</code>, where KIND is
+      <code>:content</code>, <code>:scope</code> or <code>:document</code>. They are discharged by the closing event of
+      their kind.</li>
+      <li><strong>A violation</strong> is a record: the code the whole-document validator raises today, the message, a
+      location (line, column and path; the node only when it is pinned), and the unit.</li>
+      <li><strong><code>(pristine-p VALIDATOR NODE)</code></strong>: true when no open obligation covers the node.</li>
+    </ul>
+    <p><strong>What step D built (WSL, 2026-10-19), against this contract.</strong> src/dom/dtd-stream.lisp is one
+    validator core over names, attributes and text, with two drivers: a tap on today's <code>(PHASE NODE)</code> stream
+    taps, and a scanner handler that validates during a tree parse (step D4's one parse). Port the tap onto layer T's
+    fold-tap protocol when it lands; the core needs no change for that. Three departures from the lines above, for
+    review:</p>
+    <ul>
+      <li><strong>Location is the path only</strong> (<code>/r[1]/a[2]</code>, each step numbered among its same-named
+      siblings, in <code>dv-location</code>). The stream events carry no line or column, so neither does the record. Line
+      and column need the scanner to put its position into each start event.</li>
+      <li><strong>No obligation records yet.</strong> The frame holds the automaton state and the tap discharges it at
+      the end-element. IDREFs are pending by location and judged at end-document. <code>open-obligation</code> and
+      <code>pristine-p</code> are step O's, over these frames.</li>
+      <li><strong>Content marks travel as data.</strong> Element-content white space, whitespace-only CDATA and
+      character references never reach a tap, because the scanner drops them, and Element Valid turns on them. They
+      arrive as the element's marks on its end event (<code>*dtd-mark-hook*</code>, <code>dtd-marking-producer</code>).
+      Layer T's protocol will need the same channel, or an event kind for them. (Decided in <q>Step D on T and O</q>:
+      <code>tap-marks</code>.)</li>
+    </ul>
+    <p><strong>As built (step O, afl-st, 2026-10-19)</strong>, in <code>src/dom/obligations.lisp</code>, package
+    <code>nav</code>. The contract above, made exact before the code:</p>
+    <ul>
+      <li>A validator is an instance of a subclass of <code>obligation-validator</code>, which is a <code>fold-tap</code>.
+      <code>open-obligation</code> takes the validator: <code>(open-obligation VALIDATOR KIND SCOPE DATA) →
+      OBLIGATION</code>. SCOPE is a node with an open frame. The obligation covers SCOPE and its descendants.</li>
+      <li><strong>Discharge.</strong> <code>:content</code> and <code>:scope</code> obligations are discharged at SCOPE's
+      close, in the order they were opened, after the validator's own <code>tap-close</code>. <code>:document</code>
+      obligations are discharged at end-document. To discharge, the library calls the generic
+      <code>(obligation-check VALIDATOR OBLIGATION)</code>, which returns the violations the discharge finds (NIL means
+      satisfied). A validator can also discharge one earlier with <code>(discharge-obligation VALIDATOR
+      OBLIGATION)</code>, for example a forward IDREF whose ID has now arrived.</li>
+      <li><strong>Pinning.</strong> An open obligation pins SCOPE's frame. <code>(obligation-pin VALIDATOR OBLIGATION
+      NODE)</code> pins another node it covers for as long as the obligation is open. A discharge releases every pin the
+      obligation holds. A validator's tap retains by <code>:pinned</code>, so its memory is O(depth + what open
+      obligations pin).</li>
+      <li><strong>A violation</strong> is a <code>violation</code> record, made by <code>(report-violation VALIDATOR CODE
+      MESSAGE &amp;key NODE OBLIGATION)</code>. Its fields are CODE, MESSAGE, PATH, NODE and UNIT. PATH is an
+      XPath-like <code>/doc[1]/seq[1]/z[1]</code>, computed from the open-node stack, or for a closed node from the
+      obligation it is reported under. NODE is set only when the node is pinned at the report. UNIT is the obligation's
+      kind and the path of its scope. Line and column are not carried: the scanner's events do not report them yet.
+      <code>(validator-violations VALIDATOR)</code> returns them in document order of report.</li>
+      <li><strong>pristine-p</strong> walks NODE's ancestors-or-self through <code>parent-node</code>: O(depth).</li>
+    </ul>
+
+    <h4>Step U: the static unit analysis (WSL, 2026-10-19; the shape, written before the code)</h4>
+    <p>One pure function, of a schema and not of an instance, says what each element declaration obliges a streamed
+    validator to hold, and when each obligation closes. It reads a compiled XSD schema (the registry
+    <code>validate-instance</code> reads) or a DTD model (<code>dtd-model</code>) and touches neither the validators nor
+    any document:</p>
+    <ul>
+      <li><code>(xsd:declaration-unit DECL)</code> and <code>(dom:dtd-declaration-unit MODEL NAME)</code> each return a
+      <code>DECLARATION-UNIT</code>. <code>(xsd:schema-declaration-units VOCABULARIES)</code> and
+      <code>(dom:dtd-declaration-units MODEL)</code> return one per declaration.</li>
+      <li>A <code>DECLARATION-UNIT</code> has six slots.
+        <ul>
+          <li><code>name</code>: <code>(URI . LOCAL)</code>, with URI <code>""</code> for a DTD name.</li>
+          <li><code>unit</code>: always <code>:element</code>. The element's subtree is the unit; it opens at the
+          start-element and closes at the end-element.</li>
+          <li><code>content</code>: the <code>:content</code> obligation, closed at the end-element. It is
+          <code>(KIND AUTOMATON-P)</code>. KIND is one of <code>:empty</code>, <code>:simple</code>,
+          <code>:element-only</code>, <code>:mixed</code> or <code>:any</code>. AUTOMATON-P is true when a content model's
+          state must be held per open element: the frame's automaton.</li>
+          <li><code>scope</code>: the <code>:scope</code> obligations, closed at this element's end-element, one per
+          identity constraint it declares. Each is <code>(KIND NAME :selector PATHS :fields FIELDS :reach R)</code>, with
+          PATHS and FIELDS as the walker parses them (SV0a). R says which descendants feed the constraint:
+          <code>:children</code> when every selector path is one child step, <code>:bounded N</code> for N steps, and
+          <code>:descendants</code> for a leading <code>.//</code>. A keyref adds <code>:refer</code>, and closes only after
+          the keys it refers to have closed in its subtree.</li>
+          <li><code>document</code>: the <code>:document</code> obligations, closed at end-document. These are the
+          ID-typed, IDREF-typed and IDREFS-typed attributes the declaration's type admits, as <code>(KIND ATTRIBUTE-NAME)</code>,
+          plus <code>(KIND :element)</code> when the element's own simple content is so typed (XSD only).</li>
+          <li><code>start</code>: the start-settled facts, known at the start-element.
+            <ul>
+              <li><code>:alternatives N</code>: N type alternatives. Their tests see <q>E's [attributes] (but not its
+              [children])</q> and E's inherited attributes, so the governing type is settled at the start-element.</li>
+              <li><code>:xsi-type (PERMITTED-P . DISALLOWED)</code>: whether an <code>xsi:type</code> may name another
+              type, given {disallowed substitutions}.</li>
+              <li><code>:nillable</code>.</li>
+            </ul>
+          A DTD declaration has none of them.</li>
+        </ul></li>
+      <li><strong>DTD and XSD agree</strong> where a schema says the same thing in both. For example, <code>&lt;!ELEMENT a
+      (b*)&gt;</code> with <code>&lt;!ATTLIST a id ID #IMPLIED r IDREF #IMPLIED&gt;</code>, and the XSD type with a
+      sequence of <code>b</code> and attributes <code>id</code> (xs:ID) and <code>r</code> (xs:IDREF), give the same
+      content KIND (<code>:element-only</code>), AUTOMATON-P and document obligations. The cells compare such pairs.
+      DTD's <code>(#PCDATA)</code> is <code>:mixed</code> with no element names, never <code>:simple</code>: it holds
+      text and no typed value.</li>
+      <li><strong>Where they part (found by the cells, amended before the code was committed).</strong> For equivalent
+      mixed content, DTD <code>(#PCDATA|b)*</code> and XSD <code>mixed="true"</code> over <code>&lt;xs:choice
+      minOccurs="0" maxOccurs="unbounded"&gt;</code> of <code>b</code>, both answer <code>:mixed</code> but disagree on
+      AUTOMATON-P. A DTD's Mixed needs only membership of its names, so it holds no state; the XSD answer reads the
+      model's structure, which is a model to step. Such a repeated choice could be recognised as stateless; until it is,
+      step O should take XSD's answer as an upper bound, since holding a state a model does not need costs memory and
+      not correctness.</li>
+    </ul>
+    <p>Obligation kinds and their closing events are as §1 has them: content at the element's end, scope at the end of
+    the declaring element, document at end-document. Step O builds its obligation stack from these records, and step K
+    builds its key tables from the <code>scope</code> slot's reach.</p>
+
+    <h4>Step K: identity constraints over events (WSL, 2026-10-20; the contract, written before the code)</h4>
+    <p>An <code>ic-validator</code> is an <code>obligation-validator</code> (step O). It checks xs:unique, xs:key and
+    xs:keyref (XSD 1.1 Part 1 §3.11.4) as the document streams, with no built tree. It is independent of step X's
+    content frames: what it needs from them it takes through two seams, so wiring it into X is a change of seam, not
+    of code.</p>
+    <ul>
+      <li><strong>The declaration seam.</strong> <code>RESOLVER</code> is a function of (NODE PARENT-DECLARATION). It
+      returns the element declaration that governs NODE, or NIL. Until X lands, the default resolves the root's
+      declaration by name among the global ones, and a child's by name within its parent's type's content model. XSD's
+      Element Declarations Consistent makes that lookup deterministic. It falls back to a global declaration by name,
+      for wildcards and substitution groups, and reads an <code>xsi:type</code> when it names a type in the schema. The
+      oracle (step K's differential) uses the same resolver, so the differential measures identity-constraint checking
+      alone.</li>
+      <li><strong>The value seam.</strong> <code>KEY</code> is a function of a field node. It returns that node's key
+      value. Until X supplies annotations, the default is what the tree code uses for a node no type governs:
+      <code>(:untyped STRING-VALUE)</code> (<code>ic-field-key</code>). The oracle runs untyped too. When X lands, the
+      seam takes the node's [schema actual value], as <code>ic-field-key</code> does under
+      <code>*ic-node-types*</code>.</li>
+      <li><strong>Opening.</strong> At the start of element E, whose declaration declares identity constraints, one
+      <code>:scope</code> obligation is opened on E per constraint, uniques and keys first and keyrefs after, in
+      declaration order. Its DATA holds the constraint (SV0a's parsed paths), the selector's armed matchers, and the
+      target records gathered so far.</li>
+      <li><strong>Matching: fronts over the open frames.</strong> This is the stream walker's technique
+      (<code>streamed.lisp</code>), not its code, which drives the cursor through doors over XPath IR. Each open frame
+      carries a list of fronts, <code>(MATCHER STEP-INDEX)</code>.
+        <ul>
+          <li>A child step that matches the opening element arms the next step for that element's children.</li>
+          <li>A leading <code>.//</code> keeps its front armed at every depth below.</li>
+          <li>A selector front reaching its last step makes the element a TARGET. A selector of <code>.</code> makes E
+          its own target.</li>
+          <li>Each target arms its fields' fronts, relative to itself. A field's final <code>@NameTest</code> is matched
+          against the element's attributes at its start. A field's final element step makes that element a field node,
+          whose string value is gathered from its descendant text until its end. A field of <code>.</code> is the target
+          itself.</li>
+        </ul></li>
+      <li><strong>A target's close</strong> fixes its key-sequence: per field, no node is ABSENT and more than one is
+      :MANY (§3.11.4 clause 3). The record is kept in the scope's DATA until the scope closes. That is O(targets in the
+      scope), which is what an identity constraint has to hold.</li>
+      <li><strong>The discharge</strong> (<code>obligation-check</code> at E's close) reports in the tree code's order,
+      constraint by constraint, targets in document order:
+        <ul>
+          <li>a field selecting more than one node;</li>
+          <li>for a key, a target lacking a field (clause 4.2.1);</li>
+          <li>a duplicate key-sequence (clauses 4.1 and 4.2.2);</li>
+          <li>for a keyref, a sequence that matches no entry of the referenced key's NODE TABLE (clause 4.3).</li>
+        </ul>
+      The messages are <code>check-identity-constraints</code>'s.</li>
+      <li><strong>Node tables merge upward.</strong> A node table is, in §3.11.4's words, <q>assembled strictly
+      recursively from the node tables of descendants</q>. At each element's close, its unique and key tables (by name) merge into its parent's
+      frame, and they are dropped where no open ancestor declares a keyref. So a keyref at E sees the tables of E and of
+      the elements below it, as <code>ic-subtree-p</code> gives the tree code. Memory is O(keys in the open scopes), not
+      O(document).</li>
+      <li><strong>Pinning.</strong> Nothing beyond the scope. A violation is located by the path taken while the node was
+      open (step O's PATH). The obligation's open pin holds E's frame and nothing else.</li>
+    </ul>
+    <p><strong>Step D on T and O (afl-sw, 2026-10-19): decided before the code.</strong> The DTD stream driver moves
+    off the (PHASE NODE) taps and becomes an obligation validator. The core (names, attributes, text) stays as step D
+    built it, and the scanner handler still drives it directly during a tree parse.</p>
+    <ul>
+      <li><strong>The content-marks channel is an event kind: <code>(tap-marks TAP NODE MARKS)</code>.</strong> Both
+      drivers fire it for an element whose content held marks, after its last child and before its
+      <code>tap-close</code>. The default method does nothing. The stream driver reads the marks from the element's end
+      event (the source's <code>end-marks</code>, which is now set at every end event, so no tap has to clear it). The
+      tree driver takes them from a function: <code>(tree-drive-fold-tap TAP ROOT :marks FN)</code>, where FN maps an
+      element to its marks. For a DTD-parsed tree, FN is the model's content marks by node index, which is what
+      <code>dtd-validate</code> reads. It is an event rather than a fourth argument to <code>tap-close</code> for
+      three reasons. <code>tap-close</code> keeps its signature, so the accumulators and every other tap are
+      unchanged. A tap with no use for marks never sees them. And a scanner that later reports a mark at its own
+      position (a CDATA section in element content, judged at the CDATA: the early-failure property) can fire the same
+      event earlier without a protocol change. <em>Accepted (coordinator, 2026-10-20): review item 1, the marks
+      channel as a <code>tap-marks</code> event.</em></li>
+      <li><strong>Each element's content model is a <code>:content</code> obligation</strong>, opened at its start
+      (<code>tap-open</code>) once the DTD is ready. Its <code>obligation-check</code> is the core's end-element: the
+      model must accept, and the marks must not break element content. Findings that are known at once are still made
+      at once, at the event that settles them. A child the parent's model cannot take is reported at the child's start,
+      with the parent's obligation as its unit.</li>
+      <li><strong>Each IDREF token whose ID has not yet been seen is a <code>:document</code> obligation</strong> on the
+      referencing element. An element that declares that ID discharges it early (<code>discharge-obligation</code>). One
+      still open at end-document reports <code>idref</code> from its check. A backward IDREF opens nothing, because it is
+      already satisfied. The core's end-document then judges only what is left (Entity Declared).</li>
+      <li><strong>The violation code is <code>FODC0007</code></strong>, the code fn:doc, fn:document and fn:parse-xml
+      raise for a DTD-invalid document (spec:fn-40#func-doc “fn:doc”). The DTD constraint (<code>elementvalid</code>,
+      <code>idref</code> …) leads the message. The core's <code>dtd-violation</code> records stay what the
+      differential compares.</li>
+      <li><strong>The oracle runs on both drivers.</strong> <code>tools/dtd-stream-differential.lisp</code> compares
+      the fold tap on the stream (<code>:stream</code>), the same tap on the parsed tree (<code>:tree</code>, new), and
+      the one-parse handler (<code>:one</code>) against <code>dtd-validate</code>. The target is 0 disagreements over
+      every applicable xmlconf case.</li>
+      <li><strong>The stripped hook (afl-sm SM1, 2026-10-20): decided before the code, when SW1 met SD2a.</strong> SD2a
+      shows each whitespace text node that a strip decision drops to the taps registered with <code>(stream-add-tap DOC
+      FN :stripped t)</code>, as phase <code>:stripped</code>. A fold tap gets the same as a generic,
+      <code>(tap-stripped TAP NODE PARENT-STATE)</code>, fired only when the tap is registered with
+      <code>(stream-add-fold-tap DOC TAP :stripped t)</code>. PARENT-STATE is the innermost open frame's state, which
+      is that of the text node's parent element. A stripped node opens no frame, because it is not a node of the
+      stripped document that the other taps fold over. So <code>tap-before</code> and <code>tap-after</code> never
+      name it, and the Bounded rule is unchanged. The default method does nothing. The DTD tap's method judges the text
+      as <code>tap-open</code> judges a text node, under the parent's <code>:content</code> obligation, because the
+      validator judges the document as written (XML 1.0 §3, Element Valid: EMPTY has <q>no content (not even entity
+      references, comments, PIs or white space)</q>). Both registration and the generic are needed. Registration keeps
+      the cost at zero for a tap that never asks: an accumulator must not see stripped text, XSLT 3.0 §18.2. The
+      generic gives the protocol the hook without a phase argument. <strong>The tree driver fires no stripped
+      events:</strong> a tree built for validation keeps its white space (<code>parse-with-dtd-model</code> applies no
+      strip decision), so every text node the validator must judge is already a child that
+      <code>tree-drive-fold-tap</code> opens.</li>
+    </ul>
+    <p><strong>Oracles.</strong> The existing whole-document validators are the oracles:</p>
+    <ul>
+      <li><code>dtd-validate</code> over xmlconf, 1.0 and 1.1, valid, invalid and not-wf;</li>
+      <li><code>validate-instance</code> over the XSD, XSLT 3.0 validation and QT3 validate suites.</li>
+    </ul>
+    <p><strong>The XSD content automaton (step X, as built 2026-10-19,
+    <code>src/xsd/content-automaton.lisp</code>).</strong> Each complex type's content model is compiled once
+    (<code>compile-content-model</code>, cached per type): every particle's nullability and first-set are tables. A match
+    is a <code>cm-state</code>: the stack of open particles with their occurrence counters (minOccurs/maxOccurs counted,
+    never unrolled), each sequence's position, each <code>xs:all</code>'s counts vector. Its interface:</p>
+    <ul>
+      <li><code>(cm-start TYPE &amp;key vocabularies partial) → STATE</code>, or NIL when TYPE has no content model.</li>
+      <li><code>(cm-step STATE URI LOCAL)</code> → <code>:consumed</code> with the term the child matched (an element
+      declaration, possibly a substitution-group member's own, or a wildcard with its processContents), or
+      <code>:fail</code> with the violation. The violation is the one the old matcher reported at that child: it names
+      the particle that wanted more occurrences, or the child not admitted.</li>
+      <li><code>(cm-finish STATE)</code>: at the end tag, T or the violation. <code>(cm-accepting-p STATE)</code> asks
+      the same of a copy, leaving STATE unmoved.</li>
+    </ul>
+    <p><strong>Differs from §5's wording.</strong> It is a counted <em>particle</em> automaton, not a position (Glushkov)
+    one: the follow relation is read off the particle stack rather than tabulated per position. That is deliberate.
+    Under UPA, which every valid schema obeys, both are deterministic. But where a repetition could be credited to more
+    than one enclosing counter, the old matcher credits the innermost. The particle stack takes exactly the old
+    matcher's decisions, so <code>validate-instance</code>'s results are unchanged, as the differential shows. A
+    position form remains possible later behind the same three calls. Element Declarations Consistent is a schema
+    property: compilation records conflicts (<code>cm-program-edc-conflicts</code>) and changes no verdict.</p>
+    <p><em>Review of PR #42, SX6 (2026-10-19): what the EDC record covers, precisely. It is NOT wired, and this item
+    stops here.</em> XSD 1.1 Part 1 §3.8.6.3, Element Declarations Consistent, read through
+    <code>spec-queries</code> (<code>:section-text :xsd-11-1 "sec-cos-element-consistent"</code>):</p>
+    <ul>
+      <li>When a content model contains two or more element declarations with one expanded name, directly,
+      indirectly, or <em>implicitly</em> (through a member's substitution group), their declared type definitions must
+      be one top-level definition: each named (clause 1), with the same name and target namespace (clauses 2 and 3),
+      and with equivalent type tables (clause 4).</li>
+      <li>When such declarations meet a strict or lax wildcard (or open content) that matches the name, and a
+      top-level declaration of that name exists, all their type tables must be equivalent.</li>
+    </ul>
+    <p><code>%cm-compile-walk</code> records <code>(qname type-a type-b)</code> when two declarations reached through
+    the particles of ONE compiled type name the same expanded name with type objects that are not EQ. That is:</p>
+    <ul>
+      <li><strong>Covered:</strong> direct and indirect containment for clauses 2 and 3. Clause 1 is covered as it
+      happens: two local declarations with anonymous types are two type objects, so they are recorded.</li>
+      <li><strong>Not covered:</strong>
+        <ul>
+          <li>implicit containment: a substitution-group member's type against a local declaration of its name;</li>
+          <li>clause 4 and the wildcard / open-content clause: type tables are never compared;</li>
+          <li>the same named type reached through two distinct type objects. It is not expected, since named types
+          are registry singletons, but identity is what is compared.</li>
+        </ul></li>
+      <li><strong>When:</strong> lazily, for the types a validation reaches (<code>compile-content-model</code> is per
+      type, on first use), never for the whole schema.</li>
+      <li><strong>Read by:</strong> nothing. No verdict, no refusal. Measured over the step X differential's suites (767
+      validations): no compiled type recorded a conflict.</li>
+    </ul>
+    <p><em>Why it is not wired here.</em> EDC is a Schema Component Constraint: a schema that breaks it is not a
+    schema. A conforming processor refuses it when the schema is loaded (as
+    <code>check-unique-top-level-names</code> refuses sch-props-correct, XTSE0220 at <code>xsl:import-schema</code>), not
+    when an instance is matched. Wiring it means:</p>
+    <ul>
+      <li>the walker checking every complex type of every loaded schema at load, including substitution groups whose
+      members can arrive in a later-loaded vocabulary;</li>
+      <li>detecting anonymity by the walker's own naming, not by type identity;</li>
+      <li>type-table equivalence, under the spec's minimum rule;</li>
+      <li>a refusal code at each seam (XSLT and XQuery);</li>
+      <li>a regression pass over every schema-aware suite, not only the validation sets.</li>
+    </ul>
+    <p>That is the schema walker's work, separate from the matcher, and it is larger than a review fix. The record
+    stays as compiled, and pins check each covered and uncovered case above.</p>
+    <p><em>Two content automata (review of PR #42, SX7, 2026-10-19):</em> step X's <code>cm-start</code> /
+    <code>cm-step</code> / <code>cm-finish</code> / <code>cm-accepting-p</code> (XSD: a counted particle automaton,
+    deterministic under UPA, with wildcards, substitution-group members, <code>xs:all</code> counts and occurrence
+    counters, compiled per type) and step D's <code>ca-start-state</code> / <code>ca-step</code> /
+    <code>ca-accepting-p</code> (DTD, <code>src/dom/dtd-validate.lisp</code>: a Glushkov position automaton over names,
+    run over position sets) answer the same question, "may this child come next, may the content end here". Step O
+    is where they are unified (the coordinator's call), as the content state an obligation frame holds. Until then
+    each validator keeps its own.</p>
+    <p><strong>The frames (step X).</strong> <code>validate-instance</code> is a context (<code>vctx</code>) and a frame
+    per element (<code>vframe</code>: declaration, governing type, content kind, <code>cm-state</code>, IC table), moved by
+    four calls a driver makes in document order. These are the shape step T's fold tap takes:</p>
+    <ul>
+      <li><code>%vframe-open</code> at the start tag;</li>
+      <li><code>%vframe-text</code> for each character child;</li>
+      <li><code>%vframe-child</code> for each element child, which steps the parent's automaton and returns the child's
+      frame, or NIL when the child is not assessed;</li>
+      <li><code>%vframe-close</code> at the end tag.</li>
+    </ul>
+    <p>The tree driver is <code>%drive-tree</code>. A frame is released to a pool when it closes, unless a stream driver
+    pins it. What a frame still reads from the tree, a stream driver supplies from events:</p>
+    <ul>
+      <li>the attributes, at the start tag;</li>
+      <li>the element's text, at the close;</li>
+      <li>the children's kinds that the fixed-value check reads. The frames ask this at the start tag, to keep the old
+      complaint order; a stream asks it at the first child or at the close.</li>
+    </ul>
+    <p><em>Review of PR #42, SX3 (2026-10-19): violation order.</em> Step X's report said the frames changed not even
+    an order, but they did. The old walk gathered an element-only element's text complaints before matching its
+    children; the frames made each one at its text node, interleaved with the children's. So <code>&lt;s&gt;&lt;zz/&gt;x&lt;/s&gt;</code>
+    gave [text, not permitted] at base and [not permitted, text] in the frames. Codes were unaffected, but first
+    messages changed. The base order is restored (option (a)). An element-only frame COUNTS its text complaints and
+    marks where its start-tag work ended (after the declaration's and the attributes' complaints). At the close it
+    inserts them at that mark, ahead of every complaint its children made. A stream driver does the same: the count
+    and the mark are the frame's. The insertion walks only the complaints the subtree made, and only when there is
+    a text complaint. <code>tools/xsd-frames-differential.lisp</code> is the step X differential: every
+    <code>validate-instance</code> call that the XSD tests, the XSLT 3.0 validation, import-schema, attribute and
+    error sets, and the QT3 ValidateExpr, SchemaImport (the substitution cases) and fn-idref sets make, judged by
+    the frames and by <code>validate-instance-reference</code>. Case for case it reports the same verdict, the same
+    first violation and the same violation list, with a control that must disagree. Insignificant-whitespace marks
+    are compared as a set: a mark is a flag on a node, and a streamed parent cannot mark before its children
+    without holding their marks.</p>
+
+    <p>A streamed validator must agree with its oracle case for case: the same verdict, the same first code. At
+    <code>*safety*</code> 3, both run and are compared, and a mismatch is an internal error naming the first node that
+    differs (the BLAKE3 pattern). This is a self-check, which is all <code>*safety*</code> governs (Layer S,
+    2026-10-20): it never decides what a sink is shown.</p>
+    <p><em>Review of PR #42, SX2 (2026-10-19):</em> the safety-3 comparison is IN ORDER. The root flags first, then the
+    violations, the document violations, and the annotations (each <code>(node uri local)</code>, in the order they
+    were made). Each is compared as a list, and the error names the list and the first index where the two differ,
+    with each side's item at that index (<code>:absent</code> past its end). Step X compared them as sets, so a repeated
+    complaint (one per text node is normal), a node annotated twice, or any order difference passed unseen.</p>
+    <p><em>Review of PR #42, SX4 (2026-10-19):</em> at <code>*safety*</code> 3 the REFERENCE RUNS FIRST. It only
+    records: its annotate and insignificant-whitespace callbacks keep a list, and the value-constraint hook is off for
+    it. The frames then run with the caller's own callbacks. Step X ran the frames first, so the reference read a tree
+    the frames had already changed through the caller: the host's annotations (which turn on the default-attribute
+    materializer, so <code>nav:attributes</code> answered defaults the frames never saw), the insignificant-whitespace
+    marks, and the default text <code>*element-value-constraint-hook*</code> gives an empty element. Measured at the
+    base: every XSD-validated document with a defaulted attribute failed the cross-check at safety 3. That was XSLT
+    validation-0202, -0401, -0501, -0601, -0701 and import-schema-048, -102, -103, and QT3
+    cbcl-validated-schema-element-1, -3, -4, each <q>first at annotation N: reference
+    #&lt;DEFAULT-ATTRIBUTE-NODE …&gt;</q>.</p>
+    <p><strong>Step X on fold taps and obligations (XT1, intel-xt, 2026-10-20; the shape, written before the
+    code).</strong> The frames become an OBLIGATION-VALIDATOR, as SW1 (afl-sw, <code>90b65810</code>) made the DTD
+    core one. The new file is <code>src/xsd/xsd-stream.lisp</code>, loaded after <code>instance-validator</code>.</p>
+    <ul>
+      <li><code>xsd-validating-tap</code>, a subclass of <code>nav:obligation-validator</code>, holds one
+      <code>vctx</code>, made with <code>:streamed t</code>. Its state for an element it assesses is that element's
+      <code>:content</code> obligation, whose DATA is the <code>vframe</code>. Its state for anything else is NIL. Its
+      state for the document node is <code>:root</code>.</li>
+      <li><strong>The start tag</strong> (<code>tap-open</code>) does what <code>%validate-root</code> or
+      <code>%vframe-child</code> does: it chooses the declaration, the type (alternatives, xsi:type, xsi:nil), and the
+      attributes' verdicts. The parent's automaton steps, so a child the model refuses fails at its own start tag.
+      Then it opens the element's <code>:content</code> obligation. A text child goes to <code>%vframe-text</code>.</li>
+      <li><strong>The end tag.</strong> The <code>:content</code> obligation's check is <code>%vframe-close</code>,
+      after which the frame goes back to the pool. Its violations are the ones the close made.</li>
+      <li><strong>What the frames read from the tree</strong> comes from the events instead, through three
+      <code>vframe</code> slots that a tree run never sets. KINDS records whether an element or text child has been
+      seen (cvc-elt 5.1 and 5.2.2). TEXT accumulates the text children, but only for simple content or a fixed value
+      (<code>%frame-element-text</code>, which the tree's <code>validation-element-text</code> answers otherwise).
+      FIXED-MARK records where the start-tag work ended. A streamed frame cannot settle the fixed-value clause at its
+      start tag. It settles it at the first element child, or at the close, and inserts the complaint at FIXED-MARK,
+      ahead of the attributes' complaints. That is where the tree made it, by SX3's mechanism.
+      <code>*element-value-constraint-hook*</code> is called at the close, because only the close knows the element
+      had no element and no character children.</li>
+      <li><strong>ID/IDREF.</strong> The ID table is the same <code>vctx-ids</code>. Each IDREF the frames record
+      (<code>(gethash :idrefs ids)</code>) whose ID has not yet been seen becomes a <code>:document</code> obligation
+      on the element that carried it. When the table gains an ID that such an obligation waits for, the obligation is
+      DISCHARGED EARLY and its check finds nothing. The obligations left at end-document are discharged oldest first,
+      and each reports the complaint that <code>%complain-unresolved-idrefs</code> makes, in the same order. A
+      backward IDREF opens nothing. Checking for newly arrived IDs costs O(waiting), and only when the table's count
+      has grown while something waits.</li>
+      <li><strong>Violations.</strong> The frames' strings stay the verdict, and <code>vctx-violations</code> keeps the
+      tree's order. Each string is also reported as a Layer V <code>violation</code>, through a new
+      <code>vctx-on-violation</code> slot. The code is XTTE1510, or XTTE1555 for a document-level one, as the XSLT
+      strict seam raises them. The unit is the parent's <code>:content</code> obligation at a start tag, and the
+      element's own at its close.</li>
+      <li><strong>The seam for identity constraints (step K, WSL's).</strong> An element whose declaration declares
+      identity constraints opens a <code>:scope</code> obligation after its <code>:content</code> one, with the
+      declaration as its DATA. Its check is the generic <code>xsd-tap-scope-check</code> (TAP OBLIGATION), the hook
+      step K specialises. It is discharged at the element's close, after the content obligation, which is where the
+      tree checks them (<code>%vframe-close</code>). The default method judges nothing and records the obligation in
+      <code>xsd-tap-unjudged-scopes</code>. A streamed verdict on such a document is therefore partial, and says so:
+      the differential classes it <code>:scope-seam</code>, never <code>:agree</code>. A streamed frame never calls
+      <code>check-identity-constraints</code>, which reads the subtree.</li>
+      <li><strong>The drivers.</strong> <code>(xsd-validate-stream INPUT VOCABULARIES &amp;key mode type partial
+      annotate mark-insignificant-whitespace element-root on-violation provisional)</code> adds the tap with
+      <code>stream-add-fold-tap</code> and drains the stream. It returns VALIDATE-INSTANCE's four values and the tap.
+      With ELEMENT-ROOT, the document element is assessed as VALIDATE-INSTANCE assesses an element node: no ID table,
+      the <code>/local</code> root path. <code>tree-drive-fold-tap</code> drives the same tap over a built tree,
+      for the parity check against <code>%drive-tree</code>.</li>
+    </ul>
+    <p><strong>Annotations on streamed nodes: decided, provisional.</strong> XSLT 3.0 §2.12 has the validator running
+    in tandem <q>present element nodes with a provisional type annotation</q>, and stop the flow at the first node that
+    violates it. So a validating stream WRITES annotations, and does not only judge. With <code>:provisional t</code>
+    (the default), each element the tap opens against a named governing type is given that type at its START tag.
+    That is the start-settled fact that step U's <code>start</code> slot names. Each attribute gets its type when its
+    verdict is made, which is also at the start tag. A stream node has no type column, so the annotation lives in a
+    weak table, <code>*stream-provisional-annotations*</code> (node → <code>(uri . local)</code>), which a
+    <code>type-annotation</code> method on stream nodes and stream attributes reads. It is weak on the key, as
+    <code>*stream-snapshots*</code> is, so a finished stream's entries go with its nodes. ANNOTATE, when given, is
+    still called where the frames call it, and that is the definitive annotation. A provisional annotation that the
+    close then refuses stays on the node, which is §2.12's reading: the transformer must not see the invalid node, and
+    stopping the flow is ON-VIOLATION's job (it may signal). Judging only would leave every streamed node
+    <code>xs:untyped</code>, which a schema-aware consumer cannot use. The cost is measured in XT3.</p>
+    <p><strong>The stream differential (XT2, intel-xt, 2026-10-20, measured).</strong>
+    <code>tools/xsd-frames-differential.lisp</code> gains a <code>:stream</code> reading,
+    <code>(run :reading :stream)</code>. It judges every <code>validate-instance</code> call that the step X differential
+    judges, with the stream driver run over the same node serialized, against
+    <code>validate-instance-reference</code>. Namespace fixup is applied, and an element is judged as an element (no
+    ID table). The comparison covers the verdict, the code, the first violation, the violation list in order, the
+    document violations, and the annotations in order. Annotations and insignificant-whitespace marks are named by node
+    kind, expanded name and text, because the stream's nodes are not the tree's.</p>
+    <ul>
+      <li>Over 767 calls (XSD tests, XSLT 3.0 validation, import-schema, attribute and error, QT3 ValidateExpr,
+      SchemaImport and idref, and 26 inline cells), there are 0 disagreements, and 13 calls are
+      <code>:scope-seam</code>.</li>
+      <li>The control, with <code>cm-finish</code> broken, disagrees on 19 of the 26 inline calls. That is the same
+      number as the <code>:frames</code> reading's control.</li>
+      <li>A <code>:scope-seam</code> call is one where the tap left an identity constraint unjudged. It is held to the
+      reference with <code>check-identity-constraints</code> off, and is classed <code>:scope-seam</code> only when
+      everything else agrees. Anything else would be <code>(:beyond-seam …)</code>, which counts as a disagreement. The
+      seam calls are XSLT import-schema-059, -061, -076, -118, -119 and -120 and error-1555c, and QT3
+      validate-constraints-1 to -4 and qischema072-05 and -06. They are the work of step K.</li>
+      <li>The <code>:frames</code> reading is unchanged: 0 disagreements over the same 767 calls.</li>
+    </ul>
+    <p><strong>What a validating XSD stream costs and holds (XT3, intel-xt, 2026-10-20, measured).</strong> Counts are
+    instructions retired, from perf-ratchet's <code>%instructions</code> (the median of five, process-wide, so the
+    producer thread is included). Each figure is per node, over 20,000 rows of depth five (180,002 nodes), on the
+    Intel host. Base is <code>dfd3202d</code>.</p>
+    <ul>
+      <li><strong>Validation off costs nothing.</strong> No stream code changed, and no tap is installed. A
+      <code>stream-skip</code> with no tap reads 5,990–5,997 at both base and tip, over three runs each. With a no-op
+      fold tap it reads 7,960–7,984 at both. The tree's own <code>validate-instance</code> reads 11,896–11,923 at base
+      and 11,933–11,935 at tip, about +0.2%. That is the streamed branches the frames now ask (<code>vctx-streamed</code>)
+      and the split value-constraint clause.</li>
+      <li><strong>Validating as it streams:</strong> 26,721 per node with <code>:provisional nil</code>. The same tap on
+      the tree driver reads 19,479.</li>
+      <li><strong>The provisional annotations cost 2,296 more per node, +8.6%</strong> (29,017). That is one write
+      into the weak table per element, at its start tag, and one per attribute. The first build also wrote each
+      element again at its close (+2,668); the second write named the same type and was dropped. The recommendation
+      stands: annotate provisionally. A cheaper home for the annotation exists, and was measured as not needed yet: the
+      tap's own frame (its <code>tap-before</code>), readable under Layer T's Readable rule while the node is open or
+      pinned, at O(depth) and with no table. A node held past its close would then need its annotation copied into
+      the snapshot or copy that holds it.</li>
+      <li><strong>Held memory is O(depth)</strong> on a document with no IDREF and no key. The most frames and open
+      obligations held at any start tag are 6 and 4, at 2,000, 20,000 and 200,000 rows alike. The frame pool peaks at
+      2. Dynamic usage after a full GC does not trend with size: from 1% to 99% of the rows it grows 1.5–3.6 MB at
+      20,000 and at 200,000 rows alike. The input octets are excluded, since they are read whole (§3). After the
+      stream and a GC, the weak table holds no entries.</li>
+      <li><strong>A forward IDREF holds what it must</strong>, a row frame and an obligation each: 503 at 500 rows
+      naming a later ID, 2,003 at 2,000, 8,003 at 8,000. Measuring that found the discharge QUADRATIC in step O's
+      library: 32,000 such rows took 22.8 s, and 32,000 unresolved ones 20.0 s. There were three causes.
+      <code>discharge-obligation</code> took the obligation off with <code>remove</code>, which copies the whole open
+      list at every element close. SBCL's <code>delete :count 1</code> on a list also walks it whole. And the end
+      of the document, and the tap's early discharges, went oldest first, which is the list's tail. Fixed: a
+      <code>%delete-once</code> that walks only to the obligation; the end-document <code>:around</code> takes the list
+      off the validator before discharging it, oldest first as before; and early discharges, which find nothing,
+      go newest first. 32,000 rows now take 1.66 s, and 1.51 s when unresolved, which is linear.</li>
+    </ul>
+    <p><strong>Step K wired into step X's frames (W2a, intel-w2, 2026-10-20; decided before the code).</strong> Step K's
+    <code>ic-validator</code> and step X's <code>xsd-validating-tap</code> stay two validators. A subclass of the tap,
+    <code>xsd-ic-validating-tap</code>, holds one <code>ic-validator</code> and drives it event by event from its own
+    events, so one fold tap on either driver judges the whole of XSD 1.1 Part 1 §3.11.4 alongside the frames. It
+    becomes the drivers' default class. The bare tap keeps its seam and its unjudged list.</p>
+    <ul>
+      <li><strong>RESOLVER from the frame.</strong> The inner validator opens each element just after the tap has, so
+      the element's frame is open. The resolver answers that frame's declaration when the frame owes identity
+      constraints: the same test that opens the tap's <code>:scope</code> obligation (assessed, not dead, not nilled),
+      in one helper. As a second value it answers the frame's path, so the inner validator's messages name the element
+      as the frames' own complaints do (<code>/r/kr</code>, not <code>/r[1]/kr[1]</code>). The resolver is no longer a
+      lookup by name. An element reached through a wildcard, a substitution group or <code>xsi:type</code> is governed
+      by what the frames chose.</li>
+      <li><strong>KEY from the frame's annotation.</strong> The seam becomes a function of a field's string AND its
+      node. It is called when the field's value is complete: at the field element's close for an element, and at the
+      close of the attribute's element for an attribute (a nilled element's attributes are judged at its close). The
+      value is the node's [schema actual value] under the type the frames recorded for it, which is
+      <code>*ic-node-types*</code>'s record: a type written only where the frames annotate, so only for a valid value,
+      as the tree's <code>ic-field-key</code> reads it. Both go through one owner, <code>ic-typed-key</code> (TEXT
+      TYPE), split out of <code>ic-field-key</code>. A provisional annotation names only a NAMED type, and an anonymous
+      simple type would lose its value space, so the key reads the type itself, not the name.</li>
+      <li><strong>Held, not O(subtree).</strong> On the tree, <code>*ic-node-types*</code> is one table per outermost
+      declaring element, holding every node below it. A stream cannot afford that. A streamed context records into its
+      tap's one table (<code>vctx-stream-ic-types</code>), or into none when no step K validator is attached, which is
+      the bare tap. The tap deletes an element and its attributes from that table as soon as the inner validator has
+      closed the element, so the table holds the attributes of the open elements: O(depth).</li>
+      <li><strong>Order.</strong> At an element's close the tap discharges the <code>:content</code> obligation (the
+      element's type is now recorded), then the <code>:scope</code> one. That scope check closes the element in the
+      inner validator and complains with each finding through the frames' COMPLAIN, so the findings stand after the
+      element's content complaints, which is where <code>%vframe-close</code> puts them on the tree. An element with
+      no <code>:scope</code> obligation is closed in the inner validator after the tap's close. Either way the inner
+      close comes after the frames have annotated the element.</li>
+      <li><strong>The proofs.</strong> <code>tools/ic-stream-differential.lisp</code> gains a typed reading: the
+      instance through <code>validate-instance</code> (the tree, typed keys) against the stream through the new tap.
+      Its untyped readings are unchanged. In the XSD frames differential's <code>:stream</code> reading, the 13
+      <code>:scope-seam</code> calls become calls judged whole.</li>
+    </ul>
+    <p><strong>Measured (W2a, intel-w2, 2026-10-20).</strong> The XSD frames differential's <code>:stream</code>
+    reading: 767 calls, 0 disagreements and 0 seams; the 13 former seam calls are judged whole and agree. The IC
+    differential: 318 instances, untyped tree and stream 318 agree each, typed 313 agree and 5 arbitrated, 0
+    disagreements. The five W3C valid instances whose untyped key found a duplicate (idF012–idF014, idL090 and ibm
+    "Positive") now agree with the suite: valid with no finding (171 to 176).</p>
+    <ul>
+      <li><strong>Found, and arbitrated for the stream: defaulted attributes.</strong> A stream element carries its
+      provisional annotation from its start tag, so the schema-aware layer's materializer
+      (<code>%materialize-default-attributes</code>) shows its DEFAULTED attributes among its attributes, and the
+      fields select them. On the tree, <code>check-identity-constraints</code> runs before any annotation, so it never
+      does. XSD 1.1 Part 1 has a defaulted attribute among E.[attributes] of the post-schema-validation infoset
+      (§3.4.5.1, Attribute Default Value), and the W3C suite agrees with the stream on five instances it expects
+      invalid only by defaulted duplicates (idF016, idF017, idG011, idG012 and idZ011_a). The stream reads such an
+      attribute under its declaration's type, because the frames never judged it (idH015's keyref from a defaulted
+      <code>xs:string</code> to an explicit one). The tree's omission is not changed here. The tool records the five
+      as <code>+typed-arbitrated+</code>, each counted apart only while the suite expects it invalid and the stream
+      finds it so.</li>
+    </ul>
+
+    <p><strong>The zero-cost proof for the whole stack (W2c, intel-w2, 2026-10-20; decided before the
+    measurement).</strong> <code>tools/streamed-validation-cost.lisp</code> reads instructions retired
+    (<code>perf-ratchet::%instructions</code>, the median of five, process-wide) per EVENT, a node the cursor passes,
+    over one document shape of N rows at depth five. The shape is written twice: with an internal DTD subset for the
+    DTD stream, and with no DTD for the XSD stream.</p>
+    <ul>
+      <li><strong>Validation off.</strong> <code>stream-skip</code> with no tap, base (d5f3e662) against tip, each in
+      its own pinned cold image, three runs each: the same, within the instrument's spread.</li>
+      <li><strong>Validation on.</strong> The DTD stream (<code>dtd-validate-stream</code>) less its plain stream, and
+      the XSD stream (<code>xsd-validate-stream</code>: the default X+K tap, and the bare X tap) less its plain stream.
+      Each is a cost per event.</li>
+      <li><strong>Held memory, in counts, which are deterministic and pinnable.</strong> With no IDREF and no key: the
+      most fold-tap frames and open obligations held at any start tag, for the tap and the step K validator inside
+      it, at 2,000, 20,000 and 200,000 rows. It must not grow with N. With a key scoped on each group of K items, G
+      groups: the most key records held at any start tag (targets in open scopes, plus node-table entries in open
+      frames). It must be O(K), the same at every G.</li>
+    </ul>
+    <p><strong>Measured (W2c, intel-w2, 2026-10-20).</strong> Instructions per event over 20,000 rows (160,002
+    events), three pinned cold runs each, base d5f3e662 against tip.</p>
+    <ul>
+      <li><strong>Validation off costs nothing.</strong> <code>stream-skip</code> with no tap reads 6,564–6,603 at base
+      and 6,486–6,745 at tip; on the DTD-bearing document, 5,452–5,498 and 5,474–5,510. The spreads overlap.</li>
+      <li><strong>A DTD-validating stream</strong> reads 18,406–18,422 at base and 18,390–18,420 at tip: about
+      <strong>12,900 per event</strong> over its plain stream.</li>
+      <li><strong>An XSD-validating stream</strong>, X with K (the default tap), reads 32,869–32,886: about
+      <strong>26,300 per event</strong> over its plain stream. That includes the provisional annotations (XT3: +8.6%).
+      X alone reads 32,838–32,874 at tip and 32,553–32,586 at base, about +0.9%, which is not attributed. The fixes
+      added nothing per event on a schema with no constraint.</li>
+      <li><strong>Found by the first reading, and fixed: K driven over every event.</strong> W2a drove the step K
+      validator over every event, so it cost <strong>5,921 per event (+22%) on a schema with no identity
+      constraint</strong>. A REGION is now the subtree of the outermost element whose frame owes identity constraints.
+      Nothing outside a region bears on a constraint, because a field and a node table lie in the declaring element's
+      subtree. So each region gets its own validator, made at its first element, and the events outside it reach
+      none. The measured cost of K on such a schema is now about 30 per event.</li>
+      <li><strong>Held, no IDREF and no key</strong>: at most 6 frames and 4 obligations, and no step K validator, at
+      2,000, 20,000 and 200,000 rows alike. That is O(depth).</li>
+      <li><strong>Held, a key scoped on each group of 20</strong>: 20 key records, 2 step K frames and 1 scope at 10,
+      100 and 1,000 groups alike. That is O(keys in scope). With the root also declaring an xs:unique over the
+      groups, the records are the root's G targets plus one group's 20. A group's table, which no keyref refers to,
+      is dropped at the group's close.</li>
+    </ul>
+
+    <p><strong>Validated xsl:source-document on the streamed route (W2b, intel-w2, 2026-10-20): measured, and
+    stopped.</strong> The cases are the XSLT 3.0 sets that combine <code>streamable="yes"</code> with
+    <code>validation=</code> or <code>type=</code> on an xsl:source-document: streamable (33 stylesheets),
+    source-document, si-LRE, si-copy, si-copy-of, si-document, si-element and si-result-document. At base (d5f3e662)
+    every case passes except si-copy-023 and si-element-023. The hold-back is counted 41 times ("validated
+    xsl:source-document": 33 in streamable, 8 in source-document).</p>
+    <p>A prototype streamed every validated read, through the XSD tap with step K installed ahead of the accumulators
+    and the body. It raised at the first violation (one raiser, XSLT 3.0 §2.12 Streamed Validation's stop of the flow)
+    with the tree route's XTTE split, and drained what the body did not read. It regressed 11 cases, all for reasons
+    outside the hold-back. They fall into three mechanisms, each its own piece of work:</p>
+    <ul>
+      <li><strong>Typed atomization of stream nodes ignores the provisional annotation.</strong> streamable-045,
+      -054, -055 and -056: <code>min(.)</code> on a <code>g:list-of-decimal</code> element reads untypedAtomic
+      "13.24 8.12" and fails FORG0001. streamable-148: <code>data(.) instance of xs:decimal</code> is false. The
+      streamed doors atomize from text events, not through <code>typed-value-of</code>.</li>
+      <li><strong>Copies and snapshots of stream nodes lose the validation.</strong> streamable-009: a variable's copy
+      of a Loan loses <code>FmAmount</code>, so a decimal is no longer canonical. stream-101/-103 and
+      non-stream-101/-103: <code>//PRICE instance of element(*, xs:decimal)+</code> degrades to a whole-document
+      snapshot, which re-parses the octets unvalidated. An element snapshot is built through the sink protocol, which
+      has no annotation channel. A document snapshot would need the tree route's validated copy.</li>
+      <li><strong>The PSVI's emptied whitespace stays in the stream.</strong> streamable-019:
+      <code>position()</code> counts the whitespace text nodes of element-only content, which the tree route discards
+      (<code>%discard-emptied-whitespace</code>).</li>
+    </ul>
+    <p>Found alongside: non-stream-101 to -104 (<code>_streamable="{$STREAMABLE}"</code> with the static parameter
+    false) reach the streamed branch. They are 4 of the source-document set's 8 counted hold-backs, so the shadow
+    attribute appears to evaluate as streamable. This is not confirmed.</p>
+    <p>The hold-back stays until those three land. The wiring itself is in the prototype: a <code>:validator</code>
+    hook on <code>call-with-streamed-source-document</code>, <code>streamed-source-validator</code> and
+    <code>raise-streamed-validation-violation</code>.</p>
+    <p><strong>W3a: typed atomization through the provisional annotation (intel-w3, 2026-10-21; decided before the
+    code).</strong> Measured first, at 1d40de4e with the W2b prototype applied: the stream node itself already
+    atomizes typed. Its <code>typed-value-of</code> reads <code>annotation-typed-value</code>, which reads the
+    provisional annotation. A probe on grouped-transactions-e.xml's first <code>g:value</code>, validated by the X+K
+    tap, answers <code>(13.24 8.12)</code> as two xs:decimal. The five cases fail at two other sites:</p>
+    <ul>
+      <li><strong>The element snapshot a degrade makes.</strong> streamable-045 (<code>data(.)</code>), -054, -055
+      and -056 (<code>min(.)</code>) and -148 (<code>data(.) instance of xs:decimal</code>) each degrade: "no single
+      consuming kernel under …". The tree evaluator then atomizes the snapshot, a piece copy built through the sink
+      protocol (<code>%stream-sink-open</code>). The sink protocol has no annotation channel, so every copied element
+      answers xs:untyped. XSLT 3.0 §18.4 fn:snapshot defines the snapshot as <q>a deep copy of N, as produced by the
+      xsl:copy-of instruction with … validation set to preserve</q>, and XSLT 3.0 §25.4.1.1 says that under preserve
+      <q>all the nodes that are copied will retain their type annotations unchanged</q>. The ancestors of N are the
+      exception: each <q>has a type annotation of xs:anyType</q>.</li>
+      <li><strong>The stream walker's deferred absorption</strong> (<code>%sw-finish-capture</code>). An absorbed
+      node with a nested match is captured as the text of its events and delivered as xs:untypedAtomic. That is
+      atomization from text events, which never passes through <code>typed-value-of</code>. No named case reaches
+      it, but <code>sum(.//g:value)</code> on the same document does.</li>
+    </ul>
+    <p>So this item gives the sink protocol its annotation channel, which the brief placed in W3b, because the five
+    W3a cases need it. That channel is described under Layer S below. The rest of the design:</p>
+    <ul>
+      <li><strong>One owner of a node's typed value.</strong> <code>nav:annotation-typed-value</code> takes an
+      optional STRING, the string value when it has already been read. The capture's node is <code>:done</code>, and
+      its text was read by the walk.</li>
+      <li><strong>One owner of atomization.</strong> <code>atomize</code>'s node arm (the empty-sequence marker, the
+      untyped string, the value) is split out as <code>atomize-typed-value</code>. The capture asks it with the
+      captured text, as <code>typed-value-of</code> would.</li>
+      <li><strong>The producer.</strong> <code>%stream-sink-open</code> is the one place a streamed element is opened
+      in a sink: the snapshot, its ancestors, the walker's <code>:copy</code> captures, and the subtree under them.
+      It emits the element's annotation and each attribute's, unless the annotation is the unvalidated default, so an
+      unvalidated stream emits nothing and its copies are unchanged. For an ancestor of the snapshot, a validated
+      element is written as xs:anyType.</li>
+      <li><strong>The pins check against the tree route.</strong> The same documents are validated as a tree (the
+      frames, <code>validate-instance</code>) and as a stream. The answers of <code>data()</code>, atomization,
+      cast, <code>min</code> and <code>max</code>, and <code>instance of</code> on the stream's snapshot and on the
+      walker's absorption must equal the tree's, at top level and nested.</li>
+    </ul>
+    <p><strong>W3b: copies and snapshots keep the validation (intel-w3, 2026-10-21; decided before the
+    code).</strong> Measured with W3a and the W2b prototype applied:</p>
+    <ul>
+      <li><strong>streamable-009 now passes.</strong> The variable's <code>xsl:copy-of select="."
+      validation="preserve"</code> degrades ("xsl:copy-of validated, typed, copy-accumulators or collected"). It
+      then copies from the element snapshot, which now carries the annotations through W3a's channel, and the copy
+      under preserve keeps them (<code>%pb-carry-annotation</code>). That was the third bullet of the brief, the
+      element snapshot's channel, and it was built in W3a. This item pins the chain from the stream to the
+      variable: a copy under preserve keeps the annotations, and one under strip does not.</li>
+      <li><strong>The document snapshot re-parses the octets unvalidated</strong> (<code>%stream-snapshot-1
+      :document</code>). This breaks stream-101 and -103, and non-stream-101 and -103 while W3e stands:
+      <code>//PRICE instance of element(*, xs:decimal)+</code> degrades the whole document. The re-parse is the
+      old tree path on purpose (measured 2026-09-09: one expression over 100,000 transactions took 342 ms on the
+      scaffold, and a piece copy did not finish in 40 s). So the decision is to <strong>validate the
+      snapshot</strong>, not to build it from the stream's events. It is validated by the tree route's own owner,
+      <code>%validated-source-document</code>, which the hold-back path calls today. That owner also builds the
+      rest of the PSVI: it discards the emptied whitespace (W3c's mechanism, on the tree) and applies
+      <code>input-type-annotations="strip"</code>. So the snapshot is, by construction, the document the tree
+      route would have read.
+        <ul>
+          <li>The X+K tap is not driven a second time over the tree. The tree route's frames are that tap's oracle
+          (the XFD <code>:stream</code> differential: 767 calls, 0 disagreements), and a second driver would
+          duplicate the PSVI construction the owner already does.</li>
+          <li>The stream is drained first, as now, so a violation the stream finds is raised by the stream's
+          raiser before the tree is validated at all.</li>
+        </ul></li>
+      <li><strong>Where the validator lives.</strong> It lives in a new stream-source slot, <code>snapshot-validator</code>:
+      a function of the re-parsed tree that answers the tree the snapshot is, or NIL. It is set through
+      <code>(nav:stream-set-snapshot-validator DOC FN)</code> by whoever installs the validating tap: W3d's
+      <code>streamed-source-validator</code>, through <code>streamed-snapshot-validator</code> (src/xslt). The dom
+      layer cannot call the XSLT owner itself, so the slot is the seam. An unvalidated stream's slot is NIL, and its
+      snapshot is unchanged.</li>
+    </ul>
+    <p><strong>W3c: the PSVI's emptied whitespace on the streamed route (intel-w3, 2026-10-21; decided before the
+    code).</strong> XDM 3.1 §6.7.4 Construction from a PSVI: <q>if the resulting Text Node consists entirely of
+    whitespace and the character information items used to construct this node have a parent and that parent is an
+    element and its {content type} is not “mixed”, then the content of the Text Node is the zero-length string</q>.
+    XDM 3.1 §6.7.3 adds: <q>an empty Text Node will be discarded when its parent is constructed</q>. The tree
+    route marks such a node while validating (<code>%vframe-text</code>'s element-only arm, through the
+    <code>mark-insignificant-whitespace</code> hook) and then rebuilds without it
+    (<code>%discard-emptied-whitespace</code>). The stream delivered it as a child, so in streamable-019
+    <code>position()</code> counted it.</p>
+    <ul>
+      <li><strong>One owner of the decision.</strong> <code>xsd::%frame-empties-whitespace-p FRAME</code> holds
+      the test the tree's arm makes: an assessed frame of kind <code>:validate</code> whose content is
+      <code>:element-only</code>. <code>%vframe-text</code> asks it, and so does the stream. The streamed route
+      agrees with the tree route here, not with the sentence's full reach. The sentence also covers empty and
+      simple content ("not mixed"), and the tree marks neither. Parity first: widening it is one change to the
+      owner, made for both routes at once.</li>
+      <li><strong>Where the stream drops it.</strong> In the same place as xsl:strip-space: the stream source's one
+      strip decision (<code>%stn-strip-text-p</code>), for both readers of a text event. A new stream-source slot,
+      <code>empty-decision</code>, holds a function of the parent element. It is asked after the stylesheet's
+      decision, and the answer is cached per parent with it. A dropped node is no child. Its text is not in the
+      string value, and it is shown only to the source's stripped taps, as a stripped node is.</li>
+      <li><strong>Why before the taps, and why that is sound.</strong> The validating tap opens the parent's frame
+      at the parent's start tag, so the decision is known before any child arrives. The tap therefore does not see
+      the node. For a <code>:validate</code> element-only frame, <code>%vframe-text</code> does nothing with
+      whitespace except mark it, and a value constraint (which reads the child kinds) cannot apply to element-only
+      content. So the verdicts are unchanged. The XFD <code>:stream</code> differential runs with the decision
+      installed, and is the check.</li>
+      <li><strong>Who installs it.</strong> <code>xsd:xsd-tap-attach TAP DOC</code> adds the tap and, when it
+      annotates provisionally, installs the decision. A provisional tap presents the PSVI, and a non-provisional
+      one only judges. <code>xsd-validate-stream</code> and W3d's <code>streamed-source-validator</code> both
+      attach through it.</li>
+    </ul>
+    <p><strong>Measured, and the third bullet amended (W3c, 2026-10-21).</strong> With the node dropped unseen, the
+    verdicts held, but the XFD <code>:stream</code> differential went from 0 disagreements to 39 (of 767), every one
+    of them <code>:marks</code>. The frames never marked the whitespace they never saw, and XT2 (3)'s
+    "whitespace in element-only content" cell went red. So <code>xsd-tap-attach</code> now adds the tap as a
+    <strong>stripped tap</strong> (<code>stream-add-fold-tap … :stripped t</code>, afl-sm SM1's channel). Its new
+    <code>tap-stripped</code> method judges each dropped node as <code>tap-open</code>'s <code>:text</code> arm
+    judges a kept one, so an emptied node is marked as the tree marks it. The frames therefore judge the document as
+    written, and the consumer sees the PSVI. Afterwards XFD <code>:stream</code> is 767/0 again. One consequence:
+    whitespace that <code>xsl:strip-space</code> drops is now judged by the XSD tap too, as the DTD tap already
+    judges it. That is the tree route's reading of an xsl:source-document, which validates the document before
+    any strip.</p>
+    <p><strong>W3d: the hold-back removed (intel-w3, 2026-10-21; decided before the code).</strong> This is W2b's
+    prototype rebased onto W3a–c, with two lines added to <code>streamed-source-validator</code>:</p>
+    <ul>
+      <li>the tap is attached through <code>xsd-tap-attach</code> (W3c), not <code>stream-add-fold-tap</code>, so
+      a provisional tap empties the PSVI's whitespace and still judges it;</li>
+      <li>the stream's snapshot validator is <code>streamed-snapshot-validator</code> over the instruction's own
+      validation and type, so a whole-document degrade reads the tree route's validated copy (W3b).</li>
+    </ul>
+    <p>The rest is as W2b wrote it:</p>
+    <ul>
+      <li>A <code>:validator</code> hook on <code>call-with-streamed-source-document</code> runs ahead of the
+      accumulator taps, and drains what the body did not read.</li>
+      <li><code>raise-streamed-validation-violation</code> is the one raiser, with the tree route's
+      XTTE1510/1512/1515/1540/1555 split.</li>
+      <li>The hold policy is <code>(nav:validation-hold-policy nav:*sink* :restarts)</code>. A validated read is
+      held back only when that policy would hold on an irreversible sink. The degrade's name then says so:
+      "validated xsl:source-document held: an irreversible sink under :all-or-nothing".</li>
+    </ul>
+    <p>The gate for this item is the W2b table's eight sets by name, base (1d40de4e) against tip. It requires 0
+    pass→fail. It also requires the "validated xsl:source-document" degrade count to go from 41 to 0, or each one
+    that remains to be named. If a regression remains that W3a–c do not explain, the hold-back stays.</p>
+    <p><strong>W3e: non-stream-101 to -104 reach the streamed branch (intel-w3, 2026-10-21; decided before the
+    code).</strong> This is confirmed, and the cause is the harness, not the engine.</p>
+    <ul>
+      <li><strong>The engine is right.</strong> A shadow attribute is evaluated with the static parameters
+      (<code>shadow-attribute-value</code> under <code>static-parameter-bindings</code>). XSLT 3.0 §3.13.2 Shadow
+      Attributes: <q>the value of the shadow attribute is a value template in which all expressions enclosed
+      between curly braces must be static expressions</q>. The brief's §3.5.4 is not that section:
+      <code>:section-heading :id "shadow-attributes"</code> answers 3.13.2. The pin is
+      <code>_streamable="{$S}"</code> with <code>S = false()</code> supplied as a static parameter, which is not
+      streamed.</li>
+      <li><strong>The cause.</strong> The XSLT30 driver's <code>test-case-parameters</code> reads the
+      <code>&lt;param&gt;</code> children of the test-case's <code>&lt;test&gt;</code> only. The catalogue puts
+      <code>STREAMABLE</code> on the environment: <code>&lt;environment name="non-stream-B"&gt; … &lt;param
+      name="STREAMABLE" static="yes" select="false()"/&gt;</code>. So the stylesheet's own default,
+      <code>true()</code>, stood, and every non-stream-* case streamed.</li>
+      <li><strong>Fix, in the driver.</strong> An environment's parameters are supplied too: the referenced or
+      inline environment's first, then the test's, which win by name. Nine environments carry a
+      <code>&lt;param&gt;</code>, all of them static: stream-A, stream-B, non-stream-A and non-stream-B
+      (source-document), xml-to-json-A, -B, -A2 and -B2 (xml-to-json), and
+      use-package-xml-to-json-with-streaming (use-package). Those three sets are measured base against tip.</li>
+    </ul>
+
+    <h3>Layer S: sinks</h3>
+    <ul>
+      <li><strong><code>(sink-reversible-p SINK)</code>:</strong> the default derives from <code>sink-checkpoint</code>,
+      where NIL means irreversible. Decide in step S whether that is enough.
+      <p><strong>Decided in step S (2026-10-19): it is not enough; <code>sink-reversible-p</code> is its own generic.</strong>
+      It answers T when nothing the sink accepts leaves the process before its caller hands the result on, so a
+      violation is answered by discarding the result whole. Its default is NIL, the safe answer for an unknown sink.
+      There are two reasons:</p>
+      <ul>
+        <li>Asking <code>sink-checkpoint</code> is an action, not a question: the octet sink's checkpoint opens a
+        hold.</li>
+        <li>The two questions part in both directions. A streaming octet sink can checkpoint, by holding, yet is
+        irreversible when unheld. The STP result builder cannot checkpoint, yet everything it accepts stays in the
+        process.</li>
+      </ul>
+      <p>T for the piece builder, the text, item and sequence sinks, a collecting or canonical octet sink, and the STP
+      builder; NIL for an octet sink writing to a stream; a tee is reversible when every leg is.</p></li>
+      <li><strong><code>(sink-release SINK CHECKPOINT)</code>:</strong> loom L2's holdback (<q>hold back the log suffix…
+      flush on success, discard on rollback. Buffer the log, never the tree.</q>), generalised so that a release happens
+      when the subtree is pristine, not only when a try commits.
+      <p><strong>Built in step S (2026-10-19).</strong> A checkpoint opens a hold, and exactly one of
+      <code>sink-rollback</code> and <code>sink-release</code> closes it, whoever opened it: <code>exec-try</code>, or a
+      validator discharging an obligation. Holds need not close newest-first, because a <code>:document</code>
+      obligation (a forward IDREF) can outlive the element obligations opened before it:</p>
+      <ul>
+        <li>Every hold extends to the present, so the held region runs from the oldest open hold's mark.</li>
+        <li>Bytes leave only when no hold is open. A release of an older hold while a newer one is open takes effect
+        when the newer closes.</li>
+        <li>Rolling back a hold discards every newer hold with it, and a spent token's release or rollback is a no-op.</li>
+        <li>On a streaming octet sink, an unreleased hold's bytes never reach its OUT, even after
+        <code>octet-sink-finish</code>. So rollback there restores the sink's <em>state</em> (the serializer's
+        element stack and namespace scope, so the sink can go on writing), not its bytes, which the hold already kept
+        out (afl-sw SW3, found by falsification: breaking <code>sink-rollback</code> turned red only on a collecting
+        sink). <em>Accepted (coordinator, 2026-10-20): review item 5.</em></li>
+      </ul>
+      <p>So the answer to §5's first open question, for step S's mechanism, is that a forward IDREF holds everything
+      after it, not only the referencing subtree, until it resolves. Whether a deferred refusal could do better is still
+      open.</p></li>
+      <li><strong>The hold policy is keyed by the FAILURE dial (decided, David, 2026-10-20, issue #30: <q>yes, go ahead
+      as suggested</q>).</strong> <code>(validation-hold-policy SINK FAILURE-MODE) → :hold | :stream</code>, where
+      FAILURE-MODE is one of #30's failure dial: <code>:all-or-nothing</code>, <code>:restarts</code>,
+      <code>:collect</code> or <code>:route</code>; anything else is refused. It replaces step S's
+      <code>(validation-hold-policy SINK SAFETY)</code>: whether a consumer may see output that a later violation would
+      have refused is what the sink is prepared to do about failure, not how hard the engine checks itself
+      (<code>*safety*</code>, below).
+        <ul>
+          <li><code>:all-or-nothing</code> (<q>most safe</q>): <strong>:hold</strong> until pristine, whatever the
+          sink. A sink that can checkpoint is held with <code>sink-checkpoint</code> and let go with
+          <code>sink-release</code> or <code>sink-rollback</code>. A reversible sink that cannot checkpoint (the STP
+          builder) is met by discarding its result whole on a violation. An irreversible sink that cannot checkpoint is
+          the caller's to refuse, never to stream silently (step W).</li>
+          <li><code>:restarts</code>, <code>:collect</code>, <code>:route</code>: <strong>:stream</strong>, and the
+          violation is reported as a condition (step W publishes the classes and the restarts). An irreversible sink
+          under <code>:restarts</code> still streams: the restarts are offered BEFORE the violating node flows, which
+          is §2.12's fail-early (<q>the validator should stop the flow of data to the transformer, so that the
+          transformer never sees invalid data</q>); what has flowed was valid when it flowed.</li>
+        </ul>
+        <p><strong>The cells, every sink kind × every mode</strong> (the pins are <code>test-svs3-validation-hold-policy</code>;
+        the sink kinds are <code>%svs-sink-kinds</code>, with SV-S2's reversibility). The answer does not turn on the sink: the
+        sink decides how the caller MEETS a <code>:hold</code>, written after the answer.</p>
+        <table>
+          <thead><tr><th>Sink kind</th><th>reversible</th><th><code>:all-or-nothing</code></th><th><code>:restarts</code></th><th><code>:collect</code></th><th><code>:route</code></th></tr></thead>
+          <tbody>
+            <tr><td>piece builder</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>text sink</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>item sink</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>sequence sink</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>octet sink, collecting</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>octet sink, canonical, buffered</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>octet sink, streaming</td><td>NIL</td><td>:hold (checkpoint: the octet sink holds its bytes)</td><td>:stream, restarts before the node flows</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>tee, every leg reversible</td><td>T</td><td>:hold (checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>tee with a streaming octet leg</td><td>NIL</td><td>:hold (checkpoint)</td><td>:stream, restarts before the node flows</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>tee nested in a tee, a streaming octet leg inside</td><td>NIL</td><td>:hold (checkpoint)</td><td>:stream, restarts before the node flows</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>STP result builder</td><td>T</td><td>:hold, met by discarding the result whole (it cannot checkpoint)</td><td>:stream</td><td>:stream</td><td>:stream</td></tr>
+            <tr><td>an unknown caller-supplied sink</td><td>NIL</td><td>:hold; if it cannot checkpoint, the caller refuses (step W)</td><td>:stream, restarts before the node flows</td><td>:stream</td><td>:stream</td></tr>
+          </tbody>
+        </table>
+        <p>FAILURE-MODE is an argument for the reason SAFETY was: the producer thread inherits no binding, so the consumer
+        reads the mode and hands it over.</p>
+        <p><em>Superseded (kept for the record): step S's floor, built 2026-10-19 as proposed.</em> <code>(validation-hold-policy
+        SINK SAFETY)</code>: 3 held every sink (and ran both validators); 2 held a sink that cannot roll back and let a reversible
+        one stream; 0 and 1 streamed and failed at the end (<q>validation is a result reported after the last byte</q>).
+        <code>(current-safety)</code>, step S's read of <code>*safety*</code> by name and only when bound (PR #38's idiom),
+        stays: it is the single owner of that read (the coordinator moved <code>fn::%safety</code> onto it at integration; PR
+        #42 SX1 deleted step X's <code>xsd::%validation-safety</code>, which called <code>find-symbol</code> on the eval package
+        with no <code>find-package</code> first, so an image loading only the xsd systems signalled on every validation; a pin
+        runs <code>validate-instance</code> in a cold child image holding only <code>cl-xml-vocabularies/xsd-test</code>).</p>
+      </li>
+      <li><strong><code>*safety*</code> means the engine checks ITSELF, and only that (decided, David, 2026-10-20, issue
+      #30).</strong> It is no longer the hold floor: holding or streaming is the failure mode's (above). What it governs,
+      each read through <code>nav:current-safety</code> on the caller's thread:
+        <ul>
+          <li><strong>the level-3 dual runs:</strong> <code>xsd:validate-instance</code> runs its reference walk,
+          <code>validate-instance-reference</code>, beside the frames and compares them in order
+          (<code>validation-cross-check-failure</code>); <code>fn:hash</code>'s BLAKE3 is recomputed by the reference
+          implementation (<code>blake3-cross-check-failure</code>);</li>
+          <li><strong>the built-in result door</strong> (<code>eval::builtin-result-door</code>): at 1 and above a
+          built-in's declared record result is coerced, so a malformed one is XPTY0004; at 0 it is labelled, trusting
+          the built-in.</li>
+        </ul>
+        None of these changes what a consumer or a sink is shown when the engine is right. #30's wider items
+        (<code>*static-typing-enabled*</code> absorbed into it, host presets) are later.</li>
+    </ul>
+    <p><strong>Step W's first piece, DTD only (afl-sw SW3, 2026-10-19): decided before the code.</strong> The consumer
+    is <code>(dtd-validated-stream-copy INPUT SINK &amp;key LOCATION SAFETY)</code> in
+    <code>src/dom/dtd-stream.lisp</code>. It is a streamed identity copy (<code>stream-copy-document</code>, event by
+    event into any sink) with the DTD fold tap installed ahead of it, so every event is judged before the consumer is
+    handed it. <code>validation-hold-policy</code> decides from the sink and SAFETY:</p>
+    <ul>
+      <li><strong><code>:stream</code></strong>: a reversible sink at 2, or any sink at 0 or 1. Nothing is held and
+      the flow is not stopped. After the last byte, a violation is raised as
+      <code>streamed-validation-error</code>: code FODC0007, the violations, and the octets the sink accepted, with
+      the output marked bad. This is today's tee note: validation is a result reported after the last byte.</li>
+      <li><strong><code>:hold</code></strong>: an irreversible sink at 2, or any sink at 3. The validator stops the
+      flow at its first violation (<code>stop-at-first-violation</code>), inside the event that makes it, before that
+      event's bytes. Everything held is then discarded (<code>sink-rollback</code> of the oldest open hold, which takes
+      every newer hold with it), and the same error is raised. What is held, and so what <em>pristine</em> means,
+      depends on the level, because the obligation kinds differ in what their late finding judges:
+        <ul>
+          <li>A <code>:content</code> obligation's findings are each made at an event before that event's bytes: a
+          child the model cannot take at the child's start, an incomplete model or a mark at the end, before the end
+          tag. So stopping the flow already keeps every violating event out. What it does not keep out is the
+          element's own earlier bytes, its start tag and its valid children. Holding those would hold the
+          <em>root</em>, whose model covers every node, so a DTD document would be held whole: O(document), where
+          a document with no IDREFs should need O(depth). <em>Accepted (coordinator, 2026-10-20): review item 2. At
+          2 a <code>:content</code> violation stops the flow before its event without holding the earlier bytes,
+          which is XSLT 3.0 §2.12's guarantee that the transformer never sees invalid data.</em></li>
+          <li>A <code>:document</code> obligation (and <code>:scope</code>, XSD's keys, later) judges bytes that are
+          already handed on. A forward IDREF is resolved at an ID or failed at the end.</li>
+        </ul>
+        So the units differ by level:
+        <ul>
+          <li><strong>At 2</strong>, pristine means no open <code>:document</code> or <code>:scope</code> obligation
+          covers the node: <code>(pristine-p V NODE :kinds '(:document :scope))</code>. An element that opens one
+          (a forward IDREF) opens a hold before its start tag. The hold is released (<code>sink-release</code>) as
+          soon as the element is pristine. By step S's mechanism, everything after it is held until then, so a chain
+          of forward IDREFs holds the whole document at 2. <em>Accepted (coordinator, 2026-10-20): review item 3,
+          step S's mechanism at its measured worst.</em></li>
+          <li><strong>At 3</strong>, every kind counts, so the document's own content model covers everything: the
+          whole document is held. That is one hold, taken before the first byte and released once the end of the
+          document has been judged. This is the floor's stated worst case. The safety-3 dual run against
+          <code>dtd-validate</code> is <em>not</em> built here.</li>
+        </ul>
+      A sink whose <code>sink-checkpoint</code> answers NIL under <code>:hold</code> is refused before a byte is read,
+      unless it is reversible; a reversible one gets the stop and the error, and its result is the caller's to
+      discard.</li>
+      <li><strong>Entity Declared becomes a mark.</strong> XML 1.0 §4.1 is judged at end-document from the model's
+      undeclared list, which the producer thread fills <em>ahead</em> of the consumer. That makes it the one DTD
+      finding no event carries, and so one that every byte would have left before. The scanner now also marks the
+      innermost open element <code>:undeclared-entity</code> (<code>*dtd-mark-hook*</code>). That element's
+      <code>:content</code> check reports the names undeclared so far, so the flow stops at that element's end. The
+      end-document check reports the rest. In xmlconf it is one case (rmt-e3e-13), and it is that case's only
+      finding.</li>
+      <li><strong>The proofs</strong> run over xmlconf on a streaming octet sink, at every level:
+        <ul>
+          <li>on every valid case, the bytes that left are byte-identical to the same copy's output with no tap;</li>
+          <li>on every invalid case, what left is a prefix of that output, ending exactly at the last pristine point.
+          That point is computed independently, from a <code>:stream</code> run's per-event log: the offset before the
+          first violating event, or before the oldest element still non-pristine at that moment, whichever is
+          earlier. At 3 it is 0.</li>
+          <li>with no tap, the copy costs the same instructions as at the base.</li>
+        </ul></li>
+      <li><strong>The standalone hold (afl-sm SM2; decided by the coordinator, 2026-10-20, on review item 4).</strong>
+      The promise at <code>*safety*</code> ≥ 2 is that a sink that cannot roll back never emits invalid data. XML 1.0
+      §2.9's VC: Standalone Document Declaration (<code>vc-check-rmd</code>) is still a check after the parse,
+      because it compares the finished document with a second reading under the internal declarations alone
+      (<code>%dtd-standalone-findings</code>). No event carries it, so no stop in the flow can keep its bytes out.
+      So the copy reads the XML declaration before the first byte:
+        <ul>
+          <li>Under <code>:hold</code>, a document that says <code>standalone="yes"</code> is <strong>held
+          whole</strong> at 2, as every document is at 3: one hold, taken before the first byte.</li>
+          <li>Once the end has been judged, the copy runs the post-check (a tree parse and
+          <code>%dtd-standalone-findings</code>, as <code>parse-validating-dtd</code> runs it) <em>before</em>
+          releasing the hold. If it passes, the hold is released. If it fails, the hold is rolled back, discarded,
+          and the copy raises FODC0007, with <code>vc-check-rmd</code> leading the message.</li>
+          <li>Under <code>:stream</code> (0 and 1, or a reversible sink at 2) the post-check runs too, after the last
+          byte, and its finding is raised like any other. The copy's verdict is then the oracle's at every level, and
+          only the hold depends on the level.</li>
+          <li>A document without <code>standalone="yes"</code> is not affected and is never re-parsed.</li>
+        </ul>
+      The cost is O(document) held for exactly the documents whose validity is only known after the parse. At 3
+      this is no change, and at 2 it covers xmlconf's standalone documents. The proof is the 13 xmlconf cases whose
+      only oracle finding is <code>vc-check-rmd</code> (inv-not-sa01/04/05/06/07/09/10/11/12/13, ibm32i01/03/04),
+      at 2 and 3 on a streaming octet sink: no byte leaves before the post-check, and none after it.</li>
+      <li><strong>The annotation channel (W3a, intel-w3, 2026-10-21).</strong> The smallest channel that works is one
+      emitter and one generic: <code>(nav:sink-annotation ANNOTATION &amp;optional ATTRIBUTE)</code> and
+      <code>%sink-annotation</code>. ANNOTATION is a <code>(URI . LOCAL)</code> pair, as
+      <code>nav:type-annotation</code> answers. It names the type of the element open in the sink, or, with
+      ATTRIBUTE (a <code>(URI . LOCAL)</code> name), of that element's attribute. It is emitted after the start tag
+      and the attributes it annotates.
+        <ul>
+          <li>The piece builder writes it into its type column (<code>annotate-current-element</code>,
+          <code>annotate-current-attribute</code>).</li>
+          <li>The default method ignores it. A sink with no type column keeps no annotation, as a serializer
+          keeps none: the text, item and octet sinks, and the STP builder.</li>
+          <li>It is a fact about the node, not a request to validate. The piece builder drops it under a strip
+          (<code>*copy-strips-annotations*</code>, <code>*construction-strips-annotations*</code>), as
+          <code>%pb-carry-annotation</code> drops a copied node's. So a copy made under validation="strip" is
+          untyped on either route.</li>
+          <li>A snapshot is a reading of the source, not a construction. It is a copy under preserve (XSLT 3.0
+          §18.4 fn:snapshot), so it is built with both specials unbound, whatever instruction degraded. streamable-148
+          degrades inside a literal result element, whose default validation is strip.</li>
+        </ul></li>
+    </ul>
+    <p><strong>Step W0: the held copy keyed by the failure mode (afl-w, 2026-10-20): decided before the code.</strong>
+    The SW3 and SM2 blocks above select the hold by <code>*safety*</code>. Since David's #30 decisions (Layer S) that is
+    the failure dial's, and <code>*safety*</code> means self-checks only, so the copy is now <code>(dtd-validated-stream-copy
+    INPUT SINK &amp;key LOCATION (FAILURE-MODE :restarts) PROBE)</code>. FAILURE-MODE is checked by
+    <code>validation-hold-policy</code>, so anything outside the four is refused before a byte is read. The old levels
+    map onto the modes as follows; the units, the stop and the standalone hold are SW3's and SM2's, unchanged:</p>
+    <table>
+      <thead><tr><th>FAILURE-MODE</th><th>was</th><th>the flow</th><th>what is held</th><th>the standalone hold</th></tr></thead>
+      <tbody>
+        <tr><td><code>:all-or-nothing</code></td><td>safety 3</td><td>stops at the first violation</td><td>the whole
+        document: one hold before the first byte, every obligation kind counted (<code>:content</code> included),
+        released once the end is judged</td><td>yes (already whole)</td></tr>
+        <tr><td><code>:restarts</code> (the default)</td><td>safety 2</td><td>stops at the first violation, before
+        the violating event's bytes; W1 offers the restarts there, before the stop</td><td>only what an open
+        <code>:document</code> or <code>:scope</code> obligation covers (a forward IDREF, from its element's start tag
+        until it is pristine)</td><td>yes: held whole until the post-check passes</td></tr>
+        <tr><td><code>:collect</code>, <code>:route</code></td><td>safety 0 and 1</td><td>never stopped</td><td>nothing;
+        every violation is collected and raised after the last byte, the output marked bad</td><td>no: the post-check
+        runs after the last byte and its finding is collected</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Every sink, not only an irreversible one.</strong> At safety 2 a reversible sink streamed with no stop.
+      Under <code>:restarts</code> every sink gets the stop, because Layer S's answer <q>does not turn on the sink</q>, and
+      W1's restarts are offered at the stop, which a reversible sink must see too. So a collecting octet sink under
+      <code>:restarts</code> has accepted only the bytes before the violating event.</li>
+      <li><strong>The policy's <code>:stream</code> for <code>:restarts</code> is about <code>:content</code>.</strong>
+      <code>validation-hold-policy</code> answers <code>:stream</code> because a <code>:content</code> finding is made
+      before its event's bytes, so stopping there is enough. A <code>:document</code> or <code>:scope</code> finding
+      judges bytes already handed on, so the copy still opens a hold for each of those obligations (step S's mechanism,
+      as at 2). That is the only hold <code>:restarts</code> takes, apart from the standalone hold.</li>
+      <li><strong>The refusal.</strong> A sink that can neither checkpoint nor be discarded whole is refused before a
+      byte is read under <code>:all-or-nothing</code> and <code>:restarts</code>, which may both need a hold. Under
+      <code>:collect</code> and <code>:route</code> nothing is held, so nothing is refused.</li>
+      <li><strong>The error.</strong> <code>streamed-validation-error</code> carries the FAILURE-MODE as well as the POLICY
+      it ran under. It reports the output as bad when the mode is <code>:collect</code> or <code>:route</code> and bytes
+      were accepted: under the other two, what has left was pristine when it left. <code>:collect</code> and
+      <code>:route</code> behave alike here. <code>:route</code>'s router is W1's <code>defer-to-repair</code> and
+      #43's.</li>
+      <li><strong><code>*safety*</code> ≥ 3: the dual run, a self-check.</strong> The copy reads
+      <code>(current-safety)</code> once, on the caller's thread. At 3 it also reads INPUT as a tree
+      (<code>parse-with-dtd-model</code>) and runs the tree validator <code>dtd-validate</code> over it. It does this
+      after the copy and before any verdict is raised, and compares the two in order, each finding as
+      (CONSTRAINT LOCATION MESSAGE), the tree's LOCATION computed from its node the way the stream writes it (the
+      differential's <code>%path-of</code>). Two facts set the expected list:
+        <ul>
+          <li>The stream judges <code>vc-check-rmd</code> after its events, and only for a <code>standalone="yes"</code>
+          document. So the oracle's own <code>vc-check-rmd</code> findings go last.</li>
+          <li>A stopped copy holds one finding. So under <code>:all-or-nothing</code> and <code>:restarts</code> only the
+          first of the expected list is compared.</li>
+        </ul>
+      A mismatch is <code>dtd-stream-cross-check-failure</code>, an internal error naming the first index at which the two
+      part and both findings there (<code>validation-cross-check-failure</code>'s form). It is never a validity verdict.
+      A tree reading that refuses where the copy did not is a mismatch too. Below 3 nothing more runs.</li>
+      <li><strong>The proofs, by mode.</strong> <code>run-holds</code> over xmlconf on a streaming octet sink in every mode:
+        <ul>
+          <li>every valid case is byte-identical to the no-tap copy;</li>
+          <li>an invalid case's output is, under <code>:collect</code>/<code>:route</code>, all of it; under
+          <code>:restarts</code>, a prefix ending exactly at the last pristine point (nothing, for a standalone document);
+          under <code>:all-or-nothing</code>, nothing.</li>
+        </ul>
+      <code>run-standalone-holds</code> runs under <code>:restarts</code> and <code>:all-or-nothing</code>. The same
+      corpus is run again at <code>*safety*</code> 3, where every case must pass the dual run with no cross-check
+      failure. O(depth) at 50 MB under <code>:restarts</code>, as SW3 measured it at 2.</li>
+    </ul>
+    <p><strong>Step W1: published conditions with restarts, #30's first slice (afl-w, 2026-10-20): decided before the
+    code. This block is the public API.</strong> A streamed violation is now a condition, not only a record. Under
+    <code>:restarts</code> the copy signals it at the event that makes it, before that event's bytes, with the restarts
+    the trust in force offers. A handler picks among them. <code>:all-or-nothing</code> offers none: it holds and stops,
+    as in W0. <code>:collect</code> and <code>:route</code> signal nothing: they collect, as in W0. Everything is in
+    <code>src/dom/streamed-violations.lisp</code>, which dom loads before <code>dtd-stream.lisp</code>, so the XSD stream
+    (Intel, W2) signals through the same classes.</p>
+    <p><strong>The classes.</strong> <code>+spec-error-codes+</code> (<code>src/eval/spec-codes.lisp</code>) spells a code
+    as its eight-character name, the family's letters then four digits, upper case (<code>"FODC0007"</code>), under a
+    family keyword (<code>:FO</code>, <code>:XT</code>). Its err: identity is that name in
+    <code>http://www.w3.org/2005/xqt-errors</code>, which <code>raised-error-qname</code> and
+    <code>error-code-qname</code> build for <code>try/catch</code>. So each class is named
+    <code>streamed-violation-</code> plus the code, and the symbol's name ends in exactly the spelling the table
+    declares: <code>STREAMED-VIOLATION-FODC0007</code>. Each class answers its code and its err: QName
+    (<code>Q{http://www.w3.org/2005/xqt-errors}FODC0007</code>), and <code>streamed-violation-class</code> maps a code
+    to its class. A pin checks every code against <code>+spec-error-codes+</code>.</p>
+    <table>
+      <thead><tr><th>class</th><th>code</th><th>raised by</th></tr></thead>
+      <tbody>
+        <tr><td><code>streamed-validity-violation</code></td><td>(base)</td><td>carries the step O
+        <code>violation</code> record (code, message, path, unit), the restarts OFFERED, and the STAND-IN value if
+        any</td></tr>
+        <tr><td><code>streamed-violation-FODC0007</code></td><td>FODC0007</td><td>the DTD copy, at each finding</td></tr>
+        <tr><td><code>streamed-violation-XTTE1510</code>, <code>-XTTE1512</code>, <code>-XTTE1515</code>,
+        <code>-XTTE1555</code></td><td>XTTE1510/1512/1515/1555</td><td>the XSD stream, once Intel's W2 wires it (W1
+        defines them; nothing signals them yet)</td></tr>
+        <tr><td><code>streamed-violation-FODC0016</code></td><td>FODC0016</td><td>the copy, when trust-external refuses a
+        fetch while it reads (STOP-FLOW only; with it taken, the refusal itself goes on to its door, as before)</td></tr>
+        <tr><td><code>streamed-violation-FODC0002</code></td><td>FODC0002</td><td>the copy, when a relative system
+        identifier has no base URI to resolve it against (STOP-FLOW only, at every trust; internal record plan-0472, decision 758 —
+        until then published as FODC0016)</td></tr>
+      </tbody>
+    </table>
+    <p><strong>The restarts</strong>, offered by TRUST, which only tightens inward. <code>*streamed-trust*</code> is T at
+    top level, and a copy runs with <code>(and TRUSTED *streamed-trust*)</code> bound, so a copy nested inside another's
+    handler can be no more trusted than the outer one. <code>:trusted</code> defaults to NIL, the safe answer.</p>
+    <ul>
+      <li><strong><code>stop-flow</code></strong>: always offered, and §2.12's default (<q>the validator should stop the
+      flow of data to the transformer</q>). The copy stops before the violating event: W0's stop, rollback and
+      <code>streamed-validation-error</code>.</li>
+      <li><strong><code>skip-node</code></strong>: drop the offending node (an element with its subtree, or a text,
+      comment or PI) and continue. Offered only when trusted, and only when the node has not begun to flow, which means
+      a finding made at the node's own start (<code>tap-open</code>): a child its parent cannot take, an attribute, an
+      undeclared element, text in element content. A finding at an end, a mark or the end of the document cannot drop
+      what has already left. Findings inside the dropped subtree are handled with it, unsignalled. The trust is what
+      makes this the consumer's call: what is left need not be valid (dropping a required child, say).</li>
+      <li><strong><code>use-value</code></strong> (CL's own symbol): only where a value can stand in. In the DTD that
+      is an attribute whose declaration supplies a default (<code>#FIXED</code>, or a default value) that failed
+      Attribute Value Type or Fixed Attribute Default. The stand-in is the declared default, normalised as the
+      attribute's type requires. The copy writes it in place of the value as written, and the flow goes on.</li>
+      <li><strong><code>defer-to-repair</code></strong>: #43's. Offered when the sink supplies a router
+      (<code>sink-repair-router</code>, or <code>:router</code>). The router is called with the condition, and the node
+      flows as written: the repair is the router's.</li>
+    </ul>
+    <p><strong>The handler.</strong> Under <code>:restarts</code> the copy installs a <code>handler-bind</code> with the
+    sink's handler function (<code>sink-violation-handler</code>, or <code>:handler</code>; both default to NIL). The
+    handler is called with the condition and answers a restart's name, <code>(use-value VALUE)</code>, or NIL for
+    STOP-FLOW. It picks only among the OFFERED restarts. A name that was not offered is
+    <code>streamed-restart-not-offered</code>, an error, even when an outer restart of that name exists, so a handler
+    cannot invent one. With no handler, STOP-FLOW. A violation handled by <code>skip-node</code>, <code>use-value</code>
+    or <code>defer-to-repair</code> is recorded and not raised at the end. The tap's violations keep it, and the
+    <code>*safety*</code> 3 dual run still compares every finding. A stopped copy is compared on its findings up to the
+    stop.</p>
+    <p><strong>Found while measuring, not fixed here (the trust-external door, AM3's):</strong> on the streamed route an
+    external <em>general</em> entity declared in the internal subset is fetched under <code>*trust-external*</code> NIL,
+    even when NIL globally, while the tree parse of the same file refuses it. An external DTD subset is refused on both
+    routes. So the stream reads such an entity by some path other than <code>%read-external-text</code>'s check, and
+    FODC0016 cannot be raised mid-stream until that is found.</p>
+
+    <h2>3. Constraints</h2>
+    <ul>
+      <li><strong>Validation off costs the scan nothing</strong> (DTD GO, 2026-10-18): no tap is installed. Prove it with
+      the instruction-count ratchet, not with wall time.</li>
+      <li><strong>Measure the per-element hooks.</strong> A non-NIL per-element decision once took sx-InstanceofExpr from
+      8.7 s to 70 s, by defeating an early exit (streamed-strip-space).</li>
+      <li><strong>Pass <code>*safety*</code> and the failure mode explicitly.</strong> The producer thread inherits no
+      dynamic bindings, so the validator is constructed with both: the level for its self-checks, the mode for its
+      hold policy.
+      <p><em>Built for the XSD validator in the review of PR #42, SX5 (2026-10-19):</em> the validation context
+      carries <code>vctx-safety</code>. <code>validate-instance</code> reads <code>(nav:current-safety)</code> ONCE, on the
+      caller's (consumer's) thread. It decides the safety-3 dual run by that value and hands it to
+      <code>%make-validation-context</code>. A stream driver that moves the frames on a producer thread reads the
+      level from the context, never from <code>*safety*</code>, which on that thread is the global value and not the
+      caller's binding.</p></li>
+      <li><strong>Assertions:</strong> out of scope. They are unevaluated today and would need their subtree captured
+      (§19.9's capture is the existing mechanism).</li>
+      <li><strong>The standalone validity constraint:</strong> stays a check after the parse, since it re-parses the
+      whole document. Under <code>:all-or-nothing</code> and <code>:restarts</code> (at <code>*safety*</code> ≥ 2 until
+      step W0) a <code>standalone="yes"</code> document is therefore held whole until it passes (the standalone hold,
+      step W above).</li>
+      <li><strong>The input:</strong> it is still read whole into octets. Bounded input is a separate item; it does not
+      block this one.</li>
+    </ul>
+
+    <h2>4. Defects found while assessing (fix in step 0)</h2>
+    <ul>
+      <li><strong>Identity constraints:</strong> a selector or field path outside the supported subset (<code>//</code>,
+      axes, wildcards, predicates) makes <code>parse-identity-constraint</code> drop the whole constraint, with no message.
+      Say it: warn by default, and refuse under <code>*strict-readings*</code> (decision #3's table of skipped
+      features).</li>
+      <li><strong>A global setf:</strong> <code>validate-instance</code> sets <code>*annotating-vocabularies*</code>
+      globally. Rebind it. <em>Measured and not done (WSL, issue #36 SV0b, 2026-10-20): the global value is the
+      mechanism, not a leak.</em> A validated node's annotation is resolved after its validation returns, and after the
+      execution that validated it ends, by whatever later reads the node. Each narrower scope failed tested answers:
+        <ul>
+          <li>rebinding per validation: XSLT30TS notation 23 → 18 and strip-type-annotations 24 → 23;</li>
+          <li>a fresh binding per execution: the same six cases;</li>
+          <li>rebinding per execution over the outer list: three xqueryx cells that validate in one query and read the
+          annotations in a later evaluation.</li>
+        </ul>
+      The list holds at most one vocabulary per namespace, and the setf now says it is global on purpose. The hazard
+      that remains is a later validation of a namespace replacing an earlier one's entry. It is bounded by the
+      resolver's last step, which asks every vocabulary in the image. If that needs closing, the owner is the validated
+      document (a weak table from document to its vocabularies), but the resolver, <code>%xsd-type-of-annotation</code>,
+      has 19 callers, none of which passes the node.</li>
+      <li><strong>Two parses:</strong> fn:doc and fn:document DTD-validate by parsing twice. The tap validator fixes this
+      in step D.</li>
+    </ul>
+
+    <h2>5. Plan (one lead per step; the old validator is the oracle at every step)</h2>
+    <table>
+      <thead><tr><th>Step</th><th>What</th><th>Size</th><th>Depends on</th><th>Lead</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>The identity-constraint silent drop; the <code>*annotating-vocabularies*</code> rebind</td><td>S</td><td>—</td><td>Cloud1</td></tr>
+        <tr><td>U</td><td>Static unit analysis: per element declaration (XSD and DTD), its unit and the obligation kinds it opens, as a pure function with cells written from the spec</td><td>S–M</td><td>—</td><td>Cloud1</td></tr>
+        <tr><td>T</td><td>Fold taps: both drivers, pinning, before/after; streamed accumulators re-hosted; the parity differential</td><td>M</td><td>—</td><td>afl128</td></tr>
+        <tr><td>D</td><td>The DTD validating tap: <code>ca-step</code> and <code>ca-accepting-p</code>; frames; attributes from events; ID/IDREF by location; content marks in the frame; one parse for fn:doc; the differential against <code>dtd-validate</code> over xmlconf</td><td>M</td><td>codes against today's <code>(phase node)</code> taps; ported onto T when it lands</td><td>WSL (who built DTD V0–V4)</td></tr>
+        <tr><td>X</td><td>The XSD matcher as explicit per-element frame state: a counted Glushkov automaton per complex type, and <code>xs:all</code> counts; <code>validate-instance</code>'s results unchanged; the safety-3 dual run</td><td>L</td><td>—</td><td>Cloud2</td></tr>
+        <tr><td>O</td><td>The obligation stack and <code>pristine-p</code> over D and X</td><td>M</td><td>T, D</td><td>afl128, after T</td></tr>
+        <tr><td>S</td><td>Sink holdback (loom L2), <code>sink-release</code>, <code>sink-reversible-p</code>, the hold policy (by safety; re-keyed to the failure mode 2026-10-20)</td><td>M</td><td>T</td><td>first free lead</td></tr>
+        <tr><td>K</td><td>Identity constraints over events, through the stream-walker's path NFA</td><td>M</td><td>X, U</td><td>after X</td></tr>
+        <tr><td>W</td><td>Wiring: validation on the streamed route; drop the hold-back that sends a validated <code>xsl:source-document</code> to the tree path; the zero-cost proof</td><td>M</td><td>all of the above</td><td>orchestrator + one lead</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Still open, for the note to settle as the steps reach them</strong> (settled by internal record plan-0044, 2026-10-29;
+    the answers are in §6):</p>
+    <ul>
+      <li>Does a forward IDREF pin the whole document for an irreversible sink, or only the referencing subtree, with a
+      deferred refusal?</li>
+      <li>How are codes attributed once bytes have left: FODC0007, XTTE1510, 1512, 1515, 1555, XTDE3530?</li>
+      <li>Does a validating stream write type annotations onto streamed nodes, or only judge?</li>
+      <li>Is the consumer's unit declared by the sink or by the caller?</li>
+    </ul>
+
+    <h2>6. As built, and closed (internal record plan-0044, intel-sv, 2026-10-29)</h2>
+    <p>Every step of §5 has landed. internal record plan-0044 audits each
+    step's commits and guards. Each guard it relies on was broken and seen to go red (23 breaks). The record also
+    measures the oracles at 98ae45c8 and fixes the three gaps the audit found. This section says what each layer
+    is, where it lives, what guards it, and what must not be undone. Every pin named here is in
+    <code>test/xqueryx-tests.lisp</code>, run by the gate's <code>xqueryx-tests</code> suite.</p>
+
+    <h3>The layers</h3>
+    <ul>
+      <li><strong>T, fold taps</strong> (<code>src/dom/stream-source.lisp</code>): one tap, two drivers
+      (<code>stream-add-fold-tap</code>, <code>tree-drive-fold-tap</code>), with pins, retention,
+      <code>tap-marks</code> and <code>tap-stripped</code>. Streamed accumulators are re-hosted on it
+      (<code>src/xslt/accumulators.lisp</code>). Guards: pins st1, st2, sw2, and the gate suite
+      <code>accumulator-parity</code>. A tree driver that walked children backwards turned st1/st2 red, and the suite
+      too (2 fail). <code>open-stream-document</code> carries the caller's <code>*undeclared-entities*</code>,
+      <code>*strict-readings*</code> and, since internal record plan-0044, <code>*trust-external*</code> into the producer
+      thread.</li>
+      <li><strong>O, obligations</strong> (<code>src/dom/obligations.lisp</code>): <code>open-obligation</code>,
+      <code>discharge-obligation</code> (linear: <code>%delete-once</code>), <code>pristine-p</code>, and
+      violation records. Guards: st3, svs2, xt3, w2c. Breaks that went red: <code>pristine-p</code> always true;
+      a discharge that keeps its pins.</li>
+      <li><strong>U, the unit analysis</strong> (<code>src/dom/declaration-units.lisp</code>,
+      <code>src/xsd/declaration-units.lisp</code>): a pure function of a schema, checked against cells written from
+      the spec (pin svu). <em>As built it is a specification, not a dependency</em>. Nothing in
+      <code>src/</code> reads a <code>declaration-unit</code>. D, X and K open their obligations from their own
+      frames, so §2's "step O builds its obligation stack from these records" is not what was built.</li>
+      <li><strong>D, the DTD validator</strong> (<code>src/dom/dtd-stream.lisp</code>, the automaton in
+      <code>dtd-validate.lisp</code>): one core with three drivers. They are the fold tap on a stream, the same tap
+      on a tree, and the one-parse scanner handler. The walk <code>dtd-validate</code> is the oracle. Guards: pins
+      sd-d2, sd-d4, sd2a, sw1, sm1, and (new) the gate suite <code>validation-differentials</code>, which runs
+      tools/dtd-stream-differential.lisp over xmlconf on all four readings (2,258 cases each, 0 disagreements).</li>
+      <li><strong>X, the XSD frames and stream</strong> (<code>src/xsd/content-automaton.lisp</code>,
+      <code>instance-validator.lisp</code>'s frames, <code>xsd-stream.lisp</code>'s tap): the old walk
+      <code>validate-instance-reference</code> is the oracle. Guards: pins svx, sx1–sx7, xt1–xt3, and (new)
+      <code>validation-differentials</code>, which runs tools/xsd-frames-differential.lisp under
+      <code>:frames</code> and <code>:stream</code> (767 calls each, 0 disagreements). Before internal record plan-0044 the gate
+      ran neither reading. A tap that kept only an element's last text chunk passed all 13 XSD-stream pins and FV,
+      while the <code>:stream</code> reading counted 221 disagreements.</li>
+      <li><strong>K, identity constraints over events</strong> (<code>src/xsd/ic-stream.lisp</code>, driven from
+      X's frames by <code>xsd-ic-validating-tap</code>, by region): guards are the K pin, kf1, kf2, w2a, w2c, and
+      tools/ic-stream-differential.lisp inside <code>validation-differentials</code> (318 instances, 0
+      disagreements). The pin is the stronger guard here. Node tables that no longer merged upward turned it red
+      while the corpus stayed 318/0, because no corpus instance has a keyref over a descendant's key table.</li>
+      <li><strong>S, sinks</strong> (<code>src/dom/sink.lisp</code>, <code>octet-sink.lisp</code>):
+      <code>sink-reversible-p</code>, holds (<code>sink-checkpoint</code> / <code>-release</code> /
+      <code>-rollback</code>; bytes leave only when no hold is open), and <code>validation-hold-policy</code>
+      keyed by the failure dial. Guards: svs1, svs2, svs3.</li>
+      <li><strong>W, the wiring</strong>: the held DTD copy <code>dtd-validated-stream-copy</code> (failure modes,
+      the standalone hold, the <code>*safety*</code> 3 dual run); the published conditions with restarts
+      (<code>src/dom/streamed-violations.lisp</code>); the annotation channel, validated snapshots and the PSVI's
+      emptied whitespace (W3a–c); the validated <code>xsl:source-document</code> and the validated principal source
+      on the stream (<code>streamed-source-validator</code>, <code>raise-streamed-validation-violation</code>,
+      <code>%open-principal-stream</code>); and the size contracts (<code>src/dom/size-contracts.lisp</code>).
+      Guards: sw3, sm1–sm3, w0, w1, w3a–w3e, fsv, gv, size-contracts, the gate suite
+      <code>validated-stream-differential</code> (FV), and (new) pins
+      <code>test-plan-0044-s4-dtd-dual-run-raises</code> and
+      <code>test-plan-0044-s4-stream-trust-external</code>.</li>
+    </ul>
+
+    <h3>The four answers</h3>
+    <ol>
+      <li><strong>A forward IDREF.</strong> The code decides it, through the failure dial; the spec is silent on
+      sinks. §2.12 promises only that the transformer never sees invalid data, and §2.14 leaves persistent output
+      after a dynamic error implementation-defined. Under <code>:restarts</code> the referencing element opens a hold
+      before its start tag. Every later byte is held with it until the ID arrives, so a chain of forward IDREFs
+      holds the whole document. <code>:all-or-nothing</code> holds the document whole. Under <code>:collect</code>
+      and <code>:route</code> nothing is held, and an unresolved IDREF is raised after the last byte with the output
+      reported bad. That last case is the "referencing subtree only, with a deferred refusal" this question asked
+      about. A <em>mixed</em> mode (stop at content violations, defer IDREFs) is not offered; it is David's to want
+      (QUESTIONS Q-B). Pins: sw3, sm3 item 3, svs2.</li>
+      <li><strong>Codes once bytes have left.</strong> The spec and the code decide it. §2.12: "Schema invalidity
+      … is treated as a dynamic error of the instruction that processes the entire input stream". So the code is
+      the validation's own whether or not bytes have left: FODC0007 for the DTD copy (F&amp;O 4.0), XTTE1510 / 1512
+      / 1515 by the instruction's validation, and XTTE1555 for a document-level constraint. XTDE3530 belongs to
+      §8.3.1 and to xsl:try alone: rollback-output="no" with output already written. The streamed route raises it
+      there, while the tree route, which validates before it writes, catches XTTE1510. §8.3.1 makes the catch
+      implementation-dependent. Under :collect and :route the DTD copy's error carries the octets accepted and
+      reports the output that left as bad. Pin: <code>test-plan-0044-q2-codes-after-bytes-left</code>.</li>
+      <li><strong>Annotations.</strong> The spec and the code decide it. §2.12: the validator "can present the
+      transformer with element nodes that carry a provisional type annotation". The tap annotates at the start tag
+      (<code>:provisional t</code>, the weak table). Copies and snapshots carry the annotations, and
+      input-type-annotations="strip" turns them off. Pins xt1, w3a, w3d and gv went red (50 cells) with the
+      annotation removed.</li>
+      <li><strong>The consumer's unit.</strong> Open. The spec says nothing, and the code has not chosen. A hold is
+      released when its node is pristine, never at a record boundary. This is David's: QUESTIONS Q-A recommends
+      that the caller declare it, beside the failure mode.</li>
+    </ol>
+
+    <h3>Fixed by internal record plan-0044</h3>
+    <ul>
+      <li>The corpus differentials of D, X and K are in the gate: suite <code>validation-differentials</code>
+      (test/validation-differentials.lisp, four fresh children, 15 cells, 53 s on the Intel). Each entry has a
+      control and a floor.</li>
+      <li>The DTD copy's <code>*safety*</code> 3 dual run is pinned to <em>raise</em> on a difference. Made blind,
+      it had turned no pin red.</li>
+      <li><code>*trust-external*</code> bound NIL reaches the stream's producer thread. It used to be fetched under
+      a LET binding while the tree parse refused it; this was the defect recorded at step W1 and left open. With a
+      handler, the copy now publishes <code>streamed-violation-fodc0016</code>.</li>
+    </ul>
+
+    <h3>Not this item's, and where each lives</h3>
+    <ul>
+      <li>19 census cases degrade because <code>xsl:copy-of</code> validates a <em>copy</em> of streamed nodes
+      (validation= or type=, XSLT 3.0 §25.4). 18 of them take a whole-document snapshot. That is the validation of a
+      constructed node, not of the input stream (<code>:XSD-STREAM-AND-DEGRADED 0</code>): full-streaming's drain
+      (its GR names <code>EXEC-COPY-OF</code>'s reason).</li>
+      <li>Element Declarations Consistent at schema load: the schema walker's work (SX6 above).</li>
+      <li>Assertions: out of scope (§3).</li>
+      <li>Departures that stand as built: a violation record carries a path, not a line and column (step D's first
+      departure), and its message names a node without a position (FV's finding).</li>
+    </ul>
+
+    <h3>Must not be undone</h3>
+    <ul>
+      <li>The tap is attached before every consumer of a validated stream, so the flow stops before a violating
+      node flows (§2.12). Guarded by sd-d2, sw3, w3d and gv.</li>
+      <li><code>*safety*</code> governs self-checks only, and the failure dial decides hold or stream (issue #30).
+      Guarded by svs3 and w0.</li>
+      <li>Bytes leave an octet sink only when no hold is open. Guarded by svs1 and svs2.</li>
+      <li>The producer thread is handed every special the scan reads (<code>*undeclared-entities*</code>,
+      <code>*strict-readings*</code>, <code>*trust-external*</code>, the DTD model and its mark hook). Guarded by
+      <code>test-plan-0044-s4-stream-trust-external</code>.</li>
+      <li>The corpus oracles stay in the gate with their floors. Guarded by <code>validation-differentials</code>,
+      <code>validated-stream-differential</code> and <code>accumulator-parity</code>.</li>
+    </ul>
+    <p><strong>Status.</strong> Nothing of §5 is left but David's two decisions (QUESTIONS Q-A and Q-B in the
+    internal record plan-0044 report). Both are now made (§7). The item is done. The backlog grammar's closed status is
+    <code>done</code> with a <code>closed</code> date (docs/backlog/backlog.rnc has no <code>closed</code>
+    value).</p>
+
+    <h2>7. David's two decisions (2026-10-29; internal record plan-0048, intel-sr)</h2>
+
+    <h3>Q-A: the consumer's unit, which the caller declares (built)</h3>
+    <p>The worker's recommendation was accepted: <q>THE CALLER declares the consumer's unit</q>, as an optional
+    <code>:unit</code> beside the failure mode. Built by internal record plan-0048 S6
+    (internal record plan-0048):</p>
+    <ul>
+      <li>The keyword exists on <code>dtd-validated-stream-copy</code>, on <code>streamed-source-validator</code>,
+      and at the principal door (<code>transform</code>'s <code>:streamed-source-unit</code>). Its value is an
+      expanded name (<code>Q{uri}local</code>, or a bare local name for no namespace), interned once and compared
+      by identity, or a predicate on the node.</li>
+      <li>The unit's bookkeeping has one owner: <code>stream-unit</code> in src/dom/dtd-stream.lisp.</li>
+      <li>On the DTD copy, under a mode that stops (<code>:restarts</code>), each unit's start opens a hold beside
+      any IDREF's hold. The hold is released at the unit's end AND when pristine.</li>
+      <li>On the XSLT doors, the hold is on the <em>output</em>, from each input unit's start. A violation rolls
+      the output back to the oldest open hold, after the transformer's constructors have unwound.</li>
+      <li>Held memory grows by at most the open units' bytes.</li>
+      <li>No unit is today's path. No sink changed. <code>:all-or-nothing</code> already holds the whole document;
+      <code>:collect</code> and <code>:route</code> withhold nothing.</li>
+      <li>Pins: <code>test-plan-0048-unit-dtd-copy</code>, <code>-sink-kinds</code> and
+      <code>-principal-door</code>.</li>
+    </ul>
+
+    <h3>Q-B: a mixed failure mode for forward IDREFs (possible later, booked)</h3>
+    <p>Decided: <strong>no mixed mode now</strong>. It is booked as a possible fifth value of the failure dial.</p>
+    <ul>
+      <li><strong>What it would be.</strong> Stop the flow at a content violation, as <code>:restarts</code> does,
+      but defer IDREF and key findings to the end, as <code>:collect</code> does. Memory is then bounded at
+      O(depth) on documents with many IDREFs, where <code>:restarts</code> holds everything after a forward IDREF
+      until its ID arrives.</li>
+      <li><strong>Its price.</strong> An irreversible sink may emit a document whose only defect is a dangling
+      IDREF. The error is still raised after the last byte, with the output reported bad.</li>
+      <li><strong>The trigger to build it.</strong> A real workload that streams forward-IDREF chains onto an
+      irreversible sink, where <code>:restarts</code>'s hold costs too much and <code>:collect</code>'s late stop
+      on content violations is too weak. Nothing asks for it today.</li>
+      <li><strong>Its cost.</strong> One keyword value in <code>validation-hold-policy</code> (src/dom/sink.lisp)
+      and in <code>%dvsc-opens-hold-p</code>'s kinds (src/dom/dtd-stream.lisp): a content stop, but no hold for
+      <code>:document</code> obligations. The XSD tap's hold kinds would change to match. Pins: every sink kind of
+      <code>%svs-sink-kinds</code> under the new value, and the forward-IDREF cases of sw3 / sm3 / svs2 repeated
+      for it.</li>
+    </ul>
+  </body>
+</html>

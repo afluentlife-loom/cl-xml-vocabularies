@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Make fn:min and fn:max compare numeric-looking strings as strings</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-11"/>
+    <meta name="closed" content="2026-09-25"/>
+    <link rel="about" href="spec:fn-31"/>
+    <link rel="about" href="src/fn/sequences.lisp"/>
+  </head>
+  <body>
+    <h1>Make fn:min and fn:max compare numeric-looking strings as strings</h1>
+
+    <h2>Status</h2>
+    <p><strong>Fixed 2026-09-25</strong> in step 39 of the Rust
+    small-functions work (narrative: rust-small-functions-2026-09; QT3 cases
+    expression-1201 and expression-1301). <code>xpath-min-max-impl</code>
+    now unwraps instead of calling <code>promote-for-comparison</code>: rule
+    1 has already cast every <code>untypedAtomic</code>, so a string that
+    is left is an <code>xs:string</code>. The cell is in
+    <code>test-gap-small-functions-arbitration</code>, mutant s8.</p>
+
+    <h2>The defect</h2>
+    <p>Found 2026-09-11 by the Swift port's sort rung (narrative:
+    swift-sort-2026-09): an <code>AggregateTests</code> cell written from
+    the Common Lisp engine's answer failed in the port, and Saxon HE 13
+    sided with the port.</p>
+    <table>
+      <thead>
+        <tr><th>expression</th><th>Common Lisp engine</th><th>Saxon HE 13 / F&amp;O</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>min(('10', '9'))</code></td><td>9</td><td>10</td></tr>
+        <tr><td><code>max(('10', '9'))</code></td><td>10.0d0, a double, from two strings</td><td>9</td></tr>
+        <tr><td><code>max((xs:string('10'), xs:string('9')))</code></td><td>10.0d0</td><td>9</td></tr>
+        <tr><td><code>min(('b', '10', '9'))</code></td><td>FORG0006 "not all comparable"</td><td>10</td></tr>
+      </tbody>
+    </table>
+    <p><code>(promote-for-comparison "10")</code> → <code>10.0d0</code>;
+    <code>"a"</code> → <code>"a"</code>. So the result type changed too, and
+    a mix of numeric-looking and other strings was refused as a mixed
+    family.</p>
+    <p>F&amp;O 3.1 §14.4.2: the items are <code>xs:string</code>; strings
+    compare under the collation, and "10" precedes "9". The engine's
+    <code>xpath-min-max-impl</code> (in <code>src/fn/sequences.lisp</code>)
+    called <code>promote-for-comparison</code> on each item, which reads a
+    numeric-looking string as a number. That is the same narrowest-type
+    reading that was removed from arithmetic on 2026-09-11 (the
+    untyped-atomic arithmetic-type item), one door over. Only
+    <code>xs:untypedAtomic</code> may be cast (to <code>xs:double</code>, by
+    <code>%cast-untyped-for-aggregate</code>, which already happens before
+    this); a bare <code>xs:string</code> must stay a string.</p>
+
+    <h2>Shape of the fix, as planned</h2>
+    <p>In <code>xpath-min-max-impl</code>, promote only what the B.1 table
+    promotes (numerics among themselves) and leave strings alone. Measure
+    <code>promote-for-comparison</code>'s other callers first
+    (<code>cg:callers</code> once the graph tools are loaded), gate at 3 GB,
+    and expect QT3 <code>fn/min</code> and <code>fn/max</code> cells to move
+    up and nothing down.</p>
+  </body>
+</html>

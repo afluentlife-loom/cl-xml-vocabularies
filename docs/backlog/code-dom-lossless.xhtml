@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Lossless code DOM: comments and layout as nodes, so a source file round-trips byte for byte</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-10-05"/>
+    <link rel="about" href="src/code-dom/builder.lisp"/>
+    <link rel="about" href="src/code-dom/nodes.lisp"/>
+    <link rel="about" href="src/code-dom/serializer.lisp"/>
+    <link rel="about" href="src/code-dom/code-dom.rnc"/>
+    <link rel="about" href="src/source-parse/parse.lisp"/>
+    <link rel="about" href="src/dom/piece.lisp"/>
+    <link rel="about" href="CLAUDE.md"/>
+    <link rel="about" href="src/code-dom/edit.lisp"/>
+    <link rel="about" href="tools/form-address.lisp"/>
+    <link rel="about" href="tools/literate.lisp"/>
+  </head>
+  <body>
+    <h1>Lossless code DOM: comments and layout as nodes, so a source file round-trips byte for byte</h1>
+
+    <p><strong>Status 2026-10-05: proposed; a play prototype is under way
+    on one file.</strong> The builder this extends is the lexical one
+    (play/cdom-builder), not the reader-based one it replaces.</p>
+
+    <h2>The defect</h2>
+    <p>The code DOM projects s-expressions. Comments and whitespace are not
+    forms, so they are not in the tree, and the serializer
+    (<code>src/code-dom/serializer.lisp</code>) reprints from forms. Any
+    rewrite that goes DOM to DOM to text therefore deletes every comment it
+    passes through. In this codebase comments carry spec citations:
+    <code>piece-document</code>'s slot comments in
+    <code>src/dom/piece.lisp</code> cite §4.1, §4.3 and §14bis.2 of the
+    mutation spec. That is why converting a <code>defstruct</code> to a
+    <code>define-record</code> cannot be an XSLT transform today: the
+    output would be correct code with its citations gone.</p>
+
+    <h2>The proposal</h2>
+    <ul>
+      <li><code>;</code> and <code>#|…|#</code> comments become nodes in the
+      tree (an XDM <code>comment()</code> node is the first candidate; see
+      the open question below).</li>
+      <li>The whitespace between tokens becomes text nodes. Today the code
+      DOM has no text nodes at all.</li>
+    </ul>
+
+    <h2>The defining law</h2>
+    <p><code>string(file-document(f))</code> equals the text of
+    <code>f</code>, byte for byte, for every file under <code>src/</code>
+    (<code>cl-xml-vocabularies/code-dom:file-document</code> is exported).
+    The law is the oracle: an implementation is done when it holds for the
+    whole tree, with a floor on the number of files checked so that an
+    empty scan cannot pass.</p>
+
+    <h2>What it buys</h2>
+    <ol>
+      <li><strong>Conversions become XSLT.</strong> The identity template
+      copies comments and text along with the elements it does not match,
+      so the transform's output text is the new file. A
+      <code>defstruct</code> to <code>define-record</code> conversion is
+      then a template on <code>defstruct</code>, and the citations
+      survive.</li>
+      <li><strong>Citations become addressable.</strong> "The definition
+      that contains this citation" is <code>ancestor::*[@name][1]</code>
+      from the comment. Today <code>tools/citation-commit-check.lisp</code>,
+      <code>tools/citation-graph.lisp</code> and
+      <code>%form-record</code> in <code>tools/rev-uri.lisp</code> each
+      work that out from text spans.</li>
+      <li><strong>clgrep and the code DOM stop being two
+      instruments.</strong> CLAUDE.md sends string and comment questions to
+      clgrep only because the code DOM does not hold strings' source text or
+      comments.</li>
+      <li><strong><code>string(.)</code> of a form is its exact
+      source</strong>, layout and comments included.</li>
+    </ol>
+
+    <h2>Costs, each to be measured</h2>
+    <ol>
+      <li><strong>Walkers.</strong> Lisp code that walks
+      <code>node-children</code> or <code>nav:child-nodes</code> will see
+      the new node kinds; XPath <code>*</code> steps will not. They must be
+      counted with <code>cg:callers</code> and clgrep. The known ones are
+      <code>definer-forms</code> in <code>src/docrecord/index.lisp</code>,
+      <code>src/code-dom/edit.lisp</code>,
+      <code>src/code-dom/refactor.lisp</code> and
+      <code>tools/code-document.lisp</code>.</li>
+      <li><strong>String values change.</strong> Every existing query that
+      uses the string value of a code DOM node gets a different answer.</li>
+      <li><strong>An ownership rule for comments.</strong> Leading trivia
+      belongs to the next token, and a trailing comment on the same line to
+      the previous one (the Roslyn / rust-analyzer rule). The rule decides
+      what deleting a form or a slot does with the comments around it.</li>
+      <li><strong>Two representations.</strong> There is the source form
+      (<code>node-source-form</code>, read on demand) and there is the
+      trivia. Either say which one is derived from the other, or guard the
+      pair with the law.</li>
+      <li><strong>Size.</strong> About 429k nodes over <code>src/</code>
+      today; perhaps twice that.</li>
+      <li><strong>The schema.</strong> <code>src/code-dom/code-dom.rnc</code>
+      becomes mixed content. RELAX NG still checks element order under
+      <code>mixed</code>.</li>
+    </ol>
+
+    <h2>Open question raised before the prototype: the law and comment()</h2>
+    <p>The XDM string value of a document or element is the concatenation
+    of its descendant <em>text</em> nodes. Comment nodes are not included.
+    So if comments are <code>comment()</code> nodes, then
+    <code>string(file-document(f))</code> cannot equal the text of any file
+    that has a comment, and an XSLT transform serialised with
+    <code>method="text"</code> drops comments too. The prototype measures
+    which of these resolves it:</p>
+    <ul>
+      <li>(a) <code>comment()</code> nodes, and the law stated as the
+      concatenation of text and comment nodes in document order (a code DOM
+      function, not <code>fn:string</code>);</li>
+      <li>(b) comments as elements (say <code>&lt;comment&gt;</code>)
+      holding a text node, so <code>fn:string</code> and
+      <code>method="text"</code> keep them, at the price of the
+      <code>comment()</code> node test;</li>
+      <li>(c) <code>comment()</code> nodes, with the code DOM's string value
+      breaking from XDM so that comments count.</li>
+    </ul>
+
+    <h2>Why it is close</h2>
+    <p>Lexical scanners with spans already exist. <code>%form-record</code>
+    in rev-uri carries <code>:start</code> and <code>:end</code>,
+    <code>src/source-parse</code> gives every node, comments included, its
+    start and end, and the new builder reads through source-parse. The
+    trivia are the gaps between token spans.</p>
+    <p>One complication is already visible: the builder is not one-to-one
+    with the text. It drops tokens (the operator of a call, a definer's
+    name, which becomes <code>@name</code>, the parentheses, the
+    <code>'</code> and <code>#'</code> prefixes) and adds wrappers that have
+    no text of their own (<code>body</code>, <code>params</code>,
+    <code>bindings</code>, <code>clause</code>, <code>slots</code>). For
+    the law to hold, those dropped tokens become text as well, not only the
+    whitespace and comments.</p>
+
+    <h2>The oracle, before the implementation</h2>
+    <ul>
+      <li>The round-trip law over every file in <code>src/</code>, with a
+      floor on the number of files checked. (A real incident:
+      <code>asdf:system-relative-pathname</code> does not make
+      <code>**</code> wild, and a scan found 0 files.)</li>
+      <li>A two-instrument cell: every comment clgrep finds is a comment
+      node in the tree, under the right enclosing definition.</li>
+      <li>Known-bad cells first, and every cell falsified by a mutant.</li>
+    </ul>
+
+    <h2>Measured 2026-10-05 (play prototype, all 310 files of src/)</h2>
+    <p>A weave (<code>src/code-dom/trivia.lisp</code> on play/cdom-lossless)
+    over the lexical builder. Every oracle cell is green over the whole
+    tree, and each known-bad mutant turns at least one cell red.</p>
+    <ul>
+      <li><strong>The law and comment():</strong> through the engine's
+      <code>string(/)</code> it is red under XDM and green when comments
+      count. Option (a), a code DOM source-text function, keeps XDM.</li>
+      <li><strong>The byte law is one-sided.</strong> One text node holding
+      the whole file passes it. The oracle needs per-element cells (each
+      element's text parses to its own form), a no-comment-in-text cell, the
+      two-instrument cell and an ownership cell.</li>
+      <li><strong>clgrep cannot see 43% of the comments</strong> (14,113 of
+      33,033): it reports no line outside a top-level form, so file headers
+      and section comments, which carry citations, are invisible to it.</li>
+      <li><strong>Ownership.</strong> Roslyn's rule (an element owns the
+      whitespace after it) makes 52% of atoms and 71% of forms differ from
+      their source. Owning trivia only when it holds a comment brings that to
+      0.4% and 2.1%, all of them forms that own a comment.</li>
+      <li><strong>Size:</strong> 447k elements become 1.10M nodes (2.5×)
+      with Roslyn ownership and 1.32M with comment-only ownership. Build
+      time over src/ goes from 0.59 s to 0.86 s; allocation from 0.9 GB to
+      1.3 GB, mostly copied text.</li>
+      <li><strong>Walkers:</strong> about 26 sites in 9 files walk a code
+      DOM's children. With the weave on: code-dom-builder 4 new failures,
+      code-document crashes (the serializer has no case for text), and
+      docstring-maps <code>insert-docstring</code> 1 new failure.</li>
+      <li><strong>Schema:</strong> wrapping each of the 84 element patterns
+      in <code>mixed</code> makes the schema suite pass again (6/0).</li>
+    </ul>
+    <p><strong>Representation (David Hart, 2026-10-05): a projection over the
+    file, not copied text.</strong> The tree could be spans into the file's
+    one buffer, as <code>scaffold.lisp</code> is over source octets, with
+    text nodes computed from the gaps between child spans and never stored.
+    The law then holds by construction, and the two-representations cost
+    goes away because the text is the only representation. A conversion's
+    result sink, a <code>piece-document</code>, would emit unchanged regions
+    as slices of the source buffer. One snag: piece buffers are octets, while
+    source-parse offsets are characters.</p>
+
+    <h2>Built 2026-10-05: the span projection (play/cdom-lossless 6cdafce3)</h2>
+    <p><code>src/code-dom/projection.lisp</code> replaces the copying
+    weave. Every element carries a span over the file's one buffer. Text and
+    comment nodes are the gaps between a node's child spans: they are made
+    on the first <code>nav:child-nodes</code> of that node, cached so each
+    gap is one node, and hold offsets, not strings. <code>node-children</code>
+    stays elements only (the Lisp walkers' view). An edit marks the
+    projection stale.</p>
+    <ul>
+      <li><strong>Oracle:</strong> green over all 310 files, including
+      <code>string-join(//(text()|comment()), '')</code> through the engine
+      on every file and node identity on 447,527 elements. A new node per
+      call, an edit that does not go stale, and a file-level text node each
+      turn cells red.</li>
+      <li><strong>Gate suites that read the code DOM</strong>
+      (code-dom-builder, code-dom-schema, code-document, docstring-records,
+      docstring-maps): no failure label differs from the build without the
+      projection. The copying prototype broke four of them.</li>
+      <li><strong>Memory:</strong> retained after build 331 MB against
+      334 MB without it (the buffer was already held). With every gap made,
+      421 MB. Build time over src/ 0.71 s to 0.94 s.</li>
+      <li><strong>Laziness does not survive <code>//</code>.</strong>
+      <code>count(//defun)</code> alone makes all 872k gap nodes, because
+      <code>descendant-or-self::node()</code> asks every node for its
+      children. Keeping <code>//name</code> lazy would need the engine to skip
+      text on a descendant step with an element-name test, or a span-derived
+      order key such as the scaffold's.</li>
+      <li><strong>Schema:</strong> with the old element-only
+      <code>code-dom.rnc</code>, 0 files validate under the projection; with
+      <code>mixed</code> patterns, all do.</li>
+      <li><strong>Citations (correcting claim 2 above):</strong> 1,625
+      <code>§</code> comments in src/. 1,284 are inside a top-level form; 341
+      are file-level (headers, section banners). <code>ancestor::*[@name][1]</code>
+      is not the definition for 618 of the 1,284, because calls, bindings,
+      symbols and keywords carry <code>@name</code> too. The definition is
+      <code>ancestor::*[parent::file]</code>. In <code>piece.lisp</code>,
+      §4.1, §4.3 and §14bis.2 belong to the <code>run-ends</code>,
+      <code>nursery-start</code> and <code>tombstones</code> slots, which a
+      record conversion has to carry.</li>
+    </ul>
+
+    <h2>Built 2026-10-05: the piece-document output side (8b9cab55)</h2>
+    <p>A projected code DOM's text and comment nodes answer a new dom
+    generic, <code>node-buffer-slice</code>, with the UTF-8 byte offsets of
+    their gap. The piece sink registers the file's octets once and records
+    each copied gap as a slice of them, as it already does for scaffold
+    nodes. XSLT's <code>xsl:copy</code> and its shallow-copy built-in route
+    such nodes through the copy path. <code>piece-source-octets</code>
+    writes a result's text and comment records from their slices, which
+    gives the new file.</p>
+    <ul>
+      <li><strong>Identity:</strong> over all 310 files of src/, the identity
+      transform reproduces every file (8.8 MB) with 0 bytes from the fresh
+      buffer.</li>
+      <li><strong>Conversion:</strong> a 4-line stylesheet rewrites 163
+      defstructs in 76 files. Every file is byte-identical to an independent
+      edit made from source-parse alone, every comment is kept (1,106
+      <code>§</code> citations), and 7,870 of 5.0 MB bytes are fresh.</li>
+      <li><strong>The head token is not at a fixed position.</strong> An
+      owned leading comment, and the indentation before it, come first, so
+      the stylesheet has to match the first non-blank text node (3 of 76
+      files failed with <code>text()[1]</code>).</li>
+      <li><strong>Against the hand conversion of piece-document</strong>
+      (833234d1): a targeted stylesheet (that struct, and
+      <code>copy-structure</code> to <code>copy-piece-document</code>)
+      reproduces every code change. The only remaining difference is the two
+      explanatory comments the author wrote. A blanket head rename misses the
+      <code>copy-structure</code> change, so a conversion needs the
+      records-guard check alongside it.</li>
+      <li>piece-differential, piece-output-spec and mutation-differential
+      give the same results with and without these edits. <strong>XSLT 3.0
+      test suite</strong> (all 234 sets, 14,600 cases): 11,464 pass, 199
+      fail, 2,937 skip with and without them; every set's counts are
+      identical, and in the 67 sets with failures every case (3,929 OK, 146
+      FAIL, 53 ERR, 165 SKIP) gives the same outcome and the same failure
+      message.</li>
+    </ul>
+
+    <h2>2026-10-09: editing converges on the lossless DOM (the edit half)</h2>
+    <p><strong>The arc (David Hart, 2026-10-09).</strong> Converge Lisp
+    source editing on the lossless code DOM, for literate and plain files
+    alike, à la invisible XML: the text is the serialization, the lossless
+    code DOM is the parse, and every edit is a tree operation.</p>
+
+    <h3>Evidence</h3>
+    <ul>
+      <li><strong>The read half already generalises.</strong> The lossless
+      law round-trips all 23 heddle files (519,908 bytes) byte for byte, and
+      XPath queries work over them: a second codebase, with no literate
+      source, that this tree never shaped.</li>
+      <li><strong>The edit half has three models.</strong> The structure
+      editors (<code>lisp-patch-form</code>, <code>lisp-edit-form</code> in
+      ai-interact-mcp, over cl-mcp) splice text inside one top-level form;
+      <code>src/code-dom/edit.lisp</code> reprints through
+      <code>pprint</code> and loses comments and layout; literate files go
+      through tangle and absorb (<code>tools/literate.lisp</code>).</li>
+      <li><strong>The moved-delimiter gap.</strong>
+      <code>lisp-patch-form</code> accepts any edit whose result reads.
+      A balanced edit that MOVES a delimiter reads: moving
+      <code>(incf pos)</code> out of a <code>loop</code> into the enclosing
+      <code>let</code> was accepted, and the result was an infinite loop
+      that only the compiler or the tests could catch. "The form still
+      reads" checks the text, not the tree the author meant to keep.</li>
+    </ul>
+
+    <h3>The proposal</h3>
+    <ol type="a">
+      <li><strong>Edits as lossless-DOM operations.</strong> replace-in-node,
+      insert-before, insert-after and delete, addressed by XPath at any depth
+      inside a form. The output is the file's own text with ONLY the edited
+      span replaced (the projection's slices, 8b9cab55 and 520e8f92), never
+      a reprint. The existing editors become thin front ends over it, and
+      <code>src/code-dom/edit.lisp</code> moves to the same output path,
+      retiring the <code>pprint</code> reprint and its comment loss. The law:
+      for every file of cl-xml and heddle, a no-op edit is byte-identical, and
+      an edit changes only its span.</li>
+      <li><strong>Nesting-change refusal.</strong> After an edit, compare
+      the before and after lossless trees of the edited form and report the
+      structural difference in XPath terms ("call INCF moved from loop to
+      let/body"). Refuse when any existing node's ancestor chain changed,
+      unless the caller passes an explicit allow-restructure flag. This is
+      the cheapest piece, and it closes the gap above.</li>
+      <li><strong>Literate as a view.</strong> XHTML, DOM and
+      <code>.lisp</code> as three serializations of one tree; tangle and
+      absorb as projections of it; parity stays the gate's check.</li>
+      <li><strong>The address resolver loads with the editors.</strong>
+      <code>address</code> fails with "needs a form-address resolver and
+      none is loaded" outside a cl-xml image, and a form name could not
+      reach a defun named <code>fn:|matches|</code>. The editors load
+      <code>tools/form-address.lisp</code> (or its equivalent) themselves,
+      and a form name may be package-qualified and bar-quoted.</li>
+      <li><strong>A form owns its preceding comments.</strong> The comments
+      between the previous top-level form and this one belong to this one,
+      blank lines included: <code>insert_before</code> goes above them, and
+      delete and move take them along. Reader conditionals are nodes too:
+      a feature expression and BOTH its arms are in the tree, never
+      evaluated against <code>*features*</code>.</li>
+    </ol>
+
+    <h3>Open questions, with the recommendations given (for David to confirm)</h3>
+    <ol>
+      <li><strong>How is a sub-form edit addressed?</strong>
+      <em>Recommended, unconfirmed:</em> RELATIVE to its top-level form's
+      rev-uri identity, as <code>function(pkg::f)</code> plus an XPath inside
+      it, not by an absolute position. The identity survives edits elsewhere
+      in the file; a position does not.</li>
+      <li><strong>What does an edit that changes nesting do?</strong>
+      <em>Recommended, unconfirmed:</em> REFUSE by default, with an explicit
+      opt-in flag (<code>allow-restructure</code>) for a deliberate
+      restructure; the structural diff is reported either way.</li>
+      <li><strong>What becomes of absorb?</strong> <em>Recommended,
+      unconfirmed:</em> absorb reduces to "serialize the DOM to the
+      canonical form", and parity stays the gate's check.</li>
+    </ol>
+
+    <h2>2026-10-10: literate as a view — the design, for David's call (CD4; nothing changed)</h2>
+    <p><strong>Status: a design, stopped before any change to tangle or
+    absorb.</strong> It is written against what CD1–CD3 built: the nesting
+    check (<code>tools/lossless-edit.lisp</code>), comment ownership and
+    every-arm reading in the editors, and span edits
+    (<code>src/code-dom/splice.lisp</code>: an edit is a splice over the
+    file's buffer; the file is written as its buffer with its splices
+    applied).</p>
+
+    <h3>The managed-file hook today, measured</h3>
+    <p>On the one managed pair in the tree
+    (<code>tools/script-pin-check.lisp</code> + <code>.xhtml</code>) and a
+    scratch pair woven for the purpose, through the editors with
+    <code>literate:absorb</code> as <code>*managed-file-hook*</code>:</p>
+    <ul>
+      <li>A patch inside a form, an insert before or after a form, a whole
+      replace, a sub-form edit through the new node editor, and an allowed
+      restructure were each <strong>absorbed</strong>, about 3 s apiece
+      (absorb.xsl, a re-tangle, two schema validations), and parity held
+      after every one.</li>
+      <li>A dry run never calls the hook.</li>
+      <li>Deleting a form whose block has authored prose is
+      <strong>refused</strong> and the edit undone: "has authored prose …
+      deleting it through a form edit would discard that prose".</li>
+      <li>The comments a form OWNS (the editors' rule since CD1b) are, to
+      absorb, prose of the XHTML: deleting a form takes them, and a patch may
+      anchor in them, and both are <strong>refused</strong> — "this edit
+      changes comment text outside any form — comments are the prose of the
+      .xhtml". Inserting above them is absorbed. The refusal is clean (edit
+      undone, parity holds), but the two models disagree.</li>
+    </ul>
+
+    <h3>The proposal: XHTML, DOM and .lisp as three serializations of one tree</h3>
+    <ol>
+      <li><strong>The tree is the literate DOM:</strong> the lossless code DOM
+      of the .lisp, in which the comment and text nodes between top-level
+      elements are the XHTML's prose (a <code>;;</code> line is prose
+      serialized as Lisp). Every top-level element is a block, keyed by its
+      rev-uri identity as blocks are today.</li>
+      <li><strong>Tangle is the .lisp serialization</strong> of that tree; its
+      text is the file, byte for byte (the lossless law). <strong>Weave is the
+      XHTML serialization.</strong></li>
+      <li><strong>Absorb becomes "replay the splices":</strong> an edit to the
+      .lisp is a list of splices (CD3) on top-level elements; each maps to its
+      block by identity, and a splice inside an element maps to the same
+      characters of the block's code (the block's text IS the element's, so the
+      offset relative to the block carries over). That replaces absorb's
+      re-scan and diff of the old and new text and absorb.xsl, and it is the
+      CD0 recommendation "absorb reduces to serializing the DOM to the
+      canonical form" made concrete: the tree is edited, then serialized
+      twice.</li>
+      <li><strong>Parity stays the gate's check</strong> (tangle of the XHTML
+      ≡ the .lisp), and becomes a law: two serializations of one tree.</li>
+    </ol>
+
+    <h3>Questions for David (each with a recommendation)</h3>
+    <ol>
+      <li><strong>Owned comments in a managed file: code or prose?</strong>
+      <em>Recommended:</em> prose, as today, and the editors say so before
+      writing — a managed file's owned comments are edited in the XHTML; a
+      dry run reports the refusal absorb would give. The alternative, moving
+      owned comments into their blocks, is a weave migration of every managed
+      file and changes what the prose is.</li>
+      <li><strong>Where does the literate DOM come from — the XHTML or the
+      .lisp?</strong> <em>Recommended:</em> from the .lisp's lossless DOM, with
+      prose carried by identity from the XHTML: the code DOM already holds both
+      arms of every reader conditional, and the comments as nodes.</li>
+      <li><strong>Order of work.</strong> <em>Recommended:</em> (1) build the
+      literate DOM and show tangle-by-serialization ≡ tangle.xsl on every
+      managed file; (2) record real absorbs and show replay-the-splices ≡
+      absorb.xsl on each, a differential; (3) only then switch the hook and
+      retire absorb.xsl. One managed file exists today, so (1) and (2) need
+      more files woven first (weave refuses a file already managed).</li>
+    </ol>
+
+    <h2>First steps</h2>
+    <ol>
+      <li>The oracle, with its known-bad cells, red against today's
+      builder.</li>
+      <li>A prototype on <code>src/dom/piece.lisp</code>.</li>
+      <li>Measure the six costs, then decide whether to go to the whole
+      tree.</li>
+    </ol>
+  </body>
+</html>

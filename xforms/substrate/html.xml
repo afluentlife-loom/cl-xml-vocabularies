@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- xforms/substrate/html.xml — a substrate document for the html target
+     (XE2, 2026-10-17; grammar xforms/xsl/substrate.rnc): the look and feel
+     of html-form.xhtml's compiled form, in CSS declarations, naming IR
+     elements by key, kind, declared effect and state. Replace or extend this
+     file to restyle the form; neither the form nor its IR changes. -->
+<substrate target="html">
+  <theme href="shipping.css"/>
+  <!-- one element, by its key (the group's id) -->
+  <rule key="address">
+    <declare name="border" value="1px solid #888"/>
+    <declare name="padding" value="0.5em 1em"/>
+  </rule>
+  <rule key="name">
+    <declare name="width" value="20em"/>
+  </rule>
+  <!-- every control of a kind -->
+  <rule kind="input">
+    <declare name="font-family" value="system-ui, sans-serif"/>
+  </rule>
+  <!-- a declared effect: how this target renders a full select1, and a minimal trigger -->
+  <rule kind="select1" property="appearance" value="full">
+    <declare name="display" value="flex"/>
+    <declare name="gap" value="1em"/>
+  </rule>
+  <rule property="appearance" value="minimal">
+    <declare name="border" value="none"/>
+    <declare name="background" value="transparent"/>
+  </rule>
+  <!-- a state the model decides, read, never written -->
+  <rule state="required">
+    <declare name="font-weight" value="bold"/>
+  </rule>
+  <rule state="invalid">
+    <declare name="outline" value="2px solid #c00"/>
+  </rule>
+  <!-- pending, still to fill: a hint, never the error colour -->
+  <rule state="pending">
+    <declare name="outline" value="1px dashed #888"/>
+  </rule>
+</substrate>

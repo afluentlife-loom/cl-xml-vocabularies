@@ -1,0 +1,177 @@
+licenses/
+# W3C QT3 test suite (clone separately)
+test/qt3tests/
+
+# W3C XSLT 3.0 test suite (clone separately)
+test/xslt30-test/
+
+# W3C RDF tests (RDF 1.1 corpus + SPARQL DAWG / 1.1 — clone separately)
+test/rdf-tests/
+
+# XT-Speedo XSLT/XQuery performance benchmark suite (clone separately)
+test/XT-Speedo/
+
+# W3C QT4 test suite (clone separately)
+test/qt4tests/
+
+# XSLT 4.0 test suite (clone separately)
+test/xslt40-test/
+
+# XSpec BDD framework for XSLT/XQuery (clone separately)
+test/xspec/
+
+# Saxon-HE (our fork — tracked in its own repo, clone as sibling)
+Saxon-HE-main/
+
+# SaxonXSLT — the Swift wrapper around SaxonC-HE. A SEPARATE git
+# repository (1.4 GB with its .build and Frameworks) that lives here
+# for working convenience, exactly like /swift-xml-vocabularies/ below.
+# Not a submodule and not committable: adding it would either embed a
+# gitlink to a repo nobody else can resolve, or, with the .git removed,
+# a gigabyte of build output and a vendored native framework.
+#
+# Same warning as the Swift package: `git clean -ffdx` here would
+# delete it, .git and all, without ever appearing in this repo's
+# status. Keep a remote.
+/SaxonXSLT/
+
+# Personal shell config — points ANTHROPIC_BASE_URL at a machine on
+# the author's LAN. Useful locally, meaningless (and a small piece of
+# network layout) to anyone else.
+/local-claude.sh
+
+# Claude Code worktrees
+.claude/worktrees/
+
+# Unicode DUCET source (download separately)
+src/collation/allkeys.txt
+src/collation/allkeys_CLDR.txt
+
+# ASDF/SBCL build artifacts
+*.fasl
+*.lx64fsl
+
+# Editor backups
+*~
+\#*\#
+.DS_Store
+
+# Word's lock files, which travel with any .docx opened in the app
+~$*
+
+# Third-party XSLTForms drop (XSLT 1.0 + JS XForms runtime) — reference
+# material, not ours. Scoped to repo-root /xslt/ only — src/xslt/ is ours.
+/xslt/
+
+# Swift Package Manager build artifacts (swift-port)
+swift-port/.build/
+.build/
+*.pcm
+
+# Swift package — a SEPARATE git repository nested here for working
+# convenience (one tree for tooling; a stable relative path for the
+# emitter's output). Not a submodule: provenance flows through the
+# engine SHA stamped into generated file headers instead.
+# See swift-xml-vocabularies/README.md.
+#
+# Ignoring it here also hides it from ripgrep and every other
+# gitignore-respecting search, which would defeat the reason it is a
+# subfolder at all — so the sibling `.ignore` file negates it for
+# search tools. Keep the two in step.
+#
+# Also note: `git clean -ffdx` run here would delete it, .git and all,
+# without ever showing in this repo's status. Keep a remote.
+/swift-xml-vocabularies/
+
+# crap-metric coverage artifact (tools/crap.lisp; regenerate, never commit)
+crap-data.sexp
+
+# per-set coverage index (tools/coverage-index.lisp), crap-data's sibling
+# and produced by the same instrumented run. 823 KB, and stale the moment
+# a test set moves — regenerate, never commit. The .partial is what a run
+# that DIED writes, deliberately beside the artifact rather than over it.
+coverage-index.sexp
+coverage-index.partial.sexp
+
+# specs/ — the W3C reference documents and the tooling that reads them.
+#
+# TRACKED since 2026-08-29. The whole directory was ignored until then, but
+# that was never a decision: the documents lived inside test/xslt30-test/,
+# an externally-cloned corpus, and inherited its untracked status.  679fef7
+# moved them OUT (they were being sampled as test data by two corpus-walking
+# suites) and carried the ignore across to preserve the arrangement.  What
+# actually fixed the sampling was the RELOCATION — those suites walk the
+# filesystem, not the index, so the ignore never bore on it.
+#
+# Three reasons the sources are tracked now:
+#   - to-semantic-xhtml.xsl and verify.xq are first-party SOURCE
+#   - the .xml carry local well-formedness fixes ({xml-fix} markers, 136
+#     noid_* disambiguated anchors) that a re-download cannot reproduce
+#   - tools/spec-corpus.lisp gates them, so they are a build input
+# Cost: 2.5 MB gzipped for nine frozen RECs that will never churn.
+#
+# The .xhtml are DERIVED — tools/spec-corpus.lisp regenerates all nine
+# through the engine's own XSLT in 4.3 s — so they stay out.
+specs/*.xhtml
+# specs/retrieved/ is the RETRIEVAL cache: the HTML as W3C / the RFC
+# Editor served it, which tools/spec-convert.lisp converts into the
+# tracked .xml and which the html5-navigator differential reads when
+# present. Re-fetchable from the dated URLs in spec-convert:*documents*,
+# so it stays out; the tracked artefact is the conversion, not the
+# retrieval.
+specs/retrieved/
+# specs.xpr is oXygen's project file: editor-local state, not a build
+# input, and it CHURNS — oXygen rewrote it mid-session on 2026-08-29,
+# dropping 182 lines of transform-scenario config on its own. Tracking
+# it would put that diff in front of every commit.
+specs/specs.xpr
+# Generated projects from tools/make-xpr.sh — derived, and oXygen rewrites
+# whatever project it has open, so these are write-only from our side.
+specs/*.generated.xpr
+
+# bin/ — build products of tools/build-cli.sh. cl-xslt is a 102 MB dumped
+# SBCL image with the whole engine inside it; it is REPRODUCIBLE from the
+# tracked source in ~3 s, so it is a build artifact, not a deliverable.
+bin/
+
+# ONE session at a time on the primary tree — tools/lease.sh; a fact about this machine, not the tree
+.claude/primary-lease.d/
+
+# Rust kernel — a SEPARATE git repository nested here for working
+# convenience, exactly like /swift-xml-vocabularies/ above: the Rust
+# arc's kernel and generated crates (client-delivery-compiler s.7,
+# narrative rust-kernel-skeleton-2026-09). Not a submodule and not
+# committable. See rust-xml-vocabularies/README.md.
+/rust-xml-vocabularies/
+
+# Citation VIEWS (cohesion.ttl, citation-linkbase.xml, audit-report.md,
+# spec-coverage.md): rendered on demand by citation-graph:write-views and
+# spec-cohesion's generators. Committed until 2026-10-02 and inspected at the
+# gate for staleness; retired for the graph built from the source
+# (tools/citation-graph.lisp). A view is for a reader, never a tracked claim.
+/build/citation-views/
+
+# A SCRATCH PAD (tools/literate/scratch-pad.lisp): an AI session's short-term
+# memory, held as a DOM in the image and saved here between restarts. It is
+# never history and never a tangle input — tangle.xsl and ASSEMBLE refuse it;
+# what is worth keeping leaves by projection (promote, narrative, test).
+/scratch/
+
+# The real-workload stylesheets left the tree (afl-pub, 2026-10-17): tools read
+# them from the directory CL_XML_VOCABULARIES_WORKLOAD names, outside the tree.
+# A copy left on a maintainer's disk here must never be re-added.
+/data/real-workload/
+test/blake3/
+test/xsdtests/
+/build/investigations/
+
+# internal record plan-0170: the memory topic index is generated where the memory is, never committed
+docs/view/topics.md
+docs/view/topics/
+
+# Local, untracked data the gate reads where it is present (internal record plan-0449,
+# decision 722): data/local/dependents-smoke.sexp, the dependents-smoke
+# label's table, names the client's repositories and so does not ship.
+# A checkout without it runs that label's rule cells and a named skip.
+# Its last tracked text: `git show 82a83f1c:data/dependents-smoke.sexp`.
+data/local/

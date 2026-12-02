@@ -1,0 +1,155 @@
+# gate-results.rnc — the gate's results as an XML document, written as an
+# EVENT STREAM while the gate runs (tools/gate-results.lisp,
+# narrative gate-results-stream-2026-10).
+#
+# Ordered for streaming: an element's start tag is written when it OPENS,
+# so it carries only what is known then (a suite's name, when it started).
+# What is known only at the end — a suite's counts, the gate's totals —
+# is a CHILD written just before the element closes (<result>, <total>).
+# A reader that sees a <suite> without a <result> is looking at the suite
+# still running; a <gate> without a <total> is a gate still running, or
+# one that died there.
+
+default namespace = "urn:cl-xml-vocabularies:gate-results"
+
+start = gate
+
+gate = element gate {
+  attribute commit { text }?,
+  attribute host { text }?,
+  attribute lisp { text }?,
+  attribute started { xsd:dateTime },
+  # A run that is not a gate: "complement" for the complement pass, which
+  # runs only what the gate does not (afl-tog T5). Absent means a gate.
+  attribute kind { "gate" | "complement" }?,
+  suite*,
+  lower-limit?,
+  peak?,
+  total?
+}
+
+suite = element suite {
+  attribute name { text },
+  attribute started { xsd:dateTime },
+  # LIVE when the suite reported as it ran; a suite whose result reached
+  # the gate only through its summary (an entry pushed outside
+  # RUN-SUITE-FN) is written at the end, live="false".
+  attribute live { "false" }?,
+  (check | runtime-crash | cases)*,
+  result
+}
+
+# A suite run in a CHILD SBCL whose child died of the runtime — a fatal
+# error, a signal, no result form — and was retried once (verify-
+# everything's RUN-SUITE-IN-CHILD-RETRYING, WSL day9 item 00, 2026-10-22).
+# RETRIED when the next attempt passed; absent when both died and the
+# suite is red. The text is the fatal line. Their count across gates is
+# the crash rate.
+runtime-crash = element runtime-crash {
+  attribute attempt { xsd:positiveInteger },
+  attribute status { text }?,
+  attribute log { text }?,
+  attribute retried { "true" }?,
+  text
+}
+
+# One corpus test set's per-case records (afl-tog T1, 2026-10-22), written
+# when the set finishes, inside the suite that ran it. CORPUS is qt3, qt4,
+# xslt30 or xslt40; SET is the driver's key (a QT3/QT4 set file, an XSLT
+# test-set name). <pass> lists the passing cases' names, one token each;
+# every other outcome is one <case>. The suite's <result> is unchanged:
+# these are the cases behind its counts, not a second count.
+# Since internal record plan-0195 (decision 243) three suites that are not W3C corpora
+# record theirs the same way, the gate handing its observer to their
+# runners: xsd-test (set test/xsd, a case its CHECK label), xsd-migration-
+# test (set a cohort, a case its printed input) and relaxng (set
+# test/relaxng/spectest.xml, a case tcNNN/VERDICT). None has a catalogue,
+# a booking or a complement pass.
+cases = element cases {
+  attribute corpus { "qt3" | "qt4" | "xslt30" | "xslt40"
+                     | "xsd-test" | "xsd-migration-test" | "relaxng" },
+  attribute set { text },
+  element pass { text }?,
+  case*
+}
+
+case = element case {
+  attribute name { text },
+  # pass appears here only for a name that cannot be a list token, or a pass
+  # recorded with its code: a raise no comparison fixed — any code accepted,
+  # one of several, a declared mismatch (internal record plan-0638)
+  attribute outcome { "pass" | "fail" | "refused" | "skipped" | "excluded" },
+  # the error code a failing case raised, bare (XPTY0004) or an EQName; or
+  # the code such a pass raised
+  attribute code { text }?,
+  # a failing case's wrong value, as the drivers render it, digested: 16 hex
+  # digits (harness CASE-VALUE-DIGEST; internal record plan-0638). The case register
+  # (test/case-register.sexp) compares it
+  attribute digest { text }?,
+  # why a case was skipped, refused or excluded: the driver's keyword
+  # (unicode-version, kept-out, parse, translation) or its dependency text
+  attribute reason { text }?,
+  # the entry's cause class and cause identity (test/cause-classes.lisp,
+  # afl-tog T2): written by the gate for every non-pass case it can class;
+  # one it cannot is written without them and turns the cause-classes
+  # suite red
+  attribute class { "gap" | "corpus" | "decided-scope" | "environment" | "spec-correct" }?,
+  attribute cause { text }?
+}
+
+# One assertion, from test/harness.lisp's CHECK — the suites that use it.
+# Other suites report only at suite level.
+check = element check {
+  attribute name { text },
+  ((attribute outcome { "pass" })
+   | (attribute outcome { "fail" },
+      element expected { text },
+      element actual { text }))
+}
+
+result = element result {
+  attribute pass { xsd:nonNegativeInteger },
+  attribute fail { xsd:nonNegativeInteger },
+  attribute skip { xsd:nonNegativeInteger }?,
+  # The failures a booking accounts for (qt4-gate, xslt40-gate,
+  # qt3-xquery-band-booked): apart from pass since internal record plan-0144 (2026-11-09),
+  # counted in it before. Absent for a suite that books none.
+  attribute booked { xsd:nonNegativeInteger }?,
+  attribute seconds { xsd:decimal }?,
+  # The runner raised mid-run: RUN-SUITE-FN recorded (0 1) and this.
+  attribute error { text }?
+}
+
+# The run's largest sampled dynamic-space usage (RUN-ALL's peak sampler,
+# afl-fd FD2, 2026-10-16), written just before <total>: in MB, of the heap
+# (--dynamic-space-size), and the rounded share. WARNING when the share
+# reached the gate's threshold (+PEAK-WARNING-PERCENT+) — a warning, never
+# a failure. A merged shard stream carries none: each shard is its own image.
+# The lower limit on engine gaps (afl-tog T6, 2026-10-22): the distinct
+# causes classed gap, and the cases they hold, over this gate's own case
+# records and the latest complement pass (data/complement-pass.xml; COMPLEMENT
+# is its start), each case at its latest measured outcome. Written by RUN-ALL
+# just before <peak>; absent from a gate with no per-case records.
+lower-limit = element lower-limit {
+  attribute causes { xsd:nonNegativeInteger },
+  attribute cases { xsd:nonNegativeInteger },
+  attribute complement { xsd:dateTime }?
+}
+
+peak = element peak {
+  attribute dynamic-mb { xsd:nonNegativeInteger },
+  attribute heap-mb { xsd:nonNegativeInteger },
+  attribute percent { xsd:nonNegativeInteger },
+  attribute samples { xsd:nonNegativeInteger }?,
+  attribute interval { xsd:decimal }?,
+  attribute warning { "true" }?
+}
+
+total = element total {
+  attribute pass { xsd:nonNegativeInteger },
+  attribute fail { xsd:nonNegativeInteger },
+  attribute skip { xsd:nonNegativeInteger },
+  # the run's booked failures (internal record plan-0144), when it has any
+  attribute booked { xsd:nonNegativeInteger }?,
+  attribute status { "GREEN" | "RED" }
+}

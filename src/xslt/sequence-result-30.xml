@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sequence-result-spec spec="xslt-rec30" source="specs/xslt-rec30.xml" title="XSL Transformations (XSLT) Version 3.0" status="W3C Recommendation 8 June 2017" scope="when a sequence constructor's atomic items may be merged into a text node" sections-in-scope="4" sections-named="4">
+  <section id="sequence-constructors" heading="5.7 Sequence Constructors" own-blocks="23" descendant-blocks="97">
+    <block>
+                  [Definition: A sequence
+                     constructor is a sequence of zero or more sibling nodes in the <ref to="dt-stylesheet" title="stylesheet">stylesheet</ref> that can be evaluated to return a
+                  sequence of nodes, atomic values, and function
+                     items. The way that the resulting sequence is used depends on the
+                  containing instruction.]
+                  
+               </block>
+    <block>Many <ref to="dt-xslt-element" title="XSLT element">XSLT elements</ref>, and also <ref to="dt-literal-result-element" title="literal result element">literal result elements</ref>, are defined to
+                  take a <ref to="dt-sequence-constructor" title="sequence constructor">sequence constructor</ref> as their content.
+               </block>
+    <block>Four kinds of nodes may be encountered in a sequence constructor:</block>
+    <block> A Text node appearing in the <ref to="dt-stylesheet" title="stylesheet">stylesheet</ref> (if it has not been removed in the process of
+                        whitespace stripping: see <ref to="stylesheet-stripping">4.3 Stripping Whitespace from the Stylesheet</ref>) is processed as follows:</block>
+    <block>if the effective value of the standard attribute
+                              <code>[xsl:]expand-text</code> is <code>no</code>, or in the absence
+                              of this attribute, the text node in the stylesheet is copied to create a
+                              new parentless text node in the result of the sequence constructor.
+                           </block>
+    <block>Otherwise (the effective value of <code>[xsl:]expand-text</code> is
+                              <code>yes</code>), the text node in the stylesheet is processed as
+                              described in <ref to="text-value-templates">5.6.2 Text Value Templates</ref>.
+                           </block>
+    <block> A <ref to="dt-literal-result-element" title="literal result element">literal result element</ref> is
+                        evaluated to create a new parentless element node, having the same <ref to="dt-expanded-qname" title="expanded QName">expanded QName</ref> as the literal result
+                        element: see <ref to="literal-result-element">11.1 Literal Result Elements</ref>. 
+                     </block>
+    <block>An XSLT <ref to="dt-instruction" title="instruction">instruction</ref> produces a sequence
+                        of zero, one, or more items as its result. For most XSLT instructions, these
+                        items are nodes, but some instructions (such
+                           as
+                        <ref to="element-sequence">
+      <code>xsl:sequence</code>
+    </ref> and <ref to="element-copy-of">
+      <code>xsl:copy-of</code>
+    </ref>) can also
+                        produce atomic values or function items.
+                        Several instructions, such as <ref to="element-element">
+      <code>xsl:element</code>
+    </ref>, return a newly
+                        constructed parentless node (which may have its own attributes, namespaces,
+                        children, and other descendants). Other instructions, such as
+                        <ref to="element-if">
+      <code>xsl:if</code>
+    </ref>, pass on the items produced by their own nested
+                        sequence constructors. The <ref to="element-sequence">
+      <code>xsl:sequence</code>
+    </ref> instruction may return
+                        atomic values, function items, or existing
+                        nodes.
+                     </block>
+    <block> An <ref to="dt-extension-instruction" title="extension instruction">extension instruction</ref> (see <ref to="extension-instruction">24.2 Extension Instructions</ref>) also produces a sequence of items as its
+                        result.
+                     </block>
+    <block>[Definition: The result of evaluating
+                  a <ref to="dt-sequence-constructor" title="sequence constructor">sequence constructor</ref> is the sequence
+                  of items formed by concatenating the results of evaluating each of the nodes in the
+                  sequence constructor, retaining order. This is 
+                     referred to as the immediate result
+                     of the sequence constructor.]</block>
+    <block>However:</block>
+    <block>For the effect of the <ref to="element-fallback">
+      <code>xsl:fallback</code>
+    </ref> instruction, see <ref to="fallback">24.2.3 Fallback</ref>.
+                     </block>
+    <block>For the effect of the <ref to="element-on-empty">
+      <code>xsl:on-empty</code>
+    </ref> and
+                        <ref to="element-on-non-empty">
+      <code>xsl:on-non-empty</code>
+    </ref> instructions, see <ref to="conditional-content-construction">8.4 Conditional Content Construction</ref>.
+                     </block>
+    <block>The way that <ref to="dt-immediate-result" title="immediate result">immediate result</ref> of a <ref to="dt-sequence-constructor" title="sequence constructor">sequence constructor</ref> 
+                  is used depends on the containing element in the stylesheet, and is specified in the
+                  rules 
+                  for that element. It is typically one of the following:
+               </block>
+    <block>The <ref to="dt-immediate-result" title="immediate result">immediate result</ref> may be bound to a <ref to="dt-variable" title="variable">variable</ref> or 
+                        delivered as the result of a <ref to="dt-stylesheet-function" title="stylesheet function">stylesheet function</ref>.
+                        In this case the <code>as</code> attribute of the containing <ref to="element-variable">
+      <code>xsl:variable</code>
+    </ref>
+                        or <ref to="element-function">
+      <code>xsl:function</code>
+    </ref> element may be used to declare its required type, 
+                        and the <ref to="dt-immediate-result" title="immediate result">immediate result</ref> is then converted to the required type 
+                        by applying the <ref to="dt-function-conversion-rules" title="function conversion rules">function conversion rules</ref>.
+                     </block>
+    <block>Note:</block>
+    <block>In the absence of an <code>as</code> attribute, the result of a 
+                                 function is the <ref to="dt-immediate-result" title="immediate result">immediate result</ref> of the sequence constructor; 
+                                 but the value of a variable (for backwards compatibility reasons) is a document node
+                                 
+                                 whose content is formed by applying the rules in <ref to="constructing-complex-content">5.7.1 Constructing Complex Content</ref> 
+                                 to the <ref to="dt-immediate-result" title="immediate result">immediate result</ref>.
+                                 
+                              </block>
+    <block>The function conversion rules do not merge adjacent text nodes 
+                                 or insert separators between adjacent items. This means it is often inappropriate
+                                 
+                                 to use <ref to="element-value-of">
+      <code>xsl:value-of</code>
+    </ref> in the body of <ref to="element-variable">
+      <code>xsl:variable</code>
+    </ref> or 
+                                 <ref to="element-function">
+      <code>xsl:function</code>
+    </ref>, especially when the intent is to return an atomic result. 
+                                 The <ref to="element-sequence">
+      <code>xsl:sequence</code>
+    </ref> instruction is designed for this purpose, and 
+                                 is usually a better choice.
+                                 
+                              </block>
+    <block>The result of a function, or the value of a variable, may contain nodes 
+                                 (such as elements, attributes, and text nodes) that are not attached to any parent
+                                 node 
+                                 in a <ref to="dt-result-tree" title="result tree">result tree</ref>.  The semantics of XPath expressions when applied to parentless nodes 
+                                 are well-defined; however, such expressions should be used with care. For example,
+                                 
+                                 the expression <code>/</code> causes a type error if the root of the tree containing 
+                                 the context node is not a document node.
+                                 
+                              </block>
+    <block>Parentless attribute nodes require particular care because they have no
+                                 namespace nodes associated with them. A parentless attribute node is not
+                                 permitted to contain namespace-sensitive content (for example, a QName or an
+                                 XPath expression) because there is no information enabling the prefix to be
+                                 resolved to a namespace URI. Parentless attributes can be useful in an
+                                 application (for example, they provide an alternative to the use of
+                                 attribute sets: see <ref to="attribute-sets">10.2 Named Attribute Sets</ref>) but they need to be
+                                 handled with care.
+                              </block>
+    <block>The sequence may be returned as the result of the containing element. This
+                        happens, for example, when 
+                        the element containing the
+                        sequence constructor is 
+                        <ref to="element-break">
+      <code>xsl:break</code>
+    </ref>,
+                           <ref to="element-catch">
+      <code>xsl:catch</code>
+    </ref>, 
+                           <ref to="element-fallback">
+      <code>xsl:fallback</code>
+    </ref>, <ref to="element-for-each">
+      <code>xsl:for-each</code>
+    </ref>,
+                           <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>, <ref to="element-fork">
+      <code>xsl:fork</code>
+    </ref>, <ref to="element-if">
+      <code>xsl:if</code>
+    </ref>, <ref to="element-iterate">
+      <code>xsl:iterate</code>
+    </ref>,
+                           <ref to="element-matching-substring">
+      <code>xsl:matching-substring</code>
+    </ref>, 
+                           <ref to="element-non-matching-substring">
+      <code>xsl:non-matching-substring</code>
+    </ref>, <ref to="element-on-completion">
+      <code>xsl:on-completion</code>
+    </ref>,
+                           <ref to="element-otherwise">
+      <code>xsl:otherwise</code>
+    </ref>, <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref>,
+                           <ref to="element-sequence">
+      <code>xsl:sequence</code>
+    </ref>, <ref to="element-try">
+      <code>xsl:try</code>
+    </ref>, or <ref to="element-when">
+      <code>xsl:when</code>
+    </ref>. 
+                     </block>
+    <block>The sequence may be used to construct the content of a new element or document
+                        node. This happens when the sequence constructor appears as the content of a
+                        <ref to="dt-literal-result-element" title="literal result element">literal result element</ref>,
+                        or of one of the instructions <ref to="element-copy">
+      <code>xsl:copy</code>
+    </ref>,
+                        <ref to="element-element">
+      <code>xsl:element</code>
+    </ref>, <ref to="element-document">
+      <code>xsl:document</code>
+    </ref>,
+                        <ref to="element-result-document">
+      <code>xsl:result-document</code>
+    </ref>, <ref to="element-assert">
+      <code>xsl:assert</code>
+    </ref>, or <ref to="element-message">
+      <code>xsl:message</code>
+    </ref>.
+                        It also happens when the sequence constructor is contained in one of the
+                        elements <ref to="element-variable">
+      <code>xsl:variable</code>
+    </ref>, <ref to="element-param">
+      <code>xsl:param</code>
+    </ref>, or
+                        <ref to="element-with-param">
+      <code>xsl:with-param</code>
+    </ref>,  when this instruction has no
+                        <code>as</code> attribute. For details, see <ref to="constructing-complex-content">5.7.1 Constructing Complex Content</ref>.
+                     </block>
+    <block>The sequence may be used to construct the <ref to="dt-string-value" title="string value">string
+                           value</ref> of an attribute node, text node, namespace node, comment
+                        node, or processing instruction node. This happens when the sequence
+                        constructor is contained in one of the elements <ref to="element-attribute">
+      <code>xsl:attribute</code>
+    </ref>,
+                        <ref to="element-value-of">
+      <code>xsl:value-of</code>
+    </ref>, <ref to="element-namespace">
+      <code>xsl:namespace</code>
+    </ref>,
+                        <ref to="element-comment">
+      <code>xsl:comment</code>
+    </ref>, or
+                        <ref to="element-processing-instruction">
+      <code>xsl:processing-instruction</code>
+    </ref>. For details, see <ref to="constructing-simple-content">5.7.2 Constructing Simple Content</ref>.
+                     </block>
+  </section>
+  <section id="dynamic-xpath" heading="10.4 Dynamic XPath Evaluation" own-blocks="8" descendant-blocks="79">
+    <block>
+      <code>&lt;!-- Category: instruction --&gt;&lt;xsl:evaluate  xpath = expression  as? = sequence-type  base-uri? = { uri }  with-params? = expression  context-item? = expression  namespace-context? = expression  schema-aware? = { boolean } &gt;  &lt;!-- Content: (<ref to="element-with-param">xsl:with-param</ref> | <ref to="element-fallback">xsl:fallback</ref>)* --&gt;&lt;/xsl:evaluate&gt;</code>
+    </block>
+    <block>The <ref to="element-evaluate">
+      <code>xsl:evaluate</code>
+    </ref> instruction constructs an XPath expression in the
+                  form of a string, evaluates the expression in a specified context, and returns the
+                  result of the evaluation.
+               </block>
+    <block>The expression given as the value of the <code>xpath</code> attribute is evaluated
+                  and the result is converted to a string using the <ref to="dt-function-conversion-rules" title="function conversion rules">function conversion rules</ref>.
+               </block>
+    <block>[Definition: The string that results
+                  from evaluating the expression in the <code>xpath</code> attribute is referred to
+                  as the target expression.]</block>
+    <block id="err-XTDE3160"><errcode>[ERR XTDE3160] </errcode>It is a <ref to="dt-dynamic-error" title="dynamic error"> dynamic error</ref> if the <ref to="dt-target-expression" title="target expression">target expression</ref>
+                  is
+                  not a valid <ref to="dt-expression" title="expression">expression</ref> (that is, if a static error occurs when analyzing the string
+                  according to the rules of the XPath specification).
+               </block>
+    <block>The <code>as</code> attribute, if present, indicates the required type of the result.
+                  If the attribute is absent, the required type is <code>item()*</code>, which allows
+                  any result. The result of evaluating the <ref to="dt-target-expression" title="target expression">target
+                     expression</ref> is converted to the required type using the <ref to="dt-function-conversion-rules" title="function conversion rules">function conversion rules</ref>. This may
+                  cause a <ref to="dt-type-error" title="type error">type error</ref> if conversion is not
+                  possible. The result after conversion is returned as the result of the
+                  <ref to="element-evaluate">
+      <code>xsl:evaluate</code>
+    </ref> instruction.
+               </block>
+    <block>The target expression may contain variable references; the values
+                  of such variables may be supplied using an <ref to="element-with-param">
+      <code>xsl:with-param</code>
+    </ref> child
+                  instruction if the names of the variables are known statically, or using a map
+                  supplied as the value of the expression in the <code>with-params</code> attribute if
+                  the names are only known dynamically. If the <code>with-params</code> attribute is
+                  present then it must contain an expression whose value, when evaluated, is of type
+                  <code>map(xs:QName, item()*)</code> (see <ref to="map">21 Maps</ref> for details of
+                  maps).
+               </block>
+    <block id="err-XTTE3165">
+                  <errcode>[ERR XTTE3165] </errcode>It is a <ref to="dt-type-error" title="type error">type error</ref> if the
+                  result of evaluating the expression in the <code>with-params</code>
+                  attribute of the <ref to="element-evaluate">
+      <code>xsl:evaluate</code>
+    </ref> instruction is
+                  anything other than a single map of type
+                  <code>map(xs:QName, item()*)</code>.
+                  
+               </block>
+  </section>
+  <section id="creating-text-nodes" heading="11.4 Creating Text Nodes" own-blocks="9" descendant-blocks="32">
+    <block>This section describes three different ways of creating text nodes: by means of
+                  literal text nodes in the stylesheet, or by using the <ref to="element-text">
+      <code>xsl:text</code>
+    </ref> and
+                  <ref to="element-value-of">
+      <code>xsl:value-of</code>
+    </ref> instructions. It is also possible to create text
+                  nodes using the <ref to="element-number">
+      <code>xsl:number</code>
+    </ref> instruction described in <ref to="number">12 Numbering</ref>.
+               </block>
+    <block>If and when the sequence that results from evaluating a <ref to="dt-sequence-constructor" title="sequence constructor">sequence constructor</ref> is used to form the
+                  content of a node, as described in <ref to="constructing-simple-content">5.7.2 Constructing Simple Content</ref> and
+                  <ref to="constructing-complex-content">5.7.1 Constructing Complex Content</ref>, adjacent text nodes in the sequence
+                  are merged. Within the sequence itself, however, they exist as distinct nodes.
+               </block>
+    <block>The following function returns a sequence of three text nodes:</block>
+    <block>When this function is called as follows:</block>
+    <block>the result is:</block>
+    <block>No additional spaces are inserted, because the calling
+                     <ref to="element-value-of">
+      <code>xsl:value-of</code>
+    </ref> instruction merges adjacent text nodes before
+                     atomizing the sequence. However, the result of the instruction:
+                  </block>
+    <block>is:</block>
+    <block>because in this case the three text nodes are atomized to form three strings, and
+                     spaces are inserted between adjacent strings.
+                  </block>
+    <block>It is possible to construct text nodes whose string value is zero-length. A
+                  zero-length text node, when atomized, produces a zero-length string. However,
+                  zero-length text nodes are ignored when they appear in a sequence that is used to
+                  form the content of a node, as described in <ref to="constructing-complex-content">5.7.1 Constructing Complex Content</ref> and <ref to="constructing-simple-content">5.7.2 Constructing Simple Content</ref>.
+               </block>
+  </section>
+  <section id="copy-of" heading="11.9.2 Deep Copy" own-blocks="16" descendant-blocks="16">
+    <block>
+      <code>&lt;!-- Category: instruction --&gt;&lt;xsl:copy-of  select = expression  copy-accumulators? = boolean  copy-namespaces? = boolean  type? = eqname  validation? = "strict" | "lax" | "preserve" | "strip" /&gt;</code>
+    </block>
+    <block>The <ref to="element-copy-of">
+      <code>xsl:copy-of</code>
+    </ref> instruction can be used to construct a copy of a
+                     sequence of nodes, atomic values, and/or function
+                        items with each new node containing copies of all the children,
+                     attributes, and (by default) namespaces of the original node, recursively. The
+                     result of evaluating the instruction is a sequence of items corresponding
+                     one-to-one with the supplied sequence, and retaining its order.
+                  </block>
+    <block>The <verb>required</verb>
+                     <code>select</code> attribute contains an <ref to="dt-expression" title="expression">expression</ref>, whose value may be any sequence of nodes, atomic values,
+                     and/or function items. The items in this
+                     sequence are processed as follows:
+                  </block>
+    <block>If the item is an element node, a new element is constructed and appended to
+                           the result sequence. The new element will have the same <ref to="dt-expanded-qname" title="expanded QName">expanded QName</ref> as the original, and it
+                           will have deep copies of the attribute nodes and children of the element
+                           node.
+                        </block>
+    <block>The new element will also have namespace nodes copied from the original
+                           element node, unless they are excluded by specifying
+                           <code>copy-namespaces="no"</code>. If this attribute is omitted, or takes
+                           the value <code>yes</code>, then all the namespace nodes of the original
+                           element are copied to the new element. If it takes the value
+                           <code>no</code>, then none of the namespace nodes are copied: however,
+                           namespace nodes will still be created in the <ref to="dt-result-tree" title="result tree">result tree</ref> as <verb>required</verb> by the namespace
+                           fixup process: see <ref to="namespace-fixup">5.7.3 Namespace Fixup</ref>. This attribute affects
+                           all elements copied by this instruction: both elements selected directly by
+                           the <code>select</code>
+                           <ref to="dt-expression" title="expression">expression</ref>, and elements that are
+                           descendants of nodes selected by the <code>select</code> expression. 
+                        </block>
+    <block>The values of the <code>is-id</code>,
+                           <code>is-idrefs</code>, and <code>nilled</code> properties of the new
+                           element depend on the values of the <code>validation</code> and
+                           <code>type</code> attributes, as defined in <ref to="validation">25.4 Validation</ref>.
+                        </block>
+    <block>If the item is a document node, the instruction adds a new document node to
+                           the result sequence; the children of this document node will be one-to-one
+                           copies of the children of the original document node (each copied according
+                           to the rules for its own node kind). The
+                              <code>unparsed-entities</code> property of the original document node
+                              is copied to the new document node.</block>
+    <block>If the item is an attribute or namespace node, or a text node, a comment, or
+                           a processing instruction, the same rules apply as with
+                           <ref to="element-copy">
+      <code>xsl:copy</code>
+    </ref> (see <ref to="shallow-copy">11.9.1 Shallow Copy</ref>).
+                        </block>
+    <block>If the item is an atomic value or a function
+                              item, the value is appended to the result sequence, as with
+                           <ref to="element-sequence">
+      <code>xsl:sequence</code>
+    </ref>.
+                        </block>
+    <block>The optional attributes <code>type</code> and <code>validation</code> may be used
+                     on the <ref to="element-copy-of">
+      <code>xsl:copy-of</code>
+    </ref> instruction to validate the contents of an
+                     element, attribute or document node against a type definition, element
+                     declaration, or attribute declaration in a schema and thus to determine the
+                     <ref to="dt-type-annotation" title="type annotation">type annotation</ref> that the new copy of an element or
+                     attribute node will carry. These attributes are applied individually to each
+                     element, attribute, and document node that is selected by the expression in the
+                     <code>select</code> attribute. These attributes are ignored when copying an
+                     item that is not an element, attribute or document node.
+                  </block>
+    <block>The specified <code>type</code> and <code>validation</code> apply directly only to
+                     elements, attributes and document nodes created as copies of nodes actually
+                     selected by the <code>select</code> expression, they do not apply to nodes that
+                     are implicitly copied because they have selected nodes as an ancestor. However,
+                     these attributes do indirectly affect the <ref to="dt-type-annotation" title="type annotation">type
+                        annotation</ref> carried by such implicitly copied nodes, as a consequence
+                     of the validation process.
+                  </block>
+    <block>These two attributes are both optional, and if one is specified then the other
+                     <verb>must</verb> be omitted. The permitted values of these attributes
+                     and their semantics are described in <ref to="validation">25.4 Validation</ref>.
+                  </block>
+    <block>Errors may occur when copying namespace-sensitive elements or attributes using
+                     <code>validation="preserve"</code>. <errcode>[see <ref to="err-XTTE0950">ERR XTTE0950</ref>]</errcode>.
+                  </block>
+    <block>If removal of namespaces is requested using
+                     <code>copy-namespaces="no"</code>, then any validation that is requested is
+                     applied to the tree that remains after the relevant namespaces have been removed.
+                     This will cause validation to fail if there is namespace-sensitive content that
+                     depends on the presence of the removed namespaces.
+                  </block>
+    <block>The base URI of a node is copied, except in the case of an element node having an
+                     <code>xml:base</code> attribute, in which case the base URI of the new node is
+                     taken as the value of the <code>xml:base</code> attribute, resolved if it is
+                     relative against the base URI of the <ref to="element-copy-of">
+      <code>xsl:copy-of</code>
+    </ref> instruction. If
+                     the copied node is subsequently attached as a child to a new element or document
+                     node, the final copy of the node inherits its base URI from its parent node,
+                     unless this is overridden using an <code>xml:base</code> attribute.
+                  </block>
+    <block>The effect of the <code>copy-accumulators</code> attribute is described in
+                     <ref to="applicability-of-accumulators">18.2.2 Applicability of Accumulators</ref>.
+                  </block>
+  </section>
+  <graph>
+    <anchor id="sequence-constructors" in-toc="1" in-self="1" in-cited="12">
+      <out to="attribute-sets" count="1" in-scope="no"/>
+      <out to="conditional-content-construction" count="1" in-scope="no"/>
+      <out to="constructing-complex-content" count="2" in-scope="no"/>
+      <out to="constructing-simple-content" count="1" in-scope="no"/>
+      <out to="dt-expanded-qname" count="1" in-scope="no"/>
+      <out to="dt-extension-instruction" count="1" in-scope="no"/>
+      <out to="dt-function-conversion-rules" count="1" in-scope="no"/>
+      <out to="dt-immediate-result" count="5" in-scope="no"/>
+      <out to="dt-instruction" count="1" in-scope="no"/>
+      <out to="dt-literal-result-element" count="3" in-scope="no"/>
+      <out to="dt-result-tree" count="1" in-scope="no"/>
+      <out to="dt-sequence-constructor" count="3" in-scope="no"/>
+      <out to="dt-string-value" count="1" in-scope="no"/>
+      <out to="dt-stylesheet" count="2" in-scope="no"/>
+      <out to="dt-stylesheet-function" count="1" in-scope="no"/>
+      <out to="dt-variable" count="1" in-scope="no"/>
+      <out to="dt-xslt-element" count="1" in-scope="no"/>
+      <out to="element-assert" count="1" in-scope="no"/>
+      <out to="element-attribute" count="1" in-scope="no"/>
+      <out to="element-break" count="1" in-scope="no"/>
+      <out to="element-catch" count="1" in-scope="no"/>
+      <out to="element-comment" count="1" in-scope="no"/>
+      <out to="element-copy" count="1" in-scope="no"/>
+      <out to="element-copy-of" count="1" in-scope="no"/>
+      <out to="element-document" count="1" in-scope="no"/>
+      <out to="element-element" count="2" in-scope="no"/>
+      <out to="element-fallback" count="2" in-scope="no"/>
+      <out to="element-for-each" count="1" in-scope="no"/>
+      <out to="element-for-each-group" count="1" in-scope="no"/>
+      <out to="element-fork" count="1" in-scope="no"/>
+      <out to="element-function" count="2" in-scope="no"/>
+      <out to="element-if" count="2" in-scope="no"/>
+      <out to="element-iterate" count="1" in-scope="no"/>
+      <out to="element-matching-substring" count="1" in-scope="no"/>
+      <out to="element-message" count="1" in-scope="no"/>
+      <out to="element-namespace" count="1" in-scope="no"/>
+      <out to="element-non-matching-substring" count="1" in-scope="no"/>
+      <out to="element-on-completion" count="1" in-scope="no"/>
+      <out to="element-on-empty" count="1" in-scope="no"/>
+      <out to="element-on-non-empty" count="1" in-scope="no"/>
+      <out to="element-otherwise" count="1" in-scope="no"/>
+      <out to="element-param" count="1" in-scope="no"/>
+      <out to="element-perform-sort" count="1" in-scope="no"/>
+      <out to="element-processing-instruction" count="1" in-scope="no"/>
+      <out to="element-result-document" count="1" in-scope="no"/>
+      <out to="element-sequence" count="4" in-scope="no"/>
+      <out to="element-try" count="1" in-scope="no"/>
+      <out to="element-value-of" count="2" in-scope="no"/>
+      <out to="element-variable" count="3" in-scope="no"/>
+      <out to="element-when" count="1" in-scope="no"/>
+      <out to="element-with-param" count="1" in-scope="no"/>
+      <out to="extension-instruction" count="1" in-scope="no"/>
+      <out to="fallback" count="1" in-scope="no"/>
+      <out to="literal-result-element" count="1" in-scope="no"/>
+      <out to="stylesheet-stripping" count="1" in-scope="no"/>
+      <out to="text-value-templates" count="1" in-scope="no"/>
+      <in from="creating-namespace-nodes" count="1"/>
+      <in from="defining-templates" count="1"/>
+      <in from="error-summary" count="1"/>
+      <in from="for-each" count="1"/>
+      <in from="function-result" count="1"/>
+      <in from="literal-result-element" count="1"/>
+      <in from="named-templates" count="1"/>
+      <in from="streamability-fn-accumulator-after" count="1"/>
+      <in from="value-of" count="1"/>
+      <in from="variable-values" count="1"/>
+      <in from="xsl-element-content" count="1"/>
+      <in from="xsl-if" count="1"/>
+    </anchor>
+    <anchor id="dynamic-xpath" in-toc="1" in-self="1" in-cited="0">
+      <out to="dt-dynamic-error" count="1" in-scope="no"/>
+      <out to="dt-expression" count="1" in-scope="no"/>
+      <out to="dt-function-conversion-rules" count="2" in-scope="no"/>
+      <out to="dt-target-expression" count="2" in-scope="no"/>
+      <out to="dt-type-error" count="2" in-scope="no"/>
+      <out to="element-evaluate" count="3" in-scope="no"/>
+      <out to="element-fallback" count="1" in-scope="no"/>
+      <out to="element-with-param" count="2" in-scope="no"/>
+      <out to="map" count="1" in-scope="no"/>
+    </anchor>
+    <anchor id="creating-text-nodes" in-toc="1" in-self="1" in-cited="0">
+      <out to="constructing-complex-content" count="2" in-scope="no"/>
+      <out to="constructing-simple-content" count="2" in-scope="no"/>
+      <out to="dt-sequence-constructor" count="1" in-scope="no"/>
+      <out to="element-number" count="1" in-scope="no"/>
+      <out to="element-text" count="1" in-scope="no"/>
+      <out to="element-value-of" count="2" in-scope="no"/>
+      <out to="number" count="1" in-scope="no"/>
+    </anchor>
+    <anchor id="copy-of" in-toc="1" in-self="1" in-cited="1">
+      <out to="applicability-of-accumulators" count="1" in-scope="no"/>
+      <out to="dt-expanded-qname" count="1" in-scope="no"/>
+      <out to="dt-expression" count="2" in-scope="no"/>
+      <out to="dt-result-tree" count="1" in-scope="no"/>
+      <out to="dt-type-annotation" count="2" in-scope="no"/>
+      <out to="element-copy" count="1" in-scope="no"/>
+      <out to="element-copy-of" count="3" in-scope="no"/>
+      <out to="element-sequence" count="1" in-scope="no"/>
+      <out to="err-XTTE0950" count="1" in-scope="no"/>
+      <out to="namespace-fixup" count="1" in-scope="no"/>
+      <out to="shallow-copy" count="1" in-scope="no"/>
+      <out to="validation" count="2" in-scope="no"/>
+      <in from="value-of" count="1"/>
+    </anchor>
+  </graph>
+</sequence-result-spec>

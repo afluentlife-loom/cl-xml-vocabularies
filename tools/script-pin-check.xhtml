@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta charset="utf-8"/><title>tools/script-pin-check.lisp</title>
+<style>
+ body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 Georgia, serif; color: #222; background: #fdfdfb; }
+ .prose p { white-space: pre-wrap; margin: .6rem 0; }
+ section { border-top: 1px solid #ddd; margin-top: 1.4rem; }
+ section h3 { font: 600 14px/1.3 ui-monospace, Menlo, monospace; color: #555; margin: .8rem 0 .3rem; }
+ pre { background: #f4f3ee; padding: .8rem; overflow-x: auto; font: 13px/1.45 ui-monospace, Menlo, monospace; }
+ pre.lisp-raw { opacity: .6; }
+ @media (prefers-color-scheme: dark) { body { background: #1b1b1a; color: #ddd; } pre { background: #262624; } section { border-color: #333; } }
+</style></head>
+<body>
+<div class="prose" data-tangle="tools/script-pin-check.lisp" data-prefix=";;;;" data-nl="2">
+<p>tools/script-pin-check.lisp — does every sbcl script pin the source
+registry to its own checkout?</p>
+<p>WHAT IT GUARDS. A tools/*.sh that runs sbcl `cd`s to the project
+root, and that is not the same as choosing a TREE: paths inside the
+Lisp are resolved by asdf:system-source-directory, so ASDF decides
+which checkout is read and written. From a git worktree it finds the
+system in the PRIMARY one.</p>
+<p>WHY A GUARD AND NOT JUST THE FIX. Measured 2026-09-02: eleven of the
+twelve scripts were unpinned, and the one that was pinned —
+clone-gate.sh — is the single script explicitly ABOUT running
+outside the primary tree. The idiom was known and applied exactly
+where the need was obvious, which is how the other eleven stayed
+wrong for as long as nobody ran them from a worktree. Fixing them
+without this leaves script number thirteen to arrive unpinned.</p>
+<p>AND THE FAILURE IS SILENT, WHICH IS WHY IT IS WORTH A SUITE. The
+loud form crashes with FILE-DOES-NOT-EXIST naming a primary-tree
+path. The quiet form is worse: once a file exists in both trees,
+`spec-convert.sh --check` READS THE PRIMARY COPY AND REPORTS PASS.
+Perturbing only the worktree's specs/xpath-datamodel-rec31.xml,
+unpinned printed `body byte-identical` where pinned printed
+`differs at byte 639438`. Four of these scripts WRITE tracked
+artefacts, so unpinned they regenerate the primary tree's copies —
+which is how a session gates green on a tree it never wrote.</p>
+<p>THE EXEMPTION IS CHECKED, NOT TRUSTED. *EXEMPT* names scripts that
+genuinely resolve nothing through ASDF, with the reason. Each entry
+costs TWO checks rather than buying silence: the file still exists,
+and neither it nor any .lisp it loads mentions ASDF at all. So an
+exemption cannot outlive the fact that justified it — add
+`asdf:load-system` to an exempt script's Lisp and this goes red.</p>
+<p>NO ENGINE DEPENDENCY. It reads files and nothing else, so it still
+answers on a tree where the engine does not load — which is exactly
+the tree someone is most likely to be running a generator against.</p>
+</div>
+<section>
+<h3>defpackage script-pins</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#package(script-pins)" xml:id="package_40_script-pins_41_" id="package_40_script-pins_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="package(script-pins)"/></code></pre>
+</section>
+<section>
+<h3>in-package script-pins</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#form(in-package script-pins)" xml:id="form_40_in-package_32_script-pins_41_" id="form_40_in-package_32_script-pins_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="form(in-package script-pins)"/></code></pre>
+</section>
+<section>
+<h3>defparameter *exempt*</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#variable(script-pins::*exempt*)" xml:id="variable_40_script-pins_58__58__42_exempt_42__41_" id="variable_40_script-pins_58__58__42_exempt_42__41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="variable(script-pins::*exempt*)"/></code></pre>
+</section>
+<section>
+<h3>defparameter *asdf-markers*</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#variable(script-pins::*asdf-markers*)" xml:id="variable_40_script-pins_58__58__42_asdf-markers_42__41_" id="variable_40_script-pins_58__58__42_asdf-markers_42__41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="variable(script-pins::*asdf-markers*)"/></code></pre>
+</section>
+<section>
+<h3>defun root</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::root)" xml:id="function_40_script-pins_58__58_root_41_" id="function_40_script-pins_58__58_root_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::root)"/></code></pre>
+</section>
+<section>
+<h3>defun slurp</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::slurp)" xml:id="function_40_script-pins_58__58_slurp_41_" id="function_40_script-pins_58__58_slurp_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::slurp)"/></code></pre>
+</section>
+<section>
+<h3>defun contains</h3>
+<p>A plain substring test: <code><![CDATA[contains]]></code> answers whether NEEDLE occurs in HAYSTACK, NIL-safe on the haystack.</p>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::contains)" xml:id="function_40_script-pins_58__58_contains_41_" id="function_40_script-pins_58__58_contains_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::contains)"/></code></pre>
+</section>
+<section>
+<h3>defun runs-sbcl-p</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::runs-sbcl-p)" xml:id="function_40_script-pins_58__58_runs-sbcl-p_41_" id="function_40_script-pins_58__58_runs-sbcl-p_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::runs-sbcl-p)"/></code></pre>
+</section><section>
+<h3>defun derived-registry-p</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::derived-registry-p)" xml:id="function_40_script-pins_58__58_derived-registry-p_41_" id="function_40_script-pins_58__58_derived-registry-p_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::derived-registry-p)"/></code></pre>
+</section>
+
+<section>
+<h3>defun pins-p</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::pins-p)" xml:id="function_40_script-pins_58__58_pins-p_41_" id="function_40_script-pins_58__58_pins-p_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::pins-p)"/></code></pre>
+</section>
+<section>
+<h3>defun loaded-lisp-files</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::loaded-lisp-files)" xml:id="function_40_script-pins_58__58_loaded-lisp-files_41_" id="function_40_script-pins_58__58_loaded-lisp-files_41_" data-nl="2"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::loaded-lisp-files)"/></code></pre>
+</section>
+<section>
+<h3>defun check</h3>
+<pre><code class="language-lisp" data-tangle="tools/script-pin-check.lisp" data-for="tools/script-pin-check.lisp#function(script-pins::check)" xml:id="function_40_script-pins_58__58_check_41_" id="function_40_script-pins_58__58_check_41_" data-nl="1"><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="rev:cl-xml-vocabularies@f4d450e175ced7b025a4e3a6ea61696b8a4469e5/tools/script-pin-check.lisp" parse="text/x-lisp" fragid="function(script-pins::check)"/></code></pre>
+</section>
+</body>
+</html>

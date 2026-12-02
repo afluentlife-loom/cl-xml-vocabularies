@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>XSD 1.1 assertions and conditional inclusion: what the engine lacks</title>
+    <meta name="status" content="musing"/>
+    <meta name="opened" content="2026-10-18"/>
+    <link rel="about" href="spec:xsd-11-1#cip"/>
+    <link rel="about" href="spec:xsd-11-1#vc-namespace"/>
+    <link rel="about" href="spec:xsd-11-1#cAssertions"/>
+    <link rel="about" href="spec:xsd-11-1#cvc-assertion"/>
+    <link rel="about" href="spec:xsd-11-1#cTypeAlternative"/>
+    <link rel="about" href="spec:xsd-11#rf-assertions"/>
+    <link rel="about" href="spec:xsd-11#cvc-assertions-valid"/>
+    <link rel="about" href="src/xsd/symbol-walker.lisp"/>
+    <link rel="about" href="src/xsd/facet-compiler.lisp"/>
+    <link rel="about" href="src/xsd/instance-validator.lisp"/>
+  </head>
+  <body>
+    <h1>XSD 1.1 assertions and conditional inclusion</h1>
+
+    <p>A gap note, not a build (WSL X48d, 2026-10-18). It recommends and does not decide. It answers: does the engine
+    have XSD 1.1's <code>vc:</code> conditional inclusion, <code>xs:assert</code> and <code>xs:alternative</code>?
+    Every answer below was measured on play/wsl-x48 (from f15c769a), cold, by validating a small schema and instance
+    pair for each feature through <code>XSD:VALIDATE-INSTANCE</code>.</p>
+
+    <p><strong>Since internal record plan-0481 (2026-11-24) the two assertion rows below are BUILT</strong>: <code>xs:assert</code>
+    (XSD 1.1 Part 1 §3.13) and the assertions facet <code>xs:assertion</code> (XSD 1.1 Part 2 §4.3.13) are read into
+    the model and evaluated at validation time over the engine's XPath, at every door a value is judged at
+    (validation, XQuery validate, a cast, an XSLT validation); the <code>UNEVALUATED-ASSERTIONS</code> warning and
+    its strict refusal CXSR0001 are retired. Not done: assertions under streamed validation (the frame keeps no
+    subtree), and conditional inclusion. The record is internal record plan-0481. The
+    measurements below are the 2026-10-18 note's, kept as written.</p>
+
+    <h2>1. What the engine has, measured</h2>
+    <table>
+      <thead><tr><th>Feature</th><th>Section</th><th>Measured</th></tr></thead>
+      <tbody>
+        <tr><td>Type alternatives, <code>xs:alternative</code></td><td>XSD 1.1 Part 1 §3.12 Type Alternatives</td>
+            <td><strong>Present.</strong> The symbol walker reads the alternatives in order, and the validator evaluates
+            each <code>test</code> against the element's attributes. With <code>test="@kind='i'"</code> selecting a
+            simpleContent type over <code>xs:integer</code> and a default over <code>xs:string</code>,
+            <code>&lt;r kind='i'&gt;x&lt;/r&gt;</code> is refused and <code>&lt;r kind='s'&gt;x&lt;/r&gt;</code>
+            accepted.</td></tr>
+        <tr><td>Assertions on complex types, <code>xs:assert</code></td><td>XSD 1.1 Part 1 §3.13 Assertions</td>
+            <td><strong>Absent, and silently.</strong> <code>&lt;xs:assert test="@a gt 0"/&gt;</code> is read past.
+            An instance with <code>a="-1"</code> validates.</td></tr>
+        <tr><td>The assertions facet, <code>xs:assertion</code></td><td>XSD 1.1 Part 2 §4.3.13 assertions</td>
+            <td><strong>Absent, and silently.</strong> A restriction of <code>xs:integer</code> with
+            <code>&lt;xs:assertion test="$value mod 2 = 0"/&gt;</code> accepts <code>3</code>. The facet is named in
+            the model's facet list (<code>:assertion</code>, src/xsd/model.lisp) and in the facet compiler's header,
+            and is compiled nowhere.</td></tr>
+        <tr><td>Conditional inclusion, <code>vc:</code></td><td>XSD 1.1 Part 1 §4.2.2 Conditional inclusion; XSD 1.1 Part 1 §1.3.1.3 The Schema
+            Versioning Namespace</td>
+            <td><strong>Absent.</strong> Two top-level declarations of one element, one
+            <code>vc:minVersion="1.2"</code> and one <code>vc:maxVersion="1.2"</code>, are refused as a duplicate
+            (sch-props-correct). A 1.1 processor keeps only the second.</td></tr>
+      </tbody>
+    </table>
+    <p>The silence is the worst part. A schema that relies on assertions validates documents it should refuse, with no
+    message.</p>
+    <p>The gate's XSD suites (<code>xsd-test</code>, <code>xsd-migration-test</code>) have no assertion or
+    conditional-inclusion cells. The docs have no note on either feature. The W3C XML Schema test suite is not in the
+    corpus cache.</p>
+
+    <h2>2. What XSD 1.1 Part 1 needs</h2>
+
+    <h3>Conditional inclusion (XSD 1.1 Part 1 §4.2.2)</h3>
+    <p>A pre-processing pass over each schema document, before any component is built: "Every element in the schema
+    document is examined to see whether any of the attributes vc:minVersion, vc:maxVersion, vc:typeAvailable,
+    vc:typeUnavailable, vc:facetAvailable, or vc:facetUnavailable appear among its [attributes]."</p>
+    <ul>
+      <li>The two version attributes are compared, as xs:decimal, with the processor's version: 1.1 for this
+      processor.</li>
+      <li>The type and facet attributes are compared with what the processor supports.</li>
+      <li>An element they exclude is removed, with its descendants.</li>
+    </ul>
+    <p>The owner would be one function in front of <code>XSD:WALK-XSD-TREE</code>. The walker already reads a
+    finished tree, so the pass is a filtered copy of it: the idiom <code>DOM:PB-FILTERED-BLIT</code> already gives
+    strip-space "all". The type and facet tables it needs are the builtins the engine has.</p>
+
+    <h3>Assertions (XSD 1.1 Part 1 §3.13) and the assertions facet (XSD 1.1 Part 2 §4.3.13)</h3>
+    <ul>
+      <li><strong>Assertion Satisfied (XSD 1.1 Part 1 §3.13.4.1):</strong> "An element information item E is locally valid with
+      respect to an assertion if and only if the {test} evaluates to true (see below) without raising any dynamic
+      error or type error."</li>
+      <li><strong>The facet (Part 2):</strong> "A value V is facet-valid with respect to an assertions facet belonging
+      to a simple type T if and only if the {test} property of each Assertion in its {value} evaluates to true".</li>
+      <li><strong>Reading:</strong> <code>xs:assert</code> and <code>xs:assertion</code> into the model's components,
+      with their <code>xpathDefaultNamespace</code> and the in-scope namespaces.</li>
+      <li><strong>Inheritance:</strong> the {value} of a restriction begins with its base type's assertions ("must be
+      a prefix"), and an extension inherits them too.</li>
+      <li><strong>Evaluation:</strong> by the engine's own XPath, against the data model instance XSD 1.1 Part 1 §3.13.4.1 builds.
+      E is the root, so the test "cannot navigate outside the subtree"; the instance is typed or untyped by its
+      rules. For the facet, <code>$value</code> is bound to the typed value.</li>
+      <li><strong>Errors:</strong> an error in evaluation is a false result.</li>
+    </ul>
+    <p>The engine has every piece except the binding between them: the XPath evaluator, a typed or untyped node view,
+    and a validator that walks a finished tree. The evaluation context is the one new judgment.</p>
+
+    <h2>3. What the W3C XSD test suite would measure</h2>
+    <p>The suite is <code>w3c/xsdtests</code> (master, last pushed 2026-04-01). <code>suite.xml</code> indexes
+    <code>*Meta</code> test sets from Boeing, IBM, Microsoft, NIST, Oracle, Saxon, Sun and the WG.
+    <code>XSD1_1TestCategories.xml</code> names 17 XSD 1.1 features. The three here, with their categories:</p>
+    <ul>
+      <li><strong>xsd1_1-ConditionalInclusion</strong>, 4 categories: version; supported types; supported facets;
+      unrecognized vc: attributes ("not an error (but a warning is encouraged)").</li>
+      <li><strong>xsd1_1-Assertions</strong>, 9 categories:
+        <ul>
+          <li>on complex types, on simple types;</li>
+          <li>inheritance by restriction and by extension;</li>
+          <li>the XDM view's typing, the XPath context, staying in the subtree;</li>
+          <li>evaluation errors as false;</li>
+          <li>xpathDefaultNamespace.</li>
+        </ul></li>
+      <li><strong>xsd1_1-CTA</strong> (Conditional Type Assignment, the alternatives the engine has), 11 categories,
+      among them xs:error, inheritable attributes, attribute-only access and substitutability. This note did not
+      measure how many of them the present implementation covers.</li>
+    </ul>
+    <p>Test counts were not taken. They need the metadata directories fetched, and only the categories file was read
+    for this note; it was not committed. A runner would be new: the suite's own format (test groups of schema and
+    instance tests, each with its expected validity), in the shape of tools/xmlconf.lisp. Like the XML suite, it
+    would sort applicability before judging (XSD 1.1 tests, this processor's version).</p>
+
+    <h2>4. Size, and a recommendation</h2>
+    <ol>
+      <li><strong>Conditional inclusion first.</strong> One function and its cells; smaller than DTD V1. It unblocks
+      every XSD 1.1 schema document that guards a construct with <code>vc:minVersion</code>, which 1.1 schemas do to
+      stay readable by 1.0 processors. Today the engine refuses them outright (the duplicate above) or reads both
+      branches.</li>
+      <li><strong>Then the assertions facet, then <code>xs:assert</code>.</strong> Two slices on one owner: the
+      evaluation context of XSD 1.1 Part 1 §3.13.4.1. The facet is the simpler case, with <code>$value</code> and no subtree. Each is
+      about the size of a DTD V2.</li>
+      <li><strong>Make the silence a refusal now, whatever the order.</strong> Until assertions are evaluated, a
+      schema holding <code>xs:assert</code> or <code>xs:assertion</code> should be refused by name rather than read
+      past. That is the posture the DTD reader took for what it did not model, and the engine's posture elsewhere: a
+      validator that accepts what the schema refuses misreads the schema.</li>
+      <li><strong>Fetch the W3C suite</strong>, with its licence notice in the same commit, when the first slice is
+      built, so each slice is measured on its category's share.</li>
+    </ol>
+    <p>The alternatives the engine has should be measured on xsd1_1-CTA in the same pass, since nothing measures them
+    today.</p>
+  </body>
+</html>

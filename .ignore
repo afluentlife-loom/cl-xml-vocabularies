@@ -1,0 +1,8 @@
+# Search-tool ignore rules (ripgrep and friends read this file at
+# HIGHER precedence than .gitignore).
+#
+# The Swift package is a separate git repository and is gitignored
+# here, which would otherwise make it invisible to every
+# gitignore-respecting search run from this directory — exactly the
+# opposite of why it lives here. This negation restores it.
+!/swift-xml-vocabularies/

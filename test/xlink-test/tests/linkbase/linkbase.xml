@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The linkbase.xml the REC's basesloaded examples (§5.1.5) name: a linkbase of annotations to spec.xml. -->
+<annotations xmlns:xlink="http://www.w3.org/1999/xlink">
+  <note xlink:type="extended">
+    <spec xlink:type="locator" xlink:href="spec.xml" xlink:label="spec"/>
+    <text xlink:type="resource" xlink:label="note">An annotation.</text>
+    <go xlink:type="arc" xlink:from="spec" xlink:to="note"/>
+  </note>
+  <note xlink:type="extended">
+    <spec xlink:type="locator" xlink:href="spec.xml" xlink:label="spec"/>
+    <text xlink:type="resource" xlink:label="note">Another annotation.</text>
+    <go xlink:type="arc" xlink:from="note" xlink:to="spec"/>
+  </note>
+</annotations>

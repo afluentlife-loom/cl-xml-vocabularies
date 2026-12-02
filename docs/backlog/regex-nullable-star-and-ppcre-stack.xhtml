@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Regex defects on nested nullable stars: span divergence, stack exhaustion and backtracking</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-14"/>
+    <link rel="about" href="spec:fn-31"/>
+    <link rel="about" href="docs/pike-vm-scope.md"/>
+  </head>
+  <body>
+    <h1>Regex defects on nested nullable stars: span divergence, stack exhaustion and backtracking</h1>
+
+    <p>Two pre-existing regex defects were found beside the Thompson-starts
+    fix (narrative: thompson-starts-pike-vm-2026-09); neither belongs to
+    that fix. The item has since grown a third.</p>
+
+    <h2>Current state (re-probed 2026-10-01 [observed &gt;= b1293e86])</h2>
+    <ul>
+      <li><strong>Item 1, the nullable-star span divergence on
+      <code>:auto</code>, is fixed</strong> by <code>03210df</code>
+      (2026-09-14). The witness
+      <code>replace('ac','^a(?:b*|c)*','&lt;$0&gt;')</code> gives
+      <code>&lt;a&gt;c</code>.</li>
+      <li><strong>Item 2</strong> is upstream cl-ppcre issue #11;
+      <code>:ppcre</code> is never the default.</li>
+      <li><strong>New and live:</strong> catastrophic backtracking on the
+      default path. A pattern routed to <code>:native</code> because of its
+      capture zone, for example
+      <code>matches('acadaad',
+      '^((?:b?|(?:d{0,2}a*)*)+(?:(?:d*|c)*|a?)c*)+b*c')</code>, runs for
+      more than 60 s (6 characters: 3.9 s); the same pattern without the
+      capture takes 0 ms. <code>fn:matches</code> never reads captures. A
+      fix (routing by use) is built but not landed; see the end of this
+      item.</li>
+    </ul>
+
+    <h2>The two original defects</h2>
+    <ol>
+      <li><strong>Nullable-star span divergence, <code>:thompson</code>.</strong>
+      <code>(?:(?:dab)*|a)*</code> on "a": <code>:pcre2</code> gives (0 0)(1
+      1), <code>:thompson</code> gives (0 1). The state-set deduplication
+      kills a thread that returns to an already-marked loop split, so a
+      lower alternative that consumes wins; PCRE continues past the loop at
+      that thread's priority. 19 of 5,000 loose cells; 0 of 20,000 with no
+      nullable body under <code>*</code>. The proposed fix and reach
+      questions are D5 and open items 1–2 of
+      <code>docs/pike-vm-scope.md</code>. At first it was not known whether
+      <code>:auto</code> (start-anchored patterns only) reached it; open
+      item 2 was the probe.</li>
+      <li><strong><code>:ppcre</code> control-stack exhaustion.</strong>
+      <code>(?:(?:(?:a)*)*)*(?:a)?b(?:(?:c)*)?(?:d)?</code> on "aaacbc"
+      exhausts the stack. That is a <code>STORAGE-CONDITION</code>, which
+      <code>handler-case error</code> does not catch; it took the
+      maintainer's long-running Lisp image down. <code>:native</code> might
+      share it (open item 3: <code>(?:a*)*</code> on "b").</li>
+    </ol>
+    <p><strong>How to probe:</strong> a seeded generator, with
+    <code>:pcre2</code> = <code>:ppcre</code> as a filter,
+    <code>PROBE_STRICT</code>, a control cell, a
+    <code>storage-condition</code> handler, and
+    <code>--control-stack-size 64</code>. Run it in a cold process, never
+    in the long-running image.</p>
+
+    <h2>Stage B, 2026-09-14</h2>
+    <p>(The Stage B table in <code>docs/pike-vm-scope.md</code>,
+    <code>9162d1d</code>.) Item 1 was live through <code>:auto</code>:
+    45 of 20,000 <code>^</code>-prefixed routed patterns gave a different
+    <code>fn:replace</code> answer, and Saxon HE 13.0 sided with
+    <code>:pcre2</code>. <code>:native</code> exhausted the stack on
+    <code>(?:a*)*</code> / "b" and on <code>(a*)+</code>. Separately,
+    <code>%analyze-string-match-xml</code> (<code>src/fn/json.lisp</code>)
+    wrote nested capture groups flat:
+    <code>analyze-string('ab','((a)b)')</code> had string value "abab" on
+    <code>:pcre2</code>, whereas F&amp;O 3.1 C.1 <code>group-type</code>
+    nests. The loop-back fix (D5) was ordered first, before the capture
+    tier.</p>
+
+    <h2>Closed 2026-09-14 on main</h2>
+    <ul>
+      <li>The <code>:auto</code> nullable-star divergence:
+      <code>03210df</code>, a (state, K) closure; differentials 244/109/19
+      → 0.</li>
+      <li>The flat analyze-string groups: <code>8555627</code> plus docs
+      <code>f97caa5</code> (gap 145).</li>
+    </ul>
+    <p>Still open at that point: <code>:native</code> and
+    <code>:ppcre</code> stack exhaustion on nested nullable stars (both
+    reachable only where <code>:pcre2</code> is absent or chosen
+    explicitly). Two Saxon HE 13.0 defects were seen while arbitrating (a
+    lazy nullable star where <code>matches</code> returns false; retained
+    groups malformed in analyze-string); these are facts about the oracle,
+    not the project's defects.</p>
+
+    <h2>Classified 2026-09-14 [observed &gt;= f97caa5]</h2>
+    <ul>
+      <li><strong><code>:native</code></strong>: runaway recursion on every
+      loop whose body can match empty, even <code>(?:a?)*</code> / "b",
+      <code>(?:a|)*</code>, <code>(?:a*)+</code>: the stack is gone in 1–8
+      ms. The cause: <code>execute-backtracking</code> follows the loop
+      back-edge with no empty-iteration check. A separate, second defect:
+      one Lisp frame per consumed character, so a plain <code>a*</code> over
+      100,000 characters exhausts an 8 MB stack.</li>
+      <li><strong><code>:ppcre</code></strong>: not the project's
+      translation. Raw <code>cl-ppcre:scan</code> crashes on
+      <code>(?:(?:(?:a)*)*)*(?:a)?b(?:(?:c)*)?(?:d)?</code> / "ac"
+      (<code>create-scanner</code> succeeds; independent of input length,
+      25–34 ms). Remove the outer star level, or the
+      <code>(?:(?:c)*)?(?:d)?</code> tail, and it answers; every small
+      nested shape answers. An upstream cl-ppcre defect.</li>
+    </ul>
+    <p>Later on 2026-09-14: <code>:native</code>'s runaway recursion was
+    fixed on a branch (narrative: pike-vm-captures) and then landed on main
+    (<code>d07e9fc</code>). The cl-ppcre crash is known upstream:
+    edicl/cl-ppcre#11 (2014, open, no fix); the installed 2.1.2 equals
+    master; the minimal reproduction is <code>(cl-ppcre:scan
+    "(?:(?:a*)*)*b(?:c)?" "aa")</code>. Remaining open:
+    <code>:native</code>'s one-frame-per-character depth, and
+    cl-ppcre#11 upstream.</p>
+
+    <h2>Added 2026-09-15 (regex arc E)</h2>
+    <p>A second cl-ppcre 2.1.2 defect, seen twice, arbitrated against PCRE2
+    10.47, upstream not checked: after a zero-width assertion that fails at
+    position 0, <code>.*</code> never matches (<code>\z.*</code>,
+    <code>\b.*</code>, <code>(?:\b).*</code>; yet <code>\b.+</code>,
+    <code>\ba.*</code> and <code>\B.*</code> match).</p>
+    <p>The arc's own lever was also booked: the Pike VM's per-character cost
+    (about 60–90 ns per character) bounds grouped scans, the lexer's capture
+    pass and the <code>xs:date</code> pilot. A one-pass engine (RE2's
+    OnePass case) is the next tier if any of those needs to be fast.</p>
+
+    <h2>Re-probe 2026-10-01 (b1293e86)</h2>
+    <p>The regex engine, heddle, has moved out of this repository into its
+    own project.</p>
+    <ul>
+      <li>The PCRE2 oracle is gone (<code>6927b7fb</code>). The probe now
+      uses two oracles, heddle's <code>:ppcre</code> in-image and Python's
+      <code>re</code> out of process, and counts a defect only where both
+      agree. Each call has a 2 s timeout; without them the first run hung
+      on one cell for ten minutes.</li>
+      <li>Item 1: fixed by <code>03210df</code>; the witness answers
+      <code>&lt;a&gt;c</code> on <code>:auto</code>.</li>
+      <li>New: <code>:native</code> backtracks exponentially on nested
+      nullable stars (×30 per character; Python's <code>re</code> has the
+      same shape, 354 s at 6 characters). <code>:auto</code> sends a pattern
+      there when a capture sits in the capture zone, so
+      <code>fn:matches</code> and <code>fn:tokenize</code>, which never read
+      captures, inherit it: 7 characters take more than 60 s. Candidate fix:
+      route by use. A compile for matches or tokenize asks for no captures
+      and takes <code>:thompson</code> (linear) whatever the zone.</li>
+    </ul>
+
+    <h2>Routing by use: built 2026-10-01, not landed</h2>
+    <ul>
+      <li>heddle <code>7489155</code> on branch route-by-use:
+      <code>COMPILE-XPATH-REGEX</code> / <code>REGEX-ROUTING-INFO</code>
+      gain <code>:captures</code> (default t); NIL skips the capture-zone
+      rule and is part of the cache key. Tests 55 → 60; mutant 2 goes
+      red.</li>
+      <li>Engine <code>d4cea7ee</code> (based on <code>d065a929</code>) on
+      branch play/route-by-use: <code>COMPILE-PATTERN :captures</code>;
+      matches, tokenize, the zero-length check and the XSD pattern facet
+      pass NIL. The engine-gaps suite gains 4 (4895/0).</li>
+      <li><code>matches()</code> on the 7-character case: more than 60 s →
+      0.001 s.</li>
+    </ul>
+    <p>Landing order: heddle master first (additive and backward
+    compatible), then gate the engine branch, since the remote gate ships
+    heddle from its own checkout.</p>
+    <h2>2026-10-21: item 3 bounded on every default door (afl-cq C5)</h2>
+    <p>Re-measured at <code>54dc70ec</code>. The witness answers in about a
+    millisecond on every function that takes a pattern: <code>matches</code>
+    and <code>tokenize</code> on 7 and 22 characters, and also
+    <code>replace</code> and <code>analyze-string</code>, which read
+    captures. Three bounds are in force:</p>
+    <ul>
+      <li>routing by use landed: engine <code>d4cea7ee</code> (2026-10-01),
+      with heddle's <code>:captures</code> key. <code>matches</code>,
+      <code>tokenize</code>, the zero-length test and XSD pattern facets
+      route <code>(:thompson :linear-time)</code>;</li>
+      <li>heddle's <code>*bounded-capture-zones*</code> sends a capture zone
+      to <code>:thompson</code> with exact captures,
+      <code>(:thompson :capture-zone)</code>, so <code>replace</code> and
+      <code>analyze-string</code> are polynomial too;</li>
+      <li><code>:native</code>'s <code>*backtrack-step-limit*</code>
+      (10,000,000, PCRE2's match limit) stops the backtracker in 63 ms on the
+      witness, and the engine reports it as XPDY0130.</li>
+    </ul>
+    <p>Pinned by <code>test-xquery-reader-cq5-regex-witness</code>: 8 cells
+    (top level, nested, and three times the length), each with its value and
+    a 10 s bound. The bound is generous for WSL; the witness takes about
+    1 ms. Falsified by reverting the bounds in the image: capture zones
+    unbounded and no step limit gives 4 cells <code>:TIMEOUT</code>; with
+    the step limit back the same 4 refuse in 0.3 s; routing by use reverted
+    in <code>fn:matches</code> as well gives 7 timeouts. Still open here:
+    <code>:native</code>'s one Lisp frame per consumed character, and
+    upstream cl-ppcre#11 (<code>:ppcre</code> still exhausts the stack on
+    the witness; it is never the default).</p>
+  </body>
+</html>

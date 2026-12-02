@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Fix three fn: deviations from the Recommendation found through the Swift port</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-12"/>
+    <meta name="closed" content="2026-09-13"/>
+    <link rel="about" href="spec:fn-31"/>
+    <link rel="about" href="src/spec-cohesion/error-raise-sites-derived.lisp"/>
+  </head>
+  <body>
+    <h1>Fix three fn: deviations from the Recommendation found through the Swift port</h1>
+
+    <p>Found 2026-09-12 (narrative: swift-xpst0017-bucket-2026-09) while
+    measuring the Common Lisp engine as the oracle for functions the Swift
+    port was missing. The port followed the Recommendation in all three
+    cases and the Common Lisp engine did not. The engine was fixed on
+    2026-09-13 (gap141, 14 rows), so the two now agree.</p>
+
+    <table>
+      <thead>
+        <tr><th>function</th><th>Recommendation</th><th>the Common Lisp engine, as measured</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>fn:dateTime</code> §9.3.1</td>
+          <td>"A dynamic error is raised [err:FORG0008]" when the two
+          timezones differ</td>
+          <td>returned a value with the date's timezone. FORG0008 was not
+          even in the engine's declared codes, although
+          <code>src/spec-cohesion/error-raise-sites-derived.lisp</code>
+          records §9.3.1 as its raise site</td>
+        </tr>
+        <tr>
+          <td><code>fn:QName</code> §10.1.2</td>
+          <td>FOCA0002 when <code>$paramQName</code> is not the lexical form
+          of a QName</td>
+          <td><code>QName('urn:p','p:b:c')</code> gave a name whose local
+          part is <code>b:c</code></td>
+        </tr>
+        <tr>
+          <td><code>fn:resolve-QName</code> §10.1.1</td>
+          <td>FONS0004 when the prefix has no binding (an unprefixed name
+          with no default binding is simply in no namespace)</td>
+          <td><code>resolve-QName('zz:b', /r)</code> gave a QName in no
+          namespace</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>A fourth observation that was not a bug</h2>
+    <p>Resolved 2026-09-13. The observation was right
+    (<code>count(/r/a)</code> = 2 on a mixed document: bare XPath matches an
+    unprefixed element name test in any namespace) and the explanation was
+    wrong. It is a deliberate, documented leniency:
+    <code>nav:*default-element-namespace*</code> being NIL means "no host
+    has stamped a value", which is the bare-XPath case. Its docstring states
+    that this is not what the specification says, but is a deliberate choice
+    for ad hoc queries against namespaced documents: a query matching
+    nothing is a worse experience than one matching too much, and bare XPath
+    has no <code>xpath-default-namespace</code> syntax with which a caller
+    could express intent anyway.</p>
+    <p>An XSLT-compiled expression always stamps a definite value, so the
+    XSLT path is strict, which is why the same expression answers 1 through
+    XSLT. The boundary has its own narrative entry
+    (element-default-namespace-2026-08). The Swift port is strict in both
+    paths; the two engines diverge here on purpose, and only for bare XPath,
+    which the survey does not exercise.</p>
+
+    <h2>Status</h2>
+    <p>The three <code>fn:</code> deviations are fixed, in the successor to
+    Common Lisp commit <code>819e004</code> (narrative:
+    cl-fn-deviations-2026-09).</p>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Read Open Knowledge Format bundles as XML and graphs</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-04"/>
+    <link rel="about" href="spec:okf-02"/>
+  </head>
+  <body>
+    <h1>Read Open Knowledge Format bundles as XML and graphs</h1>
+
+    <p>The Open Knowledge Format (OKF) is a Google-originated format for
+    shipping curated knowledge to AI systems. Its specification lives at
+    <a href="https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md">GoogleCloudPlatform/open-knowledge-format</a>.
+    This item was assessed against version 0.2. The earlier
+    <code>okf/</code> copy in GoogleCloudPlatform/knowledge-catalog is a
+    frozen v0.1 snapshot.</p>
+
+    <h2>What OKF is</h2>
+    <ul>
+      <li>A bundle is a directory of Markdown files with YAML frontmatter.
+      A file's path is its identity.</li>
+      <li>The only requirement on a document is parseable frontmatter with a
+      non-empty <code>type</code>, a free string that nothing registers.
+      <code>index.md</code> and <code>log.md</code> are reserved.</li>
+      <li>Links are plain Markdown links, bundle-absolute or relative. The
+      specification makes them untyped: the kind of relationship is carried
+      by the surrounding prose. There are no fragment identifiers, so the
+      smallest addressable unit is a whole file.</li>
+      <li>Consumers must tolerate broken links, unknown types and unknown
+      keys. Extension keys are not namespaced.</li>
+      <li>Version 0.2 adds provenance (<code>sources</code>), trust
+      (<code>generated</code>, <code>verified</code>, with actor ids
+      <code>human:…</code> and <code>process:…</code>), lifecycle
+      (<code>status</code>, <code>stale_after</code>), claim-level
+      attribution through footnotes keyed to <code>sources[].id</code>, and
+      an "Attested Computation" concept type.</li>
+    </ul>
+
+    <h2>Why it is a source, not a target</h2>
+    <p>This project already expresses more than OKF can carry. Exporting to
+    it would lose:</p>
+    <ul>
+      <li><strong>Typed edges.</strong> Our links carry an XLink arcrole;
+      OKF links have no type.</li>
+      <li><strong>Sub-document addressing.</strong> We address a definition
+      inside a file by revision URI and XPointer; OKF addresses whole files
+      by path.</li>
+      <li><strong>Version-pinned identity.</strong> Our identities include
+      the commit; OKF offers a <code>timestamp</code>.</li>
+      <li><strong>Vocabulary identity.</strong> Our namespaces map to
+      packages and our schemas to classes; OKF has a bare <code>type</code>
+      string.</li>
+      <li><strong>Validation.</strong> We validate with RELAX NG,
+      Schematron and XSD; OKF has, by design, almost none.</li>
+    </ul>
+    <p>As an input, OKF is a strict subset of what the project can
+    represent, so reading it loses nothing.</p>
+
+    <h2>Shape of the reader</h2>
+    <ol>
+      <li><strong>An XML view.</strong> One element per document:
+      frontmatter becomes typed child elements and the Markdown body becomes
+      XHTML. Footnotes stay as nodes, so claim attribution can be joined by
+      XPath.</li>
+      <li><strong>A graph view.</strong>
+        <ul>
+          <li>A path becomes an IRI under a bundle base.</li>
+          <li><code>type</code> becomes a literal, or a class where it is
+          recognised.</li>
+          <li>A link becomes one generic edge, with an XPointer to the
+          paragraph it came from. Typing links later is a separate,
+          auditable layer.</li>
+          <li><code>generated</code>, <code>verified</code> and
+          <code>sources</code> map to PROV-O.</li>
+        </ul>
+      </li>
+      <li>Optionally, an XLink linkbase beside the graph, and revision-URI
+      pinning when a bundle lives in git.</li>
+    </ol>
+
+    <h2>Dependencies and test data</h2>
+    <p>The tree has no Markdown or YAML parser. They belong in an edge
+    adapter, not in the dependency-free core. The frontmatter subset is
+    small enough to read with our own code. For Markdown the target is
+    CommonMark, whose specification tests serve as the oracle. The OKF
+    repository's sample bundles (GA4, Stack Overflow, Bitcoin) are a
+    ready corpus.</p>
+
+    <h2>A cheap first probe</h2>
+    <p>Project <code>data/reltable.xml</code> to an OKF bundle, as
+    <code>tools/reltable-to-dita.xsl</code> projects it to DITA. That needs
+    no parser and turns the lossiness claim into a measurement: count which
+    kinds of link survive the round trip once their arcroles collapse into
+    prose.</p>
+  </body>
+</html>

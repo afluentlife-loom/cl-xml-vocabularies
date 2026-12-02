@@ -1,0 +1,45 @@
+# tools/reltable/capabilities.rnc — the GRAMMAR of data/capabilities.xml,
+# the hand-declared source of the reltable's <capability> rows
+# (tools/reltable.lisp; narrative capabilities-2026-10).
+#
+# Two shapes. INTENT (planned / considered / declined) is declared, with
+# the backlog item that holds the reasoning. IMPLEMENTATION is not: an
+# entry names its systems and points at the conformance it is held to,
+# and the complete table derives implements / partial / undeclared.
+#
+# What the grammar cannot state, the reltable suite checks: every @spec is
+# a key of SPEC-COHESION::*SPEC-META*, every system is one the .asd
+# defines, every reasoning document exists and is valid against
+# docs/backlog/backlog.rnc, every evidence pointer resolves, and no spec
+# key is declared twice.
+
+default namespace = "urn:cl-xml-vocabularies:capabilities"
+
+start =
+  element capabilities {
+    element capability {
+      attribute spec { xsd:NCName },
+      attribute assessed { xsd:date },
+      ( (attribute status { "planned" | "considered" | "declined" },
+         reasoning+)
+      | (element system { attribute name { text } }+,
+         evidence*,
+         reasoning*) )
+    }*
+  }
+
+# A backlog item in the tree, by its path from the repository root.
+reasoning = element reasoning { attribute href { xsd:anyURI } }
+
+# Where the project DECLARES its conformance: a definition by its
+# revision-URI pointer (path#variable(pkg::*name*)), or, for a clean
+# suite, the driver file.
+evidence =
+  element evidence {
+    attribute kind { "ceilings" | "unsupported-features" | "expected-failures" | "clean-suite" },
+    attribute href { xsd:anyURI },
+    # set-path prefixes (space-separated) selecting the ledger rows this
+    # spec answers for — a ledger shared across specs (QT3's covers XPath
+    # and F&O; DAWG's covers query, update, 1.2) books only its own rows
+    attribute scope { text }?
+  }

@@ -1,0 +1,4087 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar spec="XQuery 3.1" source="xquery-rec31.xhtml" id-prefix="prod-xquery31-" productions="239">
+  <production n="1" name="Module" id="prod-xquery31-Module">
+    <lhs>Module</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="VersionDecl"/>
+      <t>?  (</t>
+      <nt name="LibraryModule"/>
+      <t>  |  </t>
+      <nt name="MainModule"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="2" name="VersionDecl" id="prod-xquery31-VersionDecl">
+    <lhs>VersionDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"xquery"  (("encoding"  </t>
+      <nt name="StringLiteral"/>
+      <t>)  |  ("version"  </t>
+      <nt name="StringLiteral"/>
+      <t>  ("encoding"  </t>
+      <nt name="StringLiteral"/>
+      <t>)?))  </t>
+      <nt name="Separator"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="3" name="MainModule" id="prod-xquery31-MainModule">
+    <lhs>MainModule</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Prolog"/>
+      <t>  
+                              </t>
+      <nt name="QueryBody"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="4" name="LibraryModule" id="prod-xquery31-LibraryModule">
+    <lhs>LibraryModule</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ModuleDecl"/>
+      <t>  
+                              </t>
+      <nt name="Prolog"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="5" name="ModuleDecl" id="prod-xquery31-ModuleDecl">
+    <lhs>ModuleDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"module"  "namespace"  </t>
+      <nt name="NCName"/>
+      <t>  "="  </t>
+      <nt name="URILiteral"/>
+      <t>  
+                              </t>
+      <nt name="Separator"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="6" name="Prolog" id="prod-xquery31-Prolog">
+    <lhs>Prolog</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>((</t>
+      <nt name="DefaultNamespaceDecl"/>
+      <t>  |  </t>
+      <nt name="Setter"/>
+      <t>  |  </t>
+      <nt name="NamespaceDecl"/>
+      <t>  |  </t>
+      <nt name="Import"/>
+      <t>)  </t>
+      <nt name="Separator"/>
+      <t>)*  ((</t>
+      <nt name="ContextItemDecl"/>
+      <t>  |  </t>
+      <nt name="AnnotatedDecl"/>
+      <t>  |  </t>
+      <nt name="OptionDecl"/>
+      <t>)  </t>
+      <nt name="Separator"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="7" name="Separator" id="prod-xquery31-Separator">
+    <lhs>Separator</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>";"</t>
+    </rhs>
+  </production>
+  <production n="8" name="Setter" id="prod-xquery31-Setter">
+    <lhs>Setter</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="BoundarySpaceDecl"/>
+      <t>  |  </t>
+      <nt name="DefaultCollationDecl"/>
+      <t>  |  </t>
+      <nt name="BaseURIDecl"/>
+      <t>  |  </t>
+      <nt name="ConstructionDecl"/>
+      <t>  |  </t>
+      <nt name="OrderingModeDecl"/>
+      <t>  |  </t>
+      <nt name="EmptyOrderDecl"/>
+      <t>  |  </t>
+      <nt name="CopyNamespacesDecl"/>
+      <t>  |  </t>
+      <nt name="DecimalFormatDecl"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="9" name="BoundarySpaceDecl" id="prod-xquery31-BoundarySpaceDecl">
+    <lhs>BoundarySpaceDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "boundary-space"  ("preserve"  |  "strip")</t>
+    </rhs>
+  </production>
+  <production n="10" name="DefaultCollationDecl" id="prod-xquery31-DefaultCollationDecl">
+    <lhs>DefaultCollationDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "default"  "collation"  </t>
+      <nt name="URILiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="11" name="BaseURIDecl" id="prod-xquery31-BaseURIDecl">
+    <lhs>BaseURIDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "base-uri"  </t>
+      <nt name="URILiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="12" name="ConstructionDecl" id="prod-xquery31-ConstructionDecl">
+    <lhs>ConstructionDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "construction"  ("strip"  |  "preserve")</t>
+    </rhs>
+  </production>
+  <production n="13" name="OrderingModeDecl" id="prod-xquery31-OrderingModeDecl">
+    <lhs>OrderingModeDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "ordering"  ("ordered"  |  "unordered")</t>
+    </rhs>
+  </production>
+  <production n="14" name="EmptyOrderDecl" id="prod-xquery31-EmptyOrderDecl">
+    <lhs>EmptyOrderDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "default"  "order"  "empty"  ("greatest"  |  "least")</t>
+    </rhs>
+  </production>
+  <production n="15" name="CopyNamespacesDecl" id="prod-xquery31-CopyNamespacesDecl">
+    <lhs>CopyNamespacesDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "copy-namespaces"  </t>
+      <nt name="PreserveMode"/>
+      <t>  ","  </t>
+      <nt name="InheritMode"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="16" name="PreserveMode" id="prod-xquery31-PreserveMode">
+    <lhs>PreserveMode</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"preserve"  |  "no-preserve"</t>
+    </rhs>
+  </production>
+  <production n="17" name="InheritMode" id="prod-xquery31-InheritMode">
+    <lhs>InheritMode</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"inherit"  |  "no-inherit"</t>
+    </rhs>
+  </production>
+  <production n="18" name="DecimalFormatDecl" id="prod-xquery31-DecimalFormatDecl">
+    <lhs>DecimalFormatDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  (("decimal-format"  </t>
+      <nt name="EQName"/>
+      <t>)  |  ("default"  "decimal-format"))  (</t>
+      <nt name="DFPropertyName"/>
+      <t>  "="  </t>
+      <nt name="StringLiteral"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="19" name="DFPropertyName" id="prod-xquery31-DFPropertyName">
+    <lhs>DFPropertyName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"decimal-separator"  |  "grouping-separator"  |  "infinity"  |  "minus-sign"  |  "NaN"
+                              |  "percent"  |  "per-mille"  |  "zero-digit"  |  "digit"  |  "pattern-separator"
+                              |  "exponent-separator"</t>
+    </rhs>
+  </production>
+  <production n="20" name="Import" id="prod-xquery31-Import">
+    <lhs>Import</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SchemaImport"/>
+      <t>  |  </t>
+      <nt name="ModuleImport"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="21" name="SchemaImport" id="prod-xquery31-SchemaImport">
+    <lhs>SchemaImport</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"import"  "schema"  </t>
+      <nt name="SchemaPrefix"/>
+      <t>?  </t>
+      <nt name="URILiteral"/>
+      <t>  ("at"  </t>
+      <nt name="URILiteral"/>
+      <t>  (","  </t>
+      <nt name="URILiteral"/>
+      <t>)*)?</t>
+    </rhs>
+  </production>
+  <production n="22" name="SchemaPrefix" id="prod-xquery31-SchemaPrefix">
+    <lhs>SchemaPrefix</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("namespace"  </t>
+      <nt name="NCName"/>
+      <t>  "=")  |  ("default"  "element"  "namespace")</t>
+    </rhs>
+  </production>
+  <production n="23" name="ModuleImport" id="prod-xquery31-ModuleImport">
+    <lhs>ModuleImport</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"import"  "module"  ("namespace"  </t>
+      <nt name="NCName"/>
+      <t>  "=")?  </t>
+      <nt name="URILiteral"/>
+      <t>  ("at"  </t>
+      <nt name="URILiteral"/>
+      <t>  (","  </t>
+      <nt name="URILiteral"/>
+      <t>)*)?</t>
+    </rhs>
+  </production>
+  <production n="24" name="NamespaceDecl" id="prod-xquery31-NamespaceDecl">
+    <lhs>NamespaceDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "namespace"  </t>
+      <nt name="NCName"/>
+      <t>  "="  </t>
+      <nt name="URILiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="25" name="DefaultNamespaceDecl" id="prod-xquery31-DefaultNamespaceDecl">
+    <lhs>DefaultNamespaceDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "default"  ("element"  |  "function")  "namespace"  </t>
+      <nt name="URILiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="26" name="AnnotatedDecl" id="prod-xquery31-AnnotatedDecl">
+    <lhs>AnnotatedDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  </t>
+      <nt name="Annotation"/>
+      <t>*  (</t>
+      <nt name="VarDecl"/>
+      <t>  |  </t>
+      <nt name="FunctionDecl"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="27" name="Annotation" id="prod-xquery31-Annotation">
+    <lhs>Annotation</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"%"  </t>
+      <nt name="EQName"/>
+      <t>  ("("  </t>
+      <nt name="Literal"/>
+      <t>  (","  </t>
+      <nt name="Literal"/>
+      <t>)*  ")")?</t>
+    </rhs>
+  </production>
+  <production n="28" name="VarDecl" id="prod-xquery31-VarDecl">
+    <lhs>VarDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"variable"  "$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  ((":="  </t>
+      <nt name="VarValue"/>
+      <t>)  |  ("external"  (":="  </t>
+      <nt name="VarDefaultValue"/>
+      <t>)?))</t>
+    </rhs>
+  </production>
+  <production n="29" name="VarValue" id="prod-xquery31-VarValue">
+    <lhs>VarValue</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="30" name="VarDefaultValue" id="prod-xquery31-VarDefaultValue">
+    <lhs>VarDefaultValue</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="31" name="ContextItemDecl" id="prod-xquery31-ContextItemDecl">
+    <lhs>ContextItemDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "context"  "item"  ("as"  </t>
+      <nt name="ItemType"/>
+      <t>)?  ((":="  </t>
+      <nt name="VarValue"/>
+      <t>)  |  ("external"  (":="  </t>
+      <nt name="VarDefaultValue"/>
+      <t>)?))</t>
+    </rhs>
+  </production>
+  <production n="32" name="FunctionDecl" id="prod-xquery31-FunctionDecl">
+    <lhs>FunctionDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"function"  </t>
+      <nt name="EQName"/>
+      <t>  "("  </t>
+      <nt name="ParamList"/>
+      <t>?  ")"  ("as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?  (</t>
+      <nt name="FunctionBody"/>
+      <t>  |  "external")</t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+  </production>
+  <production n="33" name="ParamList" id="prod-xquery31-ParamList">
+    <lhs>ParamList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Param"/>
+      <t>  (","  </t>
+      <nt name="Param"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="34" name="Param" id="prod-xquery31-Param">
+    <lhs>Param</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="EQName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="35" name="FunctionBody" id="prod-xquery31-FunctionBody">
+    <lhs>FunctionBody</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="36" name="EnclosedExpr" id="prod-xquery31-EnclosedExpr">
+    <lhs>EnclosedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"{"  </t>
+      <nt name="Expr"/>
+      <t>?  "}"</t>
+    </rhs>
+  </production>
+  <production n="37" name="OptionDecl" id="prod-xquery31-OptionDecl">
+    <lhs>OptionDecl</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"declare"  "option"  </t>
+      <nt name="EQName"/>
+      <t>  
+                              </t>
+      <nt name="StringLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="38" name="QueryBody" id="prod-xquery31-QueryBody">
+    <lhs>QueryBody</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Expr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="39" name="Expr" id="prod-xquery31-Expr">
+    <lhs>Expr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  (","  </t>
+      <nt name="ExprSingle"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="40" name="ExprSingle" id="prod-xquery31-ExprSingle">
+    <lhs>ExprSingle</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="FLWORExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="QuantifiedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SwitchExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TypeswitchExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="IfExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TryCatchExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="OrExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="41" name="FLWORExpr" id="prod-xquery31-FLWORExpr">
+    <lhs>FLWORExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="InitialClause"/>
+      <t>  
+                              </t>
+      <nt name="IntermediateClause"/>
+      <t>*  </t>
+      <nt name="ReturnClause"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="42" name="InitialClause" id="prod-xquery31-InitialClause">
+    <lhs>InitialClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ForClause"/>
+      <t>  |  </t>
+      <nt name="LetClause"/>
+      <t>  |  </t>
+      <nt name="WindowClause"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="43" name="IntermediateClause" id="prod-xquery31-IntermediateClause">
+    <lhs>IntermediateClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="InitialClause"/>
+      <t>  |  </t>
+      <nt name="WhereClause"/>
+      <t>  |  </t>
+      <nt name="GroupByClause"/>
+      <t>  |  </t>
+      <nt name="OrderByClause"/>
+      <t>  |  </t>
+      <nt name="CountClause"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="44" name="ForClause" id="prod-xquery31-ForClause">
+    <lhs>ForClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"for"  </t>
+      <nt name="ForBinding"/>
+      <t>  (","  </t>
+      <nt name="ForBinding"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="45" name="ForBinding" id="prod-xquery31-ForBinding">
+    <lhs>ForBinding</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  </t>
+      <nt name="AllowingEmpty"/>
+      <t>?  </t>
+      <nt name="PositionalVar"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="46" name="AllowingEmpty" id="prod-xquery31-AllowingEmpty">
+    <lhs>AllowingEmpty</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"allowing"  "empty"</t>
+    </rhs>
+  </production>
+  <production n="47" name="PositionalVar" id="prod-xquery31-PositionalVar">
+    <lhs>PositionalVar</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"at"  "$"  </t>
+      <nt name="VarName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="48" name="LetClause" id="prod-xquery31-LetClause">
+    <lhs>LetClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"let"  </t>
+      <nt name="LetBinding"/>
+      <t>  (","  </t>
+      <nt name="LetBinding"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="49" name="LetBinding" id="prod-xquery31-LetBinding">
+    <lhs>LetBinding</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="50" name="WindowClause" id="prod-xquery31-WindowClause">
+    <lhs>WindowClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"for"  (</t>
+      <nt name="TumblingWindowClause"/>
+      <t>  |  </t>
+      <nt name="SlidingWindowClause"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="51" name="TumblingWindowClause" id="prod-xquery31-TumblingWindowClause">
+    <lhs>TumblingWindowClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"tumbling"  "window"  "$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>  
+                              </t>
+      <nt name="WindowStartCondition"/>
+      <t>  
+                              </t>
+      <nt name="WindowEndCondition"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="52" name="SlidingWindowClause" id="prod-xquery31-SlidingWindowClause">
+    <lhs>SlidingWindowClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"sliding"  "window"  "$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>  
+                              </t>
+      <nt name="WindowStartCondition"/>
+      <t>  
+                              </t>
+      <nt name="WindowEndCondition"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="53" name="WindowStartCondition" id="prod-xquery31-WindowStartCondition">
+    <lhs>WindowStartCondition</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"start"  </t>
+      <nt name="WindowVars"/>
+      <t>  "when"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="54" name="WindowEndCondition" id="prod-xquery31-WindowEndCondition">
+    <lhs>WindowEndCondition</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"only"?  "end"  </t>
+      <nt name="WindowVars"/>
+      <t>  "when"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="55" name="WindowVars" id="prod-xquery31-WindowVars">
+    <lhs>WindowVars</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("$"  </t>
+      <nt name="CurrentItem"/>
+      <t>)?  </t>
+      <nt name="PositionalVar"/>
+      <t>?  ("previous"  "$"  </t>
+      <nt name="PreviousItem"/>
+      <t>)?  ("next"  "$"  </t>
+      <nt name="NextItem"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="56" name="CurrentItem" id="prod-xquery31-CurrentItem">
+    <lhs>CurrentItem</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="57" name="PreviousItem" id="prod-xquery31-PreviousItem">
+    <lhs>PreviousItem</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="58" name="NextItem" id="prod-xquery31-NextItem">
+    <lhs>NextItem</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="59" name="CountClause" id="prod-xquery31-CountClause">
+    <lhs>CountClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"count"  "$"  </t>
+      <nt name="VarName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="60" name="WhereClause" id="prod-xquery31-WhereClause">
+    <lhs>WhereClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"where"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="61" name="GroupByClause" id="prod-xquery31-GroupByClause">
+    <lhs>GroupByClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"group"  "by"  </t>
+      <nt name="GroupingSpecList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="62" name="GroupingSpecList" id="prod-xquery31-GroupingSpecList">
+    <lhs>GroupingSpecList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="GroupingSpec"/>
+      <t>  (","  </t>
+      <nt name="GroupingSpec"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="63" name="GroupingSpec" id="prod-xquery31-GroupingSpec">
+    <lhs>GroupingSpec</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="GroupingVariable"/>
+      <t>  (</t>
+      <nt name="TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>)?  ("collation"  </t>
+      <nt name="URILiteral"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="64" name="GroupingVariable" id="prod-xquery31-GroupingVariable">
+    <lhs>GroupingVariable</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="65" name="OrderByClause" id="prod-xquery31-OrderByClause">
+    <lhs>OrderByClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(("order"  "by")  |  ("stable"  "order"  "by"))  </t>
+      <nt name="OrderSpecList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="66" name="OrderSpecList" id="prod-xquery31-OrderSpecList">
+    <lhs>OrderSpecList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="OrderSpec"/>
+      <t>  (","  </t>
+      <nt name="OrderSpec"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="67" name="OrderSpec" id="prod-xquery31-OrderSpec">
+    <lhs>OrderSpec</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  
+                              </t>
+      <nt name="OrderModifier"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="68" name="OrderModifier" id="prod-xquery31-OrderModifier">
+    <lhs>OrderModifier</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("ascending"  |  "descending")?  ("empty"  ("greatest"  |  "least"))?  ("collation"
+                              </t>
+      <nt name="URILiteral"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="69" name="ReturnClause" id="prod-xquery31-ReturnClause">
+    <lhs>ReturnClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="70" name="QuantifiedExpr" id="prod-xquery31-QuantifiedExpr">
+    <lhs>QuantifiedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("some"  |  "every")  "$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>  (","  "$"  </t>
+      <nt name="VarName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>)*  "satisfies"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="71" name="SwitchExpr" id="prod-xquery31-SwitchExpr">
+    <lhs>SwitchExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"switch"  "("  </t>
+      <nt name="Expr"/>
+      <t>  ")"  </t>
+      <nt name="SwitchCaseClause"/>
+      <t>+  "default"  "return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="72" name="SwitchCaseClause" id="prod-xquery31-SwitchCaseClause">
+    <lhs>SwitchCaseClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("case"  </t>
+      <nt name="SwitchCaseOperand"/>
+      <t>)+  "return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="73" name="SwitchCaseOperand" id="prod-xquery31-SwitchCaseOperand">
+    <lhs>SwitchCaseOperand</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="74" name="TypeswitchExpr" id="prod-xquery31-TypeswitchExpr">
+    <lhs>TypeswitchExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"typeswitch"  "("  </t>
+      <nt name="Expr"/>
+      <t>  ")"  </t>
+      <nt name="CaseClause"/>
+      <t>+  "default"  ("$"  </t>
+      <nt name="VarName"/>
+      <t>)?  "return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="75" name="CaseClause" id="prod-xquery31-CaseClause">
+    <lhs>CaseClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"case"  ("$"  </t>
+      <nt name="VarName"/>
+      <t>  "as")?  </t>
+      <nt name="SequenceTypeUnion"/>
+      <t>  "return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="76" name="SequenceTypeUnion" id="prod-xquery31-SequenceTypeUnion">
+    <lhs>SequenceTypeUnion</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SequenceType"/>
+      <t>  ("|"  </t>
+      <nt name="SequenceType"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="77" name="IfExpr" id="prod-xquery31-IfExpr">
+    <lhs>IfExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"if"  "("  </t>
+      <nt name="Expr"/>
+      <t>  ")"  "then"  </t>
+      <nt name="ExprSingle"/>
+      <t>  "else"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="78" name="TryCatchExpr" id="prod-xquery31-TryCatchExpr">
+    <lhs>TryCatchExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TryClause"/>
+      <t>  
+                              </t>
+      <nt name="CatchClause"/>
+      <t>+</t>
+    </rhs>
+  </production>
+  <production n="79" name="TryClause" id="prod-xquery31-TryClause">
+    <lhs>TryClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"try"  </t>
+      <nt name="EnclosedTryTargetExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="80" name="EnclosedTryTargetExpr" id="prod-xquery31-EnclosedTryTargetExpr">
+    <lhs>EnclosedTryTargetExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="81" name="CatchClause" id="prod-xquery31-CatchClause">
+    <lhs>CatchClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"catch"  </t>
+      <nt name="CatchErrorList"/>
+      <t>  
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="82" name="CatchErrorList" id="prod-xquery31-CatchErrorList">
+    <lhs>CatchErrorList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NameTest"/>
+      <t>  ("|"  </t>
+      <nt name="NameTest"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="83" name="OrExpr" id="prod-xquery31-OrExpr">
+    <lhs>OrExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AndExpr"/>
+      <t> ( "or"  </t>
+      <nt name="AndExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="84" name="AndExpr" id="prod-xquery31-AndExpr">
+    <lhs>AndExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ComparisonExpr"/>
+      <t> ( "and"  </t>
+      <nt name="ComparisonExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="85" name="ComparisonExpr" id="prod-xquery31-ComparisonExpr">
+    <lhs>ComparisonExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringConcatExpr"/>
+      <t> ( (</t>
+      <nt name="ValueComp"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="GeneralComp"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NodeComp"/>
+      <t>)  </t>
+      <nt name="StringConcatExpr"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="86" name="StringConcatExpr" id="prod-xquery31-StringConcatExpr">
+    <lhs>StringConcatExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="RangeExpr"/>
+      <t> ( "||"  </t>
+      <nt name="RangeExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="87" name="RangeExpr" id="prod-xquery31-RangeExpr">
+    <lhs>RangeExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AdditiveExpr"/>
+      <t> ( "to"  </t>
+      <nt name="AdditiveExpr"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="88" name="AdditiveExpr" id="prod-xquery31-AdditiveExpr">
+    <lhs>AdditiveExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="MultiplicativeExpr"/>
+      <t> ( ("+"  |  "-")  </t>
+      <nt name="MultiplicativeExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="89" name="MultiplicativeExpr" id="prod-xquery31-MultiplicativeExpr">
+    <lhs>MultiplicativeExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnionExpr"/>
+      <t> ( ("*"  |  "div"  |  "idiv"  |  "mod")  </t>
+      <nt name="UnionExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="90" name="UnionExpr" id="prod-xquery31-UnionExpr">
+    <lhs>UnionExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="IntersectExceptExpr"/>
+      <t> ( ("union"  |  "|")  </t>
+      <nt name="IntersectExceptExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="91" name="IntersectExceptExpr" id="prod-xquery31-IntersectExceptExpr">
+    <lhs>IntersectExceptExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="InstanceofExpr"/>
+      <t> ( ("intersect"  |  "except")  </t>
+      <nt name="InstanceofExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="92" name="InstanceofExpr" id="prod-xquery31-InstanceofExpr">
+    <lhs>InstanceofExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TreatExpr"/>
+      <t> ( "instance"  "of"  </t>
+      <nt name="SequenceType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="93" name="TreatExpr" id="prod-xquery31-TreatExpr">
+    <lhs>TreatExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CastableExpr"/>
+      <t> ( "treat"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="94" name="CastableExpr" id="prod-xquery31-CastableExpr">
+    <lhs>CastableExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CastExpr"/>
+      <t> ( "castable"  "as"  </t>
+      <nt name="SingleType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="95" name="CastExpr" id="prod-xquery31-CastExpr">
+    <lhs>CastExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ArrowExpr"/>
+      <t> ( "cast"  "as"  </t>
+      <nt name="SingleType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="96" name="ArrowExpr" id="prod-xquery31-ArrowExpr">
+    <lhs>ArrowExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnaryExpr"/>
+      <t> ( "=&gt;"  </t>
+      <nt name="ArrowFunctionSpecifier"/>
+      <t>  
+                              </t>
+      <nt name="ArgumentList"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="97" name="UnaryExpr" id="prod-xquery31-UnaryExpr">
+    <lhs>UnaryExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("-"  |  "+")* </t>
+      <nt name="ValueExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="98" name="ValueExpr" id="prod-xquery31-ValueExpr">
+    <lhs>ValueExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ValidateExpr"/>
+      <t>  |  </t>
+      <nt name="ExtensionExpr"/>
+      <t>  |  </t>
+      <nt name="SimpleMapExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="99" name="GeneralComp" id="prod-xquery31-GeneralComp">
+    <lhs>GeneralComp</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"="  |  "!="  |  "&lt;"  |  "&lt;="  |  "&gt;"  |  "&gt;="</t>
+    </rhs>
+  </production>
+  <production n="100" name="ValueComp" id="prod-xquery31-ValueComp">
+    <lhs>ValueComp</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"eq"  |  "ne"  |  "lt"  |  "le"  |  "gt"  |  "ge"</t>
+    </rhs>
+  </production>
+  <production n="101" name="NodeComp" id="prod-xquery31-NodeComp">
+    <lhs>NodeComp</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"is"  |  "&lt;&lt;"  |  "&gt;&gt;"</t>
+    </rhs>
+  </production>
+  <production n="102" name="ValidateExpr" id="prod-xquery31-ValidateExpr">
+    <lhs>ValidateExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"validate"  (</t>
+      <nt name="ValidationMode"/>
+      <t>  |  ("type"  </t>
+      <nt name="TypeName"/>
+      <t>))?  "{"  </t>
+      <nt name="Expr"/>
+      <t>  "}"</t>
+    </rhs>
+  </production>
+  <production n="103" name="ValidationMode" id="prod-xquery31-ValidationMode">
+    <lhs>ValidationMode</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"lax"  |  "strict"</t>
+    </rhs>
+  </production>
+  <production n="104" name="ExtensionExpr" id="prod-xquery31-ExtensionExpr">
+    <lhs>ExtensionExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Pragma"/>
+      <t>+  "{"  </t>
+      <nt name="Expr"/>
+      <t>?  "}"</t>
+    </rhs>
+  </production>
+  <production n="105" name="Pragma" id="prod-xquery31-Pragma">
+    <lhs>Pragma</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"(#"  </t>
+      <nt name="S"/>
+      <t>?  </t>
+      <nt name="EQName"/>
+      <t>  (</t>
+      <nt name="S"/>
+      <t>  
+                              </t>
+      <nt name="PragmaContents"/>
+      <t>)?  "#)"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="106" name="PragmaContents" id="prod-xquery31-PragmaContents">
+    <lhs>PragmaContents</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>* - (Char* '#)' Char*))</t>
+    </rhs>
+  </production>
+  <production n="107" name="SimpleMapExpr" id="prod-xquery31-SimpleMapExpr">
+    <lhs>SimpleMapExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PathExpr"/>
+      <t>  ("!"  </t>
+      <nt name="PathExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="108" name="PathExpr" id="prod-xquery31-PathExpr">
+    <lhs>PathExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("/"  </t>
+      <nt name="RelativePathExpr"/>
+      <t>?)</t>
+      <br/>
+      <t>|  ("//"  </t>
+      <nt name="RelativePathExpr"/>
+      <t>)</t>
+      <br/>
+      <t>|  </t>
+      <nt name="RelativePathExpr"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-leading-lone-slash" label="xgc: leading-lone-slash"/>
+  </production>
+  <production n="109" name="RelativePathExpr" id="prod-xquery31-RelativePathExpr">
+    <lhs>RelativePathExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StepExpr"/>
+      <t>  (("/"  |  "//")  </t>
+      <nt name="StepExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="110" name="StepExpr" id="prod-xquery31-StepExpr">
+    <lhs>StepExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>  |  </t>
+      <nt name="AxisStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="111" name="AxisStep" id="prod-xquery31-AxisStep">
+    <lhs>AxisStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ReverseStep"/>
+      <t>  |  </t>
+      <nt name="ForwardStep"/>
+      <t>)  </t>
+      <nt name="PredicateList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="112" name="ForwardStep" id="prod-xquery31-ForwardStep">
+    <lhs>ForwardStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ForwardAxis"/>
+      <t>  
+                              </t>
+      <nt name="NodeTest"/>
+      <t>)  |  </t>
+      <nt name="AbbrevForwardStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="113" name="ForwardAxis" id="prod-xquery31-ForwardAxis">
+    <lhs>ForwardAxis</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("child"  "::")</t>
+      <br/>
+      <t>|  ("descendant"  "::")</t>
+      <br/>
+      <t>|  ("attribute"  "::")</t>
+      <br/>
+      <t>|  ("self"  "::")</t>
+      <br/>
+      <t>|  ("descendant-or-self"  "::")</t>
+      <br/>
+      <t>|  ("following-sibling"  "::")</t>
+      <br/>
+      <t>|  ("following"  "::")</t>
+    </rhs>
+  </production>
+  <production n="114" name="AbbrevForwardStep" id="prod-xquery31-AbbrevForwardStep">
+    <lhs>AbbrevForwardStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"@"?  </t>
+      <nt name="NodeTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="115" name="ReverseStep" id="prod-xquery31-ReverseStep">
+    <lhs>ReverseStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ReverseAxis"/>
+      <t>  
+                              </t>
+      <nt name="NodeTest"/>
+      <t>)  |  </t>
+      <nt name="AbbrevReverseStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="116" name="ReverseAxis" id="prod-xquery31-ReverseAxis">
+    <lhs>ReverseAxis</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("parent"  "::")</t>
+      <br/>
+      <t>|  ("ancestor"  "::")</t>
+      <br/>
+      <t>|  ("preceding-sibling"  "::")</t>
+      <br/>
+      <t>|  ("preceding"  "::")</t>
+      <br/>
+      <t>|  ("ancestor-or-self"  "::")</t>
+    </rhs>
+  </production>
+  <production n="117" name="AbbrevReverseStep" id="prod-xquery31-AbbrevReverseStep">
+    <lhs>AbbrevReverseStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>".."</t>
+    </rhs>
+  </production>
+  <production n="118" name="NodeTest" id="prod-xquery31-NodeTest">
+    <lhs>NodeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="KindTest"/>
+      <t>  |  </t>
+      <nt name="NameTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="119" name="NameTest" id="prod-xquery31-NameTest">
+    <lhs>NameTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  |  </t>
+      <nt name="Wildcard"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="120" name="Wildcard" id="prod-xquery31-Wildcard">
+    <lhs>Wildcard</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"*"</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="NCName"/>
+      <t>  ":*")</t>
+      <br/>
+      <t>|  ("*:"  </t>
+      <nt name="NCName"/>
+      <t>)</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="BracedURILiteral"/>
+      <t>  "*")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="121" name="PostfixExpr" id="prod-xquery31-PostfixExpr">
+    <lhs>PostfixExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PrimaryExpr"/>
+      <t>  (</t>
+      <nt name="Predicate"/>
+      <t>  |  </t>
+      <nt name="ArgumentList"/>
+      <t>  |  </t>
+      <nt name="Lookup"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="122" name="ArgumentList" id="prod-xquery31-ArgumentList">
+    <lhs>ArgumentList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  (</t>
+      <nt name="Argument"/>
+      <t>  (","  </t>
+      <nt name="Argument"/>
+      <t>)*)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="123" name="PredicateList" id="prod-xquery31-PredicateList">
+    <lhs>PredicateList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="124" name="Predicate" id="prod-xquery31-Predicate">
+    <lhs>Predicate</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"["  </t>
+      <nt name="Expr"/>
+      <t>  "]"</t>
+    </rhs>
+  </production>
+  <production n="125" name="Lookup" id="prod-xquery31-Lookup">
+    <lhs>Lookup</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"  </t>
+      <nt name="KeySpecifier"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="126" name="KeySpecifier" id="prod-xquery31-KeySpecifier">
+    <lhs>KeySpecifier</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="IntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>  |  "*"</t>
+    </rhs>
+  </production>
+  <production n="127" name="ArrowFunctionSpecifier" id="prod-xquery31-ArrowFunctionSpecifier">
+    <lhs>ArrowFunctionSpecifier</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  |  </t>
+      <nt name="VarRef"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="128" name="PrimaryExpr" id="prod-xquery31-PrimaryExpr">
+    <lhs>PrimaryExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Literal"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="VarRef"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ContextItemExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="FunctionCall"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="OrderedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="UnorderedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NodeConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="FunctionItemExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="MapConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ArrayConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="StringConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="UnaryLookup"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="129" name="Literal" id="prod-xquery31-Literal">
+    <lhs>Literal</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NumericLiteral"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="130" name="NumericLiteral" id="prod-xquery31-NumericLiteral">
+    <lhs>NumericLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="IntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="DecimalLiteral"/>
+      <t>  |  </t>
+      <nt name="DoubleLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="131" name="VarRef" id="prod-xquery31-VarRef">
+    <lhs>VarRef</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="132" name="VarName" id="prod-xquery31-VarName">
+    <lhs>VarName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="133" name="ParenthesizedExpr" id="prod-xquery31-ParenthesizedExpr">
+    <lhs>ParenthesizedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="Expr"/>
+      <t>?  ")"</t>
+    </rhs>
+  </production>
+  <production n="134" name="ContextItemExpr" id="prod-xquery31-ContextItemExpr">
+    <lhs>ContextItemExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"."</t>
+    </rhs>
+  </production>
+  <production n="135" name="OrderedExpr" id="prod-xquery31-OrderedExpr">
+    <lhs>OrderedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"ordered"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="136" name="UnorderedExpr" id="prod-xquery31-UnorderedExpr">
+    <lhs>UnorderedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"unordered"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="137" name="FunctionCall" id="prod-xquery31-FunctionCall">
+    <lhs>FunctionCall</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  
+                              </t>
+      <nt name="ArgumentList"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+    <note anchor="parse-note-parens" label="gn: parens"/>
+  </production>
+  <production n="138" name="Argument" id="prod-xquery31-Argument">
+    <lhs>Argument</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  |  </t>
+      <nt name="ArgumentPlaceholder"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="139" name="ArgumentPlaceholder" id="prod-xquery31-ArgumentPlaceholder">
+    <lhs>ArgumentPlaceholder</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"</t>
+    </rhs>
+  </production>
+  <production n="140" name="NodeConstructor" id="prod-xquery31-NodeConstructor">
+    <lhs>NodeConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="DirectConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ComputedConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="141" name="DirectConstructor" id="prod-xquery31-DirectConstructor">
+    <lhs>DirectConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="DirElemConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="DirCommentConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="DirPIConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="142" name="DirElemConstructor" id="prod-xquery31-DirElemConstructor">
+    <lhs>DirElemConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"&lt;"  </t>
+      <nt name="QName"/>
+      <t>  
+                              </t>
+      <nt name="DirAttributeList"/>
+      <t>  ("/&gt;"  |  ("&gt;"  </t>
+      <nt name="DirElemContent"/>
+      <t>*  "&lt;/"  </t>
+      <nt name="QName"/>
+      <t>  
+                              </t>
+      <nt name="S"/>
+      <t>?  "&gt;"))</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="143" name="DirAttributeList" id="prod-xquery31-DirAttributeList">
+    <lhs>DirAttributeList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="S"/>
+      <t>  (</t>
+      <nt name="QName"/>
+      <t>  
+                              </t>
+      <nt name="S"/>
+      <t>?  "="  </t>
+      <nt name="S"/>
+      <t>?  </t>
+      <nt name="DirAttributeValue"/>
+      <t>)?)*</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="144" name="DirAttributeValue" id="prod-xquery31-DirAttributeValue">
+    <lhs>DirAttributeValue</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>('"'  (</t>
+      <nt name="EscapeQuot"/>
+      <t>  |  </t>
+      <nt name="QuotAttrValueContent"/>
+      <t>)*  '"')</t>
+      <br/>
+      <t>|  ("'"  (</t>
+      <nt name="EscapeApos"/>
+      <t>  |  </t>
+      <nt name="AposAttrValueContent"/>
+      <t>)*  "'")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="145" name="QuotAttrValueContent" id="prod-xquery31-QuotAttrValueContent">
+    <lhs>QuotAttrValueContent</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="QuotAttrContentChar"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CommonContent"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="146" name="AposAttrValueContent" id="prod-xquery31-AposAttrValueContent">
+    <lhs>AposAttrValueContent</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AposAttrContentChar"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CommonContent"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="147" name="DirElemContent" id="prod-xquery31-DirElemContent">
+    <lhs>DirElemContent</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="DirectConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CDataSection"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CommonContent"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ElementContentChar"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="148" name="CommonContent" id="prod-xquery31-CommonContent">
+    <lhs>CommonContent</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PredefinedEntityRef"/>
+      <t>  |  </t>
+      <nt name="CharRef"/>
+      <t>  |  "{{"  |  "}}"  |  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="149" name="DirCommentConstructor" id="prod-xquery31-DirCommentConstructor">
+    <lhs>DirCommentConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"&lt;!--"  </t>
+      <nt name="DirCommentContents"/>
+      <t>  "--&gt;"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="150" name="DirCommentContents" id="prod-xquery31-DirCommentContents">
+    <lhs>DirCommentContents</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>((</t>
+      <nt name="Char"/>
+      <t> - '-')  |  ('-'  (</t>
+      <nt name="Char"/>
+      <t> - '-')))*</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="151" name="DirPIConstructor" id="prod-xquery31-DirPIConstructor">
+    <lhs>DirPIConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"&lt;?"  </t>
+      <nt name="PITarget"/>
+      <t>  (</t>
+      <nt name="S"/>
+      <t>  
+                              </t>
+      <nt name="DirPIContents"/>
+      <t>)?  "?&gt;"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="152" name="DirPIContents" id="prod-xquery31-DirPIContents">
+    <lhs>DirPIContents</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>* - (Char* '?&gt;' Char*))</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="153" name="CDataSection" id="prod-xquery31-CDataSection">
+    <lhs>CDataSection</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"&lt;![CDATA["  </t>
+      <nt name="CDataSectionContents"/>
+      <t>  "]]&gt;"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="154" name="CDataSectionContents" id="prod-xquery31-CDataSectionContents">
+    <lhs>CDataSectionContents</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>* - (Char* ']]&gt;' Char*))</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="155" name="ComputedConstructor" id="prod-xquery31-ComputedConstructor">
+    <lhs>ComputedConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CompDocConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompElemConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompAttrConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompNamespaceConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompTextConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompCommentConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompPIConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="156" name="CompDocConstructor" id="prod-xquery31-CompDocConstructor">
+    <lhs>CompDocConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"document"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="157" name="CompElemConstructor" id="prod-xquery31-CompElemConstructor">
+    <lhs>CompElemConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"element"  (</t>
+      <nt name="EQName"/>
+      <t>  |  ("{"  </t>
+      <nt name="Expr"/>
+      <t>  "}"))  </t>
+      <nt name="EnclosedContentExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="158" name="EnclosedContentExpr" id="prod-xquery31-EnclosedContentExpr">
+    <lhs>EnclosedContentExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="159" name="CompAttrConstructor" id="prod-xquery31-CompAttrConstructor">
+    <lhs>CompAttrConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"attribute"  (</t>
+      <nt name="EQName"/>
+      <t>  |  ("{"  </t>
+      <nt name="Expr"/>
+      <t>  "}"))  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="160" name="CompNamespaceConstructor" id="prod-xquery31-CompNamespaceConstructor">
+    <lhs>CompNamespaceConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"namespace"  (</t>
+      <nt name="Prefix"/>
+      <t>  |  </t>
+      <nt name="EnclosedPrefixExpr"/>
+      <t>)  </t>
+      <nt name="EnclosedURIExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="161" name="Prefix" id="prod-xquery31-Prefix">
+    <lhs>Prefix</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NCName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="162" name="EnclosedPrefixExpr" id="prod-xquery31-EnclosedPrefixExpr">
+    <lhs>EnclosedPrefixExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="163" name="EnclosedURIExpr" id="prod-xquery31-EnclosedURIExpr">
+    <lhs>EnclosedURIExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="164" name="CompTextConstructor" id="prod-xquery31-CompTextConstructor">
+    <lhs>CompTextConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"text"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="165" name="CompCommentConstructor" id="prod-xquery31-CompCommentConstructor">
+    <lhs>CompCommentConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"comment"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="166" name="CompPIConstructor" id="prod-xquery31-CompPIConstructor">
+    <lhs>CompPIConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"processing-instruction"  (</t>
+      <nt name="NCName"/>
+      <t>  |  ("{"  </t>
+      <nt name="Expr"/>
+      <t>  "}"))  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="167" name="FunctionItemExpr" id="prod-xquery31-FunctionItemExpr">
+    <lhs>FunctionItemExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NamedFunctionRef"/>
+      <t>  |  </t>
+      <nt name="InlineFunctionExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="168" name="NamedFunctionRef" id="prod-xquery31-NamedFunctionRef">
+    <lhs>NamedFunctionRef</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  "#"  </t>
+      <nt name="IntegerLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+  </production>
+  <production n="169" name="InlineFunctionExpr" id="prod-xquery31-InlineFunctionExpr">
+    <lhs>InlineFunctionExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Annotation"/>
+      <t>*  "function"  "("  </t>
+      <nt name="ParamList"/>
+      <t>?  ")"  ("as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?  </t>
+      <nt name="FunctionBody"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="170" name="MapConstructor" id="prod-xquery31-MapConstructor">
+    <lhs>MapConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"map"  "{"  (</t>
+      <nt name="MapConstructorEntry"/>
+      <t>  (","  </t>
+      <nt name="MapConstructorEntry"/>
+      <t>)*)?  "}"</t>
+    </rhs>
+  </production>
+  <production n="171" name="MapConstructorEntry" id="prod-xquery31-MapConstructorEntry">
+    <lhs>MapConstructorEntry</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="MapKeyExpr"/>
+      <t>  ":"  </t>
+      <nt name="MapValueExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="172" name="MapKeyExpr" id="prod-xquery31-MapKeyExpr">
+    <lhs>MapKeyExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="173" name="MapValueExpr" id="prod-xquery31-MapValueExpr">
+    <lhs>MapValueExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="174" name="ArrayConstructor" id="prod-xquery31-ArrayConstructor">
+    <lhs>ArrayConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SquareArrayConstructor"/>
+      <t>  |  </t>
+      <nt name="CurlyArrayConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="175" name="SquareArrayConstructor" id="prod-xquery31-SquareArrayConstructor">
+    <lhs>SquareArrayConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"["  (</t>
+      <nt name="ExprSingle"/>
+      <t>  (","  </t>
+      <nt name="ExprSingle"/>
+      <t>)*)?  "]"</t>
+    </rhs>
+  </production>
+  <production n="176" name="CurlyArrayConstructor" id="prod-xquery31-CurlyArrayConstructor">
+    <lhs>CurlyArrayConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"array"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="177" name="StringConstructor" id="prod-xquery31-StringConstructor">
+    <lhs>StringConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"``["  </t>
+      <nt name="StringConstructorContent"/>
+      <t>  "]``"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="178" name="StringConstructorContent" id="prod-xquery31-StringConstructorContent">
+    <lhs>StringConstructorContent</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringConstructorChars"/>
+      <t>  (</t>
+      <nt name="StringConstructorInterpolation"/>
+      <t>  
+                              </t>
+      <nt name="StringConstructorChars"/>
+      <t>)*</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="179" name="StringConstructorChars" id="prod-xquery31-StringConstructorChars">
+    <lhs>StringConstructorChars</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>* - (Char* ('`{' | ']``') Char*))</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="180" name="StringConstructorInterpolation" id="prod-xquery31-StringConstructorInterpolation">
+    <lhs>StringConstructorInterpolation</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"`{"  </t>
+      <nt name="Expr"/>
+      <t>?  "}`"</t>
+    </rhs>
+  </production>
+  <production n="181" name="UnaryLookup" id="prod-xquery31-UnaryLookup">
+    <lhs>UnaryLookup</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"  </t>
+      <nt name="KeySpecifier"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="182" name="SingleType" id="prod-xquery31-SingleType">
+    <lhs>SingleType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SimpleTypeName"/>
+      <t>  "?"?</t>
+    </rhs>
+  </production>
+  <production n="183" name="TypeDeclaration" id="prod-xquery31-TypeDeclaration">
+    <lhs>TypeDeclaration</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"as"  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="184" name="SequenceType" id="prod-xquery31-SequenceType">
+    <lhs>SequenceType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("empty-sequence"  "("  ")")</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="ItemType"/>
+      <t>  
+                              </t>
+      <nt name="OccurrenceIndicator"/>
+      <t>?)</t>
+    </rhs>
+  </production>
+  <production n="185" name="OccurrenceIndicator" id="prod-xquery31-OccurrenceIndicator">
+    <lhs>OccurrenceIndicator</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"  |  "*"  |  "+"</t>
+    </rhs>
+    <note anchor="parse-note-occurrence-indicators" label="xgc: occurrence-indicators"/>
+  </production>
+  <production n="186" name="ItemType" id="prod-xquery31-ItemType">
+    <lhs>ItemType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="KindTest"/>
+      <t>  |  ("item"  "("  ")")  |  </t>
+      <nt name="FunctionTest"/>
+      <t>  |  </t>
+      <nt name="MapTest"/>
+      <t>  |  </t>
+      <nt name="ArrayTest"/>
+      <t>  |  </t>
+      <nt name="AtomicOrUnionType"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedItemType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="187" name="AtomicOrUnionType" id="prod-xquery31-AtomicOrUnionType">
+    <lhs>AtomicOrUnionType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="188" name="KindTest" id="prod-xquery31-KindTest">
+    <lhs>KindTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="DocumentTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ElementTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="AttributeTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SchemaElementTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SchemaAttributeTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="PITest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CommentTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TextTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NamespaceNodeTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="AnyKindTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="189" name="AnyKindTest" id="prod-xquery31-AnyKindTest">
+    <lhs>AnyKindTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="190" name="DocumentTest" id="prod-xquery31-DocumentTest">
+    <lhs>DocumentTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"document-node"  "("  (</t>
+      <nt name="ElementTest"/>
+      <t>  |  </t>
+      <nt name="SchemaElementTest"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="191" name="TextTest" id="prod-xquery31-TextTest">
+    <lhs>TextTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"text"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="192" name="CommentTest" id="prod-xquery31-CommentTest">
+    <lhs>CommentTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"comment"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="193" name="NamespaceNodeTest" id="prod-xquery31-NamespaceNodeTest">
+    <lhs>NamespaceNodeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"namespace-node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="194" name="PITest" id="prod-xquery31-PITest">
+    <lhs>PITest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"processing-instruction"  "("  (</t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="195" name="AttributeTest" id="prod-xquery31-AttributeTest">
+    <lhs>AttributeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"attribute"  "("  (</t>
+      <nt name="AttribNameOrWildcard"/>
+      <t>  (","  </t>
+      <nt name="TypeName"/>
+      <t>)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="196" name="AttribNameOrWildcard" id="prod-xquery31-AttribNameOrWildcard">
+    <lhs>AttribNameOrWildcard</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AttributeName"/>
+      <t>  |  "*"</t>
+    </rhs>
+  </production>
+  <production n="197" name="SchemaAttributeTest" id="prod-xquery31-SchemaAttributeTest">
+    <lhs>SchemaAttributeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"schema-attribute"  "("  </t>
+      <nt name="AttributeDeclaration"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="198" name="AttributeDeclaration" id="prod-xquery31-AttributeDeclaration">
+    <lhs>AttributeDeclaration</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AttributeName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="199" name="ElementTest" id="prod-xquery31-ElementTest">
+    <lhs>ElementTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"element"  "("  (</t>
+      <nt name="ElementNameOrWildcard"/>
+      <t>  (","  </t>
+      <nt name="TypeName"/>
+      <t>  "?"?)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="200" name="ElementNameOrWildcard" id="prod-xquery31-ElementNameOrWildcard">
+    <lhs>ElementNameOrWildcard</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ElementName"/>
+      <t>  |  "*"</t>
+    </rhs>
+  </production>
+  <production n="201" name="SchemaElementTest" id="prod-xquery31-SchemaElementTest">
+    <lhs>SchemaElementTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"schema-element"  "("  </t>
+      <nt name="ElementDeclaration"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="202" name="ElementDeclaration" id="prod-xquery31-ElementDeclaration">
+    <lhs>ElementDeclaration</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ElementName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="203" name="AttributeName" id="prod-xquery31-AttributeName">
+    <lhs>AttributeName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="204" name="ElementName" id="prod-xquery31-ElementName">
+    <lhs>ElementName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="205" name="SimpleTypeName" id="prod-xquery31-SimpleTypeName">
+    <lhs>SimpleTypeName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TypeName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="206" name="TypeName" id="prod-xquery31-TypeName">
+    <lhs>TypeName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="207" name="FunctionTest" id="prod-xquery31-FunctionTest">
+    <lhs>FunctionTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Annotation"/>
+      <t>*  (</t>
+      <nt name="AnyFunctionTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TypedFunctionTest"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="208" name="AnyFunctionTest" id="prod-xquery31-AnyFunctionTest">
+    <lhs>AnyFunctionTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"function"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="209" name="TypedFunctionTest" id="prod-xquery31-TypedFunctionTest">
+    <lhs>TypedFunctionTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"function"  "("  (</t>
+      <nt name="SequenceType"/>
+      <t>  (","  </t>
+      <nt name="SequenceType"/>
+      <t>)*)?  ")"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="210" name="MapTest" id="prod-xquery31-MapTest">
+    <lhs>MapTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyMapTest"/>
+      <t>  |  </t>
+      <nt name="TypedMapTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="211" name="AnyMapTest" id="prod-xquery31-AnyMapTest">
+    <lhs>AnyMapTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"map"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="212" name="TypedMapTest" id="prod-xquery31-TypedMapTest">
+    <lhs>TypedMapTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"map"  "("  </t>
+      <nt name="AtomicOrUnionType"/>
+      <t>  ","  </t>
+      <nt name="SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="213" name="ArrayTest" id="prod-xquery31-ArrayTest">
+    <lhs>ArrayTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyArrayTest"/>
+      <t>  |  </t>
+      <nt name="TypedArrayTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="214" name="AnyArrayTest" id="prod-xquery31-AnyArrayTest">
+    <lhs>AnyArrayTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"array"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="215" name="TypedArrayTest" id="prod-xquery31-TypedArrayTest">
+    <lhs>TypedArrayTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"array"  "("  </t>
+      <nt name="SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="216" name="ParenthesizedItemType" id="prod-xquery31-ParenthesizedItemType">
+    <lhs>ParenthesizedItemType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="ItemType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="217" name="URILiteral" id="prod-xquery31-URILiteral">
+    <lhs>URILiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="218" name="EQName" id="prod-xquery31-EQName">
+    <lhs>EQName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="QName"/>
+      <t>  |  </t>
+      <nt name="URIQualifiedName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="219" name="IntegerLiteral" id="prod-xquery31-IntegerLiteral">
+    <lhs>IntegerLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="Digits"/>
+      <t>
+                                 </t>
+    </rhs>
+  </production>
+  <production n="220" name="DecimalLiteral" id="prod-xquery31-DecimalLiteral">
+    <lhs>DecimalLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  "."  [0-9]*)</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="221" name="DoubleLiteral" id="prod-xquery31-DoubleLiteral">
+    <lhs>DoubleLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  ("."  [0-9]*)?))  [eE]  [+-]?  </t>
+      <nt name="Digits"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="222" name="StringLiteral" id="prod-xquery31-StringLiteral">
+    <lhs>StringLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>('"'  (</t>
+      <nt name="PredefinedEntityRef"/>
+      <t>  |  </t>
+      <nt name="CharRef"/>
+      <t>  |  </t>
+      <nt name="EscapeQuot"/>
+      <t>  |  [^"&amp;])*  '"')  |  ("'"  (</t>
+      <nt name="PredefinedEntityRef"/>
+      <t>  |  </t>
+      <nt name="CharRef"/>
+      <t>  |  </t>
+      <nt name="EscapeApos"/>
+      <t>  |  [^'&amp;])*  "'")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="223" name="URIQualifiedName" id="prod-xquery31-URIQualifiedName">
+    <lhs>URIQualifiedName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="BracedURILiteral"/>
+      <t>  
+                                 </t>
+      <nt name="NCName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="224" name="BracedURILiteral" id="prod-xquery31-BracedURILiteral">
+    <lhs>BracedURILiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"Q"  "{"  (</t>
+      <nt name="PredefinedEntityRef"/>
+      <t>  |  </t>
+      <nt name="CharRef"/>
+      <t>  |  [^&amp;{}])*  "}"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="225" name="PredefinedEntityRef" id="prod-xquery31-PredefinedEntityRef">
+    <lhs>PredefinedEntityRef</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"&amp;"  ("lt"  |  "gt"  |  "amp"  |  "quot"  |  "apos")  ";"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="226" name="EscapeQuot" id="prod-xquery31-EscapeQuot">
+    <lhs>EscapeQuot</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>'""'</t>
+    </rhs>
+  </production>
+  <production n="227" name="EscapeApos" id="prod-xquery31-EscapeApos">
+    <lhs>EscapeApos</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"''"</t>
+    </rhs>
+  </production>
+  <production n="228" name="ElementContentChar" id="prod-xquery31-ElementContentChar">
+    <lhs>ElementContentChar</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t> - [{}&lt;&amp;])</t>
+    </rhs>
+  </production>
+  <production n="229" name="QuotAttrContentChar" id="prod-xquery31-QuotAttrContentChar">
+    <lhs>QuotAttrContentChar</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t> - ["{}&lt;&amp;])</t>
+    </rhs>
+  </production>
+  <production n="230" name="AposAttrContentChar" id="prod-xquery31-AposAttrContentChar">
+    <lhs>AposAttrContentChar</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t> - ['{}&lt;&amp;])</t>
+    </rhs>
+  </production>
+  <production n="231" name="Comment" id="prod-xquery31-Comment">
+    <lhs>Comment</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"(:"  (</t>
+      <nt name="CommentContents"/>
+      <t>  |  </t>
+      <nt name="Comment"/>
+      <t>)*  ":)"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+    <note anchor="parse-note-comments" label="gn: comments"/>
+  </production>
+  <production n="232" name="PITarget" id="prod-xquery31-PITarget">
+    <lhs>PITarget</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="PITarget" href="https://www.w3.org/TR/REC-xml/#NT-PITarget"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="233" name="CharRef" id="prod-xquery31-CharRef">
+    <lhs>CharRef</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="CharRef" href="https://www.w3.org/TR/REC-xml/#NT-CharRef"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="234" name="QName" id="prod-xquery31-QName">
+    <lhs>QName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="QName" href="https://www.w3.org/TR/REC-xml-names/#NT-QName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="235" name="NCName" id="prod-xquery31-NCName">
+    <lhs>NCName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="NCName" href="https://www.w3.org/TR/REC-xml-names/#NT-NCName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="236" name="S" id="prod-xquery31-S">
+    <lhs>S</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="S" href="https://www.w3.org/TR/REC-xml/#NT-S"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="237" name="Char" id="prod-xquery31-Char">
+    <lhs>Char</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="Char" href="https://www.w3.org/TR/REC-xml/#NT-Char"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="238" name="Digits" id="prod-xquery31-Digits">
+    <lhs>Digits</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>[0-9]+</t>
+    </rhs>
+  </production>
+  <production n="239" name="CommentContents" id="prod-xquery31-CommentContents">
+    <lhs>CommentContents</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>+ - (Char* ('(:' | ':)') Char*))</t>
+    </rhs>
+  </production>
+  <notes>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names" governs="3"/>
+    <note anchor="ws-explicit" label="ws: explicit" governs="21"/>
+    <note anchor="parse-note-leading-lone-slash" label="xgc: leading-lone-slash" governs="1"/>
+    <note anchor="parse-note-parens" label="gn: parens" governs="1"/>
+    <note anchor="parse-note-occurrence-indicators" label="xgc: occurrence-indicators" governs="1"/>
+    <note anchor="parse-note-comments" label="gn: comments" governs="1"/>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version" governs="6"/>
+  </notes>
+  <prose>
+    <block anchor="parse-note-leading-lone-slash" label="Constraint: leading-lone-slash" container="div.constraint">
+      <p>A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest , and the &lt; token could be either an operator or the start of a DirectConstructor . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /).</p>
+      <p>If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.</p>
+      <p>A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses.</p>
+      <references>
+        <ref target="doc-xquery31-RelativePathExpr" count="2" annotated="no"/>
+        <ref target="doc-xquery31-DirectConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NameTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="parse-note-xml-version" label="Constraint: xml-version" container="div.constraint">
+      <p>The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account.</p>
+      <p>XML 1.0 and XML 1.1 differ in their handling of C0 control characters (specifically #x1 through #x1F, excluding #x9, #xA, and #xD) and C1 control characters (#x7F through #x9F). In XML 1.0, these C0 characters are prohibited, and the C1 characters are permitted. In XML 1.1, both sets of control characters are permitted, but only if written as character references. It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect; however, for backwards compatibility with XQuery 1.0 , implementations MAY allow C1 control characters to be used directly.</p>
+      <p>Direct use of C1 control characters often suggests a character encoding error, such as using encoding CP-1252 and mislabeling it as iso-8859-1.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="XML" count="1" annotated="no"/>
+        <ref target="XML1.1" count="1" annotated="no"/>
+        <ref target="XMLNAMES" count="1" annotated="no"/>
+        <ref target="XMLNAMES11" count="1" annotated="no"/>
+        <ref target="dt-implementation-defined" count="1" annotated="no"/>
+        <ref target="dt-qname" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="parse-note-reserved-function-names" label="Constraint: reserved-function-names" container="div.constraint">
+      <p>Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names.</p>
+      <p>A function named "if" can be called by binding its namespace to a prefix and using the prefixed form: "library:if(foo)" instead of "if(foo)".</p>
+      <references>
+        <ref target="doc-xquery31-ElementTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+        <ref target="id-reserved-fn-names" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="parse-note-occurrence-indicators" label="Constraint: occurrence-indicators" container="div.constraint">
+      <p>As written, the grammar in A XQuery 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType.</p>
+      <p>Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of "+" as an addition operator (and the corresponding interpretation of the "-" as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation.</p>
+      <p>function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation.</p>
+      <p>This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in "4 treat as item() + 5", the "+" is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</p>
+      <references>
+        <ref target="doc-xquery31-SequenceType" count="3" annotated="no"/>
+        <ref target="doc-xquery31-ItemType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="nt-bnf" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="parse-note-parens" label="grammar-note: parens" container="dl.dd">
+      <p>Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named "address" unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword "for" must not be mistaken for a function name.</p>
+      <references>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Pragma" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="parse-note-comments" label="grammar-note: comments" container="dl.dd">
+      <p>Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling. Note that comments are not allowed in direct constructor content, though they are allowed in nested EnclosedExprs.</p>
+      <p>A comment can contain nested comments, as long as all "(:" and ":)" patterns are balanced, no matter where they occur within the outer comment.</p>
+      <p>Note:</p>
+      <p>Lexical analysis may typically handle nested comments by incrementing a counter for each "(:" pattern, and decrementing the counter for each ":)" pattern. The comment does not terminate until the counter is back to zero.</p>
+      <p>Some illustrative examples:</p>
+      <p>(: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed.</p>
+      <p>"this is just a string :)" is a syntactically valid expression. However, (: "this is just a string :)" :) will cause a syntax error. Likewise, "this is another string (:" is a syntactically valid expression, but (: "this is another string (:" :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments.</p>
+      <p>for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment.</p>
+      <p>5 instance (: strange place for a comment :) of xs:integer is also syntactically valid.</p>
+      <p>&lt;eg (: an example:)&gt;{$i//title}&lt;/eg&gt; is not syntactically valid.</p>
+      <p>&lt;eg&gt; (: an example:) &lt;/eg&gt; is syntactically valid, but the characters that look like a comment are in fact literal element content.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="IgnorableWhitespace" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedExpr" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="ws-explicit" label="ws: explicit" container="dl.dd">
+      <p>/* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="nt-bnf" label="A XQuery 3.1 Grammar" container="section" named-note="no"/>
+    <block anchor="id-grammar" label="A.1 EBNF" container="section" named-note="no">
+      <p>The grammar of XQuery 3.1 uses the same simple Extended Backus-Naur Form (EBNF) notation as [XML 1.0] with the following minor differences.</p>
+      <p>All named symbols have a name that begins with an uppercase letter.</p>
+      <p>It adds a notation for referring to productions in external specifications.</p>
+      <p>Comments or extra-grammatical constraints on grammar productions are between '/*' and '*/' symbols.</p>
+      <p>A 'xgc:' prefix is an extra-grammatical constraint, the details of which are explained in A.1.2 Extra-grammatical Constraints</p>
+      <p>A 'ws:' prefix explains the whitespace rules for the production, the details of which are explained in A.2.4 Whitespace Rules</p>
+      <p>A 'gn:' prefix means a 'Grammar Note', and is meant as a clarification for parsing rules, and is explained in A.1.3 Grammar Notes. These notes are not normative.</p>
+      <p>The terminal symbols for this grammar include the quoted strings used in the production rules below, and the terminal symbols defined in section A.2.1 Terminal Symbols.</p>
+      <p>The EBNF notation is described in more detail in A.1.1 Notation.</p>
+      <references>
+        <ref target="prod-xquery31-ExprSingle" count="29" annotated="no"/>
+        <ref target="prod-xquery31-EQName" count="20" annotated="no"/>
+        <ref target="prod-xquery31-EnclosedExpr" count="15" annotated="no"/>
+        <ref target="ws-explicit" count="14" annotated="yes"/>
+        <ref target="prod-xquery31-Expr" count="13" annotated="no"/>
+        <ref target="prod-xquery31-URILiteral" count="13" annotated="no"/>
+        <ref target="prod-xquery31-VarName" count="13" annotated="no"/>
+        <ref target="prod-xquery31-SequenceType" count="12" annotated="no"/>
+        <ref target="prod-xquery31-NCName" count="10" annotated="no"/>
+        <ref target="prod-xquery31-TypeDeclaration" count="9" annotated="no"/>
+        <ref target="prod-xquery31-StringLiteral" count="8" annotated="no"/>
+        <ref target="prod-xquery31-S" count="7" annotated="no"/>
+        <ref target="prod-xquery31-Char" count="6" annotated="no"/>
+        <ref target="prod-xquery31-QName" count="4" annotated="no"/>
+        <ref target="prod-xquery31-Separator" count="4" annotated="no"/>
+        <ref target="prod-xquery31-TypeName" count="4" annotated="no"/>
+        <ref target="parse-note-reserved-function-names" count="3" annotated="yes"/>
+        <ref target="prod-xquery31-Annotation" count="3" annotated="no"/>
+        <ref target="prod-xquery31-ArgumentList" count="3" annotated="no"/>
+        <ref target="prod-xquery31-CommonContent" count="3" annotated="no"/>
+        <ref target="prod-xquery31-IntegerLiteral" count="3" annotated="no"/>
+        <ref target="prod-xquery31-ItemType" count="3" annotated="no"/>
+        <ref target="prod-xquery31-Literal" count="3" annotated="no"/>
+        <ref target="prod-xquery31-NameTest" count="3" annotated="no"/>
+        <ref target="prod-xquery31-NodeTest" count="3" annotated="no"/>
+        <ref target="prod-xquery31-ParenthesizedExpr" count="3" annotated="no"/>
+        <ref target="prod-xquery31-RelativePathExpr" count="3" annotated="no"/>
+        <ref target="prod-xquery31-AdditiveExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-AndExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-Argument" count="2" annotated="no"/>
+        <ref target="prod-xquery31-AtomicOrUnionType" count="2" annotated="no"/>
+        <ref target="prod-xquery31-AttributeName" count="2" annotated="no"/>
+        <ref target="prod-xquery31-ComparisonExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-DirectConstructor" count="2" annotated="no"/>
+        <ref target="prod-xquery31-ElementName" count="2" annotated="no"/>
+        <ref target="prod-xquery31-ElementTest" count="2" annotated="no"/>
+        <ref target="prod-xquery31-ForBinding" count="2" annotated="no"/>
+        <ref target="prod-xquery31-FunctionBody" count="2" annotated="no"/>
+        <ref target="prod-xquery31-GroupingSpec" count="2" annotated="no"/>
+        <ref target="prod-xquery31-InitialClause" count="2" annotated="no"/>
+        <ref target="prod-xquery31-InstanceofExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-IntersectExceptExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-KeySpecifier" count="2" annotated="no"/>
+        <ref target="prod-xquery31-KindTest" count="2" annotated="no"/>
+        <ref target="prod-xquery31-LetBinding" count="2" annotated="no"/>
+        <ref target="prod-xquery31-MapConstructorEntry" count="2" annotated="no"/>
+        <ref target="prod-xquery31-MultiplicativeExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-OrderSpec" count="2" annotated="no"/>
+        <ref target="prod-xquery31-Param" count="2" annotated="no"/>
+        <ref target="prod-xquery31-ParamList" count="2" annotated="no"/>
+        <ref target="prod-xquery31-PathExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-PositionalVar" count="2" annotated="no"/>
+        <ref target="prod-xquery31-Predicate" count="2" annotated="no"/>
+        <ref target="prod-xquery31-Prolog" count="2" annotated="no"/>
+        <ref target="prod-xquery31-RangeExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-SchemaElementTest" count="2" annotated="no"/>
+        <ref target="prod-xquery31-SingleType" count="2" annotated="no"/>
+        <ref target="prod-xquery31-StepExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-StringConcatExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-StringConstructorChars" count="2" annotated="no"/>
+        <ref target="prod-xquery31-UnionExpr" count="2" annotated="no"/>
+        <ref target="prod-xquery31-VarDefaultValue" count="2" annotated="no"/>
+        <ref target="prod-xquery31-VarRef" count="2" annotated="no"/>
+        <ref target="prod-xquery31-VarValue" count="2" annotated="no"/>
+        <ref target="prod-xquery31-WindowEndCondition" count="2" annotated="no"/>
+        <ref target="prod-xquery31-WindowStartCondition" count="2" annotated="no"/>
+        <ref target="prod-xquery31-WindowVars" count="2" annotated="no"/>
+        <ref target="EBNFNotation" count="1" annotated="yes"/>
+        <ref target="XML" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AbbrevForwardStep" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AbbrevReverseStep" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AdditiveExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AllowingEmpty" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AndExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AnnotatedDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Annotation" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AnyArrayTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AnyFunctionTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AnyKindTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AnyMapTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AposAttrValueContent" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Argument" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArgumentList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArgumentPlaceholder" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArrayConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArrayTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArrowExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArrowFunctionSpecifier" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AtomicOrUnionType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AttribNameOrWildcard" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AttributeDeclaration" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AttributeName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AttributeTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AxisStep" count="1" annotated="no"/>
+        <ref target="doc-xquery31-BaseURIDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-BoundarySpaceDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CDataSection" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CDataSectionContents" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CaseClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CastExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CastableExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CatchClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CatchErrorList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CommentTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CommonContent" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompAttrConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompCommentConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompDocConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompElemConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompNamespaceConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompPIConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CompTextConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ComparisonExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ComputedConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ConstructionDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ContextItemExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CopyNamespacesDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CountClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CurlyArrayConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CurrentItem" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DFPropertyName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DecimalFormatDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DefaultCollationDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DefaultNamespaceDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirAttributeList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirAttributeValue" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirCommentConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirCommentContents" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirElemConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirElemContent" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirPIConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirPIContents" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirectConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DocumentTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EQName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ElementDeclaration" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ElementName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ElementNameOrWildcard" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ElementTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EmptyOrderDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedContentExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedPrefixExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedTryTargetExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedURIExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Expr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ExprSingle" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ExtensionExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FLWORExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ForClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ForwardAxis" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ForwardStep" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionBody" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionItemExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-GeneralComp" count="1" annotated="no"/>
+        <ref target="doc-xquery31-GroupByClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-GroupingSpec" count="1" annotated="no"/>
+        <ref target="doc-xquery31-GroupingSpecList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-GroupingVariable" count="1" annotated="no"/>
+        <ref target="doc-xquery31-IfExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Import" count="1" annotated="no"/>
+        <ref target="doc-xquery31-InheritMode" count="1" annotated="no"/>
+        <ref target="doc-xquery31-InitialClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-InlineFunctionExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-InstanceofExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-IntermediateClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-IntersectExceptExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ItemType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-KeySpecifier" count="1" annotated="no"/>
+        <ref target="doc-xquery31-KindTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-LetClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-LibraryModule" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Literal" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Lookup" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MainModule" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MapConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MapConstructorEntry" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MapKeyExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MapTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MapValueExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Module" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ModuleDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ModuleImport" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MultiplicativeExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NameTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NamedFunctionRef" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NamespaceDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NamespaceNodeTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NextItem" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NodeComp" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NodeConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NodeTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NumericLiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OptionDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrderByClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrderModifier" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrderSpec" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrderSpecList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrderedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrderingModeDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PITest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Param" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ParamList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ParenthesizedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ParenthesizedItemType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PositionalVar" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PostfixExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Pragma" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PragmaContents" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Predicate" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PredicateList" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PreserveMode" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PreviousItem" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PrimaryExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Prolog" count="1" annotated="no"/>
+        <ref target="doc-xquery31-QuantifiedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-QueryBody" count="1" annotated="no"/>
+        <ref target="doc-xquery31-QuotAttrValueContent" count="1" annotated="no"/>
+        <ref target="doc-xquery31-RangeExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-RelativePathExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ReturnClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ReverseAxis" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ReverseStep" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SchemaAttributeTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SchemaElementTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SchemaImport" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SchemaPrefix" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Separator" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SequenceType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SequenceTypeUnion" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Setter" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SimpleMapExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SingleType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SlidingWindowClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SquareArrayConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StepExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringConcatExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringConstructorChars" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringConstructorContent" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringConstructorInterpolation" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SwitchCaseClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SwitchCaseOperand" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SwitchExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TextTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TreatExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TryCatchExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TryClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TumblingWindowClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypeDeclaration" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypeName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypedArrayTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypedFunctionTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypedMapTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypeswitchExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-URILiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnaryExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnaryLookup" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnionExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnorderedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ValidateExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ValidationMode" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ValueComp" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ValueExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-VarDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-VarDefaultValue" count="1" annotated="no"/>
+        <ref target="doc-xquery31-VarName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-VarRef" count="1" annotated="no"/>
+        <ref target="doc-xquery31-VarValue" count="1" annotated="no"/>
+        <ref target="doc-xquery31-VersionDecl" count="1" annotated="no"/>
+        <ref target="doc-xquery31-WhereClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Wildcard" count="1" annotated="no"/>
+        <ref target="doc-xquery31-WindowClause" count="1" annotated="no"/>
+        <ref target="doc-xquery31-WindowEndCondition" count="1" annotated="no"/>
+        <ref target="doc-xquery31-WindowStartCondition" count="1" annotated="no"/>
+        <ref target="doc-xquery31-WindowVars" count="1" annotated="no"/>
+        <ref target="extra-grammatical-constraints" count="1" annotated="yes"/>
+        <ref target="notes-on-parsing" count="1" annotated="yes"/>
+        <ref target="parse-note-leading-lone-slash" count="1" annotated="yes"/>
+        <ref target="parse-note-occurrence-indicators" count="1" annotated="yes"/>
+        <ref target="parse-note-parens" count="1" annotated="yes"/>
+        <ref target="prod-xquery31-AbbrevForwardStep" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AbbrevReverseStep" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AllowingEmpty" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AnnotatedDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AnyArrayTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AnyFunctionTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AnyKindTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AnyMapTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AposAttrContentChar" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AposAttrValueContent" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ArgumentPlaceholder" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ArrayConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ArrayTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ArrowExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ArrowFunctionSpecifier" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AttribNameOrWildcard" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AttributeDeclaration" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AttributeTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-AxisStep" count="1" annotated="no"/>
+        <ref target="prod-xquery31-BaseURIDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-BoundarySpaceDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CDataSection" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CDataSectionContents" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CaseClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CastExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CastableExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CatchClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CatchErrorList" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CharRef" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CommentTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompAttrConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompCommentConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompDocConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompElemConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompNamespaceConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompPIConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CompTextConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ComputedConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ConstructionDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ContextItemDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ContextItemExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CopyNamespacesDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CountClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CurlyArrayConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CurrentItem" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DFPropertyName" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DecimalFormatDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DecimalLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DefaultCollationDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DefaultNamespaceDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirAttributeList" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirAttributeValue" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirCommentConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirCommentContents" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirElemConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirElemContent" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirPIConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DirPIContents" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DocumentTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DoubleLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ElementContentChar" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ElementDeclaration" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ElementNameOrWildcard" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EmptyOrderDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EnclosedContentExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EnclosedPrefixExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EnclosedTryTargetExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EnclosedURIExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EscapeApos" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EscapeQuot" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ExtensionExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-FLWORExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ForClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ForwardAxis" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ForwardStep" count="1" annotated="no"/>
+        <ref target="prod-xquery31-FunctionCall" count="1" annotated="no"/>
+        <ref target="prod-xquery31-FunctionDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-FunctionItemExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-FunctionTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-GeneralComp" count="1" annotated="no"/>
+        <ref target="prod-xquery31-GroupByClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-GroupingSpecList" count="1" annotated="no"/>
+        <ref target="prod-xquery31-GroupingVariable" count="1" annotated="no"/>
+        <ref target="prod-xquery31-IfExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Import" count="1" annotated="no"/>
+        <ref target="prod-xquery31-InheritMode" count="1" annotated="no"/>
+        <ref target="prod-xquery31-InlineFunctionExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-IntermediateClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-LetClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-LibraryModule" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Lookup" count="1" annotated="no"/>
+        <ref target="prod-xquery31-MainModule" count="1" annotated="no"/>
+        <ref target="prod-xquery31-MapConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-MapKeyExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-MapTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-MapValueExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ModuleDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ModuleImport" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NamedFunctionRef" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NamespaceDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NamespaceNodeTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NextItem" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NodeComp" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NodeConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NumericLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OptionDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OrExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OrderByClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OrderModifier" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OrderSpecList" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OrderedExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-OrderingModeDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PITarget" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PITest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ParenthesizedItemType" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PostfixExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Pragma" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PragmaContents" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PredefinedEntityRef" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PredicateList" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Prefix" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PreserveMode" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PreviousItem" count="1" annotated="no"/>
+        <ref target="prod-xquery31-PrimaryExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-QuantifiedExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-QueryBody" count="1" annotated="no"/>
+        <ref target="prod-xquery31-QuotAttrContentChar" count="1" annotated="no"/>
+        <ref target="prod-xquery31-QuotAttrValueContent" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ReturnClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ReverseAxis" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ReverseStep" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SchemaAttributeTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SchemaImport" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SchemaPrefix" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SequenceTypeUnion" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Setter" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SimpleMapExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SimpleTypeName" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SlidingWindowClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SquareArrayConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-StringConstructor" count="1" annotated="no"/>
+        <ref target="prod-xquery31-StringConstructorContent" count="1" annotated="no"/>
+        <ref target="prod-xquery31-StringConstructorInterpolation" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SwitchCaseClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SwitchCaseOperand" count="1" annotated="no"/>
+        <ref target="prod-xquery31-SwitchExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TextTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TreatExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TryCatchExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TryClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TumblingWindowClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TypedArrayTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TypedFunctionTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TypedMapTest" count="1" annotated="no"/>
+        <ref target="prod-xquery31-TypeswitchExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-URIQualifiedName" count="1" annotated="no"/>
+        <ref target="prod-xquery31-UnaryExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-UnaryLookup" count="1" annotated="no"/>
+        <ref target="prod-xquery31-UnorderedExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ValidateExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ValidationMode" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ValueComp" count="1" annotated="no"/>
+        <ref target="prod-xquery31-ValueExpr" count="1" annotated="no"/>
+        <ref target="prod-xquery31-VarDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-VersionDecl" count="1" annotated="no"/>
+        <ref target="prod-xquery31-WhereClause" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Wildcard" count="1" annotated="no"/>
+        <ref target="prod-xquery31-WindowClause" count="1" annotated="no"/>
+        <ref target="terminal-symbols" count="1" annotated="yes"/>
+        <ref target="whitespace-rules" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="EBNFNotation" label="A.1.1 Notation" container="section" named-note="no">
+      <p>[Definition: Each rule in the grammar defines one symbol, using the following format:</p>
+      <p>]</p>
+      <p>[Definition: A terminal is a symbol or string or pattern that can appear in the right-hand side of a rule, but never appears on the left-hand side in the main grammar, although it may appear on the left-hand side of a rule in the grammar for terminals.] The following constructs are used to match strings of one or more characters in a terminal:</p>
+      <p>[a-zA-Z]</p>
+      <p>matches any Char with a value in the range(s) indicated (inclusive).</p>
+      <p>[abc]</p>
+      <p>matches any Char with a value among the characters enumerated.</p>
+      <p>[^abc]</p>
+      <p>matches any Char with a value not among the characters given.</p>
+      <p>"string"</p>
+      <p>matches the sequence of characters that appear inside the double quotes.</p>
+      <p>'string'</p>
+      <p>matches the sequence of characters that appear inside the single quotes.</p>
+      <p>[http://www.w3.org/TR/REC-example/#NT-Example]</p>
+      <p>matches any string matched by the production defined in the external specification as per the provided reference.</p>
+      <p>Patterns (including the above constructs) can be combined with grammatical operators to form more complex patterns, matching more complex sets of character strings. In the examples that follow, A and B represent (sub-)patterns.</p>
+      <p>(A)</p>
+      <p>A is treated as a unit and may be combined as described in this list.</p>
+      <p>A?</p>
+      <p>matches A or nothing; optional A.</p>
+      <p>A B</p>
+      <p>matches A followed by B. This operator has higher precedence than alternation; thus A B | C D is identical to (A B) | (C D).</p>
+      <p>A | B</p>
+      <p>matches A or B but not both.</p>
+      <p>A - B</p>
+      <p>matches any string that matches A but does not match B.</p>
+      <p>A+</p>
+      <p>matches one or more occurrences of A. Concatenation has higher precedence than alternation; thus A+ | B+ is identical to (A+) | (B+).</p>
+      <p>A*</p>
+      <p>matches zero or more occurrences of A. Concatenation has higher precedence than alternation; thus A* | B* is identical to (A*) | (B*)</p>
+      <references>
+        <ref target="prod-xquery31-Char" count="3" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="extra-grammatical-constraints" label="A.1.2 Extra-grammatical Constraints" container="section" named-note="no">
+      <p>This section contains constraints on the EBNF productions, which are required to parse syntactically valid sentences. The notes below are referenced from the right side of the production, with the notation: /* xgc: &lt;id&gt; */.</p>
+      <p>Constraint: leading-lone-slash</p>
+      <p>A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest , and the &lt; token could be either an operator or the start of a DirectConstructor . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /).</p>
+      <p>If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.</p>
+      <p>A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses.</p>
+      <p>Constraint: xml-version</p>
+      <p>The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account.</p>
+      <p>XML 1.0 and XML 1.1 differ in their handling of C0 control characters (specifically #x1 through #x1F, excluding #x9, #xA, and #xD) and C1 control characters (#x7F through #x9F). In XML 1.0, these C0 characters are prohibited, and the C1 characters are permitted. In XML 1.1, both sets of control characters are permitted, but only if written as character references. It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect; however, for backwards compatibility with XQuery 1.0 , implementations MAY allow C1 control characters to be used directly.</p>
+      <p>Note:</p>
+      <p>Direct use of C1 control characters often suggests a character encoding error, such as using encoding CP-1252 and mislabeling it as iso-8859-1.</p>
+      <p>Constraint: reserved-function-names</p>
+      <p>Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names.</p>
+      <p>A function named "if" can be called by binding its namespace to a prefix and using the prefixed form: "library:if(foo)" instead of "if(foo)".</p>
+      <p>Constraint: occurrence-indicators</p>
+      <p>As written, the grammar in A XQuery 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType.</p>
+      <p>Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of "+" as an addition operator (and the corresponding interpretation of the "-" as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation.</p>
+      <p>function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation.</p>
+      <p>This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in "4 treat as item() + 5", the "+" is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</p>
+      <references>
+        <ref target="doc-xquery31-SequenceType" count="3" annotated="no"/>
+        <ref target="doc-xquery31-RelativePathExpr" count="2" annotated="no"/>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="XML" count="1" annotated="no"/>
+        <ref target="XML1.1" count="1" annotated="no"/>
+        <ref target="XMLNAMES" count="1" annotated="no"/>
+        <ref target="XMLNAMES11" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DirectConstructor" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ElementTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ItemType" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NameTest" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+        <ref target="dt-implementation-defined" count="1" annotated="no"/>
+        <ref target="dt-qname" count="1" annotated="no"/>
+        <ref target="id-reserved-fn-names" count="1" annotated="yes"/>
+        <ref target="nt-bnf" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="notes-on-parsing" label="A.1.3 Grammar Notes" container="section" named-note="no">
+      <p>This section contains general notes on the EBNF productions, which may be helpful in understanding how to interpret and implement the EBNF. These notes are not normative. The notes below are referenced from the right side of the production, with the notation: /* gn: &lt;id&gt; */.</p>
+      <p>Note:</p>
+      <p>grammar-note: parens</p>
+      <p>Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named "address" unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword "for" must not be mistaken for a function name.</p>
+      <p>grammar-note: comments</p>
+      <p>Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling. Note that comments are not allowed in direct constructor content, though they are allowed in nested EnclosedExprs.</p>
+      <p>A comment can contain nested comments, as long as all "(:" and ":)" patterns are balanced, no matter where they occur within the outer comment.</p>
+      <p>Note:</p>
+      <p>Lexical analysis may typically handle nested comments by incrementing a counter for each "(:" pattern, and decrementing the counter for each ":)" pattern. The comment does not terminate until the counter is back to zero.</p>
+      <p>Some illustrative examples:</p>
+      <p>(: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed.</p>
+      <p>"this is just a string :)" is a syntactically valid expression. However, (: "this is just a string :)" :) will cause a syntax error. Likewise, "this is another string (:" is a syntactically valid expression, but (: "this is another string (:" :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments.</p>
+      <p>for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment.</p>
+      <p>5 instance (: strange place for a comment :) of xs:integer is also syntactically valid.</p>
+      <p>&lt;eg (: an example:)&gt;{$i//title}&lt;/eg&gt; is not syntactically valid.</p>
+      <p>&lt;eg&gt; (: an example:) &lt;/eg&gt; is syntactically valid, but the characters that look like a comment are in fact literal element content.</p>
+      <references>
+        <ref target="doc-xquery31-Comment" count="2" annotated="no"/>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="IgnorableWhitespace" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EnclosedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Pragma" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="terminal-symbols" label="A.2.1 Terminal Symbols" container="section" named-note="no">
+      <p>The following symbols are used only in the definition of terminal symbols; they are not terminal symbols in the grammar of A.1 EBNF.</p>
+      <references>
+        <ref target="ws-explicit" count="7" annotated="yes"/>
+        <ref target="parse-note-xml-version" count="6" annotated="yes"/>
+        <ref target="prod-xquery31-Digits" count="6" annotated="no"/>
+        <ref target="prod-xquery31-Char" count="4" annotated="no"/>
+        <ref target="prod-xquery31-CharRef" count="3" annotated="no"/>
+        <ref target="prod-xquery31-PredefinedEntityRef" count="3" annotated="no"/>
+        <ref target="doc-xquery31-AposAttrContentChar" count="1" annotated="no"/>
+        <ref target="doc-xquery31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CommentContents" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DecimalLiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Digits" count="1" annotated="no"/>
+        <ref target="doc-xquery31-DoubleLiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ElementContentChar" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EscapeApos" count="1" annotated="no"/>
+        <ref target="doc-xquery31-EscapeQuot" count="1" annotated="no"/>
+        <ref target="doc-xquery31-IntegerLiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PredefinedEntityRef" count="1" annotated="no"/>
+        <ref target="doc-xquery31-QName" count="1" annotated="no"/>
+        <ref target="doc-xquery31-QuotAttrContentChar" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringLiteral" count="1" annotated="no"/>
+        <ref target="doc-xquery31-URIQualifiedName" count="1" annotated="no"/>
+        <ref target="id-grammar" count="1" annotated="yes"/>
+        <ref target="parse-note-comments" count="1" annotated="yes"/>
+        <ref target="prod-xquery31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-Comment" count="1" annotated="no"/>
+        <ref target="prod-xquery31-CommentContents" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EscapeApos" count="1" annotated="no"/>
+        <ref target="prod-xquery31-EscapeQuot" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NCName" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="id-terminal-delimitation" label="A.2.2 Terminal Delimitation" container="section" named-note="no">
+      <p>XQuery 3.1 expressions consist of terminal symbols and symbol separators.</p>
+      <p>Terminal symbols that are not used exclusively in /* ws: explicit */ productions are of two kinds: delimiting and non-delimiting.</p>
+      <p>[Definition: The delimiting terminal symbols are: S, "!", "!=", StringLiteral, "#", "#)", "$", "%", "(", "(#", ")", "*", "*:", "+", (comma), "-", "--&gt;", (dot), "..", "/", "//", "/&gt;", (colon), ":*", "::", ":=", (semi-colon), "&lt;", "&lt;!--", "&lt;![CDATA[", "&lt;/", "&lt;&lt;", "&lt;=", "&lt;?", "=", "=&gt;", "&gt;", "&gt;=", "&gt;&gt;", "?", "?&gt;", "@", BracedURILiteral, "[", "]", "]]&gt;", "]``", "``[", "`{", "{", "|", "||", "}", "}`" ]</p>
+      <p>[Definition: The non-delimiting terminal symbols are: IntegerLiteral, URIQualifiedName, NCName, DecimalLiteral, DoubleLiteral, QName, "NaN", "allowing", "ancestor", "ancestor-or-self", "and", "array", "as", "ascending", "at", "attribute", "base-uri", "boundary-space", "by", "case", "cast", "castable", "catch", "child", "collation", "comment", "construction", "context", "copy-namespaces", "count", "decimal-format", "decimal-separator", "declare", "default", "descendant", "descendant-or-self", "descending", "digit", "div", "document", "document-node", "element", "else", "empty", "empty-sequence", "encoding", "end", "eq", "every", "except", "exponent-separator", "external", "following", "following-sibling", "for", "function", "ge", "greatest", "group", "grouping-separator", "gt", "idiv", "if", "import", "in", "infinity", "inherit", "instance", "intersect", "is", "item", "lax", "le", "least", "let", "lt", "map", "minus-sign", "mod", "module", "namespace", "namespace-node", "ne", "next", "no-inherit", "no-preserve", "node", "of", "only", "option", "or", "order", "ordered", "ordering", "parent", "pattern-separator", "per-mille", "percent", "preceding", "preceding-sibling", "preserve", "previous", "processing-instruction", "return", "satisfies", "schema", "schema-attribute", "schema-element", "self", "sliding", "some", "stable", "start", "strict", "strip", "switch", "text", "then", "to", "treat", "try", "tumbling", "type", "typeswitch", "union", "unordered", "validate", "variable", "version", "when", "where", "window", "xquery", "zero-digit" ]</p>
+      <p>[Definition: Whitespace and Comments function as symbol separators. For the most part, they are not mentioned in the grammar, and may occur between any two terminal symbols mentioned in the grammar, except where that is forbidden by the /* ws: explicit */ annotation in the EBNF, or by the /* xgc: xml-version */ annotation.]</p>
+      <p>One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true:</p>
+      <p>T and U are both non-delimiting terminal symbols.</p>
+      <p>T is a QName or an NCName and U is "." or "-".</p>
+      <p>T is a numeric literal and U is ".", or vice versa.</p>
+      <references>
+        <ref target="symbolseparators" count="2" annotated="no"/>
+        <ref target="ws-explicit" count="2" annotated="yes"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+        <ref target="non-delimiting-token" count="1" annotated="yes"/>
+        <ref target="parse-note-xml-version" count="1" annotated="yes"/>
+        <ref target="prod-xquery31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DecimalLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-DoubleLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-IntegerLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-NCName" count="1" annotated="no"/>
+        <ref target="prod-xquery31-QName" count="1" annotated="no"/>
+        <ref target="prod-xquery31-S" count="1" annotated="no"/>
+        <ref target="prod-xquery31-StringLiteral" count="1" annotated="no"/>
+        <ref target="prod-xquery31-URIQualifiedName" count="1" annotated="no"/>
+        <ref target="terminal-symbols" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="whitespace-rules" label="A.2.4 Whitespace Rules" container="section" named-note="no"/>
+    <block anchor="DefaultWhitespaceHandling" label="A.2.4.1 Default Whitespace Handling" container="section" named-note="no">
+      <p>[Definition: A whitespace character is any of the characters defined by [http://www.w3.org/TR/REC-xml/#NT-S].]</p>
+      <p>[Definition: Ignorable whitespace consists of any whitespace characters that may occur between terminals, unless these characters occur in the context of a production marked with a ws:explicit annotation, in which case they can occur only where explicitly specified (see A.2.4.2 Explicit Whitespace Handling).] Ignorable whitespace characters are not significant to the semantics of an expression. Whitespace is allowed before the first terminal and after the last terminal of a module. Whitespace is allowed between any two terminals. Comments may also act as "whitespace" to prevent two adjacent terminals from being recognized as one. Some illustrative examples are as follows:</p>
+      <p>foo- foo results in a syntax error. "foo-" would be recognized as a QName.</p>
+      <p>foo -foo is syntactically equivalent to foo - foo, two QNames separated by a subtraction operator.</p>
+      <p>foo(: This is a comment :)- foo is syntactically equivalent to foo - foo. This is because the comment prevents the two adjacent terminals from being recognized as one.</p>
+      <p>foo-foo is syntactically equivalent to single QName. This is because "-" is a valid character in a QName. When used as an operator after the characters of a name, the "-" must be separated from the name, e.g. by using whitespace or parentheses.</p>
+      <p>10div 3 results in a syntax error.</p>
+      <p>10 div3 also results in a syntax error.</p>
+      <p>10div3 also results in a syntax error.</p>
+      <references>
+        <ref target="ExplicitWhitespaceHandling" count="2" annotated="yes"/>
+        <ref target="terminal" count="2" annotated="no"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="ExplicitWhitespaceHandling" label="A.2.4.2 Explicit Whitespace Handling" container="section" named-note="no">
+      <p>Explicit whitespace notation is specified with the EBNF productions, when it is different from the default rules, using the notation shown below. This notation is not inherited. In other words, if an EBNF rule is marked as /* ws: explicit */, the notation does not automatically apply to all the 'child' EBNF productions of that rule.</p>
+      <p>ws: explicit</p>
+      <p>/* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.</p>
+      <p>For example, whitespace is not freely allowed by the direct constructor productions, but is specified explicitly in the grammar, in order to be more consistent with XML.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="id-reserved-fn-names" label="A.3 Reserved Function Names" container="section" named-note="no">
+      <p>The following names are not allowed as function names in an unprefixed form because expression syntax takes precedence.</p>
+      <p>array</p>
+      <p>attribute</p>
+      <p>comment</p>
+      <p>document-node</p>
+      <p>element</p>
+      <p>empty-sequence</p>
+      <p>function</p>
+      <p>if</p>
+      <p>item</p>
+      <p>map</p>
+      <p>namespace-node</p>
+      <p>node</p>
+      <p>processing-instruction</p>
+      <p>schema-attribute</p>
+      <p>schema-element</p>
+      <p>switch</p>
+      <p>text</p>
+      <p>typeswitch</p>
+    </block>
+    <block anchor="id-precedence-order" label="A.4 Precedence Order (Non-Normative)" container="section" named-note="no">
+      <p>The grammar in A.1 EBNF normatively defines built-in precedence among the operators of XQuery. These operators are summarized here to make clear the order of their precedence from lowest to highest. The associativity column indicates the order in which operators of equal precedence in an expression are applied.</p>
+      <p>In the "Associativity" column, "either" indicates that all the operators at that level have the associative property (i.e., (A op B) op C is equivalent to A op (B op C)), so their associativity is inconsequential. "NA" (not applicable) indicates that the EBNF does not allow an expression that directly contains multiple operators from that precedence level, so the question of their associativity does not arise.</p>
+      <p>Note:</p>
+      <p>Parentheses can be used to override the operator precedence in the usual way. Square brackets in an expression such as A[B] serve two roles: they act as an operator causing B to be evaluated once for each item in the value of A, and they act as parentheses enclosing the expression B.</p>
+      <p>Curly braces in an expression such as validate{E} or ordered{E} perform a similar bracketing role to the parentheses in a function call, but with the difference in most cases that E is an Expr rather than ExprSingle, meaning that it can use the comma operator.</p>
+      <references>
+        <ref target="doc-xquery31-AdditiveExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-AndExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ArrowExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CastExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-CastableExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Expr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-FLWORExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-GeneralComp" count="1" annotated="no"/>
+        <ref target="doc-xquery31-IfExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-InstanceofExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-IntersectExceptExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Lookup" count="1" annotated="no"/>
+        <ref target="doc-xquery31-MultiplicativeExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-NodeComp" count="1" annotated="no"/>
+        <ref target="doc-xquery31-OrExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-Predicate" count="1" annotated="no"/>
+        <ref target="doc-xquery31-QuantifiedExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-RangeExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SimpleMapExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-StringConcatExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-SwitchExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TreatExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TryCatchExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-TypeswitchExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnaryExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnaryLookup" count="1" annotated="no"/>
+        <ref target="doc-xquery31-UnionExpr" count="1" annotated="no"/>
+        <ref target="doc-xquery31-ValueComp" count="1" annotated="no"/>
+        <ref target="id-grammar" count="1" annotated="yes"/>
+      </references>
+    </block>
+  </prose>
+  <terminals kind="delimiting" anchor="delimiting-token">
+    <t>
+                     [</t>
+    <t>: The </t>
+    <t> are: </t>
+    <nt name="S"/>
+    <t>, "!", "!=", </t>
+    <nt name="StringLiteral"/>
+    <t>, "#", "#)", "$", "%", "(", "(#", ")", "*", "*:", "+", (comma), "-", "--&gt;", (dot),
+                     "..", "/", "//", "/&gt;", (colon), ":*", "::", ":=", (semi-colon), "&lt;", "&lt;!--", "&lt;![CDATA[",
+                     "&lt;/", "&lt;&lt;", "&lt;=", "&lt;?", "=", "=&gt;", "&gt;", "&gt;=", "&gt;&gt;", "?", "?&gt;", "@", </t>
+    <nt name="BracedURILiteral"/>
+    <t>, "[", "]", "]]&gt;", "]``", "``[", "`{", "{", "|", "||", "}", "}`"
+                     ]
+                     
+                  </t>
+  </terminals>
+  <terminals kind="non-delimiting" anchor="non-delimiting-token">
+    <t>
+                     [</t>
+    <t>: The
+                     </t>
+    <t> are: </t>
+    <nt name="IntegerLiteral"/>
+    <t>, </t>
+    <nt name="URIQualifiedName"/>
+    <t>, </t>
+    <nt name="NCName"/>
+    <t>, </t>
+    <nt name="DecimalLiteral"/>
+    <t>, </t>
+    <nt name="DoubleLiteral"/>
+    <t>, </t>
+    <nt name="QName"/>
+    <t>, "NaN", "allowing", "ancestor", "ancestor-or-self", "and", "array", "as", "ascending",
+                     "at", "attribute", "base-uri", "boundary-space", "by", "case", "cast", "castable",
+                     "catch", "child", "collation", "comment", "construction", "context", "copy-namespaces",
+                     "count", "decimal-format", "decimal-separator", "declare", "default", "descendant",
+                     "descendant-or-self", "descending", "digit", "div", "document", "document-node", "element",
+                     "else", "empty", "empty-sequence", "encoding", "end", "eq", "every", "except", "exponent-separator",
+                     "external", "following", "following-sibling", "for", "function", "ge", "greatest",
+                     "group", "grouping-separator", "gt", "idiv", "if", "import", "in", "infinity", "inherit",
+                     "instance", "intersect", "is", "item", "lax", "le", "least", "let", "lt", "map", "minus-sign",
+                     "mod", "module", "namespace", "namespace-node", "ne", "next", "no-inherit", "no-preserve",
+                     "node", "of", "only", "option", "or", "order", "ordered", "ordering", "parent", "pattern-separator",
+                     "per-mille", "percent", "preceding", "preceding-sibling", "preserve", "previous",
+                     "processing-instruction", "return", "satisfies", "schema", "schema-attribute", "schema-element",
+                     "self", "sliding", "some", "stable", "start", "strict", "strip", "switch", "text",
+                     "then", "to", "treat", "try", "tumbling", "type", "typeswitch", "union", "unordered",
+                     "validate", "variable", "version", "when", "where", "window", "xquery", "zero-digit"
+                     ]
+                     
+                  </t>
+  </terminals>
+  <anchor-graph>
+    <anchor id="parse-note-leading-lone-slash" section="extra-grammatical-constraints" inbound="3">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="id-path-expressions" count="1"/>
+      <referenced-by section="id-relative-path-expressions" count="1"/>
+    </anchor>
+    <anchor id="parse-note-xml-version" section="extra-grammatical-constraints" inbound="10">
+      <referenced-by section="terminal-symbols" count="6"/>
+      <referenced-by section="id-basics" count="2"/>
+      <referenced-by section="id-glossary" count="1"/>
+      <referenced-by section="id-terminal-delimitation" count="1"/>
+    </anchor>
+    <anchor id="parse-note-reserved-function-names" section="extra-grammatical-constraints" inbound="7">
+      <referenced-by section="id-grammar" count="3"/>
+      <referenced-by section="FunctionDeclns" count="1"/>
+      <referenced-by section="id-function-calls" count="1"/>
+      <referenced-by section="id-introduction" count="1"/>
+      <referenced-by section="id-named-function-ref" count="1"/>
+    </anchor>
+    <anchor id="parse-note-occurrence-indicators" section="extra-grammatical-constraints" inbound="3">
+      <referenced-by section="id-sequencetype-syntax" count="2"/>
+      <referenced-by section="id-grammar" count="1"/>
+    </anchor>
+    <anchor id="parse-note-parens" section="notes-on-parsing" inbound="3">
+      <referenced-by section="id-function-calls" count="1"/>
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="id-introduction" count="1"/>
+    </anchor>
+    <anchor id="parse-note-comments" section="notes-on-parsing" inbound="2">
+      <referenced-by section="comments" count="1"/>
+      <referenced-by section="terminal-symbols" count="1"/>
+    </anchor>
+    <anchor id="ws-explicit" section="ExplicitWhitespaceHandling" inbound="45">
+      <referenced-by section="id-grammar" count="14"/>
+      <referenced-by section="terminal-symbols" count="7"/>
+      <referenced-by section="id-constructors" count="5"/>
+      <referenced-by section="id-literals" count="4"/>
+      <referenced-by section="id-otherConstructors" count="4"/>
+      <referenced-by section="id-string-constructors" count="3"/>
+      <referenced-by section="id-basics" count="2"/>
+      <referenced-by section="id-terminal-delimitation" count="2"/>
+      <referenced-by section="comments" count="1"/>
+      <referenced-by section="id-extension-expressions" count="1"/>
+      <referenced-by section="id-glossary" count="1"/>
+      <referenced-by section="node-tests" count="1"/>
+    </anchor>
+    <anchor id="nt-bnf" section="nt-bnf" inbound="4">
+      <referenced-by section="extra-grammatical-constraints" count="1"/>
+      <referenced-by section="id-expressions" count="1"/>
+      <referenced-by section="id-introduction" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-grammar" section="id-grammar" inbound="4">
+      <referenced-by section="id-errors" count="1"/>
+      <referenced-by section="id-precedence-order" count="1"/>
+      <referenced-by section="terminal-symbols" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="EBNFNotation" section="EBNFNotation" inbound="2">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="extra-grammatical-constraints" section="extra-grammatical-constraints" inbound="2">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="notes-on-parsing" section="notes-on-parsing" inbound="2">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="terminal-symbols" section="terminal-symbols" inbound="4">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="id-terminal-delimitation" count="1"/>
+      <referenced-by section="lexical-structure" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-terminal-delimitation" section="id-terminal-delimitation" inbound="1">
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="whitespace-rules" section="whitespace-rules" inbound="3">
+      <referenced-by section="id-arithmetic" count="1"/>
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="DefaultWhitespaceHandling" section="DefaultWhitespaceHandling" inbound="5">
+      <referenced-by section="ExplicitWhitespaceHandling" count="1"/>
+      <referenced-by section="comments" count="1"/>
+      <referenced-by section="extra-grammatical-constraints" count="1"/>
+      <referenced-by section="notes-on-parsing" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="ExplicitWhitespaceHandling" section="ExplicitWhitespaceHandling" inbound="6">
+      <referenced-by section="DefaultWhitespaceHandling" count="2"/>
+      <referenced-by section="id-glossary" count="2"/>
+      <referenced-by section="d2e41780" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-reserved-fn-names" section="id-reserved-fn-names" inbound="6">
+      <referenced-by section="d2e41563" count="1"/>
+      <referenced-by section="d2e41583" count="1"/>
+      <referenced-by section="extra-grammatical-constraints" count="1"/>
+      <referenced-by section="id-basics" count="1"/>
+      <referenced-by section="lexical-structure" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-precedence-order" section="id-precedence-order" inbound="1">
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="delimiting-token" section="id-terminal-delimitation" inbound="0"/>
+    <anchor id="non-delimiting-token" section="id-terminal-delimitation" inbound="1">
+      <referenced-by section="id-terminal-delimitation" count="1"/>
+    </anchor>
+  </anchor-graph>
+  <reserved-function-names anchor="id-reserved-fn-names">
+    <name>array</name>
+    <name>attribute</name>
+    <name>comment</name>
+    <name>document-node</name>
+    <name>element</name>
+    <name>empty-sequence</name>
+    <name>function</name>
+    <name>if</name>
+    <name>item</name>
+    <name>map</name>
+    <name>namespace-node</name>
+    <name>node</name>
+    <name>processing-instruction</name>
+    <name>schema-attribute</name>
+    <name>schema-element</name>
+    <name>switch</name>
+    <name>text</name>
+    <name>typeswitch</name>
+  </reserved-function-names>
+</grammar>

@@ -1,0 +1,1000 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>XQuery 3.1, annotated by an implementation generated from it</title>
+    <style>
+          :root { --ink:#1a1a1a; --dim:#666; --rule:#ddd; --spec:#f6f6f4;
+                  --confirms:#2d6a4f; --sharpens:#1d4e89; --gap:#9a3412;
+                  --artefact:#6b21a8; }
+          body { font:16px/1.55 Georgia,'Iowan Old Style',serif; color:var(--ink);
+                 max-width:52rem; margin:0 auto; padding:2rem 1.25rem 6rem; }
+          h1 { font-size:1.55rem; line-height:1.25; margin:0 0 .3rem; }
+          .sub { color:var(--dim); font-size:.95rem; margin:0 0 2rem; }
+          .counts { font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+                    color:var(--dim); border-top:1px solid var(--rule);
+                    border-bottom:1px solid var(--rule); padding:.6rem 0;
+                    margin:0 0 2.5rem; }
+          section.anchor { margin:0 0 3rem; }
+          h2 { font-size:1.12rem; margin:0 0 .1rem; }
+          .id { font:12px ui-monospace,SFMono-Regular,Menlo,monospace;
+                color:var(--dim); margin:0 0 .9rem; }
+          .spec { background:var(--spec); border-left:3px solid #c8c8c2;
+                  padding:.75rem .9rem; font-size:.93rem; margin:0 0 1.1rem; }
+          .spec b { font-weight:normal; color:var(--dim); font-size:.8rem;
+                    letter-spacing:.06em; text-transform:uppercase;
+                    display:block; margin-bottom:.35rem; }
+          .decision { border-left:3px solid #b8b8b0; padding:0 0 0 .9rem;
+                      margin:0 0 1.2rem; }
+          .label { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase;
+                   color:var(--dim); margin:0 0 .3rem; }
+          .quote { font-style:italic; color:#333; margin:0 0 .5rem; }
+          .body { white-space:pre-wrap; font-size:.94rem; }
+          .finding { border:1px solid var(--rule); border-radius:4px;
+                     padding:.85rem 1rem; margin:0 0 .9rem; }
+          .kind { font:11px ui-monospace,SFMono-Regular,Menlo,monospace;
+                  letter-spacing:.08em; text-transform:uppercase; }
+          .kind.confirms { color:var(--confirms); }
+          .kind.sharpens { color:var(--sharpens); }
+          .kind.gap      { color:var(--gap); }
+          .kind.artefact { color:var(--artefact); }
+          .fname { font:12px ui-monospace,SFMono-Regular,Menlo,monospace;
+                   color:var(--dim); }
+          .row { margin:.6rem 0 0; }
+          .row .label { display:inline; margin-right:.5rem; }
+          .governs { font:12px ui-monospace,SFMono-Regular,Menlo,monospace;
+                     color:var(--dim); margin:0 0 1.2rem; }
+          .refs { font:12px ui-monospace,SFMono-Regular,Menlo,monospace;
+                  color:var(--dim); margin:0 0 1.2rem; line-height:1.7; }
+          .refs a { color:inherit; }
+          .refs .label { display:inline; margin-right:.5rem; }
+          table.rel { border-collapse:collapse; font:12px ui-monospace,SFMono-Regular,Menlo,monospace;
+                      width:100%; }
+          table.rel th { text-align:left; font-weight:normal; color:var(--dim);
+                         border-bottom:1px solid var(--rule); padding:.35rem .5rem; }
+          table.rel td { padding:.3rem .5rem; border-bottom:1px solid #f0f0ee; }
+          table.rel td.n { text-align:right; color:var(--dim); }
+          table.rel a { color:inherit; }
+        </style>
+  </head>
+  <body>
+    <h1>XQuery 3.1, annotated by an implementation generated from it</h1>
+    <p class="sub">The reader in <code>src/xquery/</code> is generated from this
+          specification's own grammar. Building it established things about the
+          specification; they are recorded here, against the anchors they answer to.
+          <em>Referenced from</em> is the REC's own cross-reference graph, read
+          backwards: for a grammar note, it is the list of sections to read before
+          writing code against it.</p>
+    <p class="counts">19 anchors ·
+          9 decisions ·
+          13 findings ·
+          4 confirms,
+          5 sharpens,
+          1 gap,
+          3 artefact ·
+          114 cross-references, from the REC's own markup
+        </p>
+    <section class="anchor" id="parse-note-leading-lone-slash">
+      <h2>Constraint: leading-lone-slash</h2>
+      <p class="id">#parse-note-leading-lone-slash · governs 1
+          production</p>
+      <div class="spec"><b>The specification says</b>A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest , and the &lt; token could be either an operator or the start of a DirectConstructor . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /). If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it. A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses.</div>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 1 · <a href="#id-path-expressions">id-path-expressions</a> 1 · <a href="#id-relative-path-expressions">id-relative-path-expressions</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.”</p>
+        <div class="body">NO CODE, and that answer was arrived at by deleting code
+   that looked like it worked.
+
+   [108] lists its alternatives as ("/" RelativePathExpr?) | ("//"
+   RelativePathExpr) | RelativePathExpr. An ORDERED choice takes the
+   `/' of `//a' and stops, so this note first got an override that
+   tried `//' first. Then MATCH-TERM's alternation was made unordered —
+   longest match, which is what the REC's `|' means — for an unrelated
+   reason (numeric literals), and the override became INERT: measured
+   2026-08-29 by removing it, after which `//a/b', `/a' and `(/) * 5'
+   all still parse and `/ * 5' still fails, exactly as the note
+   requires. A correct no-op and a dead branch look identical from a
+   green test, so the override is gone rather than kept as decoration.
+
+   What implements the note is therefore the general rule plus the
+   greedy `?' the generated term already has: `("/" RelativePathExpr?)'
+   takes the RelativePathExpr whenever one starts there, which is the
+   note's sentence almost verbatim. NOTE-SELF-TEST holds all four
+   examples so that the day alternation stops being unordered, this
+   note goes red rather than quiet.</div>
+      </div>
+      <p class="governs">attached to:
+          PathExpr</p>
+      <div class="finding">
+        <p><span class="kind sharpens">sharpens</span> <span class="fname">a-note-can-need-no-code · resolved</span></p>
+        <p class="quote">“If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.”</p>
+        <div class="body">This note was implemented with an override reordering [108]'s
+   alternatives. Once alternation became unordered — for the unrelated
+   reason in `alternation-is-unordered' — the override did nothing. A
+   correct no-op and a dead branch are indistinguishable from a green
+   test, so it was deleted rather than kept.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">With the override removed, `//a/b', `/a' and `(/) * 5' all still
+   parse and `/ * 5' still fails, exactly as the note requires.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">The note's implementation is now the general rule plus the greedy `?'
+   the generated term already has. Its examples stay in NOTE-SELF-TEST
+   so that the day alternation stops being unordered, the note goes red
+   rather than quiet.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="parse-note-xml-version">
+      <h2>Constraint: xml-version</h2>
+      <p class="id">#parse-note-xml-version · governs 6
+          productions</p>
+      <div class="spec"><b>The specification says</b>The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account. XML 1.0 and XML 1.1 differ in their handling of C0 control characters (specifically #x1 through #x1F, excluding #x9, #xA, and #xD) and C1 control characters (#x7F through #x9F). In XML 1.0, these C0 characters are prohibited, and the C1 characters are permitted. In XML 1.1, both sets of control characters are permitted, but only if written as character references. It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect; however, for backwards compatibility with XQuery 1.0 , implementations MAY allow C1 control characters to be used directly. Direct use of C1 control characters often suggests a character encoding error, such as using encoding CP-1252 and mislabeling it as iso-8859-1.</div>
+      <p class="refs"><span class="label">references</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#terminal-symbols">terminal-symbols</a> 6 · <a href="#id-basics">id-basics</a> 2 · <a href="#id-glossary">id-glossary</a> 1 · <a href="#id-terminal-delimitation">id-terminal-delimitation</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document.”</p>
+        <div class="body">The six productions XQuery imports rather than defines —
+   Char, S, PITarget, CharRef, QName, NCName — are the whole of what
+   this grammar does not state for itself, and they are the whole of
+   what is written out by hand below. Leading ignorable whitespace is
+   skipped by the XQuery side before entry; INSIDE these productions
+   nothing is skipped, which is what makes `prefix : localname' fail as
+   the note requires. XML 1.0 is used: `The EBNF in this specification
+   links only to the 1.0 versions.'</div>
+      </div>
+      <p class="governs">attached to:
+          PITarget, CharRef, QName, NCName, S, Char</p>
+    </section>
+    <section class="anchor" id="parse-note-reserved-function-names">
+      <h2>Constraint: reserved-function-names</h2>
+      <p class="id">#parse-note-reserved-function-names · governs 3
+          productions</p>
+      <div class="spec"><b>The specification says</b>Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names. A function named "if" can be called by binding its namespace to a prefix and using the prefixed form: "library:if(foo)" instead of "if(foo)".</div>
+      <p class="refs"><span class="label">references</span><a href="#id-reserved-fn-names">id-reserved-fn-names</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 3 · <a href="#FunctionDeclns">FunctionDeclns</a> 1 · <a href="#id-function-calls">id-function-calls</a> 1 · <a href="#id-introduction">id-introduction</a> 1 · <a href="#id-named-function-ref">id-named-function-ref</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names.”</p>
+        <div class="body">A post-check on the three productions the REC attaches the
+   note to. The list is not typed here: A.3 was copied into
+   grammar-31.xml by the same stylesheet that copied the productions,
+   and *RESERVED-FUNCTION-NAMES* is that copy. `element(foo)' therefore
+   fails as a FunctionCall and is left to ElementTest, which is the
+   ambiguity the note exists to resolve.</div>
+      </div>
+      <p class="governs">attached to:
+          FunctionDecl, FunctionCall, NamedFunctionRef</p>
+    </section>
+    <section class="anchor" id="parse-note-occurrence-indicators">
+      <h2>Constraint: occurrence-indicators</h2>
+      <p class="id">#parse-note-occurrence-indicators · governs 1
+          production</p>
+      <div class="spec"><b>The specification says</b>As written, the grammar in A XQuery 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType. Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of "+" as an addition operator (and the corresponding interpretation of the "-" as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation. function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation. This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in "4 treat as item() + 5", the "+" is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</div>
+      <p class="refs"><span class="label">references</span><a href="#nt-bnf">nt-bnf</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-sequencetype-syntax">id-sequencetype-syntax</a> 2 · <a href="#id-grammar">id-grammar</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType.”</p>
+        <div class="body">No code. [184] SequenceType ends in `ItemType
+   OccurrenceIndicator?' and this recogniser's `?' is greedy, so an
+   indicator that CAN be read as an occurrence indicator IS — which is
+   the rule as stated. Recorded rather than implemented because the
+   honest description of the mechanism is that the generated term
+   already has it; NOTE-SELF-TEST asserts the REC's own discriminating
+   example, `4 treat as item() + - 5', to keep that claim falsifiable
+   rather than merely asserted.</div>
+      </div>
+      <p class="governs">attached to:
+          OccurrenceIndicator</p>
+    </section>
+    <section class="anchor" id="parse-note-parens">
+      <h2>grammar-note: parens</h2>
+      <p class="id">#parse-note-parens · governs 1
+          production</p>
+      <div class="spec"><b>The specification says</b>Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named "address" unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword "for" must not be mistaken for a function name.</div>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-function-calls">id-function-calls</a> 1 · <a href="#id-grammar">id-grammar</a> 1 · <a href="#id-introduction">id-introduction</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment.”</p>
+        <div class="body">Realised by ORDER rather than by lookahead: the whitespace
+   skipper runs before the `(' of an ArgumentList, and it consumes a
+   comment whole. So in `address (: this may be empty :)' the `(:' is
+   eaten as a comment and the FunctionCall alternative then fails to
+   find `(' — the REC's own example. A scannerless parser gets this for
+   free where a token-stream parser needs the lookahead; the note is
+   implemented, not absent, and NOTE-SELF-TEST parses both of the
+   REC's examples to show it.</div>
+      </div>
+      <p class="governs">attached to:
+          FunctionCall</p>
+    </section>
+    <section class="anchor" id="parse-note-comments">
+      <h2>grammar-note: comments</h2>
+      <p class="id">#parse-note-comments · governs 1
+          production</p>
+      <div class="spec"><b>The specification says</b>Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling. Note that comments are not allowed in direct constructor content, though they are allowed in nested EnclosedExprs. A comment can contain nested comments, as long as all "(:" and ":)" patterns are balanced, no matter where they occur within the outer comment. Note: Lexical analysis may typically handle nested comments by incrementing a counter for each "(:" pattern, and decrementing the counter for each ":)" pattern. The comment does not terminate until the counter is back to zero. Some illustrative examples: (: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed. "this is just a string :)" is a syntactically valid expression. However, (: "this is just a string :)" :) will cause a syntax error. Likewise, "this is another string (:" is a syntactically valid expression, but (: "this is another string (:" :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments. for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment. 5 instance (: strange place for a comment :) of xs:integer is also syntactically valid. &lt;eg (: an example:)&gt;{$i//title}&lt;/eg&gt; is not syntactically valid. &lt;eg&gt; (: an example:) &lt;/eg&gt; is syntactically valid, but the characters that look like a comment are in fact literal element content.</div>
+      <p class="refs"><span class="label">references</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#comments">comments</a> 1 · <a href="#terminal-symbols">terminal-symbols</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production).”</p>
+        <div class="body">Comments are consumed by the whitespace skipper rather than
+   by any production, which is what `does not explicitly appear on the
+   right-hand side' means operationally. The extracted grammar states
+   the same fact independently: Comment and CommentContents are the
+   only two of 239 productions unreachable from Module. Nesting is
+   counted, per `A comment can contain nested comments, as long as all
+   "(:" and ":)" patterns are balanced'.</div>
+      </div>
+      <p class="governs">attached to:
+          Comment</p>
+      <div class="finding">
+        <p><span class="kind confirms">confirms</span> <span class="fname">the-graph-restates-gn-comments · resolved</span></p>
+        <p class="quote">“the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production)”</p>
+        <div class="body">Reachability over the extracted grammar says the same thing without
+   being told: of 239 productions, exactly two are unreachable from [1]
+   Module, and they are Comment and CommentContents.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">tools/xquery-grammar.lisp REPORT, :goal "Module". The number is 2,
+   and the two are named.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">A cheap, independent check that the extraction is faithful — if the
+   stylesheet had dropped references, this count would not be 2. Worth
+   more as a check on the pipeline than as a fact about XQuery.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="ws-explicit">
+      <h2>ws: explicit</h2>
+      <p class="id">#ws-explicit · governs 21
+          productions</p>
+      <div class="spec"><b>The specification says</b>/* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.</div>
+      <p class="refs"><span class="label">references</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 14 · <a href="#terminal-symbols">terminal-symbols</a> 7 · <a href="#id-constructors">id-constructors</a> 5 · <a href="#id-literals">id-literals</a> 4 · <a href="#id-otherConstructors">id-otherConstructors</a> 4 · <a href="#id-string-constructors">id-string-constructors</a> 3 · <a href="#id-basics">id-basics</a> 2 · <a href="#id-terminal-delimitation">id-terminal-delimitation</a> 2 · <a href="#comments">comments</a> 1 · <a href="#id-extension-expressions">id-extension-expressions</a> 1 · <a href="#id-glossary">id-glossary</a> 1 · <a href="#node-tests">node-tests</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.”</p>
+        <div class="body">PEG.LISP binds *LEXICAL* from the production's OWN flag on
+   entry, so SKIP-IGNORABLE does nothing inside a marked production —
+   and, because the binding is per-production rather than inherited, a
+   plain production referenced from a marked one returns to default
+   handling. MATCH-PRODUCTION also skips ignorable whitespace when
+   ENTERING a marked production from unmarked context: the annotation
+   governs what happens INSIDE the production, and the gap in front of
+   its first terminal is still a gap between two terminals, which
+   A.2.4.1 allows. That was measured, not guessed — without it both
+   `xquery version "3.1"' and `return &lt;n/&gt;' fail at the space, because
+   StringLiteral and DirElemConstructor are both marked, and the two
+   failures looked unrelated until they turned out to be one.
+   That is not an implementation convenience: the REC says
+   `This notation is not inherited. In other words, if an EBNF rule is
+   marked as /* ws: explicit */, the notation does not automatically
+   apply to all the child EBNF productions of that rule.' It also makes
+   a production's result depend only on (name, position), which is what
+   licenses the memo table in MATCH-PRODUCTION.</div>
+      </div>
+      <p class="governs">attached to:
+          Pragma, Wildcard, DirElemConstructor, DirAttributeList, DirAttributeValue, DirCommentConstructor, DirCommentContents, DirPIConstructor, DirPIContents, CDataSection, CDataSectionContents, StringConstructor, StringConstructorContent, StringConstructorChars, DecimalLiteral, DoubleLiteral, StringLiteral, URIQualifiedName, BracedURILiteral, PredefinedEntityRef, Comment</p>
+      <div class="finding">
+        <p><span class="kind sharpens">sharpens</span> <span class="fname">ws-explicit-governs-inside-not-in-front · resolved</span></p>
+        <p class="quote">“In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply.”</p>
+        <div class="body">Read as `no whitespace anywhere near this production', which is the
+   natural reading, the rule is wrong: the gap in FRONT of a marked
+   production's first terminal is still a gap between two terminals, and
+   A.2.4.1 allows it. The annotation governs the inside.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">Two failures that looked unrelated turned out to be one: `xquery
+   version "3.1"' and `return &lt;n/&gt;' both fail at the space, because
+   StringLiteral and DirElemConstructor are both marked.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">MATCH-PRODUCTION skips on entry unless already inside a marked
+   production. A.2.2 states the same boundary from the other side, by
+   scoping its terminal classes to symbols not used EXCLUSIVELY in
+   marked productions.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="nt-bnf">
+      <h2>A XQuery 3.1 Grammar</h2>
+      <p class="id">#nt-bnf</p>
+      <div class="spec">
+        <b>The specification says</b>
+      </div>
+      <p class="refs"><span class="label">referenced from</span><a href="#extra-grammatical-constraints">extra-grammatical-constraints</a> 1 · <a href="#id-expressions">id-expressions</a> 1 · <a href="#id-introduction">id-introduction</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="id-grammar">
+      <h2>A.1 EBNF</h2>
+      <p class="id">#id-grammar</p>
+      <div class="spec"><b>The specification says</b>The grammar of XQuery 3.1 uses the same simple Extended Backus-Naur Form (EBNF) notation as [XML 1.0] with the following minor differences. All named symbols have a name that begins with an uppercase letter. It adds a notation for referring to productions in external specifications. Comments or extra-grammatical constraints on grammar productions are between '/*' and '*/' symbols. A 'xgc:' prefix is an extra-grammatical constraint, the details of which are explained in A.1.2 Extra-grammatical Constraints A 'ws:' prefix explains the whitespace rules for the production, the details of which are explained in A.2.4 Whitespace Rules A 'gn:' prefix means a 'Grammar Note', and is meant as a clarification for parsing rules, and is explained in A.1.3 Grammar Notes. These notes are not normative. The terminal symbols for this grammar include the quoted strings used in the production rules below, and the terminal symbols defined in section A.2.1 Terminal Symbols. The EBNF notation is described in more detail in A.1.1 Notation.</div>
+      <p class="refs"><span class="label">references</span><a href="#ws-explicit">ws-explicit</a> 14 · <a href="#parse-note-reserved-function-names">parse-note-reserved-function-names</a> 3 · <a href="#EBNFNotation">EBNFNotation</a> 1 · <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a> 1 · <a href="#notes-on-parsing">notes-on-parsing</a> 1 · <a href="#parse-note-leading-lone-slash">parse-note-leading-lone-slash</a> 1 · <a href="#parse-note-occurrence-indicators">parse-note-occurrence-indicators</a> 1 · <a href="#parse-note-parens">parse-note-parens</a> 1 · <a href="#terminal-symbols">terminal-symbols</a> 1 · <a href="#whitespace-rules">whitespace-rules</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-errors">id-errors</a> 1 · <a href="#id-precedence-order">id-precedence-order</a> 1 · <a href="#terminal-symbols">terminal-symbols</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+      <div class="finding">
+        <p><span class="kind artefact">artefact</span> <span class="fname">production-numbers-carry-nbsp · resolved</span></p>
+        <div class="body">Every production number is `[N]' followed by U+00A0 NO-BREAK SPACE.
+   normalize-space() collapses only #x20/#x9/#xD/#xA, so
+   `matches(normalize-space(td[1]), "^\[\d+\]$")' is false on all 239
+   rows — a total failure that reports as a grammar problem rather than
+   as an encoding one.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">Caught only because the probe PRINTED the values that failed to
+   match. A count would have said 0 of 239 and explained nothing.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">tools/xquery-grammar.xsl translates U+00A0 before matching, and says
+   why in a comment sized to the time it costs to rediscover.</span>
+        </div>
+      </div>
+      <div class="finding">
+        <p><span class="kind artefact">artefact</span> <span class="fname">anchors-do-not-contain-what-they-name · carried</span></p>
+        <div class="body">An anchor in this document is usually an empty &lt;a id=""/&gt; marker
+   standing BESIDE the thing it names, not an element containing it. In
+   the raw W3C source 1281 of 1522 ids are that shape;
+   specs/to-semantic-xhtml.xsl raises 235 of them to &lt;section id="..."&gt;,
+   which is why appendix sections can be extracted with a plain
+   //*[@id=$a] while every other anchor class in this pipeline needs a
+   shape-specific route - sibling &lt;td&gt; cells,
+   ancestor::div[@class='constraint'], ../following-sibling::dd.
+
+   The question David put to it: is there a general rule for raising the
+   rest? tools/spec-anchor-classify.lisp answers it across all nine
+   tracked specs, and the answer is NO - but the failure is
+   classifiable, which is more useful than a rule would have been.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">7,876 ids over nine specs: 3,308 already addressable, 1,369 raisable
+   (their nearest block is theirs alone), 681 needing a bespoke wrapper
+   (a &lt;dt&gt;+&lt;dd&gt; entry is a real unit with no element of its own), 2,518
+   with no container at all (the unit is a sentence in running prose).
+
+   THE COUNTEREXAMPLE IS IN THIS REPO, and it is the biggest category.
+   `a in td' - the grammar scrap rows - is RAISABLE in xquery-rec31 (563
+   rows, one per tbody) and xpath-rec31 (286, one per tbody), and NOT
+   raisable in xslt-rec30 (24 ids, up to 5 sharing a tbody) or
+   xslt-rec20 (8 ids, all 8 in one tbody). A rule of the form `move a
+   scrap anchor onto its tbody' is exactly right for the two grammar
+   specs and silently collides on the two XSLT ones. Only 2 of some 20
+   categories disagree between documents, and this is one of them.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">Carried, not resolved. The classifier IS the deliverable: it says per
+   category and per document whether the move is safe, so bespoke work
+   is bounded and its exceptions are named rather than discovered by a
+   duplicate-id failure. The test that decides it is not `does this
+   anchor have a block ancestor' - everything does - but whether that
+   block is the anchor's alone.</span>
+        </div>
+      </div>
+      <div class="finding">
+        <p><span class="kind artefact">artefact</span> <span class="fname">ten-references-are-not-markup · carried</span></p>
+        <div class="body">The premise that made this pipeline cheap — every nonterminal
+   reference in a right-hand side is already an &lt;a href&gt; — is very
+   nearly true and not true. 469 of 479 are markup; ten are bare text.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">All ten are `Char', all in the SUBTRAHEND of a difference, in five
+   productions (PragmaContents, DirPIContents, CDataSectionContents,
+   StringConstructorChars, CommentContents). [106] links the first
+   `Char' of `(Char* - (Char* '#)' Char*))' and leaves the other two
+   plain.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">The tokenizer refuses what it has not been shown, so it stopped
+   rather than guessing; bare names are read as references and
+   VERIFY-UNLINKED checks each denotes a real production before the term
+   is trusted. Carried, not resolved: the next spec extracted should
+   expect the same and measure it rather than assume either way.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="EBNFNotation">
+      <h2>A.1.1 Notation</h2>
+      <p class="id">#EBNFNotation</p>
+      <div class="spec"><b>The specification says</b>[Definition: Each rule in the grammar defines one symbol, using the following format: ] [Definition: A terminal is a symbol or string or pattern that can appear in the right-hand side of a rule, but never appears on the left-hand side in the main grammar, although it may appear on the left-hand side of a rule in the grammar for terminals.] The following constructs are used to match strings of one or more characters in a terminal: [a-zA-Z] matches any Char with a value in the range(s) indicated (inclusive). [abc] matches any Char with a value among the characters enumerated. [^abc] matches any Char with a value not among the characters given. "string" matches the sequence of characters that appear inside the double quotes. 'string' matches the sequence of characters that appear inside the single quotes. [http://www.w3.org/TR/REC-example/#NT-Example] matches any string matched by the production defined in the external specification as per the provided reference. Patterns (including the above constructs) can be combined with grammatical operators to form more complex patterns, matching more complex sets of character strings. In the examples that follow, A and B represent (sub-)patterns. (A) A is treated as a unit and may be combined as described in this list. A? matches A or nothing; optional A. A B matches A followed by B. This operator has higher precedence than alternation; thus A B | C D is identical to (A B) | (C D). A | B matches A or B but not both. A - B matches any string that matches A but does not match B. A+ matches one or more occurrences of A. Concatenation has higher precedence than alternation; thus A+ | B+ is identical to (A+) | (B+). A* matches zero or more occurrences of A. Concatenation has higher precedence than alternation; thus A* | B* is identical to (A*) | (B*)</div>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+      <div class="finding">
+        <p><span class="kind gap">gap</span> <span class="fname">alternation-is-unordered · carried</span></p>
+        <p class="quote">“A | B matches A or B but not both.”</p>
+        <div class="body">The seven named grammar notes are a complete account of what XQuery
+   cannot say context-freely. They are NOT an account of what an
+   implementation must settle, and this is the gap: nothing in them
+   mentions that `|' is unordered, because from the REC's point of view
+   there is nothing to mention. A.1.1 defines the notation once, in
+   prose, outside the checklist — and an implementation built on a
+   formalism with ORDERED choice silently reads every alternation in the
+   grammar as first-wins.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">[218] NumericLiteral ::= IntegerLiteral | DecimalLiteral |
+   DoubleLiteral, read first-wins, parses `2.5' as `2' and then fails at
+   the dot; `1e2' fails the same way. Measured 2026-08-29. No note
+   governs [218] — it carries none at all.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">MATCH-TERM takes the LONGEST match at every alternation, in one
+   place, uniformly. That is the notation applied rather than a
+   heuristic added. It is also what made the xgc:leading-lone-slash
+   override inert, since [108]'s alternatives no longer depend on their
+   order — see that note.</span>
+        </div>
+      </div>
+      <div class="finding">
+        <p><span class="kind sharpens">sharpens</span> <span class="fname">difference-has-two-shapes · resolved</span></p>
+        <p class="quote">“A - B matches any string that matches A but does not match B.”</p>
+        <div class="body">The definition is exact but says nothing about how to RECOGNISE such
+   a string, and the two ways the REC actually uses the operator want
+   different treatments. Enumerated over all 239 productions there are
+   exactly ten uses in two shapes: five `Char - [charclass]' and five
+   `Char* - (Char* S Char*)'.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">The span shape is where a greedy reading is simply wrong — `Char*'
+   swallows the terminator S, so the naive translation of [106]
+   PragmaContents never terminates its match correctly.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">EXPAND-DIFF recognises the two shapes and REFUSES a third rather than
+   approximating it. Ten uses, both shapes handled, nothing guessed.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="extra-grammatical-constraints">
+      <h2>A.1.2 Extra-grammatical Constraints</h2>
+      <p class="id">#extra-grammatical-constraints</p>
+      <div class="spec"><b>The specification says</b>This section contains constraints on the EBNF productions, which are required to parse syntactically valid sentences. The notes below are referenced from the right side of the production, with the notation: /* xgc: &lt;id&gt; */. Constraint: leading-lone-slash A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest , and the &lt; token could be either an operator or the start of a DirectConstructor . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /). If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it. A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses. Constraint: xml-version The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account. XML 1.0 and XML 1.1 differ in their handling of C0 control characters (specifically #x1 through #x1F, excluding #x9, #xA, and #xD) and C1 control characters (#x7F through #x9F). In XML 1.0, these C0 characters are prohibited, and the C1 characters are permitted. In XML 1.1, both sets of control characters are permitted, but only if written as character references. It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect; however, for backwards compatibility with XQuery 1.0 , implementations MAY allow C1 control characters to be used directly. Note: Direct use of C1 control characters often suggests a character encoding error, such as using encoding CP-1252 and mislabeling it as iso-8859-1. Constraint: reserved-function-names Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names. A function named "if" can be called by binding its namespace to a prefix and using the prefixed form: "library:if(foo)" instead of "if(foo)". Constraint: occurrence-indicators As written, the grammar in A XQuery 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType. Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of "+" as an addition operator (and the corresponding interpretation of the "-" as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation. function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation. This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in "4 treat as item() + 5", the "+" is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</div>
+      <p class="refs"><span class="label">references</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 1 · <a href="#id-reserved-fn-names">id-reserved-fn-names</a> 1 · <a href="#nt-bnf">nt-bnf</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="notes-on-parsing">
+      <h2>A.1.3 Grammar Notes</h2>
+      <p class="id">#notes-on-parsing</p>
+      <div class="spec"><b>The specification says</b>This section contains general notes on the EBNF productions, which may be helpful in understanding how to interpret and implement the EBNF. These notes are not normative. The notes below are referenced from the right side of the production, with the notation: /* gn: &lt;id&gt; */. Note: grammar-note: parens Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named "address" unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword "for" must not be mistaken for a function name. grammar-note: comments Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling. Note that comments are not allowed in direct constructor content, though they are allowed in nested EnclosedExprs. A comment can contain nested comments, as long as all "(:" and ":)" patterns are balanced, no matter where they occur within the outer comment. Note: Lexical analysis may typically handle nested comments by incrementing a counter for each "(:" pattern, and decrementing the counter for each ":)" pattern. The comment does not terminate until the counter is back to zero. Some illustrative examples: (: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed. "this is just a string :)" is a syntactically valid expression. However, (: "this is just a string :)" :) will cause a syntax error. Likewise, "this is another string (:" is a syntactically valid expression, but (: "this is another string (:" :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments. for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment. 5 instance (: strange place for a comment :) of xs:integer is also syntactically valid. &lt;eg (: an example:)&gt;{$i//title}&lt;/eg&gt; is not syntactically valid. &lt;eg&gt; (: an example:) &lt;/eg&gt; is syntactically valid, but the characters that look like a comment are in fact literal element content.</div>
+      <p class="refs"><span class="label">references</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+      <div class="finding">
+        <p><span class="kind sharpens">sharpens</span> <span class="fname">follow-the-anchor-graph-backwards · resolved</span></p>
+        <div class="body">This build first recorded that the sentence answering the
+   xgc:xml-version failure `was three sections away from the note that
+   raised it, and nothing connected them'. THE SECOND HALF WAS WRONG,
+   and the mistake is worth more than the finding it corrects.
+
+   The REC's prose carries its cross-references as MARKUP, exactly as
+   the scrap tables do. A.2.2 links to #ws-explicit twice and to
+   #parse-note-xml-version on the very sentence in question. The
+   document connected them perfectly well. What lost the connection was
+   THIS PIPELINE: prose blocks were extracted with normalize-space(),
+   which keeps every word and discards every link.
+
+   The premise that made the grammar extraction cheap — the reference
+   graph is markup, not something to parse out of strings — was applied
+   to right-hand sides and not to prose, in the same stylesheet, by the
+   same author, on the same afternoon.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">Inbound references, now extracted: xgc:xml-version is referenced from
+   A.2.1 Terminal Symbols SIX times and from A.2.2 once; ws:explicit
+   from A.2.1 seven times and A.2.2 twice, 45 inbound in all. Read
+   backwards from either note, A.2.1 and A.2.2 are the top of the list
+   and are one hop away. Reading A.2.1 on the strength of that then
+   turned up a third confirmation: `The following symbols are used only
+   in the definition of terminal symbols; they are not terminal symbols
+   in the grammar of A.1 EBNF' — which is the reachability result of
+   `the-graph-restates-gn-comments', stated in prose.
+
+   The question was David's: does A.2.2 reference its origin by anchor?
+   It does, and asking cost one query where the assertion had cost an
+   afternoon.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">REGISTER-ANCHOR-GRAPH carries, for every annotated anchor, the
+   sections that reference it with counts. READING-LIST-FOR turns a
+   grammar note into the list of sections to read before writing code
+   against it. The annotated document shows it.
+
+   The generalisable rule for a spec-to-code pipeline: extract the
+   PROSE GRAPH as well as the grammar graph. A specification's
+   cross-references are its own account of which of its parts bear on
+   which, and dropping them to plain text discards the most useful
+   index the document has — while leaving prose that still reads
+   perfectly, so nothing looks lost.</span>
+        </div>
+      </div>
+      <div class="finding">
+        <p><span class="kind confirms">confirms</span> <span class="fname">the-notes-map-where-a-generated-parser-breaks · carried</span></p>
+        <div class="body">Taken as a whole, the seven notes turned out to be an accurate map of
+   where a mechanically generated recogniser fails. Every failure in
+   this build landed on a production the REC had already named, and
+   twice the note stated the fix before the diagnosis reached it.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">xgc:xml-version answered the DirAttributeList failure; ws:explicit
+   answered the lexical-entry failure; gn:parens and
+   xgc:occurrence-indicators needed no code because the notes describe
+   what the generated term already does. The exception is the one
+   recorded at A.1.1, which is not about XQuery at all.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">The generalisable claim for the spec-to-code pipeline: a
+   specification that enumerates its own non-context-free content is
+   telling you where your generator will break, and the enumeration is
+   worth reading as a work list before writing any of it.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="terminal-symbols">
+      <h2>A.2.1 Terminal Symbols</h2>
+      <p class="id">#terminal-symbols</p>
+      <div class="spec"><b>The specification says</b>The following symbols are used only in the definition of terminal symbols; they are not terminal symbols in the grammar of A.1 EBNF.</div>
+      <p class="refs"><span class="label">references</span><a href="#ws-explicit">ws-explicit</a> 7 · <a href="#parse-note-xml-version">parse-note-xml-version</a> 6 · <a href="#id-grammar">id-grammar</a> 1 · <a href="#parse-note-comments">parse-note-comments</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-grammar">id-grammar</a> 1 · <a href="#id-terminal-delimitation">id-terminal-delimitation</a> 1 · <a href="#lexical-structure">lexical-structure</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="id-terminal-delimitation">
+      <h2>A.2.2 Terminal Delimitation</h2>
+      <p class="id">#id-terminal-delimitation</p>
+      <div class="spec"><b>The specification says</b>XQuery 3.1 expressions consist of terminal symbols and symbol separators. Terminal symbols that are not used exclusively in /* ws: explicit */ productions are of two kinds: delimiting and non-delimiting. [Definition: The delimiting terminal symbols are: S, "!", "!=", StringLiteral, "#", "#)", "$", "%", "(", "(#", ")", "*", "*:", "+", (comma), "-", "--&gt;", (dot), "..", "/", "//", "/&gt;", (colon), ":*", "::", ":=", (semi-colon), "&lt;", "&lt;!--", "&lt;![CDATA[", "&lt;/", "&lt;&lt;", "&lt;=", "&lt;?", "=", "=&gt;", "&gt;", "&gt;=", "&gt;&gt;", "?", "?&gt;", "@", BracedURILiteral, "[", "]", "]]&gt;", "]``", "``[", "`{", "{", "|", "||", "}", "}`" ] [Definition: The non-delimiting terminal symbols are: IntegerLiteral, URIQualifiedName, NCName, DecimalLiteral, DoubleLiteral, QName, "NaN", "allowing", "ancestor", "ancestor-or-self", "and", "array", "as", "ascending", "at", "attribute", "base-uri", "boundary-space", "by", "case", "cast", "castable", "catch", "child", "collation", "comment", "construction", "context", "copy-namespaces", "count", "decimal-format", "decimal-separator", "declare", "default", "descendant", "descendant-or-self", "descending", "digit", "div", "document", "document-node", "element", "else", "empty", "empty-sequence", "encoding", "end", "eq", "every", "except", "exponent-separator", "external", "following", "following-sibling", "for", "function", "ge", "greatest", "group", "grouping-separator", "gt", "idiv", "if", "import", "in", "infinity", "inherit", "instance", "intersect", "is", "item", "lax", "le", "least", "let", "lt", "map", "minus-sign", "mod", "module", "namespace", "namespace-node", "ne", "next", "no-inherit", "no-preserve", "node", "of", "only", "option", "or", "order", "ordered", "ordering", "parent", "pattern-separator", "per-mille", "percent", "preceding", "preceding-sibling", "preserve", "previous", "processing-instruction", "return", "satisfies", "schema", "schema-attribute", "schema-element", "self", "sliding", "some", "stable", "start", "strict", "strip", "switch", "text", "then", "to", "treat", "try", "tumbling", "type", "typeswitch", "union", "unordered", "validate", "variable", "version", "when", "where", "window", "xquery", "zero-digit" ] [Definition: Whitespace and Comments function as symbol separators. For the most part, they are not mentioned in the grammar, and may occur between any two terminal symbols mentioned in the grammar, except where that is forbidden by the /* ws: explicit */ annotation in the EBNF, or by the /* xgc: xml-version */ annotation.] One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true: T and U are both non-delimiting terminal symbols. T is a QName or an NCName and U is "." or "-". T is a numeric literal and U is ".", or vice versa.</div>
+      <p class="refs"><span class="label">references</span><a href="#ws-explicit">ws-explicit</a> 2 · <a href="#non-delimiting-token">non-delimiting-token</a> 1 · <a href="#parse-note-xml-version">parse-note-xml-version</a> 1 · <a href="#terminal-symbols">terminal-symbols</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#unsectioned">unsectioned</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true: T and U are both non-delimiting terminal symbols.”</p>
+        <div class="body">KEYWORD-BOUNDARY-OK-P, and it is here rather than under
+   A.2.4.1 because this is where the REC states the rule.
+
+   This parser is scannerless, so nothing stops the terminal "for"
+   from matching the first three characters of `format'. The first
+   implementation guessed a boundary rule — `a terminal that ends in a
+   letter may not be followed by a name character' — and it worked.
+   Then A.2.2 turned out to STATE the rule, over two enumerated lists
+   the REC publishes: 54 delimiting and 134 non-delimiting terminal
+   symbols. Both lists are now copied into the artefact by the same
+   stylesheet that copies the productions, and the rule reads off them.
+
+   The scannerless specialisation: after a NON-DELIMITING terminal, the
+   next character may not be one that could continue a non-delimiting
+   terminal — a name character — because that is precisely when the REC
+   requires a separator. After a delimiting terminal (`(', `//',
+   `:=') no rule applies, and none is invented.
+
+   DELIMITATION-COMPARISON reports where the guess and the stated rule
+   disagree over every literal in the grammar. Keeping that number
+   visible is the point: it is the measure of how much a plausible
+   heuristic was worth.</div>
+      </div>
+      <div class="finding">
+        <p><span class="kind sharpens">sharpens</span> <span class="fname">boundary-rule-is-stated-not-guessed · resolved</span></p>
+        <p class="quote">“One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true: T and U are both non-delimiting terminal symbols.”</p>
+        <div class="body">A scannerless recogniser needs a rule stopping the terminal "for"
+   from matching inside `format'. It was first written as a guess — `a
+   terminal ending in a letter may not be followed by a name character'
+   — and cited A.2.4.1, which only ILLUSTRATES the problem with `foo-
+   foo results in a syntax error'. A.2.2 STATES the rule, over two
+   lists the REC publishes in full: 54 delimiting and 134
+   non-delimiting terminal symbols. The implementation found the anchor;
+   reading the anchor then improved the implementation.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">DELIMITATION-COMPARISON over every literal in the grammar: 188 agree,
+   4 disagree — "Q", "amp", "apos", "quot".
+
+   And A.2.4.1's illustration does not even exercise the rule. `foo-
+   foo results in a syntax error' is true here, but it is true because
+   NCName's maximal munch takes `foo-' — with the boundary rule or
+   without it. Emptying A.2.2's non-delimiting list changes nothing
+   about that example. What it does change: `x instanceof item()' and
+   `1 to2' both start PARSING, which is A.2.2 clause 1 (two adjacent
+   non-delimiting terminals) and clause 3 (a numeric literal abutting
+   one). Those four cases are now in NOTE-SELF-TEST; the A.2.4.1 pair
+   is kept, attributed where it belongs.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">KEYWORD-BOUNDARY-OK-P now reads off the copied non-delimiting list.
+   Both lists are extracted by the same stylesheet that extracts the
+   productions, so neither is transcribed. Unlike the
+   xgc:leading-lone-slash override, this rule is NOT inert — removing
+   it admits `x instanceof item()'. The difference was established the
+   same way in both cases: by taking the mechanism away and looking.</span>
+        </div>
+      </div>
+      <div class="finding">
+        <p><span class="kind confirms">confirms</span> <span class="fname">a22-scopes-itself-and-the-scope-explains-the-residue · resolved</span></p>
+        <p class="quote">“Terminal symbols that are not used exclusively in /* ws: explicit */ productions are of two kinds: delimiting and non-delimiting.”</p>
+        <div class="body">All four disagreements above are literals used ONLY inside
+   ws:explicit productions, which this sentence puts outside both lists.
+   The residue is not a defect in either rule; it is the scope the REC
+   declares for its own.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">EXPLAIN-DELIMITATION-DISAGREEMENTS: "Q" only in BracedURILiteral;
+   "amp", "apos", "quot" only in PredefinedEntityRef — all marked. 0
+   unexplained. The control is "lt" and "gt", which occur in BOTH
+   ValueComp (unmarked) and PredefinedEntityRef (marked), are therefore
+   not exclusive, ARE in A.2.2's list, and duly agree.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">Checked on every run rather than asserted once. A scoping sentence
+   that accounts for 4 of 4 residuals is a stronger reading of the
+   section than the rule alone.</span>
+        </div>
+      </div>
+      <div class="finding">
+        <p><span class="kind confirms">confirms</span> <span class="fname">xml-version-lexicality-is-stated-here-too · resolved</span></p>
+        <p class="quote">“they are not mentioned in the grammar, and may occur between any two terminal symbols mentioned in the grammar, except where that is forbidden by the /* ws: explicit */ annotation in the EBNF, or by the /* xgc: xml-version */ annotation.”</p>
+        <div class="body">That a production carrying xgc:xml-version is lexical was found the
+   hard way — by a failure — and then found again, stated in prose, in a
+   section that had not been read. A.2.2 names BOTH annotations as
+   forbidding separators, in one sentence, which is the whole of the
+   rule PRODUCTION-LEXICAL-P implements.</div>
+        <div class="row">
+          <span class="label">evidence</span>
+          <span class="body">Without the second clause, entering [236] S skips the very whitespace
+   S exists to match, [143] DirAttributeList matches nothing, and
+   `&lt;p a="1"&gt;text&lt;/p&gt;' fails at the space. Falsified by reverting it.</span>
+        </div>
+        <div class="row">
+          <span class="label">consequence</span>
+          <span class="body">The case for annotating a specification where it is read — but see
+   `follow-the-anchor-graph-backwards', which corrects the reason. The
+   sentence was not hard to FIND. It was one link away, and the link was
+   in the document.</span>
+        </div>
+      </div>
+    </section>
+    <section class="anchor" id="whitespace-rules">
+      <h2>A.2.4 Whitespace Rules</h2>
+      <p class="id">#whitespace-rules</p>
+      <div class="spec">
+        <b>The specification says</b>
+      </div>
+      <p class="refs"><span class="label">referenced from</span><a href="#id-arithmetic">id-arithmetic</a> 1 · <a href="#id-grammar">id-grammar</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="DefaultWhitespaceHandling">
+      <h2>A.2.4.1 Default Whitespace Handling</h2>
+      <p class="id">#DefaultWhitespaceHandling</p>
+      <div class="spec"><b>The specification says</b>[Definition: A whitespace character is any of the characters defined by [http://www.w3.org/TR/REC-xml/#NT-S].] [Definition: Ignorable whitespace consists of any whitespace characters that may occur between terminals, unless these characters occur in the context of a production marked with a ws:explicit annotation, in which case they can occur only where explicitly specified (see A.2.4.2 Explicit Whitespace Handling).] Ignorable whitespace characters are not significant to the semantics of an expression. Whitespace is allowed before the first terminal and after the last terminal of a module. Whitespace is allowed between any two terminals. Comments may also act as "whitespace" to prevent two adjacent terminals from being recognized as one. Some illustrative examples are as follows: foo- foo results in a syntax error. "foo-" would be recognized as a QName. foo -foo is syntactically equivalent to foo - foo, two QNames separated by a subtraction operator. foo(: This is a comment :)- foo is syntactically equivalent to foo - foo. This is because the comment prevents the two adjacent terminals from being recognized as one. foo-foo is syntactically equivalent to single QName. This is because "-" is a valid character in a QName. When used as an operator after the characters of a name, the "-" must be separated from the name, e.g. by using whitespace or parentheses. 10div 3 results in a syntax error. 10 div3 also results in a syntax error. 10div3 also results in a syntax error.</div>
+      <p class="refs"><span class="label">references</span><a href="#ExplicitWhitespaceHandling">ExplicitWhitespaceHandling</a> 2</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#ExplicitWhitespaceHandling">ExplicitWhitespaceHandling</a> 1 · <a href="#comments">comments</a> 1 · <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a> 1 · <a href="#notes-on-parsing">notes-on-parsing</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+      <div class="decision">
+        <p class="label">The decision taken</p>
+        <p class="quote">“Ignorable whitespace characters are not significant to the semantics of an expression. Whitespace is allowed before the first terminal and after the last terminal of a module. Whitespace is allowed between any two terminals. Comments may also act as "whitespace" to prevent two adjacent terminals from being recognized as one.”</p>
+        <div class="body">SKIP-WHITESPACE-AND-COMMENTS runs before every terminal
+   outside a ws:explicit production, and once more at end of input.
+   The other half of the story — what stops the terminal "for" from
+   matching inside `format' — lived here at first, on the strength of
+   this section's `foo- foo results in a syntax error' example. It
+   belongs under A.2.2 Terminal Delimitation, which states the rule
+   outright over two enumerated lists rather than illustrating it; the
+   citation moved when the implementation found the better anchor.</div>
+      </div>
+    </section>
+    <section class="anchor" id="ExplicitWhitespaceHandling">
+      <h2>A.2.4.2 Explicit Whitespace Handling</h2>
+      <p class="id">#ExplicitWhitespaceHandling</p>
+      <div class="spec"><b>The specification says</b>Explicit whitespace notation is specified with the EBNF productions, when it is different from the default rules, using the notation shown below. This notation is not inherited. In other words, if an EBNF rule is marked as /* ws: explicit */, the notation does not automatically apply to all the 'child' EBNF productions of that rule. ws: explicit /* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears. For example, whitespace is not freely allowed by the direct constructor productions, but is specified explicitly in the grammar, in order to be more consistent with XML.</div>
+      <p class="refs"><span class="label">references</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a> 2 · <a href="#id-glossary">id-glossary</a> 2 · <a href="#d2e41780">d2e41780</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="id-reserved-fn-names">
+      <h2>A.3 Reserved Function Names</h2>
+      <p class="id">#id-reserved-fn-names</p>
+      <div class="spec"><b>The specification says</b>The following names are not allowed as function names in an unprefixed form because expression syntax takes precedence. array attribute comment document-node element empty-sequence function if item map namespace-node node processing-instruction schema-attribute schema-element switch text typeswitch</div>
+      <p class="refs"><span class="label">referenced from</span><a href="#d2e41563">d2e41563</a> 1 · <a href="#d2e41583">d2e41583</a> 1 · <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a> 1 · <a href="#id-basics">id-basics</a> 1 · <a href="#lexical-structure">lexical-structure</a> 1 · <a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="id-precedence-order">
+      <h2>A.4 Precedence Order (Non-Normative)</h2>
+      <p class="id">#id-precedence-order</p>
+      <div class="spec"><b>The specification says</b>The grammar in A.1 EBNF normatively defines built-in precedence among the operators of XQuery. These operators are summarized here to make clear the order of their precedence from lowest to highest. The associativity column indicates the order in which operators of equal precedence in an expression are applied. In the "Associativity" column, "either" indicates that all the operators at that level have the associative property (i.e., (A op B) op C is equivalent to A op (B op C)), so their associativity is inconsequential. "NA" (not applicable) indicates that the EBNF does not allow an expression that directly contains multiple operators from that precedence level, so the question of their associativity does not arise. Note: Parentheses can be used to override the operator precedence in the usual way. Square brackets in an expression such as A[B] serve two roles: they act as an operator causing B to be evaluated once for each item in the value of A, and they act as parentheses enclosing the expression B. Curly braces in an expression such as validate{E} or ordered{E} perform a similar bracketing role to the parentheses in a function call, but with the difference in most cases that E is an Expr rather than ExprSingle, meaning that it can use the comma operator.</div>
+      <p class="refs"><span class="label">references</span><a href="#id-grammar">id-grammar</a> 1</p>
+      <p class="refs"><span class="label">referenced from</span><a href="#unsectioned">unsectioned</a> 1</p>
+    </section>
+    <section class="anchor" id="reltable">
+      <h2>Relationship table</h2>
+      <p class="id">30 edges between annotated anchors ·
+        closure yes</p>
+      <p class="sub">Derived, not published: the REC's prose links are one-way, and this
+        table is what makes them walkable from either end. Every edge below also appears
+        in its target's <em>referenced from</em> line — that is what closure asserts.</p>
+      <table class="rel">
+        <thead>
+          <tr>
+            <th>from</th>
+            <th>to</th>
+            <th>n</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td>
+              <a href="#ExplicitWhitespaceHandling">ExplicitWhitespaceHandling</a>
+            </td>
+            <td class="n">2</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#ExplicitWhitespaceHandling">ExplicitWhitespaceHandling</a>
+            </td>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a>
+            </td>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a>
+            </td>
+            <td>
+              <a href="#id-reserved-fn-names">id-reserved-fn-names</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a>
+            </td>
+            <td>
+              <a href="#nt-bnf">nt-bnf</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#EBNFNotation">EBNFNotation</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#extra-grammatical-constraints">extra-grammatical-constraints</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#notes-on-parsing">notes-on-parsing</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#parse-note-leading-lone-slash">parse-note-leading-lone-slash</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#parse-note-occurrence-indicators">parse-note-occurrence-indicators</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#parse-note-parens">parse-note-parens</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#parse-note-reserved-function-names">parse-note-reserved-function-names</a>
+            </td>
+            <td class="n">3</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#terminal-symbols">terminal-symbols</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#whitespace-rules">whitespace-rules</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td>
+              <a href="#ws-explicit">ws-explicit</a>
+            </td>
+            <td class="n">14</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-precedence-order">id-precedence-order</a>
+            </td>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-terminal-delimitation">id-terminal-delimitation</a>
+            </td>
+            <td>
+              <a href="#non-delimiting-token">non-delimiting-token</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-terminal-delimitation">id-terminal-delimitation</a>
+            </td>
+            <td>
+              <a href="#parse-note-xml-version">parse-note-xml-version</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-terminal-delimitation">id-terminal-delimitation</a>
+            </td>
+            <td>
+              <a href="#terminal-symbols">terminal-symbols</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#id-terminal-delimitation">id-terminal-delimitation</a>
+            </td>
+            <td>
+              <a href="#ws-explicit">ws-explicit</a>
+            </td>
+            <td class="n">2</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#notes-on-parsing">notes-on-parsing</a>
+            </td>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#parse-note-comments">parse-note-comments</a>
+            </td>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#parse-note-occurrence-indicators">parse-note-occurrence-indicators</a>
+            </td>
+            <td>
+              <a href="#nt-bnf">nt-bnf</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#parse-note-reserved-function-names">parse-note-reserved-function-names</a>
+            </td>
+            <td>
+              <a href="#id-reserved-fn-names">id-reserved-fn-names</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#parse-note-xml-version">parse-note-xml-version</a>
+            </td>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#terminal-symbols">terminal-symbols</a>
+            </td>
+            <td>
+              <a href="#id-grammar">id-grammar</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#terminal-symbols">terminal-symbols</a>
+            </td>
+            <td>
+              <a href="#parse-note-comments">parse-note-comments</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#terminal-symbols">terminal-symbols</a>
+            </td>
+            <td>
+              <a href="#parse-note-xml-version">parse-note-xml-version</a>
+            </td>
+            <td class="n">6</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#terminal-symbols">terminal-symbols</a>
+            </td>
+            <td>
+              <a href="#ws-explicit">ws-explicit</a>
+            </td>
+            <td class="n">7</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#ws-explicit">ws-explicit</a>
+            </td>
+            <td>
+              <a href="#DefaultWhitespaceHandling">DefaultWhitespaceHandling</a>
+            </td>
+            <td class="n">1</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </body>
+</html>

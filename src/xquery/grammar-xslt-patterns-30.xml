@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar spec="XSLT 3.0" source="xslt-rec30.xhtml" id-prefix="doc-xslt30-patterns-" xpath-prefix="prod-xpath30-" productions="17">
+  <production n="1" name="Pattern30" id="doc-xslt30-patterns-Pattern30">
+    <lhs>Pattern30</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="PredicatePattern"/>
+      <t>  |  </t>
+      <nt name="UnionExprP"/>
+    </rhs>
+  </production>
+  <production n="2" name="PredicatePattern" id="doc-xslt30-patterns-PredicatePattern">
+    <lhs>PredicatePattern</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"."  </t>
+      <xpath-nt name="PredicateList" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-PredicateList"/>
+    </rhs>
+  </production>
+  <production n="3" name="UnionExprP" id="doc-xslt30-patterns-UnionExprP">
+    <lhs>UnionExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="IntersectExceptExprP"/>
+      <t>  (("union"  |  "|")  </t>
+      <nt name="IntersectExceptExprP"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="4" name="IntersectExceptExprP" id="doc-xslt30-patterns-IntersectExceptExprP">
+    <lhs>IntersectExceptExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="PathExprP"/>
+      <t>  (("intersect"  |  "except")  </t>
+      <nt name="PathExprP"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="5" name="PathExprP" id="doc-xslt30-patterns-PathExprP">
+    <lhs>PathExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="RootedPath"/>
+      <br/>
+      <t>|  ("/"  </t>
+      <nt name="RelativePathExprP"/>
+      <t>?)</t>
+      <br/>
+      <t>|  ("//"  </t>
+      <nt name="RelativePathExprP"/>
+      <t>)</t>
+      <br/>
+      <t>|  </t>
+      <nt name="RelativePathExprP"/>
+    </rhs>
+  </production>
+  <production n="6" name="RootedPath" id="doc-xslt30-patterns-RootedPath">
+    <lhs>RootedPath</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="VarRef" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-VarRef"/>
+      <t>  |  </t>
+      <nt name="FunctionCallP"/>
+      <t>)  </t>
+      <xpath-nt name="PredicateList" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-PredicateList"/>
+      <t>  (("/"  |  "//")  </t>
+      <nt name="RelativePathExprP"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="7" name="FunctionCallP" id="doc-xslt30-patterns-FunctionCallP">
+    <lhs>FunctionCallP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="OuterFunctionName"/>
+      <t>  </t>
+      <nt name="ArgumentListP"/>
+    </rhs>
+  </production>
+  <production n="8" name="OuterFunctionName" id="doc-xslt30-patterns-OuterFunctionName">
+    <lhs>OuterFunctionName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"doc"  |  "id"  |  "element-with-id"  |  "key"  |  "root"  |  </t>
+      <xpath-nt name="URIQualifiedName" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-URIQualifiedName"/>
+    </rhs>
+  </production>
+  <production n="9" name="ArgumentListP" id="doc-xslt30-patterns-ArgumentListP">
+    <lhs>ArgumentListP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  (</t>
+      <nt name="ArgumentP"/>
+      <t>  (","  </t>
+      <nt name="ArgumentP"/>
+      <t>)*)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="10" name="ArgumentP" id="doc-xslt30-patterns-ArgumentP">
+    <lhs>ArgumentP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <xpath-nt name="VarRef" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-VarRef"/>
+      <t>  |  </t>
+      <xpath-nt name="Literal" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-Literal"/>
+    </rhs>
+  </production>
+  <production n="11" name="RelativePathExprP" id="doc-xslt30-patterns-RelativePathExprP">
+    <lhs>RelativePathExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="StepExprP"/>
+      <t>  (("/"  |  "//")  </t>
+      <nt name="StepExprP"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="12" name="StepExprP" id="doc-xslt30-patterns-StepExprP">
+    <lhs>StepExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="PostfixExprP"/>
+      <t>  |  </t>
+      <nt name="AxisStepP"/>
+    </rhs>
+  </production>
+  <production n="13" name="PostfixExprP" id="doc-xslt30-patterns-PostfixExprP">
+    <lhs>PostfixExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="ParenthesizedExprP"/>
+      <t>  </t>
+      <xpath-nt name="PredicateList" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-PredicateList"/>
+    </rhs>
+  </production>
+  <production n="14" name="ParenthesizedExprP" id="doc-xslt30-patterns-ParenthesizedExprP">
+    <lhs>ParenthesizedExprP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="UnionExprP"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="15" name="AxisStepP" id="doc-xslt30-patterns-AxisStepP">
+    <lhs>AxisStepP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <nt name="ForwardStepP"/>
+      <t>  </t>
+      <xpath-nt name="PredicateList" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-PredicateList"/>
+    </rhs>
+  </production>
+  <production n="16" name="ForwardStepP" id="doc-xslt30-patterns-ForwardStepP">
+    <lhs>ForwardStepP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ForwardAxisP"/>
+      <t>  </t>
+      <xpath-nt name="NodeTest" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-NodeTest"/>
+      <t>)  |  </t>
+      <xpath-nt name="AbbrevForwardStep" href="https://www.w3.org/TR/xpath-30/#prod-xpath30-AbbrevForwardStep"/>
+    </rhs>
+  </production>
+  <production n="17" name="ForwardAxisP" id="doc-xslt30-patterns-ForwardAxisP">
+    <lhs>ForwardAxisP</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("child"  "::")</t>
+      <br/>
+      <t>|  ("descendant"  "::")</t>
+      <br/>
+      <t>|  ("attribute"  "::")</t>
+      <br/>
+      <t>|  ("self"  "::")</t>
+      <br/>
+      <t>|  ("descendant-or-self"  "::")</t>
+      <br/>
+      <t>|  ("namespace"  "::")</t>
+    </rhs>
+  </production>
+  <prose>
+    <block anchor="pattern-syntax" label="5.5.2 Syntax of Patterns" container="section">
+      <p>[ERR XTSE0340] Where an attribute is defined to contain a pattern, it is a static error if the pattern does not match the production Pattern30.</p>
+      <p>The grammar for patterns uses the notation defined in Section A.1.1 Notation XP30.</p>
+      <p>The lexical rules for patterns are the same as the lexical rules for XPath expressions, as defined in Section A.2 Lexical structure XP30. Comments are permitted between tokens, using the syntax (: ... :). All other provisions of the XPath grammar apply where relevant, for example the rules for whitespace handling and extra-grammatical constraints.</p>
+      <p>The names of these constructs are chosen to align with the XPath 3.0 grammar. Constructs whose names are suffixed with P are restricted forms of the corresponding XPath 3.0 construct without the suffix. Constructs labeled with the suffix “XP30” are defined in [XPath 3.0].</p>
+      <p>Where the XSLT 3.0 processor implements the XPath 3.1 Feature, the definitions that apply to constructs labeled with the suffix “XP30” are those in [XPath 3.1]</p>
+      <p>In a FunctionCallP, the EQName used for the function name must have local part doc, id, element-with-id, key, or root, and must use the standard function namespace either explicitly or implicitly.</p>
+      <p>In the case of a call to the rootFO30 function, the argument list must be empty: that is, only the zero-arity form of the function is allowed.</p>
+      <p>As with XPath expressions, the pattern / union /* can be parsed in two different ways, and the chosen interpretation is to treat union as an element name rather than as an operator. The other interpretation can be achieved by writing (/) union (/*)</p>
+    </block>
+  </prose>
+</grammar>

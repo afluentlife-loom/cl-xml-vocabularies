@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- data/capabilities.xml — DECLARED, by hand: which external specifications
+     this project implements, plans, has considered, or has declined. A
+     capability-seeker can tell "on our radar" from "absent".
+
+     One <capability> per specification VERSION: @spec is a spec key
+     (CL-XML-VOCABULARIES/SPEC-COHESION::*SPEC-META*), and a key names one
+     version (xslt-30, okf-02).
+
+     INTENT is declared, as @status, with a <reasoning> backlog item:
+       planned      work is intended
+       considered   assessed, not scheduled
+       declined     assessed and refused
+
+     IMPLEMENTATION is never declared as a status (David Hart, 2026-10-04:
+     "partial or implemented states should come from our declared
+     conformance"). Such an entry names its <system>s and POINTS, by
+     identity, at the conformance it is held to — each <evidence>:
+       ceilings              an alist of (set . booked failures)
+       unsupported-features  a list of features the drivers decline
+       expected-failures     a list of booked failing cases
+       clean-suite           a driver whose gated suite books nothing
+     The complete table (tools/reltable-complete.xsl, on demand) DERIVES
+     the status: implements (qualified coverage="suite": over what the
+     suites test) when every evidence books 0, partial when any books
+     more, undeclared when there is no evidence at all.
+
+     @assessed is the date the entry was last judged — an entry made against
+     one version of a moving spec goes stale with the next.
+
+     tools/reltable.lisp reads this file from the STAGED content and writes a
+     <capability> row per entry into data/reltable.xml. Grammar:
+     tools/reltable/capabilities.rnc. Narrative: capabilities-2026-10. -->
+<capabilities xmlns="urn:cl-xml-vocabularies:capabilities">
+
+  <!-- XPath / XSLT / XQuery family -->
+  <capability spec="xpath-31" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xpath"/>
+    <evidence kind="unsupported-features" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-unsupported-features*)"/>
+    <evidence kind="expected-failures" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-known-code-mismatch-skips*)" scope="prod/ misc/ app/"/>
+    <evidence kind="expected-failures" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-known-assert-type-failures*)" scope="prod/ misc/ app/"/>
+    <evidence kind="expected-failures" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-known-expected-error-skips*)" scope="prod/ misc/ app/"/>
+  </capability>
+  <capability spec="fn-31" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xpath-fn"/>
+    <evidence kind="expected-failures" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-known-code-mismatch-skips*)" scope="fn/ op/ map/ array/ math/ xs/"/>
+    <evidence kind="expected-failures" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-known-assert-type-failures*)" scope="fn/ op/ map/ array/ math/ xs/"/>
+    <evidence kind="expected-failures" href="test/qt3-driver.lisp#variable(cl-xml-vocabularies/test::*qt3-known-expected-error-skips*)" scope="fn/ op/ map/ array/ math/ xs/"/>
+  </capability>
+  <capability spec="xslt-30" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xslt"/>
+    <evidence kind="unsupported-features" href="test/xslt30-driver.lisp#variable(cl-xml-vocabularies/test::*unsupported-features*)"/>
+    <evidence kind="ceilings" href="test/xslt30-driver.lisp#variable(cl-xml-vocabularies/test::*xslt30-ceiling-sets*)"/>
+  </capability>
+  <capability spec="xquery-31" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xquery"/>
+  </capability>
+  <capability spec="ser-31" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xslt"/>
+    <reasoning href="docs/backlog/serialization-revealed.xhtml"/>
+  </capability>
+
+  <!-- RDF / SPARQL -->
+  <capability spec="sparql-query" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/sparql"/>
+    <evidence kind="ceilings" href="test/sparql-dawg/manifest.lisp#variable(cl-xml-vocabularies/sparql-dawg::*manifest-ceilings*)" scope="sparql/sparql10/ sparql/sparql11/aggregates/ sparql/sparql11/bind/ sparql/sparql11/bindings/ sparql/sparql11/cast/ sparql/sparql11/construct/ sparql/sparql11/exists/ sparql/sparql11/functions/ sparql/sparql11/grouping/ sparql/sparql11/negation/ sparql/sparql11/project-expression/ sparql/sparql11/property-path/ sparql/sparql11/subquery/ sparql/sparql11/syntax-query/"/>
+  </capability>
+  <capability spec="sparql-update" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/sparql"/>
+    <evidence kind="ceilings" href="test/sparql-dawg/manifest.lisp#variable(cl-xml-vocabularies/sparql-dawg::*manifest-ceilings*)" scope="sparql/sparql11/add/ sparql/sparql11/basic-update/ sparql/sparql11/clear/ sparql/sparql11/copy/ sparql/sparql11/delete-data/ sparql/sparql11/delete-insert/ sparql/sparql11/delete-where/ sparql/sparql11/delete/ sparql/sparql11/drop/ sparql/sparql11/move/ sparql/sparql11/syntax-update-1/ sparql/sparql11/syntax-update-2/ sparql/sparql11/update-silent/"/>
+  </capability>
+  <capability spec="turtle" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/rdf"/>
+    <evidence kind="clean-suite" href="test/rdf-suite/driver.lisp"/>
+  </capability>
+  <capability spec="ntriples" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/rdf"/>
+    <evidence kind="clean-suite" href="test/rdf-suite/driver.lisp"/>
+  </capability>
+  <capability spec="rdf-xml" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/rdf"/>
+    <evidence kind="clean-suite" href="test/rdf-suite/driver.lisp"/>
+  </capability>
+
+  <!-- Schema languages -->
+  <capability spec="relaxng" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/relaxng"/>
+    <evidence kind="clean-suite" href="test/relaxng/driver.lisp"/>
+  </capability>
+  <capability spec="relaxng-compact" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/relaxng"/>
+    <evidence kind="clean-suite" href="test/relaxng/compact-driver.lisp"/>
+  </capability>
+
+  <!-- Linking and inclusion -->
+  <capability spec="xlink-11" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xlink"/>
+  </capability>
+  <capability spec="xinclude-10" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xinclude"/>
+  </capability>
+  <capability spec="xpointer-framework" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xpointer"/>
+  </capability>
+  <capability spec="xpointer-element" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xpointer"/>
+  </capability>
+  <capability spec="xpointer-xmlns" assessed="2026-10-04">
+    <system name="cl-xml-vocabularies/xpointer"/>
+  </capability>
+
+  <!-- On the radar -->
+  <capability spec="xpath-40" status="planned" assessed="2026-10-04">
+    <reasoning href="docs/backlog/xpath-40.xhtml"/>
+  </capability>
+  <capability spec="fn-40" status="planned" assessed="2026-10-04">
+    <reasoning href="docs/backlog/xpath-40.xhtml"/>
+    <reasoning href="docs/backlog/xpath40-regex-tier.xhtml"/>
+  </capability>
+  <capability spec="okf-02" status="considered" assessed="2026-10-04">
+    <reasoning href="docs/backlog/okf-reader.xhtml"/>
+  </capability>
+
+</capabilities>

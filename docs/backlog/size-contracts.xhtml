@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Size contracts: declared exact counts, checked at every boundary</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-22"/>
+    <link rel="about" href="docs/backlog/streamed-validation.xhtml"/>
+    <link rel="about" href="src/dom/scaffold.lisp"/>
+    <link rel="about" href="src/dom/piece.lisp"/>
+    <link rel="about" href="src/dom/piece-xml.lisp"/>
+  </head>
+  <body>
+    <h1>Size contracts: declared exact counts, checked at every boundary</h1>
+
+    <h2>Status</h2>
+    <p>Opened 2026-10-22 (David), out of a measurement prompted by the Goose
+    language's memory model (github.com/aardappel/goose): reserved,
+    non-moving storage whose size and mutability are declared up front.
+    Placement agreed the same day: the contract is hosted by streamed
+    validation's step W (issue #30's dials), as one more published condition
+    class next to the <code>STREAMED-VALIDITY-VIOLATION</code> family. It is
+    not a parallel mechanism. The performance half is parked behind the
+    performance policy (no "make it faster" arc before the 4.0 corpora are
+    near their ceilings).</p>
+
+    <h2>The idea</h2>
+    <p>Every boundary carries a <strong>request with contract</strong>. The
+    consumer states the contract; the producer answers with declared counts
+    under it, or refuses.</p>
+    <ul>
+      <li><strong>Counting convention.</strong> A named profile with a
+      version, defining what a record is: whitespace stripping, DTD attribute
+      defaults, entity expansion, whether namespace declarations are
+      records. Without it "exact" means nothing: two sides that count
+      differently would raise false alarms.</li>
+      <li><strong>Quantities claimed exact.</strong> Records, distinct names,
+      content bytes, decoded bytes; possibly maximum depth.</li>
+      <li><strong>Failure dial.</strong> Warn by default, error under the
+      strict flag (the "beyond the REC: lenient + warn" rule), or conditions
+      with a chosen restart set.</li>
+      <li><strong>Trust.</strong> Under 4.0 an external claim is untrusted by
+      default and is verified.</li>
+    </ul>
+    <p>The producer's answer is either the declared counts under that
+    convention, or "can't honor convention X": a refusal, never a guess.</p>
+
+    <h2>Exact claims are checked, not hinted</h2>
+    <p>A declared exact count is a claim. Any variation is a concern or an
+    error, never a reason to quietly grow or shrink:</p>
+    <ul>
+      <li><strong>Too many records</strong> shows the moment the scan passes
+      the declared count. The consumer stops there instead of growing, which
+      also means a hostile header can never make it allocate past what was
+      declared.</li>
+      <li><strong>Too few records</strong> shows at the end of the read. This
+      is where truncated input shows, even when the part that arrived is
+      well-formed.</li>
+      <li>A mismatch is signalled as a condition with restarts: continue with
+      the actual count, re-read without the claim, or abort.</li>
+    </ul>
+    <p>Advisory <em>estimates</em> are a different thing and stay
+    unchecked: the scaffold's reservation from the byte length
+    (<code>scaffold-columns-reserve</code>), or a ratio a compiled stylesheet
+    learned from its previous run.</p>
+
+    <h2>Inside the system first</h2>
+    <p>The same contract applies at each internal boundary: parse to
+    scaffold, scaffold to transform, transform to piece builder, piece
+    builder to serializer, stage to stage in a pipeline, the streamed
+    validation taps, and the CL and Swift engines. Two things change inside
+    one system:</p>
+    <ul>
+      <li>Producer and consumer are both engine code, so a mismatch is not
+      tampering: it is an engine bug. Under <code>*safety*</code> ("the
+      engine checks itself") the contract becomes a consistency check between
+      components that count separately, raised at the boundary instead of
+      surfacing as a wrong answer stages later.</li>
+      <li>From the second stage on, counts are facts rather than estimates,
+      so exact reservation is always possible.</li>
+    </ul>
+
+    <h2>A specified piece document as a parity check</h2>
+    <p>David, 2026-10-22: a fully specified piece document, readable by the
+    CL, Swift and Rust engines, is a parity check in its own right,
+    independent of bandwidth or bug detection at one boundary.</p>
+    <ul>
+      <li><strong>Same input, same bytes.</strong> Each engine parses the
+      same XML and writes the canonical piece document; the outputs must be
+      byte-identical. This is the piece-table mode differential (byte
+      comparison) moved down a layer: a disagreement points at the parse or
+      the tree, not at a difference in output.</li>
+      <li><strong>Cross-loading.</strong> Each engine loads the others'
+      documents and serializes them to XML: three producers by three
+      consumers, every cell agreeing.</li>
+      <li><strong>Fixtures.</strong> The specification ships test vectors, so
+      a new engine or version proves itself by reproducing them.</li>
+    </ul>
+    <p>"Fully specified" is where the counting convention becomes part of the
+    format: record kinds and their order (including late attributes),
+    adjacent text merged and empty text dropped, the representation of
+    namespace declarations (a side table in the CL piece table today), the
+    name table in first-occurrence order, content as one buffer in document
+    order rather than references into whichever source buffers were blitted,
+    no tombstones (compact before writing), integer widths and byte order.
+    Each engine keeps its own in-memory layout and maps to and from the
+    canonical form, so the engines' internal layouts need not match.</p>
+    <p>The three legs today (checked 2026-10-22):</p>
+    <ul>
+      <li><strong>CL:</strong> the scaffold (parse) and the piece table
+      (results), column stores over byte buffers.</li>
+      <li><strong>Swift:</strong> the port has a scaffold and a
+      <code>PieceDocument</code>.</li>
+      <li><strong>Rust:</strong> the compiled-stylesheet tier's kernel
+      (<code>rust-xml-vocabularies/crates/xdm/src/tree.rs</code>, a nested
+      checkout) holds a document as <code>Vec&lt;NodeData&gt;</code>:
+      index-addressed, index 0 the document node, one struct per node, with
+      owned strings rather than buffer slices, and namespace declarations
+      listed per element rather than in a side table. It parses with
+      quick-xml, an independent parser, which makes it a stronger oracle. It
+      needs a canonical-form writer and reader; its own layout stays as it
+      is.</li>
+    </ul>
+    <p>So the matrix can start at 3×3. The Rust leg's
+    temporary trees already live in a <code>TreeArena</code> freed together
+    when the transform returns, with the borrow checker proving no node
+    handle outlives it: the Goose model, already in the tree.</p>
+    <p>Ordering: the convention first, the canonical format next, and the
+    parity matrix as the format's first use, before any wire use. Its value is
+    correctness, so it does not wait on the performance policy.</p>
+    <p><strong>The format, 2026-10-22:</strong> specified in
+    <a href="../canonical-piece-document.xhtml">the canonical piece
+    document, version 1</a>, under xdm-nodes/1 below. It decides what the
+    stores differ on: records in document order with late attributes
+    written in their place, attributes in source order, text merged with
+    no empty nodes (a reader refuses either), namespaces as each element's
+    in-scope difference from its parent (neither Rust's per-element
+    declarations nor CL's side table), the name table in first-use order,
+    one content buffer in document order, no tombstones, every integer
+    u32 little-endian, a magic number and a version. The counts in its
+    header are exact claims the reader checks: the size contract's first
+    use.</p>
+
+    <h2>Plan</h2>
+    <ol>
+      <li><strong>Now, cheap:</strong> write the counting-convention
+      definition, and run an agreement check: the scaffold's record count
+      against the piece table's after an identity transform, under one
+      convention, over the real-workload corpus and the gate's documents.
+      Disagreement nobody expected is evidence for the contract's
+      integrity value; full agreement makes it an architectural improvement
+      rather than an urgent one.</li>
+      <li><strong>Step W:</strong> the contract object; the mismatch as a
+      published condition class with restarts; internal boundaries first.</li>
+      <li><strong>After compliance:</strong> exact reservation from declared
+      counts; then the wire forms. First a header carrying the counts beside
+      the XML: any receiver can ignore it, and the zero-copy scaffold means
+      the received bytes are already the content buffer, so only the record
+      columns need reserving. Later, shipping the structure itself, so that
+      loading is read plus verify instead of parse. On the wire, links
+      would be relative and variable-width; in memory, absolute 32-bit
+      indices for random access. Compare EXI and VTD-XML's persisted index
+      before defining a format.</li>
+    </ol>
+
+    <h2>The first convention: xdm-nodes/1</h2>
+    <p>The unit is the XDM node, never the storage record: tombstones, side
+    tables and late attributes are each store's own business, and a
+    convention that counted records would make every storage choice a
+    disagreement.</p>
+    <ul>
+      <li><strong>Kinds counted:</strong> document, element, attribute,
+      text, comment, processing-instruction. Namespace nodes are excluded,
+      and namespace declarations are not attributes.</li>
+      <li><strong>Text</strong> is XDM text: adjacent character data
+      (CDATA sections, character references, expanded entities) is one
+      node, and there are no empty text nodes.</li>
+      <li><strong>Whitespace:</strong> none stripped. A variant that strips
+      names its policy (all, or a strip-space set) in its profile name.</li>
+      <li><strong>DTD:</strong> entity references expanded; attribute
+      defaults counted only in a variant that processes the DTD.</li>
+      <li><strong>Quantities:</strong> nodes per kind; distinct expanded
+      names (URI, local) of elements and attributes; content bytes as the
+      UTF-8 length of text, comment, PI data and attribute values.</li>
+    </ul>
+
+    <h3>Agreement check, 2026-10-22</h3>
+    <p>2,527 documents: the four real-workload volumes and every
+    <code>*.xml</code> in the XSLT 3.0 test corpus. For each, the scaffold's
+    counts were compared with the piece table's after a transform, both as
+    raw storage-kind histograms and as xdm-nodes/1 counts from a navigator
+    walk.</p>
+    <ul>
+      <li>Identity stylesheet (which blits scaffold records): 0 storage
+      differences, 0 XDM differences.</li>
+      <li>Rebuilding stylesheet (<code>xsl:element</code>,
+      <code>xsl:attribute</code>, <code>xsl:comment</code>,
+      <code>xsl:processing-instruction</code>, <code>xsl:value-of</code>:
+      every record built by the piece builder): 0 and 0.</li>
+      <li>Negative control (every scaffold against one fixed result): 2,509
+      of 2,510 differ, so the comparison is not blind.</li>
+      <li>17 documents did not parse: 16 are ill-formed by design (multiple
+      or missing document elements, character data outside it, unclosed
+      elements); one uses parameter entities in the internal subset, which
+      the scaffold does not model.</li>
+    </ul>
+    <p>Reading: inside the CL engine the two stores agree on every count,
+    so the contract's integrity value there is architectural rather than
+    urgent. Disagreement, if any, would live between engines, which is what
+    the parity matrix above is for.</p>
+
+    <h3>The parity matrix, first run, 2026-10-22</h3>
+    <p>The same 2,527 documents, three engines, nine cells
+    (<code>tools/canonical-piece-matrix.lisp</code>). Inside each engine
+    the stores agree; between engines they did not. Every disagreement was
+    judged against the specifications:</p>
+    <ul>
+      <li><strong>CL:</strong> the scaffold, piece table, reader and
+      serializer disagree with no other engine on any point where the
+      specifications decide. The fourth CL store, the STP backend, had two
+      defects, repaired: a namespace declared only for an attribute's
+      prefix was missing from the in-scope namespaces (XDM 3.1 §6.2.3), and
+      CDATA was a text node of its own (XDM 3.1 §6.7). One lead remains:
+      internal-subset parameter entities are refused, not modelled
+      (<code>dtd-only.xml</code>; XML 1.0 §5.1).</li>
+      <li><strong>Swift:</strong> eleven leads, SPM1–SPM11, booked in the
+      port's <code>docs/parity-leads-afl-pm.md</code>:
+        <ul>
+          <li>the scaffold: a BOM kept as text, element-content whitespace
+          kept, internal entities refused, DTD defaults not applied,
+          <code>xml:id</code> not normalised, the encoding declaration
+          ignored, ill-formed input accepted;</li>
+          <li>the serializer: NL and TAB in attribute values written raw, a
+          prefix changed, a namespace declared twice, control characters
+          written raw.</li>
+        </ul></li>
+      <li><strong>Rust:</strong> six leads, RPM1–RPM6, in the tier's
+      <code>docs/parity-leads-afl-pm.md</code>: DTD-defaulted namespace
+      declarations made attributes, <code>xml:id</code> not normalised,
+      ill-formed input accepted, UTF-16 refused, CR in text and control
+      characters written raw.</li>
+    </ul>
+    <p>Reading: the format earned its place. A tree-level disagreement
+    between engines is a byte difference with a node path, and no reading
+    of serialized output was needed to find any of them.</p>
+
+    <h2>As built: step W's size contract, internal boundaries first (WSL day10 item 01, 2026-10-22)</h2>
+    <p>Plan step 2, decided before the code. One owner,
+    <code>src/dom/size-contracts.lisp</code>, which dom loads right after
+    W1's <code>streamed-violations.lisp</code>. This section is its public
+    API.</p>
+    <ul>
+      <li><strong>The convention.</strong> <code>+size-conventions+</code>
+      names what a producer here honours: <code>xdm-nodes/1</code>, and its
+      variant <code>xdm-nodes/1+strip-all</code> for a parse that dropped
+      whitespace-only text. A contract naming any other convention is
+      refused when it is made (<code>size-convention-unknown</code>). The
+      quantities (<code>+size-quantities+</code>) are the six node kinds,
+      <code>:names</code> and <code>:content-octets</code>.</li>
+      <li><strong>The contract object.</strong> <code>make-size-contract</code>
+      holds the convention, the claims (a plist of quantity and exact count),
+      the failure dial, the trust, whether the input can be re-read, the
+      handler and the boundary. The dial defaults by the beyond-the-REC rule:
+      <code>:warn</code>, or <code>:error</code> under
+      <code>*strict-readings*</code>. <code>:restarts</code> hands the
+      mismatch to the handler. Trust only tightens inward: it is ANDed with
+      W1's <code>*streamed-trust*</code>.</li>
+      <li><strong>The condition.</strong> <code>size-contract-mismatch</code>
+      sits beside W1's <code>streamed-validity-violation</code> family, not
+      under it, because W1's base carries a spec error code and a size
+      mismatch has none. It carries the convention, the quantity, the
+      declared count, the count so far, the boundary and the direction.
+      <code>:excess</code> is raised the moment a count passes its claim, so
+      the consumer never counts past what was declared.
+      <code>:shortfall</code> is checked when the read closes. The restarts
+      are offered by trust, as W1's are: <code>abort</code> (CL's symbol)
+      always, which stops the read with <code>size-contract-aborted</code>;
+      <code>continue-with-actual</code> only when trusted, which drops the
+      claim; <code>re-read-without-claim</code> when the input can be read
+      again, in which case the boundary reads it again with no contract. The
+      handler picks through W1's own chooser. A NIL answer picks the first
+      offered restart, and a name that was not offered is
+      <code>streamed-restart-not-offered</code>. Under <code>:warn</code> the
+      mismatch is a <code>size-contract-warning</code> and the read goes on
+      with the actual count. Advisory estimates
+      (<code>scaffold-columns-reserve</code>) are not modelled and stay
+      unchecked.</li>
+      <li><strong>Who counts what.</strong> The producing store
+      <em>declares</em> from its columns: <code>scaffold-size-declaration</code>
+      for the whole document or one element's record range, and
+      <code>piece-size-declaration</code> for a piece document. A piece
+      document whose child lists an edit has changed is refused with a
+      reason, never guessed. The consuming stage <em>checks</em> through the
+      navigator it reads with (<code>size-tally-walk</code>:
+      <code>child-nodes</code>, <code>attributes</code>,
+      <code>string-value</code>). So the store's kind scan and the navigator
+      are two components that count separately. Both apply the convention:
+      adjacent text is one node, and empty text is none.</li>
+      <li><strong>The internal boundaries, at <code>*safety*</code> 2 and
+      above only</strong> (<code>size-contracts-checked-p</code>, through
+      <code>current-safety</code>). The level is read once per parse, once
+      per serialization, and once per piece builder (its
+      <code>size-checked</code> slot), so below 2 a blit pays one slot test.
+      There are three boundaries. <code>:parse-scaffold</code> is the end of
+      a tree parse in <code>scaffold-parse</code>. A parse that drove a
+      handler or read through a window is not checked, because its records
+      do not stay. <code>:transform-piece-builder</code> is the blit, a
+      scaffold subtree copied into the builder
+      (<code>pb-blit-checked</code>, from <code>pb-append-copy</code>). Its
+      re-read rolls the blit back and copies the subtree by the walk instead.
+      <code>:piece-builder-serializer</code> is
+      <code>piece-to-xml-octets</code> handed a document node, checked
+      before any byte is written. <code>*internal-size-contract-policy*</code>
+      sets the dial at these boundaries: NIL for the default, or
+      <code>:warn</code>, <code>:error</code>, or a handler function, which
+      means <code>:restarts</code>.</li>
+      <li><strong>Not wired yet, because those files belong to other work
+      today.</strong> Nodes the transform constructs reach the builder
+      through <code>sink.lisp</code>, which has no producer-side count. The
+      fold taps are in <code>stream-source.lisp</code> and
+      <code>obligations.lisp</code>. The CL/Swift boundary is the parity
+      matrix's. The performance half (exact reservation, wire forms) still
+      waits for the performance policy.</li>
+    </ul>
+    <p><strong>Measured.</strong></p>
+    <ul>
+      <li><strong>Agreement at <code>*safety*</code> 2.</strong> Every
+      <code>*.xml</code> in the XSLT 3.0 test corpus, 2,520 files with the
+      three over 20 MB set aside by name. Each was tree-parsed, then
+      transformed by three stylesheets (copy-of, the identity template, and
+      a rebuilding one), and each result was serialized. The internal policy
+      was a handler that records and aborts. 2,503 files parsed, and the
+      boundaries were entered 2,503, 4,977 and 7,509 times:
+      <strong>0 mismatches</strong>. The 17 that do not parse are the 17
+      above. The real-workload volumes are not on that machine. The three
+      skipped files are <code>admin/unicode.xml</code>,
+      <code>unicode-C.xml</code> and <code>unicode-Cn.xml</code>. The 53 MB
+      <code>unicode-C.xml</code> already exhausts a 3 GB heap in the parse
+      alone. At 6 GB the check's walk then exhausted it, because the
+      navigator caches a wrapper and a decoded string per node in the
+      document, as any full reader does. That is a <code>*safety*</code> 2
+      cost.</li>
+      <li><strong>Each stage's count corrupted by one</strong>, a real
+      component and not a declaration. A piece-node <code>child-nodes</code>
+      that drops the first text child fires first at
+      <code>:transform-piece-builder</code> (text 2 declared, 0 at the end),
+      then at the serializer. A scaffold <code>attributes</code> that
+      doubles the first attribute fires at <code>:parse-scaffold</code> as
+      the second attribute passes (declared 1, 2 so far). A blit that lays a
+      comment down as a text record fires at
+      <code>:transform-piece-builder</code> (comment 1 declared, 0 at the
+      end). The control is silent.</li>
+      <li><strong>At <code>*safety*</code> 0</strong>: the boundaries are not
+      entered at all (pinned). Instructions retired cannot be read on WSL2:
+      it has no CPU PMU, and <code>perf-ratchet</code>'s counter is
+      darwin-only. So the cost was measured three ways. Statically, from
+      disassembly: a blit's fast path is 13 instructions to the slot test
+      and an 8-instruction tail jump into <code>pb-blit</code>. One
+      <code>current-safety</code> call costs 18.3 ns. On the clock, over
+      xmark1.xml (1.18 MB), median of 15, three cold runs each, base
+      9f2c59a2 against tip: parse 10.77–10.88 against 10.51–10.60 ms,
+      copy-of 6.58–6.62 against 6.55–6.66, identity 20.17–20.36 against
+      20.11–20.36, temporary trees 71.3–72.3 against 71.7–72.2. The spreads
+      overlap. At <code>*safety*</code> 2 the same document's parse is 22.6
+      ms and its copy-of 25.8 ms.</li>
+    </ul>
+
+    <h2>The measurements behind the order</h2>
+    <p>One 3.3 MB WordprocessingML document from the real-workload corpus
+    (outside the tree, as for <code>tools/saxon-real-workload.lisp</code>),
+    the identity stylesheet with the pieces sink: 204,636 result records.
+    Cold SBCL 2.6.9 process per mode, median of 15 runs.</p>
+    <ul>
+      <li>Reserving the piece table's columns at their exact final capacity
+      (an oracle: real code does not know the final count): transform about
+      1.5 ms faster on about 106 ms (1–2%), and 13% less allocated (102 to
+      88.5 MB).</li>
+      <li>Reserving too much (1M slots for 204K records) was <em>slower</em>
+      (+5 ms) and allocated <em>more</em> (+28 MB): zeroing an oversized
+      reservation costs more than the copying it saves. A hint that errs
+      large is a loss, which is why exact claims are checked.</li>
+      <li>In isolation, at the same record count, a non-moving store is about
+      twice as fast as the adjustable columns, and an mmap region matches
+      the exact-size floor with nothing visible to the GC. In the real
+      pipeline the record store is about 2–3% of the time.</li>
+      <li>The large win the same principle produced was finer-grained:
+      decoding a string by counting first (<code>%utf8-slice-string</code>)
+      and not decoding attribute values a name test had already answered
+      (<code>%xml-space-preserve-p</code>) cut serialization from 105 to
+      85.5 ms, with byte-identical output.</li>
+    </ul>
+  </body>
+</html>

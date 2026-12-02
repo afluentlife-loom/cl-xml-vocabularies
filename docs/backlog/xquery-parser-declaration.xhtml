@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>XQuery: a rule still declares "no XQuery parser"</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-10-04"/>
+    <meta name="closed" content="2026-10-21"/>
+    <link rel="about" href="spec:xquery-31"/>
+    <link rel="about" href="src/eval/spec-rules.lisp"/>
+    <link rel="about" href="test/qt3-driver.lisp"/>
+    <link rel="about" href="test/xquery-tests.lisp"/>
+  </head>
+  <body>
+    <h1>XQuery: a rule still declares "no XQuery parser"</h1>
+
+    <p>Found 2026-10-04 while mapping where the project declares its
+    conformance (narrative: capabilities-2026-10).</p>
+
+    <p>The implementation-defined rule <code>:xquery31-no-surface-syntax</code>
+    in <code>src/eval/spec-rules.lisp</code> declares
+    <code>:ours :no-xquery-parser</code> for eight XQuery 3.1 appendix entries
+    (pragmas, option declarations, syntax extensions, annotations and
+    others). Its notes rest on one fact: that
+    <code>evaluate-xquery</code>, the string-syntax entry point, is exported
+    and not defined.</p>
+
+    <p>That fact no longer holds. In the running image on 2026-10-04 both
+    <code>cl-xml-vocabularies/xquery:evaluate-xquery</code> and
+    <code>parse-xquery</code> are defined. QT3's XQuery band
+    (<code>*qt3-xquery-band-sets*</code>, 73 sets) is gated, and
+    <code>test/xquery-tests.lisp</code> exists.</p>
+
+    <h2>What to do</h2>
+    <p>Re-answer each of the eight entries against the parser that now
+    exists: what it does with a pragma, an option declaration, an annotation.
+    Then replace <code>:no-xquery-parser</code> with the answers and their
+    entailments. The rule's current entailment
+    (<code>function-lookup</code> of a nonexistent function) passes either
+    way, so it does not test the premise.</p>
+    <h2>2026-10-21: re-answered against the parser (afl-cq C4)</h2>
+    <p>Rule <code>:xquery31-no-surface-syntax</code> is replaced by
+    <code>:xquery31-surface-syntax-recognizes-none</code>, <code>:options
+    (:recognize-none :recognize-some)</code>, <code>:ours
+    :recognize-none</code>. Each of the eight entries was measured through
+    <code>evaluate-xquery</code> and <code>parse-xquery</code> at
+    <code>54dc70ec</code>:</p>
+    <ul>
+      <li><strong>10, pragmas</strong>: none recognised.
+      <code>(# Q{urn:x}p #) { 1 + 1 }</code> is 2; with empty braces it is
+      XQST0079 (XQuery 3.1 §3.22).</li>
+      <li><strong>11, option declarations</strong>: no namespace recognised
+      beyond the XQuery namespace, in which XQuery 3.1 §4.19 defines none.
+      Both an unrecognised namespace and an unknown unprefixed name are
+      ignored.</li>
+      <li><strong>18, syntax extensions</strong>: none. 4.0 syntax under
+      <code>xquery version '3.1'</code> is XPST0003.</li>
+      <li><strong>26, annotations</strong>: none defined. A foreign
+      annotation is kept on the IR and is inert; a reserved namespace is
+      XQST0045.</li>
+      <li><strong>27, 28, function assertions</strong>: none understood. An
+      <code>%a</code>-annotated function is an instance of
+      <code>%b function(*)</code>.</li>
+      <li><strong>29, implementation-defined variables</strong>: none
+      (XPST0008).</li>
+      <li><strong>31, err:additional</strong>: always empty.</li>
+    </ul>
+    <p>Every answer is an entailment the gate discharges.
+    <code>tools/spec-rule-conformance.lisp</code> gained a
+    <code>(:queries Q V)</code> term (an XQuery main module and its rendered
+    value; UNCHECKED when XQuery is absent), because none of these
+    observables can be written as XPath. Conformance: 65 rules, 384 pass,
+    0 fail. With XQST0079 never raised in the image it reports 1 fail,
+    naming the empty-braces entailment. Pinned by
+    <code>test-xquery-reader-cq4-declarations</code>.</p>
+  </body>
+</html>

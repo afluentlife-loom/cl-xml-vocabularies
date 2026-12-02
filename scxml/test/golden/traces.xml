@@ -1,0 +1,1676 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<traces xmlns="urn:cl-xml-vocabularies:scxml-trace">
+<run name="w3c-355">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="8"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-576">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="21"/><enter state="s1"/><enter state="s11"/><enter state="s11p1"/><enter state="s11p11"/><enter state="s11p112"/><enter state="s11p12"/><enter state="s11p122"/><send event="timeout" target="" delay="1000"/><raise event="In-s11p112" type="internal"/></step>
+<step n="3" kind="microstep"><event name="In-s11p112" type="internal"/><transition source="s11p122" order="16"/><exit state="s11p122"/><exit state="s11p12"/><exit state="s11p112"/><exit state="s11p11"/><exit state="s11p1"/><exit state="s11"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-364">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="45"/><enter state="s1"/><enter state="s11"/><enter state="s11p1"/><enter state="s11p11"/><enter state="s11p112"/><enter state="s11p12"/><enter state="s11p122"/><send event="timeout" target="" delay="1000"/><raise event="In-s11p112" type="internal"/></step>
+<step n="3" kind="microstep"><event name="In-s11p112" type="internal"/><transition source="s11p122" order="14"/><exit state="s11p122"/><exit state="s11p12"/><exit state="s11p112"/><exit state="s11p11"/><exit state="s11p1"/><exit state="s11"/><exit state="s1"/><enter state="s2"/><enter state="s21"/><enter state="s21p1"/><enter state="s21p11"/><enter state="s21p112"/><enter state="s21p12"/><enter state="s21p122"/><raise event="In-s21p112" type="internal"/></step>
+<step n="4" kind="microstep"><event name="In-s21p112" type="internal"/><transition source="s21p122" order="31"/><exit state="s21p122"/><exit state="s21p12"/><exit state="s21p112"/><exit state="s21p11"/><exit state="s21p1"/><exit state="s21"/><exit state="s2"/><enter state="s3"/><enter state="s31"/><enter state="s311"/><enter state="s3111"/></step>
+<step n="5" kind="microstep"><transition source="s3111" order="39"/><exit state="s3111"/><exit state="s311"/><exit state="s31"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-372">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/><enter state="s0final"/><send event="timeout" target="" delay="1000"/><raise event="done.state.s0" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="done.state.s0" type="internal"/><transition source="s0" order="3"/><exit state="s0final"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;</datamodel></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-570">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="21"/><enter state="p0"/><enter state="p0s1"/><enter state="p0s11"/><enter state="p0s2"/><enter state="p0s21"/><send event="timeout" target="" delay="2000"/><raise event="e1" type="internal"/><raise event="e2" type="internal"/></step>
+<step n="3" kind="microstep"><event name="e1" type="internal"/><transition source="p0s11" order="8"/><exit state="p0s11"/><enter state="p0s1final"/><raise event="done.state.p0s1" type="internal"/></step>
+<step n="4" kind="microstep"><event name="e2" type="internal"/><transition source="p0s21" order="13"/><exit state="p0s21"/><enter state="p0s2final"/><raise event="done.state.p0s2" type="internal"/><raise event="done.state.p0" type="internal"/></step>
+<step n="5" kind="microstep"><event name="done.state.p0s1" type="internal"/><transition source="p0" order="3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><event name="done.state.p0s2" type="internal"/><transition source="p0" order="4"/><exit state="p0s2final"/><exit state="p0s2"/><exit state="p0s1final"/><exit state="p0s1"/><exit state="p0"/><enter state="s1"/></step>
+<step n="7" kind="microstep"><event name="done.state.p0" type="internal"/><transition source="s1" order="17"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-375">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event1" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event2" type="internal"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-376">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-377">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="12"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/></step>
+<step n="4" kind="microstep"><event name="event1" type="internal"/><transition source="s1" order="5"/><exit state="s1"/><enter state="s2"/></step>
+<step n="5" kind="microstep"><event name="event2" type="internal"/><transition source="s2" order="8"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-378">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="5"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-387">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="40"/><enter state="s3"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s3" order="35"/><exit state="s3"/><enter state="s0"/><enter state="s01"/><enter state="s011"/><raise event="enteringS011" type="internal"/></step>
+<step n="4" kind="microstep"><event name="enteringS011" type="internal"/><transition source="s0" order="3"/><exit state="s011"/><exit state="s01"/><exit state="s0"/><enter state="s4"/></step>
+<step n="5" kind="microstep"><transition source="s4" order="37"/><exit state="s4"/><enter state="s1"/><enter state="s12"/><enter state="s122"/><raise event="enteringS122" type="internal"/></step>
+<step n="6" kind="microstep"><event name="enteringS122" type="internal"/><transition source="s1" order="19"/><exit state="s122"/><exit state="s12"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-579">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="24"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/><raise event="event3" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event1" type="internal"/><transition source="s01" order="7"/><exit state="s01"/><enter state="s02"/></step>
+<step n="4" kind="microstep"><event name="event2" type="internal"/><transition source="s02" order="10"/><exit state="s02"/><enter state="s03"/></step>
+<step n="5" kind="microstep"><event name="event3" type="internal"/><transition source="s03" order="13"/><exit state="s03"/><exit state="s0"/><enter state="s0"/><enter state="s03"/><send event="timeout" target="" delay="1000"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><event name="event1" type="internal"/><transition source="s03" order="14"/><exit state="s03"/><exit state="s0"/><enter state="s2"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="7" kind="microstep"><event name="event2" type="internal"/><transition source="s2" order="17"/><exit state="s2"/><enter state="s3"/></step>
+<step n="8" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s3" order="21"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="9" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-580">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="19"/><enter state="p1"/><enter state="s0"/><enter state="s1"/><enter state="s11"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="microstep"><transition source="s11" order="12"/><exit state="s11"/><enter state="s12"/></step>
+<step n="4" kind="microstep"><transition source="s1" order="15"/><exit state="s12"/><exit state="s1"/><exit state="s0"/><exit state="p1"/><enter state="p1"/><enter state="s0"/><enter state="s1"/><enter state="s12"/><send event="timeout" target="" delay="2000"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s1" order="16"/><exit state="s12"/><exit state="s1"/><exit state="s0"/><exit state="p1"/><enter state="pass"/><log label="Outcome" text="pass"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-388">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="28"/><enter state="s0"/><enter state="s01"/><enter state="s012"/><raise event="entering.s012" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="entering.s012" type="internal"/><transition source="s0" order="3"/><exit state="s012"/><exit state="s01"/><exit state="s0"/><enter state="s1"/><send event="timeout" target="" delay="2000"/></step>
+<step n="4" kind="microstep"><transition source="s1" order="23"/><exit state="s1"/><enter state="s0"/><enter state="s01"/><enter state="s012"/><raise event="entering.s012" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><event name="entering.s012" type="internal"/><transition source="s0" order="4"/><exit state="s012"/><exit state="s01"/><exit state="s0"/><enter state="s2"/></step>
+<step n="6" kind="microstep"><transition source="s2" order="25"/><exit state="s2"/><enter state="s0"/><enter state="s01"/><enter state="s011"/><raise event="entering.s011" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;</datamodel></step>
+<step n="7" kind="microstep"><event name="entering.s011" type="internal"/><transition source="s0" order="6"/><exit state="s011"/><exit state="s01"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-396">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-399">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="20"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="2000"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/><raise event="bar" type="internal"/></step>
+<step n="4" kind="microstep"><event name="bar" type="internal"/><transition source="s02" order="7"/><exit state="s02"/><enter state="s03"/><raise event="foo.zoo" type="internal"/></step>
+<step n="5" kind="microstep"><event name="foo.zoo" type="internal"/><transition source="s03" order="9"/><exit state="s03"/><enter state="s04"/><raise event="foos" type="internal"/></step>
+<step n="6" kind="microstep"><event name="foos" type="internal"/><transition source="s04" order="12"/><exit state="s04"/><enter state="s05"/><raise event="foo.zoo" type="internal"/></step>
+<step n="7" kind="microstep"><event name="foo.zoo" type="internal"/><transition source="s05" order="14"/><exit state="s05"/><enter state="s06"/><raise event="foo" type="internal"/></step>
+<step n="8" kind="microstep"><event name="foo" type="internal"/><transition source="s06" order="16"/><exit state="s06"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="9" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-401">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="foo" target="" delay="0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="4"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-402">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="16"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/><raise event="event1" type="internal"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="event1" type="internal"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/><raise event="event2" type="internal"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s02" order="8"/><exit state="s02"/><enter state="s03"/></step>
+<step n="5" kind="microstep"><event name="event2" type="internal"/><transition source="s03" order="11"/><exit state="s03"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-403">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="15"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/><raise event="event1" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event1" type="internal"/><transition source="s01" order="7"/><exit state="s01"/><enter state="s02"/><raise event="event2" type="internal"/></step>
+<step n="4" kind="microstep"><event name="event2" type="internal"/><transition source="s0" order="5"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-404">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="22"/><enter state="s0"/><enter state="s01p"/><enter state="s01p1"/><enter state="s01p2"/></step>
+<step n="3" kind="microstep"><transition source="s01p" order="4"/><exit state="s01p2"/><exit state="s01p1"/><exit state="s01p"/><enter state="s02"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/><raise event="event3" type="internal"/><raise event="event4" type="internal"/></step>
+<step n="4" kind="microstep"><event name="event1" type="internal"/><transition source="s02" order="8"/><exit state="s02"/><enter state="s03"/></step>
+<step n="5" kind="microstep"><event name="event2" type="internal"/><transition source="s03" order="11"/><exit state="s03"/><enter state="s04"/></step>
+<step n="6" kind="microstep"><event name="event3" type="internal"/><transition source="s04" order="14"/><exit state="s04"/><enter state="s05"/></step>
+<step n="7" kind="microstep"><event name="event4" type="internal"/><transition source="s05" order="17"/><exit state="s05"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-405">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="28"/><enter state="s0"/><enter state="s01p"/><enter state="s01p1"/><enter state="s01p11"/><enter state="s01p2"/><enter state="s01p21"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s01p11" order="8"/><transition source="s01p21" order="13"/><exit state="s01p21"/><exit state="s01p11"/><enter state="s01p12"/><enter state="s01p22"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/><raise event="event3" type="internal"/><raise event="event4" type="internal"/></step>
+<step n="4" kind="microstep"><event name="event1" type="internal"/><transition source="s01p" order="5"/><exit state="s01p22"/><exit state="s01p2"/><exit state="s01p12"/><exit state="s01p1"/><exit state="s01p"/><enter state="s02"/></step>
+<step n="5" kind="microstep"><event name="event2" type="internal"/><transition source="s02" order="17"/><exit state="s02"/><enter state="s03"/></step>
+<step n="6" kind="microstep"><event name="event3" type="internal"/><transition source="s03" order="20"/><exit state="s03"/><enter state="s04"/></step>
+<step n="7" kind="microstep"><event name="event4" type="internal"/><transition source="s04" order="23"/><exit state="s04"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-406">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="22"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="5"/><exit state="s01"/><enter state="s0p2"/><enter state="s01p21"/><enter state="s01p22"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/><raise event="event3" type="internal"/><raise event="event4" type="internal"/></step>
+<step n="4" kind="microstep"><event name="event1" type="internal"/><transition source="s0p2" order="7"/><exit state="s01p22"/><exit state="s01p21"/><exit state="s0p2"/><enter state="s03"/></step>
+<step n="5" kind="microstep"><event name="event2" type="internal"/><transition source="s03" order="11"/><exit state="s03"/><enter state="s04"/></step>
+<step n="6" kind="microstep"><event name="event3" type="internal"/><transition source="s04" order="14"/><exit state="s04"/><enter state="s05"/></step>
+<step n="7" kind="microstep"><event name="event4" type="internal"/><transition source="s05" order="17"/><exit state="s05"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-407">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="5"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-409">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><enter state="s01"/><enter state="s011"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s011" order="7"/><exit state="s011"/><exit state="s01"/><enter state="s02"/></step>
+<step n="4" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-411">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/><raise event="event2" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event2" type="internal"/><transition source="s0" order="5"/><exit state="s01"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-412">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="22"/><enter state="s0"/><enter state="s01"/><enter state="s011"/><send event="timeout" target="" delay="1000"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/><raise event="event3" type="internal"/></step>
+<step n="3" kind="microstep"><transition source="s011" order="9"/><exit state="s011"/><exit state="s01"/><enter state="s02"/></step>
+<step n="4" kind="microstep"><event name="event1" type="internal"/><transition source="s02" order="11"/><exit state="s02"/><enter state="s03"/></step>
+<step n="5" kind="microstep"><event name="event2" type="internal"/><transition source="s03" order="14"/><exit state="s03"/><enter state="s04"/></step>
+<step n="6" kind="microstep"><event name="event3" type="internal"/><transition source="s04" order="17"/><exit state="s04"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-413">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="22"/><enter state="s2"/><enter state="s2p1"/><enter state="s2p11"/><enter state="s2p112"/><enter state="s2p12"/><enter state="s2p122"/></step>
+<step n="3" kind="microstep"><transition source="s2p112" order="11"/><exit state="s2p122"/><exit state="s2p12"/><exit state="s2p112"/><exit state="s2p11"/><exit state="s2p1"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-416">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s1"/><enter state="s11"/><enter state="s111"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s111" order="7"/><exit state="s111"/><enter state="s11final"/><raise event="done.state.s11" type="internal"/></step>
+<step n="4" kind="microstep"><event name="done.state.s11" type="internal"/><transition source="s11" order="5"/><exit state="s11final"/><exit state="s11"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-417">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="19"/><enter state="s1"/><enter state="s1p1"/><enter state="s1p11"/><enter state="s1p111"/><enter state="s1p12"/><enter state="s1p121"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s1p111" order="8"/><transition source="s1p121" order="13"/><exit state="s1p121"/><exit state="s1p111"/><enter state="s1p11final"/><enter state="s1p12final"/><raise event="done.state.s1p11" type="internal"/><raise event="done.state.s1p12" type="internal"/><raise event="done.state.s1p1" type="internal"/></step>
+<step n="4" kind="event"><event name="done.state.s1p11" type="internal"/></step>
+<step n="5" kind="event"><event name="done.state.s1p12" type="internal"/></step>
+<step n="6" kind="microstep"><event name="done.state.s1p1" type="internal"/><transition source="s1p1" order="5"/><exit state="s1p12final"/><exit state="s1p12"/><exit state="s1p11final"/><exit state="s1p11"/><exit state="s1p1"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-419">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s1"/><raise event="internalEvent" type="internal"/><send event="externalEvent" target="" delay="0"/></step>
+<step n="3" kind="microstep"><transition source="s1" order="4"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-421">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="11"/><enter state="s1"/><enter state="s11"/><send event="externalEvent" target="" delay="0"/><raise event="internalEvent1" type="internal"/><raise event="internalEvent2" type="internal"/><raise event="internalEvent3" type="internal"/><raise event="internalEvent4" type="internal"/></step>
+<step n="3" kind="event"><event name="internalEvent1" type="internal"/></step>
+<step n="4" kind="event"><event name="internalEvent2" type="internal"/></step>
+<step n="5" kind="microstep"><event name="internalEvent3" type="internal"/><transition source="s11" order="5"/><exit state="s11"/><enter state="s12"/></step>
+<step n="6" kind="microstep"><event name="internalEvent4" type="internal"/><transition source="s12" order="7"/><exit state="s12"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-422">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s1"/><enter state="s11"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="microstep"><transition source="s11" order="8"/><exit state="s11"/><enter state="s12"/></step>
+<step n="4" kind="invoke"><invoke invokeid="s1.4"/></step>
+<step n="5" kind="invoke"><invoke invokeid="s12.7"/></step>
+<step n="6" kind="microstep"><event name="invokeS1" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s1.4"/><transition source="s1" order="3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="7" kind="event"><event name="done.invoke.s1.4" type="external" invokeid="s1.4"/></step>
+<step n="8" kind="microstep"><event name="invokeS12" type="external" origin="#_scxml_8" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s12.7"/><transition source="s1" order="3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="9" kind="event"><event name="done.invoke.s12.7" type="external" invokeid="s12.7"/></step>
+<step n="10" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="5"/><exit state="s12"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="11" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s1.4" status="finished" outcome="subFinal0">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="invokeS1" target="#_parent" delay="0"/></step>
+<step n="3" kind="microstep"><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal0"/></step>
+<step n="4" kind="exit"><exit state="subFinal0"/></step>
+</trace>
+<trace session="8" datamodel="xpath" parent="1" invokeid="s12.7" status="finished" outcome="subFinal2">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub2"/><send event="invokeS12" target="#_parent" delay="0"/></step>
+<step n="3" kind="microstep"><transition source="sub2" order="3"/><exit state="sub2"/><enter state="subFinal2"/></step>
+<step n="4" kind="exit"><exit state="subFinal2"/></step>
+</trace>
+</run>
+<run name="w3c-423">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="externalEvent1" target="" delay="0"/><send event="externalEvent2" target="" delay="1000"/><raise event="internalEvent" type="internal"/></step>
+<step n="3" kind="microstep"><event name="internalEvent" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="event"><event name="externalEvent1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/></step>
+<step n="5" kind="microstep"><event name="externalEvent2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-503">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s1"/><raise event="foo" type="internal"/><raise event="bar" type="internal"/></step>
+<step n="3" kind="microstep"><transition source="s1" order="3"/><exit state="s1"/><enter state="s2"/></step>
+<step n="4" kind="microstep"><event name="foo" type="internal"/><transition source="s2" order="5"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><event name="bar" type="internal"/><transition source="s2" order="6"/><exit state="s2"/><enter state="s3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><transition source="s3" order="9"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-504">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var5&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="25"/><enter state="s1"/><raise event="foo" type="internal"/><raise event="bar" type="internal"/></step>
+<step n="3" kind="microstep"><transition source="s1" order="3"/><exit state="s1"/><enter state="s2"/><enter state="p"/><enter state="ps1"/><enter state="ps2"/></step>
+<step n="4" kind="microstep"><event name="foo" type="internal"/><transition source="p" order="6"/><exit state="ps2"/><exit state="ps1"/><exit state="p"/><enter state="p"/><enter state="ps1"/><enter state="ps2"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var5&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><event name="bar" type="internal"/><transition source="p" order="7"/><exit state="ps2"/><exit state="ps1"/><exit state="p"/><exit state="s2"/><enter state="s3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var5&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><transition source="s3" order="12"/><exit state="s3"/><enter state="s4"/></step>
+<step n="7" kind="microstep"><transition source="s4" order="15"/><exit state="s4"/><enter state="s5"/></step>
+<step n="8" kind="microstep"><transition source="s5" order="18"/><exit state="s5"/><enter state="s6"/></step>
+<step n="9" kind="microstep"><transition source="s6" order="21"/><exit state="s6"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="10" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-505">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="15"/><enter state="s1"/><enter state="s11"/><raise event="foo" type="internal"/><raise event="bar" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s1" order="3"/><exit state="s11"/><enter state="s11"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="bar" type="internal"/><transition source="s1" order="4"/><exit state="s11"/><exit state="s1"/><enter state="s2"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s2" order="8"/><exit state="s2"/><enter state="s3"/></step>
+<step n="6" kind="microstep"><transition source="s3" order="11"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-506">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="18"/><enter state="s1"/><raise event="foo" type="internal"/><raise event="bar" type="internal"/></step>
+<step n="3" kind="microstep"><transition source="s1" order="3"/><exit state="s1"/><enter state="s2"/><enter state="s21"/></step>
+<step n="4" kind="microstep"><event name="foo" type="internal"/><transition source="s2" order="5"/><exit state="s21"/><exit state="s2"/><enter state="s2"/><enter state="s21"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><event name="bar" type="internal"/><transition source="s2" order="6"/><exit state="s21"/><exit state="s2"/><enter state="s3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><transition source="s3" order="11"/><exit state="s3"/><enter state="s4"/></step>
+<step n="7" kind="microstep"><transition source="s4" order="14"/><exit state="s4"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-533">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="21"/><enter state="s1"/><raise event="foo" type="internal"/><raise event="bar" type="internal"/></step>
+<step n="3" kind="microstep"><transition source="s1" order="3"/><exit state="s1"/><enter state="p"/><enter state="ps1"/><enter state="ps2"/></step>
+<step n="4" kind="microstep"><event name="foo" type="internal"/><transition source="p" order="5"/><exit state="ps2"/><exit state="ps1"/><exit state="p"/><enter state="p"/><enter state="ps1"/><enter state="ps2"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><event name="bar" type="internal"/><transition source="p" order="6"/><exit state="ps2"/><exit state="ps1"/><exit state="p"/><enter state="s2"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><transition source="s2" order="11"/><exit state="s2"/><enter state="s3"/></step>
+<step n="7" kind="microstep"><transition source="s3" order="14"/><exit state="s3"/><enter state="s4"/></step>
+<step n="8" kind="microstep"><transition source="s4" order="17"/><exit state="s4"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="9" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-144">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><raise event="foo" type="internal"/><raise event="bar" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="bar" type="internal"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-147">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="bar" type="internal"/><raise event="bat" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="bar" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-148">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="baz" type="internal"/><raise event="bat" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="baz" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-149">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="bat" type="internal"/></step>
+<step n="3" kind="microstep"><event name="bat" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-150">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><raise event="foo" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="4"/><exit state="s0"/><enter state="s1"/><raise event="bar" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var5&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="bar" type="internal"/><transition source="s1" order="7"/><exit state="s1"/><enter state="s2"/></step>
+<step n="5" kind="microstep"><transition source="s2" order="9"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-151">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><raise event="foo" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="4"/><exit state="s0"/><enter state="s1"/><raise event="bar" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var5&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="bar" type="internal"/><transition source="s1" order="7"/><exit state="s1"/><enter state="s2"/></step>
+<step n="5" kind="microstep"><transition source="s2" order="9"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-152">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;/&gt;&lt;data id=&quot;Var4&quot;/&gt;&lt;data id=&quot;Var5&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="event"><event name="foo" type="internal"/></step>
+<step n="5" kind="microstep"><event name="error.execution" type="platform"/><transition source="s1" order="6"/><exit state="s1"/><enter state="s2"/></step>
+<step n="6" kind="microstep"><transition source="s2" order="9"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-153">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="4"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-155">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;6&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-156">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-525">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;3&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;3&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-158">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><raise event="event1" type="internal"/><raise event="event2" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event1" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event2" type="internal"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-159">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="4"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-276">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.2"/></step>
+<step n="4" kind="microstep"><event name="event1" type="external" origin="#_scxml_3" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.2"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="3" datamodel="xpath" parent="1" invokeid="s0.2" status="finished" outcome="final">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="final"/><send event="event1" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="final"/></step>
+</trace>
+</run>
+<run name="w3c-277">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-279">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="8"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-280">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-550">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="8"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-551">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;1&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;2&lt;/node&gt;&lt;node xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot;&gt;3&lt;/node&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="8"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-552">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-286">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-287">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-487">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-294">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="18"/><enter state="s0"/><enter state="s01"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="6"/><exit state="s01"/><enter state="s02"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="done.state.s0" type="internal"><data>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</data></event><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="s1"/><enter state="s11"/></step>
+<step n="5" kind="microstep"><transition source="s11" order="13"/><exit state="s11"/><enter state="s12"/><raise event="done.state.s1" type="internal"/></step>
+<step n="6" kind="microstep"><event name="done.state.s1" type="internal"><data>foo</data></event><transition source="s1" order="10"/><exit state="s12"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-527">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="11"/><enter state="s0"/><enter state="s01"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="6"/><exit state="s01"/><enter state="s02"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="done.state.s0" type="internal"><data>foo</data></event><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-528">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="14"/><enter state="s0"/><enter state="s01"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="6"/><exit state="s01"/><enter state="s02"/><error event="error.execution"/><raise event="error.execution" type="platform"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><event name="done.state.s0" type="internal"/><transition source="s1" order="10"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-529">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="11"/><enter state="s0"/><enter state="s01"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="6"/><exit state="s01"/><enter state="s02"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="done.state.s0" type="internal"><data>21</data></event><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-298">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="11"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="6"/><exit state="s01"/><enter state="s02"/><error event="error.execution"/><raise event="error.execution" type="platform"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-343">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="15"/><enter state="s0"/><enter state="s01"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="7"/><exit state="s01"/><enter state="s02"/><error event="error.execution"/><raise event="error.execution" type="platform"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><event name="done.state.s0" type="internal"/><transition source="s1" order="11"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-488">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="15"/><enter state="s0"/><enter state="s01"/></step>
+<step n="3" kind="microstep"><transition source="s01" order="7"/><exit state="s01"/><enter state="s02"/><error event="error.execution"/><raise event="error.execution" type="platform"/><raise event="done.state.s0" type="internal"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><event name="done.state.s0" type="internal"/><transition source="s1" order="11"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-309">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="host"><error event="error.execution"/></step>
+<step n="4" kind="host"><raise event="error.execution" type="platform"/></step>
+<step n="5" kind="microstep"><transition source="s0" order="4"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-310">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="p"/><enter state="s0"/><enter state="s1"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="4"/><exit state="s1"/><exit state="s0"/><exit state="p"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-311">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="1000"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-312">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-344">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/></step>
+<step n="3" kind="host"><error event="error.execution"/></step>
+<step n="4" kind="host"><raise event="error.execution" type="platform"/></step>
+<step n="5" kind="microstep"><transition source="s0" order="4"/><exit state="s0"/><enter state="s1"/><raise event="foo" type="internal"/></step>
+<step n="6" kind="microstep"><event name="error.execution" type="platform"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-318">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><raise event="bar" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="5"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-319">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="unbound" type="internal"/></step>
+<step n="3" kind="microstep"><event name="unbound" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-321">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-322">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="12"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s1" order="5"/><exit state="s1"/><enter state="s2"/></step>
+<step n="5" kind="microstep"><transition source="s2" order="8"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-323">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_name&gt;machineName&lt;/_name&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-324">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-325">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_ioprocessors&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;scxml&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;/_ioprocessors&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-326">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_ioprocessors&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;scxml&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;/_ioprocessors&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s1" order="6"/><exit state="s1"/><enter state="s2"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_ioprocessors&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;scxml&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;/_ioprocessors&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_ioprocessors&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;scxml&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;/_ioprocessors&gt;&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s2" order="9"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-329">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;/&gt;&lt;data id=&quot;Var4&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="16"/><enter state="s0"/><raise event="foo" type="internal"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;&lt;data id=&quot;Var3&quot;/&gt;&lt;data id=&quot;Var4&quot;/&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_event&gt;&lt;name&gt;foo&lt;/name&gt;&lt;type&gt;internal&lt;/type&gt;&lt;sendid/&gt;&lt;origin/&gt;&lt;origintype/&gt;&lt;invokeid/&gt;&lt;data/&gt;&lt;/_event&gt;&lt;/data&gt;&lt;data id=&quot;Var3&quot;/&gt;&lt;data id=&quot;Var4&quot;/&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="s2"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_event&gt;&lt;name&gt;foo&lt;/name&gt;&lt;type&gt;internal&lt;/type&gt;&lt;sendid/&gt;&lt;origin/&gt;&lt;origintype/&gt;&lt;invokeid/&gt;&lt;data/&gt;&lt;/_event&gt;&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;_name&gt;machineName&lt;/_name&gt;&lt;/data&gt;&lt;data id=&quot;Var4&quot;/&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s2" order="9"/><exit state="s2"/><enter state="s3"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_event&gt;&lt;name&gt;foo&lt;/name&gt;&lt;type&gt;internal&lt;/type&gt;&lt;sendid/&gt;&lt;origin/&gt;&lt;origintype/&gt;&lt;invokeid/&gt;&lt;data/&gt;&lt;/_event&gt;&lt;/data&gt;&lt;data id=&quot;Var3&quot;&gt;&lt;_name&gt;machineName&lt;/_name&gt;&lt;/data&gt;&lt;data id=&quot;Var4&quot;&gt;&lt;_ioprocessors&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;scxml&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;processor name=&quot;http://www.w3.org/TR/scxml/#SCXMLProcessor&quot;&gt;&lt;location&gt;#_scxml_1&lt;/location&gt;&lt;/processor&gt;&lt;/_ioprocessors&gt;&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><transition source="s3" order="12"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-330">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><send event="foo" target="" delay="0"/></step>
+<step n="4" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-331">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="22"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;internal&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="s2"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="5" kind="microstep"><event name="error.execution" type="platform"/><transition source="s2" order="9"/><exit state="s2"/><enter state="s3"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;platform&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><transition source="s3" order="12"/><exit state="s3"/><enter state="s4"/><send event="foo" target="" delay="0"/></step>
+<step n="7" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s4" order="15"/><exit state="s4"/><enter state="s5"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;external&lt;/data&gt;</datamodel></step>
+<step n="8" kind="microstep"><transition source="s5" order="18"/><exit state="s5"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="9" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-332">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;send.2&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform" sendid="send.2"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;send.2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;send.2&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-333">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="foo" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-335">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-336">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="foo" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><send event="bar" target="#_scxml_1" delay="0"/><send event="baz" target="" delay="0"/></step>
+<step n="4" kind="microstep"><event name="bar" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-337">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-338">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;s0.4&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="event1" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;s0.4&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;s0.4&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" name="machineName" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="sub0">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="sub0"/><send event="event1" target="#_parent" delay="0"/></step>
+<step n="3" kind="exit"><exit state="sub0"/></step>
+</trace>
+</run>
+<run name="w3c-339">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="foo" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-342">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="foo" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;foo&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-346">
+<trace session="1" name="machineName" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="19"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="microstep"><event name="error.execution" type="platform"/><transition source="s1" order="7"/><exit state="s1"/><enter state="s2"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="5" kind="microstep"><event name="error.execution" type="platform"/><transition source="s2" order="11"/><exit state="s2"/><enter state="s3"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="6" kind="microstep"><event name="error.execution" type="platform"/><transition source="s3" order="15"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-172">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;event1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event2" target="" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;event2&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-173">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;27&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="#_internal" delay="0"/><raise event="event1" type="internal"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_internal&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event1" type="internal" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-174">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;27&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-175">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;0s&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event2" target="" delay="1000"/><send event="event1" target="" delay="500"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1s&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-176">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event1" target="" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"><data>&lt;data id=&quot;aParam&quot;&gt;2&lt;/data&gt;</data></event><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-179">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"><data>123</data></event><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-183">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;send.2&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-185">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event2" target="" delay="1000"/><send event="event1" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-186">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event1" target="" delay="1000"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"><data>&lt;data id=&quot;aParam&quot;&gt;1&lt;/data&gt;</data></event><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-187">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="event"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/></step>
+<step n="5" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="4"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="childToParent" target="#_parent" delay="500"/></step>
+<step n="3" kind="microstep"><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-194">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform" sendid="send.2"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-198">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="0"/><send event="timeout" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-199">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="microstep"><event name="error.execution" type="platform" sendid="send.2"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-200">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="0"/><send event="timeout" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-205">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event1" target="" delay="0"/><send event="timeout" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"><data>&lt;data id=&quot;aParam&quot;&gt;1&lt;/data&gt;</data></event><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-521">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event2" target="#_scxml_foo" delay="0"/><error event="error.communication"/><raise event="error.communication" type="platform"/><send event="timeout" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="error.communication" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-553">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="1000"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="3" kind="event"><event name="error.execution" type="platform"/></step>
+<step n="4" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-207">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="12"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s01" order="4"/><exit state="s01"/><enter state="s02"/><cancel sendid="foo"/></step>
+<step n="5" kind="microstep"><event name="pass" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s02" order="6"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub0"/><send event="event1" target="" delay="1000"/><send event="event2" target="" delay="1500"/><send event="childToParent" target="#_parent" delay="0"/></step>
+<step n="3" kind="microstep"><event name="event1" type="external" sendid="foo" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/><send event="pass" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-208">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="1000"/><send event="event2" target="" delay="1500"/><cancel sendid="foo"/></step>
+<step n="3" kind="microstep"><event name="event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-210">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;bar&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event1" target="" delay="1000"/><send event="event2" target="" delay="1500"/><cancel sendid="foo"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-215">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="5000"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;http://www.w3.org/TR/scxml/&lt;/data&gt;</datamodel></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-216">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="5000"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;file:test216sub1.scxml&lt;/data&gt;</datamodel></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="final">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="final"/></step>
+<step n="3" kind="exit"><exit state="final"/></step>
+</trace>
+</run>
+<run name="w3c-220">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="5000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-223">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;s0.4&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><transition source="s1" order="5"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-224">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;&gt;s0.&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;s0.4&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;s0.&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><transition source="s1" order="5"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-225">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/><invoke invokeid="s0.6"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;s0.4&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;s0.6&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal1">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal1"/></step>
+<step n="3" kind="exit"><exit state="subFinal1"/></step>
+</trace>
+<trace session="7" datamodel="xpath" parent="1" invokeid="s0.6" status="finished" outcome="subFinal2">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal2"/></step>
+<step n="3" kind="exit"><exit state="subFinal2"/></step>
+</trace>
+</run>
+<run name="w3c-226">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="varBound" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="final">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="final"/><send event="varBound" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="final"/></step>
+</trace>
+</run>
+<run name="w3c-228">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="foo"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.foo" type="external" invokeid="foo"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;foo&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="4" datamodel="xpath" parent="1" invokeid="foo" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-229">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="8"/><enter state="s0"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/></step>
+<step n="5" kind="microstep"><event name="eventReceived" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="4"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub0"/><send event="childToParent" target="#_parent" delay="0"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/><send event="eventReceived" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-232">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="childToParent1" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/></step>
+<step n="5" kind="microstep"><event name="childToParent2" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s02" order="7"/><exit state="s02"/><enter state="s03"/></step>
+<step n="6" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s03" order="9"/><exit state="s03"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/><send event="childToParent1" target="#_parent" delay="0"/><send event="childToParent2" target="#_parent" delay="0"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-233">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="finalize"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"><data>&lt;data id=&quot;aParam&quot;&gt;2&lt;/data&gt;</data></event><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"><data>&lt;data id=&quot;aParam&quot;&gt;2&lt;/data&gt;</data></event><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/><send event="childToParent" target="#_parent" delay="0"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-234">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="p0"/><enter state="p01"/><enter state="p02"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="p01.4"/></step>
+<step n="4" kind="invoke"><invoke invokeid="p02.7"/></step>
+<step n="5" kind="finalize"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="p01.4"><data>&lt;data id=&quot;aParam&quot;&gt;2&lt;/data&gt;</data></event><datamodel>&lt;data id=&quot;Var1&quot;&gt;2&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="6" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="p01.4"><data>&lt;data id=&quot;aParam&quot;&gt;2&lt;/data&gt;</data></event><transition source="p01" order="5"/><exit state="p02"/><exit state="p01"/><exit state="p0"/><enter state="s1"/></step>
+<step n="7" kind="microstep"><transition source="s1" order="9"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="p01.4" status="finished" outcome="subFinal1">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal1"/><send event="childToParent" target="#_parent" delay="0"/></step>
+<step n="3" kind="exit"><exit state="subFinal1"/></step>
+</trace>
+<trace session="8" datamodel="xpath" parent="1" invokeid="p02.7" status="cancelled">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="exit"><exit state="sub0"/></step>
+</trace>
+</run>
+<run name="w3c-235">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="foo"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.foo" type="external" invokeid="foo"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="4" datamodel="xpath" parent="1" invokeid="foo" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-236">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="5" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s1" order="6"/><exit state="s1"/><enter state="s2"/></step>
+<step n="6" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s2" order="9"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/><send event="childToParent" target="#_parent" delay="0"/></step>
+</trace>
+</run>
+<run name="w3c-237">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="s0"/><send event="timeout1" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="timeout1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><send event="timeout2" target="" delay="1500"/></step>
+<step n="5" kind="microstep"><event name="timeout2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="cancelled">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="exit"><exit state="sub0"/></step>
+</trace>
+</run>
+<run name="w3c-239">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="11"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s01.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s01.4" type="external" invokeid="s01.4"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/></step>
+<step n="5" kind="invoke"><invoke invokeid="s02.6"/></step>
+<step n="6" kind="microstep"><event name="done.invoke.s02.6" type="external" invokeid="s02.6"/><transition source="s02" order="7"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s01.4" status="finished" outcome="final">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="final"/></step>
+<step n="3" kind="exit"><exit state="final"/></step>
+</trace>
+<trace session="7" datamodel="xpath" parent="1" invokeid="s02.6" status="finished" outcome="final">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="final"/></step>
+<step n="3" kind="exit"><exit state="final"/></step>
+</trace>
+</run>
+<run name="w3c-240">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="13"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s01.4"/></step>
+<step n="4" kind="microstep"><event name="success" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s01.4"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/></step>
+<step n="5" kind="invoke"><invoke invokeid="s02.7"/></step>
+<step n="6" kind="event"><event name="done.invoke.s01.4" type="external" invokeid="s01.4"/></step>
+<step n="7" kind="microstep"><event name="success" type="external" origin="#_scxml_8" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s02.7"/><transition source="s02" order="8"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="8" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s01.4" status="finished" outcome="subFinal1">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub01"/></step>
+<step n="3" kind="microstep"><transition source="sub01" order="3"/><exit state="sub01"/><enter state="subFinal1"/><send event="success" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="subFinal1"/></step>
+</trace>
+<trace session="8" datamodel="xpath" parent="1" invokeid="s02.7" status="finished" outcome="subFinal2">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub02"/></step>
+<step n="3" kind="microstep"><transition source="sub02" order="3"/><exit state="sub02"/><enter state="subFinal2"/><send event="success" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="subFinal2"/></step>
+</trace>
+</run>
+<run name="w3c-242">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="14"/><enter state="s0"/><send event="timeout1" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="4"/><exit state="s0"/><enter state="s02"/><send event="timeout2" target="" delay="1000"/></step>
+<step n="5" kind="invoke"><invoke invokeid="s02.8"/></step>
+<step n="6" kind="microstep"><event name="done.invoke.s02.8" type="external" invokeid="s02.8"/><transition source="s02" order="7"/><exit state="s02"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="final">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="final"/></step>
+<step n="3" kind="exit"><exit state="final"/></step>
+</trace>
+<trace session="9" datamodel="xpath" parent="1" invokeid="s02.8" status="finished" outcome="subFinal1">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal1"/></step>
+<step n="3" kind="exit"><exit state="subFinal1"/></step>
+</trace>
+</run>
+<run name="w3c-243">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="success" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub0"/></step>
+<step n="3" kind="microstep"><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/><send event="success" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-245">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var2&quot;&gt;3&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="success" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub0"/></step>
+<step n="3" kind="host"><error event="error.execution"/></step>
+<step n="4" kind="host"><raise event="error.execution" type="platform"/></step>
+<step n="5" kind="microstep"><transition source="sub0" order="4"/><exit state="sub0"/><enter state="subFinal"/><send event="success" target="#_parent" delay="0"/></step>
+<step n="6" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-247">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="subFinal"/></step>
+<step n="3" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-252">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="12"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="1000"/><send event="foo" target="" delay="0"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s01.5"/></step>
+<step n="4" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s01" order="7"/><exit state="s01"/><enter state="s02"/></step>
+<step n="5" kind="microstep"><event name="timeout" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="6" datamodel="xpath" parent="1" invokeid="s01.5" status="cancelled">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="timeout" target="" delay="500"/></step>
+<step n="3" kind="exit"><exit state="sub0"/><send event="childToParent" target="#_parent" delay="0"/><error event="error.communication"/><raise event="error.communication" type="platform"/></step>
+</trace>
+</run>
+<run name="w3c-253">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="16"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="foo"/></step>
+<step n="4" kind="microstep"><event name="childRunning" type="external" origin="#_scxml_4" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="foo"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&lt;/data&gt;</datamodel></step>
+<step n="5" kind="microstep"><transition source="s02" order="7"/><exit state="s02"/><enter state="s03"/><send event="parentToChild" target="#_foo" delay="0"/></step>
+<step n="6" kind="microstep"><event name="success" type="external" origin="#_scxml_4" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="foo"/><transition source="s03" order="11"/><exit state="s03"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="4" datamodel="xpath" parent="1" invokeid="foo" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="sub0"/><send event="childRunning" target="#_parent" delay="0"/></step>
+<step n="3" kind="microstep"><event name="parentToChild" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="sub0" order="3"/><exit state="sub0"/><enter state="sub1"/><datamodel>&lt;data id=&quot;Var2&quot;&gt;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="sub1" order="5"/><exit state="sub1"/><enter state="subFinal"/><send event="success" target="#_parent" delay="0"/></step>
+<step n="5" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-530">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="2000"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;&lt;scxml xmlns=&quot;http://www.w3.org/2005/07/scxml&quot; xmlns:conf=&quot;http://www.w3.org/2005/scxml-conformance&quot; version=&quot;1.0&quot;&gt;&lt;final/&gt;&lt;/scxml&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="done.invoke.s0.4" type="external" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="__state.2">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="3"/><enter state="__state.2"/></step>
+<step n="3" kind="exit"><exit state="__state.2"/></step>
+</trace>
+</run>
+<run name="w3c-554">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timer" target="" delay="1000"/></step>
+<step n="3" kind="invoke"><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="event"><event name="error.execution" type="platform"/></step>
+<step n="5" kind="microstep"><event name="timer" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-436">
+<trace session="1" datamodel="null" status="finished" outcome="pass">
+<step n="1" kind="initialize"></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="11"/><enter state="p"/><enter state="ps0"/><enter state="ps1"/></step>
+<step n="3" kind="microstep"><transition source="ps0" order="5"/><exit state="ps1"/><exit state="ps0"/><exit state="p"/><enter state="pass"/><error event="error.execution"/><raise event="error.execution" type="platform"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-189">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event2" target="" delay="0"/><send event="event1" target="#_internal" delay="0"/><raise event="event1" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event1" type="internal" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-190">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event2" target="#_scxml_1" delay="0"/><raise event="event1" type="internal"/><send event="timeout" target="" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="event1" type="internal"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-191">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="5000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="s0.4"/></step>
+<step n="4" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_5" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="s0.4"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="5" datamodel="xpath" parent="1" invokeid="s0.4" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="childToParent" target="#_parent" delay="0"/></step>
+<step n="3" kind="microstep"><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-192">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="12"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="5000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="invokedChild"/></step>
+<step n="4" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_4" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="invokedChild"/><transition source="s01" order="6"/><exit state="s01"/><enter state="s02"/><send event="parentToChild" target="#_invokedChild" delay="0"/></step>
+<step n="5" kind="microstep"><event name="eventReceived" type="external" origin="#_scxml_4" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="invokedChild"/><transition source="s02" order="8"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="4" datamodel="xpath" parent="1" invokeid="invokedChild" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="6"/><enter state="sub0"/><send event="childToParent" target="#_parent" delay="0"/><send event="timeout" target="" delay="3000"/></step>
+<step n="3" kind="microstep"><event name="parentToChild" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/><send event="eventReceived" target="#_parent" delay="0"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-193">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="internal" target="" delay="0"/><send event="event1" target="" delay="0"/><send event="timeout" target="" delay="1000"/></step>
+<step n="3" kind="microstep"><event name="internal" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="4"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-347">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="12"/><enter state="s0"/><enter state="s01"/><send event="timeout" target="" delay="20000"/></step>
+<step n="3" kind="invoke"><invoke invokeid="child"/></step>
+<step n="4" kind="microstep"><event name="childToParent" type="external" origin="#_scxml_4" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor" invokeid="child"/><transition source="s01" order="5"/><exit state="s01"/><enter state="s02"/><send event="parentToChild" target="#_child" delay="0"/></step>
+<step n="5" kind="microstep"><event name="done.invoke.child" type="external" invokeid="child"/><transition source="s02" order="7"/><exit state="s02"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="6" kind="exit"><exit state="pass"/></step>
+</trace>
+<trace session="4" name="machineName" datamodel="xpath" parent="1" invokeid="child" status="finished" outcome="subFinal">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="5"/><enter state="sub0"/><send event="childToParent" target="#_parent" delay="0"/></step>
+<step n="3" kind="microstep"><event name="parentToChild" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="sub0" order="3"/><exit state="sub0"/><enter state="subFinal"/></step>
+<step n="4" kind="exit"><exit state="subFinal"/></step>
+</trace>
+</run>
+<run name="w3c-348">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="s0Event" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="s0Event" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-349">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="s0Event" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="s0Event" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s2"/><send event="s0Event2" target="#_scxml_1" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_1&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><event name="s0Event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s2" order="6"/><exit state="s2"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-350">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="timeout" target="" delay="5000"/><send event="s0Event" target="#_scxml_1" delay="0"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_1&lt;/data&gt;&lt;data id=&quot;Var2&quot;&gt;&lt;_sessionid&gt;1&lt;/_sessionid&gt;&lt;/data&gt;</datamodel></step>
+<step n="3" kind="microstep"><event name="s0Event" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-351">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="16"/><enter state="s0"/><send event="timeout" target="" delay="5000"/><send event="s0Event" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="s0Event" type="external" sendid="send1" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;send1&lt;/data&gt;&lt;data id=&quot;Var2&quot;/&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="s2"/><send event="timeout" target="" delay="5000"/><send event="s0Event2" target="" delay="0"/></step>
+<step n="5" kind="microstep"><event name="s0Event2" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s2" order="9"/><exit state="s2"/><enter state="s3"/></step>
+<step n="6" kind="microstep"><transition source="s3" order="12"/><exit state="s3"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="7" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-352">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;/&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="timeout" target="" delay="5000"/><send event="s0Event" target="" delay="0"/></step>
+<step n="3" kind="microstep"><event name="s0Event" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="s1"/><datamodel>&lt;data id=&quot;Var1&quot;&gt;http://www.w3.org/TR/scxml/#SCXMLEventProcessor&lt;/data&gt;</datamodel></step>
+<step n="4" kind="microstep"><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-495">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="10"/><enter state="s0"/><send event="event1" target="" delay="0"/><send event="event2" target="#_internal" delay="0"/><raise event="event2" type="internal"/></step>
+<step n="3" kind="microstep"><event name="event2" type="internal" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="4"/><exit state="s0"/><enter state="s1"/></step>
+<step n="4" kind="microstep"><event name="event1" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s1" order="6"/><exit state="s1"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="5" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-496">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="event" target="#_scxml_foo" delay="0"/><error event="error.communication"/><raise event="error.communication" type="platform"/><raise event="foo" type="internal"/></step>
+<step n="3" kind="microstep"><event name="error.communication" type="platform"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-500">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/></step>
+<step n="3" kind="microstep"><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="w3c-501">
+<trace session="1" datamodel="xpath" status="finished" outcome="pass">
+<step n="1" kind="initialize"><datamodel>&lt;data id=&quot;Var1&quot;&gt;#_scxml_1&lt;/data&gt;</datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="s0"/><send event="foo" target="#_scxml_1" delay="0"/><send event="timeout" target="" delay="2000"/></step>
+<step n="3" kind="microstep"><event name="foo" type="external" origin="#_scxml_1" origintype="http://www.w3.org/TR/scxml/#SCXMLEventProcessor"/><transition source="s0" order="3"/><exit state="s0"/><enter state="pass"/><log label="Outcome" text="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="census-K3c">
+<trace session="1" datamodel="xpath" status="running">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="9"/><enter state="p"/><enter state="a"/><enter state="a1"/><enter state="b"/><enter state="b1"/></step>
+<step n="3" kind="microstep"><event name="e" type="external"/><transition source="b1" order="7"/><transition source="p" order="8"/><log label="b" text="1"/><log label="p" text="2"/></step>
+</trace>
+</run>
+<run name="census-null-in">
+<trace session="1" datamodel="null" status="finished" outcome="pass">
+<step n="1" kind="initialize"></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="7"/><enter state="p"/><enter state="ps0"/><enter state="ps1"/></step>
+<step n="3" kind="microstep"><transition source="ps0" order="4"/><exit state="ps1"/><exit state="ps0"/><exit state="p"/><enter state="pass"/></step>
+<step n="4" kind="exit"><exit state="pass"/></step>
+</trace>
+</run>
+<run name="census-K3d-cap-10">
+<trace session="1" datamodel="xpath" status="limit-exceeded">
+<step n="1" kind="initialize"><datamodel></datamodel></step>
+<step n="2" kind="microstep"><transition source="__state.1" order="4"/><enter state="s"/></step>
+<step n="3" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="4" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="5" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="6" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="7" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="8" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="9" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="10" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+<step n="11" kind="microstep"><transition source="s" order="3"/><exit state="s"/><enter state="s"/></step>
+</trace>
+</run>
+</traces>

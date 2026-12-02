@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="traversal">
+  <description>The traversal model: every traversal a linking element defines (§5.1.3 for an extended link's arcs, §5.2 for a simple link's one arc), classified by §2.3 as outbound (local start, remote end), inbound (remote start, local end) or third-party (neither end local). A resource-type element is local, a locator-type element remote. An omitted from or to stands for "all the labels supplied on locator-type elements in that extended-type element"; a link with no arc-type element at all stands for "all the labels in that link". A fully conformant application "applies XLink semantics only to those elements which satisfy the markup conformance criteria" (§3.3.1), so an element with a violation defines no traversal. Every REC example of an extended link is here, alone and — where §5.1.3's prose composes them — with the arcs it shows inserted where its extendedlink example says "arc-type elements would go here".</description>
+  <test-case name="traversal-001"><description>§5.1's courseload: three arcs, three traversals — student62 to the local gpa (inbound), the course to student62 and student62 to prof7 (both third-party), each with the arc's own arcrole, title, show and actuate.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="extended-link-1" dtd="extended-link-dtd-1" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/courseload" count="3">
+      <traversal start="/wrap/courseload/person[1]" end="/wrap/courseload/gpa" arc="/wrap/courseload/go[1]" direction="inbound" arcrole="" title="Pat Jones's GPA" show="new" actuate="onRequest"/>
+      <traversal start="/wrap/courseload/course" end="/wrap/courseload/person[1]" arc="/wrap/courseload/go[2]" direction="third-party" arcrole="http://www.example.com/linkprops/auditor" title="Pat Jones, auditing the course" show="replace" actuate="onRequest"/>
+      <traversal start="/wrap/courseload/person[1]" end="/wrap/courseload/person[2]" arc="/wrap/courseload/go[3]" direction="third-party" arcrole="http://www.example.com/linkprops/advisor" title="Dr. Jay Smith, advisor" show="replace" actuate="onRequest"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-002"><description>§5.1.3's extendedlink with no arc-type element: the implicit arc joins every label to every label — five locators, 25 traversals, all third-party, a locator to itself among them.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-2" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/extendedlink" count="25">
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[1]" direction="third-party"/>
+      <traversal start="/wrap/extendedlink/loc[3]" end="/wrap/extendedlink/loc[1]" direction="third-party"/>
+      <traversal start="/wrap/extendedlink/loc[5]" end="/wrap/extendedlink/loc[2]" direction="third-party"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-003"><description>§5.1.3: from="parent" to="child" in the extendedlink gives exactly "p1-c1, p1-c2, p1-c3, p2-c1, p2-c2, and p2-c3".</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-2" insert="xlink-arcs-3" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/extendedlink" count="6">
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go" direction="third-party"/>
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-004"><description>§5.1.3: to="child" with no from gives the fifteen the REC lists — parents to children and children to children, a child to itself included ("this is not an error").</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-2" insert="xlink-arcs-4" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/extendedlink" count="15">
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[1]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[3]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[3]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[3]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[4]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[4]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[4]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[5]" end="/wrap/extendedlink/loc[3]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[5]" end="/wrap/extendedlink/loc[4]" arc="/wrap/extendedlink/go"/>
+      <traversal start="/wrap/extendedlink/loc[5]" end="/wrap/extendedlink/loc[5]" arc="/wrap/extendedlink/go"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-005"><description>§5.1.3: an explicit arc with neither from nor to is "equivalent" to no arc at all — 25 traversals, now defined by that arc.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-2" insert="xlink-arcs-5" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/extendedlink" count="25">
+      <traversal start="/wrap/extendedlink/loc[2]" end="/wrap/extendedlink/loc[1]" arc="/wrap/extendedlink/go" direction="third-party"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-006"><description>§5.1.3's A→B and C→B arcs shown alone: no participant carries those labels, so the arcs are not conformant (cn-fromto-values) and define nothing.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-1" wrap="extended"/></test>
+    <result><assert-traversals xpath="/wrap" count="0"/></result></test-case>
+  <test-case name="traversal-007"><description>§5.1.3's parent→child arc shown alone defines nothing: its labels name no participant.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-3" wrap="extended"/></test>
+    <result><assert-traversals xpath="/wrap" count="0"/></result></test-case>
+  <test-case name="traversal-008"><description>§5.1.3's to="child" arc shown alone defines nothing.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-4" wrap="extended"/></test>
+    <result><assert-traversals xpath="/wrap" count="0"/></result></test-case>
+  <test-case name="traversal-009"><description>§5.1.3's bare arc shown alone: conformant, but a link with no participant has no pair to traverse.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document example="xlink-arcs-5" wrap="extended"/></test>
+    <result><assert-conformant/><assert-traversals xpath="/wrap" count="0"/></result></test-case>
+  <test-case name="traversal-010"><description>§5.2's studentlink written as an extended link, as printed: its locator's role and its arc's arcrole, show and actuate are "..." — not XLink values — so neither is conformant and §3.3.1 gives them no XLink semantics. The resource alone, with an arc-type element present, defines nothing.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="app-reqs-full"/>
+    <test><document example="simple-links-1" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/studentlink" count="0"/></result></test-case>
+  <test-case name="traversal-011"><description>§5.2's studentlink as a simple link: one traversal, from the element (local) to its href (remote) — outbound, the arc the element itself.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="simple-links"/>
+    <test><document example="simple-links-2" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/studentlink" count="1">
+      <traversal start="/wrap/studentlink" end="/wrap/studentlink" arc="/wrap/studentlink" direction="outbound"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-012"><description>§2.1's crossReference: one outbound traversal carrying the element's show and actuate. Its title describes the remote resource, as a locator's would, not the hardwired arc.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="simple-links"/>
+    <test><document example="att-method-1" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/*[1]" count="1">
+      <traversal start="/wrap/*[1]" end="/wrap/*[1]" arc="/wrap/*[1]" direction="outbound" show="new" actuate="onRequest" title="" arcrole=""/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-013"><description>§5.1.2's three remote resources in one extended link with no arc: nine third-party traversals by the implicit arc.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="remote-resource-1" dtd="extended-link-dtd-1" wrap="extended"/></test>
+    <result><assert-traversals xpath="/wrap" count="9">
+      <traversal start="/wrap/person[1]" end="/wrap/course" direction="third-party"/>
+      <traversal start="/wrap/course" end="/wrap/person[2]" direction="third-party"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-014"><description>§5.1.1's gpa alone in an extended link with no arc: the implicit arc goes from the one local resource to itself — local to local, which none of §2.3's three definitions classifies.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="reltophysloc"/>
+    <test><document example="local-resource-1" wrap="extended"/></test>
+    <result><assert-traversals xpath="/wrap" count="1">
+      <traversal start="/wrap/gpa" end="/wrap/gpa" direction="unclassified"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-015"><description>§5.1.5's basesloaded: one third-party traversal from the specification to the linkbase, its arcrole the linkbase value from the DTD's #FIXED default. The REC writes actuate="onLoad" WITHOUT the xlink prefix, so the arc's XLink actuate is absent.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlg"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="xlg-1" dtd="xlg-dtd-1" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/basesloaded" count="1">
+      <traversal start="/wrap/basesloaded/startrsrc" end="/wrap/basesloaded/linkbase" arc="/wrap/basesloaded/load" direction="third-party" arcrole="http://www.w3.org/1999/xlink/properties/linkbase" actuate=""/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-016"><description>§5.1.5's second basesloaded: the same one traversal; the XPointer in the starting resource's href changes nothing about the model, and its unprefixed actuate="onRequest" is again no XLink attribute.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlg"/><dependency feature="dtd-attribute-defaults"/>
+    <test><document example="xlg-2" dtd="xlg-dtd-1" wrap="true"/></test>
+    <result><assert-traversals xpath="/wrap/basesloaded" count="1">
+      <traversal start="/wrap/basesloaded/startrsrc" end="/wrap/basesloaded/linkbase" arc="/wrap/basesloaded/load" direction="third-party" actuate=""/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-017"><description>An omitted from stands for the labels on LOCATOR-type elements only: a resource whose label no locator shares is not a starting resource of to="remote". (Read as "every label", the resource would start an outbound traversal too, giving 2.)</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="local">Pat Jones</r><l xlink:type="locator" xlink:href="students/patjones62.xml" xlink:label="remote"/><g xlink:type="arc" xlink:to="remote"/></e></doc>]]></document></test>
+    <result><assert-conformant/><assert-traversals xpath="/doc/e" count="1">
+      <traversal start="/doc/e/l" end="/doc/e/l" arc="/doc/e/g" direction="third-party"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-018"><description>An arc with neither from nor to, beside a resource: both stand for the locator labels, so only the locator traverses (to itself).</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="local">Pat Jones</r><l xlink:type="locator" xlink:href="students/patjones62.xml" xlink:label="remote"/><g xlink:type="arc"/></e></doc>]]></document></test>
+    <result><assert-traversals xpath="/doc/e" count="1">
+      <traversal start="/doc/e/l" end="/doc/e/l" arc="/doc/e/g"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-019"><description>No arc-type element at all: "all the labels in that link", the resource's included — four traversals, one of each of §2.3's kinds and the unclassified local-to-local one.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="local">Pat Jones</r><l xlink:type="locator" xlink:href="students/patjones62.xml" xlink:label="remote"/></e></doc>]]></document></test>
+    <result><assert-traversals xpath="/doc/e" count="4">
+      <traversal start="/doc/e/r" end="/doc/e/r" direction="unclassified"/>
+      <traversal start="/doc/e/r" end="/doc/e/l" direction="outbound"/>
+      <traversal start="/doc/e/l" end="/doc/e/r" direction="inbound"/>
+      <traversal start="/doc/e/l" end="/doc/e/l" direction="third-party"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-020"><description>Two arcs that swap the same pair make the link multidirectional (§2.2): two traversals, outbound and inbound.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="arcsbehavior"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="a">Pat Jones</r><l xlink:type="locator" xlink:href="students/patjones62.xml" xlink:label="b"/><g xlink:type="arc" xlink:from="a" xlink:to="b"/><h xlink:type="arc" xlink:from="b" xlink:to="a"/></e></doc>]]></document></test>
+    <result><assert-conformant/><assert-traversals xpath="/doc/e" count="2">
+      <traversal start="/doc/e/r" end="/doc/e/l" arc="/doc/e/g" direction="outbound"/>
+      <traversal start="/doc/e/l" end="/doc/e/r" arc="/doc/e/h" direction="inbound"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-021"><description>A participant with no label is named by no arc, the implicit one included: of two locators, only the labelled one traverses.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="traversal-atts"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="a.xml" xlink:label="a"/><m xlink:type="locator" xlink:href="b.xml"/></e></doc>]]></document></test>
+    <result><assert-traversals xpath="/doc/e" count="1">
+      <traversal start="/doc/e/l" end="/doc/e/l"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-022"><description>Locators that share a label are "individual locators": two resources labelled x and one locator y, an arc x→y — two outbound traversals.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="xlink-arcs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="x">one</r><s xlink:type="resource" xlink:label="x">two</s><l xlink:type="locator" xlink:href="y.xml" xlink:label="y"/><g xlink:type="arc" xlink:from="x" xlink:to="y"/></e></doc>]]></document></test>
+    <result><assert-traversals xpath="/doc/e" count="2">
+      <traversal start="/doc/e/r" end="/doc/e/l" arc="/doc/e/g" direction="outbound"/>
+      <traversal start="/doc/e/s" end="/doc/e/l" arc="/doc/e/g" direction="outbound"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-023"><description>§3.3.1: a non-conformant arc (show="popup") defines no traversal — and, still an arc-type element, does not make the link one with no arcs; its conformant sibling defines its one.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="app-reqs-full"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><r xlink:type="resource" xlink:label="a">Pat Jones</r><l xlink:type="locator" xlink:href="b.xml" xlink:label="b"/><g xlink:type="arc" xlink:from="a" xlink:to="b" xlink:show="popup"/><h xlink:type="arc" xlink:from="b" xlink:to="a"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-show-value" xpath="/doc/e/g"/><assert-traversals xpath="/doc/e" count="1">
+      <traversal start="/doc/e/l" end="/doc/e/r" arc="/doc/e/h" direction="inbound"/>
+    </assert-traversals></result></test-case>
+  <test-case name="traversal-024"><description>A simple link with no href "is simply untraversable": no traversal, and still conformant.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="simple-links"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:type="simple" xlink:role="http://example.com/r">Pat Jones</a></doc>]]></document></test>
+    <result><assert-conformant/><assert-traversals xpath="/doc/a" count="0"/></result></test-case>
+  <test-case name="traversal-025"><description>An extended link inside an extended link is not conformant (§4.2) and so defines nothing, though it has labelled locators.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="elementtyperel"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><f xlink:type="extended"><l xlink:type="locator" xlink:href="a.xml" xlink:label="a"/></f></e></doc>]]></document></test>
+    <result><assert-violation constraint="elementtyperel" xpath="/doc/e/f"/><assert-traversals xpath="/doc/e/f" count="0"/></result></test-case>
+  <test-case name="traversal-026"><description>§3.3.1 for a simple link: show="popup" is no show value (cn-show-value), so the link is not conformant and defines no traversal, though it has an href.</description><created by="Selvedge" on="2026-10-30"/><spec anchor="app-reqs-full"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="students/patjones62.xml" xlink:show="popup">Pat Jones</a></doc>]]></document></test>
+    <result><assert-violation constraint="cn-show-value" xpath="/doc/a"/><assert-traversals xpath="/doc/a" count="0"/></result></test-case>
+</test-set>

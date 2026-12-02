@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Probe schema S2: exists ONLY so that local name "test" is declared
+     in TWO namespaces (B5.1 — the local-name-only Name-half residue). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://probe.example/s2"
+           elementFormDefault="qualified">
+  <xs:element name="test" type="xs:string"/>
+</xs:schema>

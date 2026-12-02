@@ -1,0 +1,27 @@
+
+<!ELEMENT basesloaded ((startrsrc|linkbase|load)*)>
+<!ATTLIST basesloaded
+  xlink:type      (extended)      #FIXED "extended">
+
+<!ELEMENT startrsrc EMPTY>
+<!ATTLIST startrsrc
+  xlink:type      (locator)       #FIXED "locator"
+  xlink:href      CDATA           #REQUIRED
+  xlink:label     NMTOKEN         #IMPLIED>
+
+<!ELEMENT linkbase EMPTY>
+<!ATTLIST linkbase
+  xlink:type      (locator)       #FIXED "locator"
+  xlink:href      CDATA           #REQUIRED
+  xlink:label     NMTOKEN         #IMPLIED>
+
+<!ELEMENT load EMPTY>
+<!ATTLIST load
+  xlink:type      (arc)           #FIXED "arc"
+  xlink:arcrole   CDATA           #FIXED "http://www.w3.org/1999/xlink/properties/linkbase"
+  xlink:actuate   (onLoad
+                  |onRequest
+                  |other
+                  |none)          #IMPLIED
+  xlink:from      NMTOKEN         #IMPLIED
+  xlink:to        NMTOKEN         #IMPLIED>

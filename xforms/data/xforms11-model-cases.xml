@@ -1,0 +1,1964 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- xforms/data/xforms11-model-cases.xml (XForms Q5, 2026-10-15): the model-level
+     cases of the W3C XForms 1.1 Test Suite, Edition 1 — chapters 4, 6, 7 and
+     10, 210 cases — as machine checks. Grammar and semantics:
+     xforms/data/xforms11-model-cases.rnc. The forms are read from the :XFORMS11-TESTS
+     corpus (data/corpora.sexp), not copied here: the suite carries no licence
+     file. Every check restates a case's own pass criterion through the form's
+     bindings; a criterion with no model-level content is NOT-CHECKABLE.
+     Checked by xforms/tools/xforms11-runner.lisp. -->
+<catalogue suite="W3C XForms 1.1 Test Suite, Edition 1" corpus="xforms11-tests" spec="XForms 1.1" retrieved="2026-10-15">
+  <chapter number="4" title="Processing Model">
+  <case id="4.2.1.a" path="Chapt04/4.2/4.2.1/4.2.1.a.xhtml" section="4.2.1" title="xforms-model-construct event">
+    <criterion>You must have seen two messages, xforms-model-construct 1 and xforms-model-construct 2.</criterion>
+    <scenario>
+      <message level="modal">xforms-model-construct 1</message>
+      <message level="modal">xforms-model-construct 2</message>
+    </scenario>
+    <note>Each of the two models handles its own xforms-model-construct, which is dispatched to the models in document order (XForms 1.1 §4.2.1).</note>
+  </case>
+  <case id="4.2.1.b1" path="Chapt04/4.2/4.2.1/4.2.1.b1.xhtml" section="4.2.1" title="schemas loaded sucessfully">
+    <criterion>You must not have seen a message.</criterion>
+    <scenario>
+      <no-message/>
+    </scenario>
+    <note>The model's schema attribute names two valid local schemas, 4.2.1.schema1.xsd and 4.2.1.schema2.xsd, so no xforms-link-exception may be dispatched (XForms 1.1 §4.2.1).</note>
+  </case>
+  <case id="4.2.1.b2" path="Chapt04/4.2/4.2.1/4.2.1.b2.xhtml" section="4.2.1" title="schemas loaded with an xforms-link-exception">
+    <criterion>You must have seen an xforms-link-exception message or a fatal error due to an xforms-link-exception.</criterion>
+    <scenario>
+      <exception event="xforms-link-exception"/>
+    </scenario>
+    <note>The criterion accepts either the form's handler message or the fatal error, and both follow from the dispatch of xforms-link-exception, so the dispatch is the check; 4.2.1.invalid1.xsd is not present in the suite directory.</note>
+  </case>
+  <case id="4.2.1.c1" path="Chapt04/4.2/4.2.1/4.2.1.c1.xhtml" section="4.2.1" title="initial instance defined in external source">
+    <criterion>You must see the value "14":</criterion>
+    <scenario>
+      <node ref="/number" value="14"/>
+    </scenario>
+    <note>The instance comes from resource="4.2.1.instance1.xml", a local file beside the form whose root is &lt;number&gt;14&lt;/number&gt;.</note>
+  </case>
+  <case id="4.2.1.c2" path="Chapt04/4.2/4.2.1/4.2.1.c2.xhtml" section="4.2.1" title="external source takes precedence over inline source for initial instance data">
+    <criterion>You must see the value "100":</criterion>
+    <scenario>
+      <node ref="/number" value="100"/>
+    </scenario>
+    <note>The driver page's title says the external source takes precedence, but the form's own title, its comments and the criterion say inline content wins over the resource attribute, as XForms 1.1 §3.3.2 states; the check follows the criterion.</note>
+  </case>
+  <case id="4.2.1.c3" path="Chapt04/4.2/4.2.1/4.2.1.c3.xhtml" section="4.2.1" title="initial instance defined in invalid external source">
+    <criterion>You must have seen an xforms-link-exception message or a fatal error due to an xforms-link-exception.</criterion>
+    <scenario>
+      <exception event="xforms-link-exception"/>
+    </scenario>
+    <note>The instance's resource="invalid1.xml" does not exist; the criterion accepts either the handler's message or the fatal error, and both follow from the dispatch of xforms-link-exception.</note>
+  </case>
+  <case id="4.2.1.d" path="Chapt04/4.2/4.2.1/4.2.1.d.xhtml" section="4.2.1" title="xforms-model-construct-done event is dispatched for each model">
+    <criterion>You must have seen two messages, xforms-model-construct-done 1 and xforms-model-construct-done 2.</criterion>
+    <scenario>
+      <message level="modal">xforms-model-construct-done 1</message>
+      <message level="modal">xforms-model-construct-done 2</message>
+    </scenario>
+  </case>
+  <case id="4.2.2.a" path="Chapt04/4.2/4.2.2/4.2.2.a.xhtml" section="4.2.2" title="xforms-model-construct and xforms-model-construct-done events">
+    <criterion>You must have seen two messages. One must have said xforms-model-construct dispatched and the other must have said xforms-model-construct-done dispatched.</criterion>
+    <scenario>
+      <message level="modal">xforms-model-construct dispatched</message>
+      <message level="modal">xforms-model-construct-done dispatched</message>
+    </scenario>
+  </case>
+  <case id="4.2.2.b" path="Chapt04/4.2/4.2.2/4.2.2.b.xhtml" section="4.2.2" title="xforms-model-construct-done">
+    <criterion>You must not see the value "Mitsubishi":</criterion>
+    <scenario>
+      <node ref="/car" not-value="Mitsubishi"/>
+    </scenario>
+    <note>The external instance (src="4.2.2.b.data.xml") is &lt;automobile&gt;Mitsubishi&lt;/automobile&gt;, so the output's ref /car selects nothing and the control behaves as non-relevant (XForms 1.1 §4.2.2).</note>
+    <note>"You must not see the value" is not-value, as the grammar defines it; absent="true" claimed more than the criterion (XL3 re-check, 2026-10-16).</note>
+  </case>
+  <case id="4.2.2.c1" path="Chapt04/4.2/4.2.2/4.2.2.c1.xhtml" section="4.2.2" title="form control referenced instance that did not exist yet">
+    <criterion>You must be able to type in the input and see the result in the output as car="your input"</criterion>
+    <scenario>
+      <input ref="car">your input</input>
+      <node ref="car" value="your input"/>
+      <value expr="concat(local-name(*[1]),'=',car)">car=your input</value>
+    </scenario>
+    <note>The first model has no instance, so lazy authoring builds one with a car element from the input's ref (XForms 1.1 §4.2.2); "your input" is the criterion's placeholder used as the typed text, and the second, empty model in the body is not the default model.</note>
+  </case>
+  <case id="4.2.2.c2" path="Chapt04/4.2/4.2.2/4.2.2.c2.xhtml" section="4.2.2" title="invalid QNAME causes xforms-binding-exception">
+    <criterion>You must have seen an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+    <scenario>
+      <exception event="xforms-binding-exception"/>
+    </scenario>
+    <note>The input's ref="/car" is not a QName usable for lazy instance construction (XForms 1.1 §4.2.2); the criterion accepts either the handler's message or the fatal error, and both follow from the dispatch.</note>
+  </case>
+  <case id="4.2.3.a" path="Chapt04/4.2/4.2.3/4.2.3.a.xhtml" section="4.2.3" title="xforms-model-construct-done and xforms-ready events">
+    <criterion>You must have seen two messages. One must have said "xforms-model-construct-done was dispatched" and the other must have said "xforms-ready dispatched".</criterion>
+    <scenario>
+      <message level="modal">xforms-model-construct-done was dispatched</message>
+      <message level="modal">xforms-ready dispatched</message>
+    </scenario>
+  </case>
+  <case id="4.2.4.a" path="Chapt04/4.2/4.2.4/4.2.4.a.xhtml" section="4.2.4" title="xforms-model-destruct dispatched after form submission">
+    <criterion>After activating the Submit trigger the W3C home page must show in a new context. This page will be replaced by the form data.</criterion>
+    <not-checkable reason="host">The criterion "the W3C home page must show in a new context" is a load show="new" run by the host on xforms-model-destruct, after a replace-all submission to http://xformstest.org/cgi-bin/echo.sh.</not-checkable>
+  </case>
+  <case id="4.3.1.a" path="Chapt04/4.3/4.3.1/4.3.1.a.xhtml" section="4.3.1" title="xforms-rebuild event">
+    <criterion>When you activate the Rebuild trigger you must see an xforms-rebuild message.</criterion>
+    <scenario label="Rebuild">
+      <activate trigger="Rebuild"/>
+      <message level="modal">xforms-rebuild</message>
+    </scenario>
+    <note>The trigger runs a delete, whose deferred update dispatches xforms-rebuild to the model (XForms 1.1 §10.4, §4.3.1).</note>
+  </case>
+  <case id="4.3.2.a" path="Chapt04/4.3/4.3.2/4.3.2.a.xhtml" section="4.3.2" title="xforms-recalculate event">
+    <criterion>When you activate the Recalculate trigger you must see an xforms-recalculate message.</criterion>
+    <scenario label="Recalculate">
+      <activate trigger="Recalculate"/>
+      <message level="modal">xforms-recalculate</message>
+    </scenario>
+    <note>The trigger runs a delete, whose deferred update dispatches xforms-recalculate to the model (XForms 1.1 §10.4, §4.3.2).</note>
+  </case>
+  <case id="4.3.3.a" path="Chapt04/4.3/4.3.3/4.3.3.a.xhtml" section="4.3.3" title="xforms-revalidate event">
+    <criterion>You must have seen an xforms-revalidate message.</criterion>
+    <scenario>
+      <message level="modal">xforms-revalidate</message>
+    </scenario>
+    <note>The message comes from the deferred update after the form's xforms-ready setvalue of color to "blue" (XForms 1.1 §4.3.3).</note>
+  </case>
+  <case id="4.3.4.a" path="Chapt04/4.3/4.3.4/4.3.4.a.xhtml" section="4.3.4" title="xforms-refresh event">
+    <criterion>You must have seen an xforms-refresh message.</criterion>
+    <scenario>
+      <message level="modal">xforms-refresh</message>
+    </scenario>
+    <note>The message comes from the deferred update after the form's xforms-ready setvalue of color to "blue" (XForms 1.1 §4.3.4).</note>
+  </case>
+  <case id="4.3.5.a" path="Chapt04/4.3/4.3.5/4.3.5.a.xhtml" section="4.3.5" title="xforms-reset event">
+    <criterion>After you activate the Reset trigger you must see five different messages: xforms-reset, xforms-rebuild, xforms-recalculate, xforms-revalidate, and xforms-refresh.</criterion>
+    <scenario label="Reset">
+      <activate trigger="Reset"/>
+      <message level="modal">xforms-reset</message>
+      <message level="modal">xforms-rebuild</message>
+      <message level="modal">xforms-recalculate</message>
+      <message level="modal">xforms-revalidate</message>
+      <message level="modal">xforms-refresh</message>
+    </scenario>
+    <note>The criterion lists the five messages without saying "in order"; the order stated is the criterion's listing, which is the reset-then-update sequence of XForms 1.1 §4.3.5 the form's comment describes.</note>
+  </case>
+  <case id="4.3.6.a" path="Chapt04/4.3/4.3.6/4.3.6.a.xhtml" section="4.3.6" title="xforms-previous and xforms-next">
+    <criterion>When you activate the Previous trigger you must see an xforms-previous message. When you activate the Next trigger you must see an xforms-next message.</criterion>
+    <scenario label="Previous">
+      <activate trigger="Previous"/>
+      <message level="modal">xforms-previous</message>
+    </scenario>
+    <scenario label="Next">
+      <activate trigger="Next"/>
+      <message level="modal">xforms-next</message>
+    </scenario>
+    <note>The triggers dispatch xforms-previous to input3 and xforms-next to input1, whose handlers show the messages; the focus move that is the events' default action is not part of the criterion.</note>
+  </case>
+  <case id="4.3.6.b" path="Chapt04/4.3/4.3.6/4.3.6.b.xhtml" section="4.3.6" title="navigation sequence with navindex">
+    <criterion>This test case is non-normative and assumes that the navindex attribute is recognized and interpreted as described in section 4.3.6 of the W3C specification. Keyboard users can use the Tab key on the keyboard to move through the naviagation order of the input controls. As you move through the page you must be going in the order that the input controls are labeled from the smallest number to the largest.</criterion>
+    <not-checkable reason="interactive">The criterion "use the Tab key ... you must be going in the order that the input controls are labeled" is keyboard navigation order, which no instance state expresses.</not-checkable>
+  </case>
+  <case id="4.3.7.a" path="Chapt04/4.3/4.3.7/4.3.7.a.xhtml" section="4.3.7" title="xforms-focus event">
+    <criterion>When you activate the Set Focus trigger you must see an xforms-focus message.</criterion>
+    <scenario label="Set Focus">
+      <activate trigger="Set Focus"/>
+      <message level="modal">xforms-focus</message>
+    </scenario>
+    <note>setfocus control="input1" dispatches xforms-focus to the input, whose handler shows the message (XForms 1.1 §10.6, §4.3.7).</note>
+  </case>
+  <case id="4.3.8.a" path="Chapt04/4.3/4.3.8/4.3.8.a.xhtml" section="4.3.8" title="xforms-help and xforms-hint events">
+    <criterion>When you activate the Trigger Help Event trigger control you must see an xforms-help message. and you must see a message that says "This is the help". When you activate the Trigger Hint Event trigger control you must see an xforms-hint message. and you must see a message that says "This is the hint". The messages may also be triggered by other actions you may perform on the input control. What actions may trigger the messages depends on your renderer.</criterion>
+    <scenario label="Dispatch Help">
+      <activate trigger="Dispatch Help"/>
+      <message level="modal">xforms-help</message>
+      <message>This is the help</message>
+    </scenario>
+    <scenario label="Dispatch Hint">
+      <activate trigger="Dispatch Hint"/>
+      <message level="modal">xforms-hint</message>
+      <message>This is the hint</message>
+    </scenario>
+    <note>The criterion names the triggers "Trigger Help Event" and "Trigger Hint Event" but the form labels them "Dispatch Help" and "Dispatch Hint"; the "This is the help/hint" messages are the default actions of xforms-help and xforms-hint presenting the input's help and hint (XForms 1.1 §4.3.8), so no level is stated for them.</note>
+  </case>
+  <case id="4.4.1.a" path="Chapt04/4.4/4.4.1/4.4.1.a.xhtml" section="4.4.1" title="xforms-insert event">
+    <criterion>Activate the Insert A Date trigger below to fire the xforms-insert event. You must see an xforms-insert message and the correct values must be output below. You must see the value "before" : You must see the value "2006-01-01" :</criterion>
+    <scenario label="Insert A Date">
+      <activate trigger="Insert A Date"/>
+      <message level="modal">xforms-insert</message>
+      <node ref="insert_description" model="description_catcher" value="before"/>
+      <node ref="new_value" model="description_catcher" value="2006-01-01"/>
+    </scenario>
+    <note>The values are event('position') and the string value of event('inserted-nodes'), the clone of the last date inserted before the first (XForms 1.1 §4.4.1, §10.3).</note>
+  </case>
+  <case id="4.4.2.a" path="Chapt04/4.4/4.4.2/4.4.2.a.xhtml" section="4.4.2" title="xforms-delete action">
+    <criterion>Activate the Delete A Date trigger below to fire the xforms-delete event. You must see an xforms-delete message and the correct values must be output below. You must see the value "1" : You must see the value "2006-12-25" :</criterion>
+    <scenario label="Delete A Date">
+      <activate trigger="Delete A Date"/>
+      <message level="modal">xforms-delete</message>
+      <node ref="delete_description" model="description_catcher" value="1"/>
+      <node ref="new_value" model="description_catcher" value="2006-12-25"/>
+    </scenario>
+    <note>The values are event('delete-location') and the string value of event('deleted-nodes'), the first date (XForms 1.1 §4.4.2).</note>
+  </case>
+  <case id="4.4.3.a" path="Chapt04/4.4/4.4.3/4.4.3.a.xhtml" section="4.4.3" title="xforms-value-changed event">
+    <criterion>You must have seen an xforms-value-changed message.</criterion>
+    <scenario>
+      <message level="modal">xforms-value-changed</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue changes make from "Honda" to "Toyota", and the refresh that follows dispatches xforms-value-changed to the bound input (XForms 1.1 §4.4.3).</note>
+  </case>
+  <case id="4.4.4.a" path="Chapt04/4.4/4.4.4/4.4.4.a.xhtml" section="4.4.4" title="xforms-valid event">
+    <criterion>You must have seen an xforms-valid message.</criterion>
+    <scenario>
+      <message level="modal">xforms-valid</message>
+    </scenario>
+    <note>The message follows the form's xforms-ready setvalue of color to "blue"; the input carries both ref and bind, and the bind (required="true()") takes precedence (XForms 1.1 §4.4.4).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.5.a" path="Chapt04/4.4/4.4.5/4.4.5.a.xhtml" section="4.4.5" title="xforms-invalid event">
+    <criterion>When you activate the Enter Invalid Value trigger you must see an xforms-invalid message.</criterion>
+    <scenario label="Enter Invalid Value">
+      <activate trigger="Enter Invalid Value"/>
+      <message level="modal">xforms-invalid</message>
+    </scenario>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.6.a" path="Chapt04/4.4/4.4.6/4.4.6.a.xhtml" section="4.4.6" title="xforms-readonly event">
+    <criterion>You must have seen an xforms-readonly event message.</criterion>
+    <scenario>
+      <message level="modal">xforms-readonly event</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue of make to "Honda" turns its readonly=".='Honda'" true (XForms 1.1 §4.4.6).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.7.a" path="Chapt04/4.4/4.4.7/4.4.7.a.xhtml" section="4.4.7" title="xforms-readwrite event">
+    <criterion>You must have seen an xforms-readwrite event message.</criterion>
+    <scenario>
+      <message level="modal">xforms-readwrite event</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue of car/@modifiable to "true" turns make's readonly="not(boolean-from-string(../@modifiable))" false (XForms 1.1 §4.4.7).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.8.a" path="Chapt04/4.4/4.4.8/4.4.8.a.xhtml" section="4.4.8" title="xforms-required event">
+    <criterion>You must have seen an xforms-required event message.</criterion>
+    <scenario>
+      <message level="modal">xforms-required event</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue of make to "Honda" turns its required=".='Honda'" true (XForms 1.1 §4.4.8).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.9.a" path="Chapt04/4.4/4.4.9/4.4.9.a.xhtml" section="4.4.9" title="xforms-optional event">
+    <criterion>You must have seen an xforms-optional event message.</criterion>
+    <scenario>
+      <message level="modal">xforms-optional event</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue of make to "Honda" turns its required=".='Toyota'" false (XForms 1.1 §4.4.9).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.10.a" path="Chapt04/4.4/4.4.10/4.4.10.a.xhtml" section="4.4.10" title="xforms-enabled event">
+    <criterion>You must have seen an xforms-enabled event message.</criterion>
+    <scenario>
+      <message level="modal">xforms-enabled event</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue of make to "Honda" turns its relevant=".='Honda'" true (XForms 1.1 §4.4.10).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+  <case id="4.4.11.a" path="Chapt04/4.4/4.4.11/4.4.11.a.xhtml" section="4.4.11" title="xforms-disabled event">
+    <criterion>You must have seen an xforms-disabled event message.</criterion>
+    <scenario>
+      <message level="modal">xforms-disabled event</message>
+    </scenario>
+    <note>The form's xforms-ready setvalue of make to "Honda" turns its relevant=".='Toyota'" false (XForms 1.1 §4.4.11).</note>
+    <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+  </case>
+    <case id="4.4.12.a" path="Chapt04/4.4/4.4.12/4.4.12.a.xhtml" section="4.4.12" title="DOMActivate event">
+      <criterion>You must see a DOMActivate message after you activate the DOMActivate trigger.</criterion>
+      <scenario label="DOMActivate">
+        <activate trigger="DOMActivate"/>
+        <message level="modal">DOMActivate</message>
+      </scenario>
+    </case>
+    <case id="4.4.13.a" path="Chapt04/4.4/4.4.13/4.4.13.a.xhtml" section="4.4.13" title="DOMFocusIn event">
+      <criterion>You must have seen a DOMFocusIn message.</criterion>
+      <scenario>
+        <message level="modal">DOMFocusIn</message>
+      </scenario>
+      <note>No user step is needed: the model's xforms-ready handler runs setfocus on input_year, whose DOMFocusIn handler shows the message, so the check assumes a processor that dispatches the focus events setfocus causes.</note>
+    </case>
+    <case id="4.4.14.a" path="Chapt04/4.4/4.4.14/4.4.14.a.xhtml" section="4.4.14" title="DOMFocusOut event">
+      <criterion>You must have seen a DOMFocusOut message.</criterion>
+      <scenario>
+        <message level="modal">DOMFocusOut</message>
+      </scenario>
+      <note>No user step is needed: on xforms-ready the model sets focus to input_year and then to input_make, so input_year receives DOMFocusOut, which shows the message.</note>
+    </case>
+    <case id="4.4.15.a" path="Chapt04/4.4/4.4.15/4.4.15.a.xhtml" section="4.4.15" title="xforms-select and xforms-deselect events">
+      <criterion>You must see an xforms-select message when the value "Subaru" is selected in the select control. You must see an xforms-deselect message when the value "Subaru" is deselected in the select control.</criterion>
+      <not-checkable reason="interactive">The messages follow the user "selected" and "deselected" the Subaru item in the select control; xforms-select/xforms-deselect come from the selection UI, not from a value set on /selectedCar, and the form has no trigger that causes them.</not-checkable>
+    </case>
+    <case id="4.4.16.a" path="Chapt04/4.4/4.4.16/4.4.16.a.xhtml" section="4.4.16" title="xforms-in-range event">
+      <criterion>You must see an xforms-in-range message when you activate the In Range trigger.</criterion>
+      <scenario label="In Range">
+        <activate trigger="In Range"/>
+        <message level="modal">xforms-in-range</message>
+      </scenario>
+      <note>The In Range trigger sets /car/quantity from 1000 (outside the range's 0..10) to 5; the range carries two xforms-in-range handlers, so a conforming processor shows the message twice.</note>
+    </case>
+    <case id="4.4.17.a" path="Chapt04/4.4/4.4.17/4.4.17.a.xhtml" section="4.4.17" title="xforms-out-of-range event">
+      <criterion>You must see an xforms-out-of-range message only after you activate the Out Of Range trigger.</criterion>
+      <scenario label="before activation">
+        <no-message level="modal">xforms-out-of-range</no-message>
+      </scenario>
+      <scenario label="Out Of Range">
+        <activate trigger="Out Of Range"/>
+        <message level="modal">xforms-out-of-range</message>
+      </scenario>
+      <note>The "only after" part is the first scenario: the initial value 5 is inside the range's 0..10, so loading the form must not show the message.</note>
+    </case>
+    <case id="4.4.18.a" path="Chapt04/4.4/4.4.18/4.4.18.a.xhtml" section="4.4.18" title="xforms-scroll-first and xforms-scroll-last events">
+      <criterion>You must see an xforms-scroll-first message when you activate the Scroll First trigger. You must see an xforms-scroll-last message when you activate the Scroll Last trigger.</criterion>
+      <scenario label="Scroll First">
+        <activate trigger="Scroll First"/>
+        <message level="modal">xforms-scroll-first</message>
+      </scenario>
+      <scenario label="Scroll Last">
+        <activate trigger="Scroll Last"/>
+        <message level="modal">xforms-scroll-last</message>
+      </scenario>
+      <note>Each trigger runs setindex on repeat_001 with an index 500 out of range, which the setindex action clamps and signals by dispatching xforms-scroll-first or xforms-scroll-last to the repeat.</note>
+    </case>
+    <case id="4.5.1.a1" path="Chapt04/4.5/4.5.1/4.5.1.a1.xhtml" section="4.5.1" title="xforms-binding-exception, invalid model attribute">
+      <criterion>You must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The input's model="invalid" names no model; the message is one of two acceptable outcomes, so only the exception common to both is checked.</note>
+    </case>
+    <case id="4.5.1.a2" path="Chapt04/4.5/4.5.1/4.5.1.a2.xhtml" section="4.5.1" title="xforms-binding-exception, invalid bind attribute">
+      <criterion>You must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The input's bind="invalid" names no bind; the message is one of two acceptable outcomes, so only the exception common to both is checked.</note>
+    </case>
+    <case id="4.5.1.a3" path="Chapt04/4.5/4.5.1/4.5.1.a3.xhtml" section="4.5.1" title="xforms-binding-exception, invalid submission attribute">
+      <criterion>When you activate the Submit Now submit control you must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario label="Submit Now">
+        <activate trigger="Submit Now"/>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The submit's submission="invalid" names no submission; the message is one of two acceptable outcomes, so only the exception common to both is checked.</note>
+    </case>
+    <case id="4.5.1.a4" path="Chapt04/4.5/4.5.1/4.5.1.a4.xhtml" section="4.5.1" title="xforms-binding-exception, invalid instance attribute of submission attribute">
+      <criterion>When you activate the Submit Now submit control you must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario label="Submit Now">
+        <activate trigger="Submit Now"/>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The submission's instance="INVALID" names no instance in model form1; its action is the relative response.xml that ships beside the case, so the replace="instance" path needs only a local file read.</note>
+    </case>
+    <case id="4.5.1.a5" path="Chapt04/4.5/4.5.1/4.5.1.a5.xhtml" section="4.5.1" title="xforms-binding-exception, illegal binding expression">
+      <criterion>You must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The output's ref="%" is not an XPath expression; the message is one of two acceptable outcomes, so only the exception common to both is checked.</note>
+    </case>
+    <case id="4.5.2.a" path="Chapt04/4.5/4.5.2/4.5.2.a.xhtml" section="4.5.2" title="xforms-compute-exception">
+      <criterion>You may see an xforms-compute-exception message. Processing must halt after dispatching an xforms-compute-exception with implementation-specific error-message in the event context information. Processor specific testing is required to listen for the xforms-compute-exception and provide the error-message. You must not see 'Hello world!' beneath this paragraph.</criterion>
+      <scenario>
+        <exception event="xforms-compute-exception"/>
+      </scenario>
+      <not-captured>That processing halts so that 'Hello world!' is never rendered, and the error-message in the event context information, are left: the first is rendering after a fatal error, the second processor-specific.</not-captured>
+      <note>The criterion is the second xhtml:p of the body, as this form has no instruction label; the exception comes from the bind's calculate="es@#invalidXpath".</note>
+    </case>
+    <case id="4.5.3.a" path="Chapt04/4.5/4.5.3/4.5.3.a.xhtml" section="4.5.3" title="xforms-version-exception">
+      <criterion>You may see an xforms-version-exception message. Processing must halt after dispatching an xforms-version-exception with implementation-specific error-information in the event context information. Processor specific testing is required to listen for the xforms-version-exception and provide the error-information. You must not see 'Hello world!' beneath this paragraph.</criterion>
+      <scenario>
+        <exception event="xforms-version-exception"/>
+      </scenario>
+      <not-captured>That processing halts so that 'Hello world!' is never rendered, and the error-information in the event context information, are left: the first is rendering after a fatal error, the second processor-specific.</not-captured>
+      <note>The criterion is the second xhtml:p of the body, as this form has no instruction label; the exception comes from the model's version="10.0".</note>
+    </case>
+    <case id="4.5.4.a" path="Chapt04/4.5/4.5.4/4.5.4.a.xhtml" section="4.5.4" title="xforms-link-exception">
+      <criterion>You may see an xforms-link-exception message. Processing must halt after dispatching an xforms-link-exception with a resource-uri of the link that failed. Processor specific testing is required to listen for an xforms-link-exception and validate the resource-uri. You must not see 'Hello world!' beneath this paragraph.</criterion>
+      <scenario>
+        <exception event="xforms-link-exception"/>
+      </scenario>
+      <not-captured>That processing halts so that 'Hello world!' is never rendered, and that the event's resource-uri names badfile.xml, are left: the first is rendering after a fatal error, the second event context information the exception check does not state.</not-captured>
+      <note>The criterion is the second xhtml:p of the body, as this form has no instruction label; the failing link is the second instance's resource="badfile.xml", which does not exist beside the case.</note>
+    </case>
+    <case id="4.5.5.a" path="Chapt04/4.5/4.5.5/4.5.5.a.xhtml" section="4.5.5" title="xforms-output-error event">
+      <criterion>You must see an xforms-output-error message.</criterion>
+      <scenario>
+        <message level="modal">xforms-output-error</message>
+      </scenario>
+      <note>The output bound to data has mediatype="unknownMediatype", which the processor cannot render, so the output receives xforms-output-error (not a fatal exception).</note>
+    </case>
+    <case id="4.6.1.a1" path="Chapt04/4.6/4.6.1/4.6.1.a1.xhtml" section="4.6.1" title="event sequencing for input, secret, textarea controls">
+      <criterion>You must see a series of outputs for a "Value Change" sequence (xforms-recalculate, xforms-revalidate, and xforms-refresh) every time the value in any of the form controls changes. How frequently the sequence appears as a value is changing is determined by the renderer. Reload the form to reset the event list.</criterion>
+      <scenario label="input">
+        <input ref="/car/make">Honda</input>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <scenario label="secret">
+        <input ref="/car/vin">1337</input>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <scenario label="textarea">
+        <input ref="/car/color">blue</input>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <not-captured>How often the sequence repeats while a value is being typed into an incremental control is left to the renderer, so only the first sequence after one value change is checked, not the number of event rows.</not-captured>
+      <note>The outputs are the repeat over the event_tracker model's et:event rows; each handler inserts a row after index('repeat_event_tracker') and names it, so the first value change fills rows 2-4 after the initial empty row (model construction performs recalculate/revalidate without dispatching the events, XForms 1.1 §4.2.1).</note>
+    </case>
+    <case id="4.6.1.a2" path="Chapt04/4.6/4.6.1/4.6.1.a2.xhtml" section="4.6.1" title="event sequenceing for range and upload controls">
+      <criterion>When the values in the controls are changed you must see a series of outputs for a "Value Change" sequence (xforms-recalculate, xforms-revalidate, and xforms-refresh). Reload the form to reset the event list.</criterion>
+      <scenario label="range">
+        <input ref="/car/price">26000</input>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <not-captured>The upload control's value change needs the user to choose a file (interactive), so its sequence is not stated; how often the sequence repeats during an incremental range drag is left to the renderer.</not-captured>
+      <note>The outputs are the repeat over the event_tracker model's et:event rows, filled from row 2 after the initial empty row, as in 4.6.1.a1.</note>
+    </case>
+    <case id="4.6.1.b1" path="Chapt04/4.6/4.6.1/4.6.1.b1.xhtml" section="4.6.1" title="event sequencing for input, secret, textarea controls - focus change with value change">
+      <criterion>When you activate one of the 'Test' triggers below you must see a series of outputs for a "Value Change" sequence (xforms-recalculate, xforms-revalidate, and xforms-refresh). Reload the form to reset the event list.</criterion>
+      <scenario label="Test input">
+        <activate trigger="Test input"/>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <scenario label="Test secret">
+        <activate trigger="Test secret"/>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <scenario label="Test textarea">
+        <activate trigger="Test textarea"/>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <note>Each trigger's setvalue handler ends an outermost action, whose deferred update dispatches the sequence that fills event_tracker rows 2-4 after the initial empty row; the following setfocus changes no value.</note>
+    </case>
+    <case id="4.6.1.b2" path="Chapt04/4.6/4.6.1/4.6.1.b2.xhtml" section="4.6.1" title="event sequenceing for range and upload controls - focus change with value change">
+      <criterion>When you activate one of the 'Test' triggers below you must see a series of outputs for a "Value Change" sequence (xforms-recalculate, xforms-revalidate, and xforms-refresh). Reload the form to reset the event list.</criterion>
+      <scenario label="Test range">
+        <activate trigger="Test range"/>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <scenario label="Test upload">
+        <activate trigger="Test upload"/>
+        <node ref="/et:events/et:event[2]/@name" model="event_tracker" value="xforms-recalculate"/>
+        <node ref="/et:events/et:event[3]/@name" model="event_tracker" value="xforms-revalidate"/>
+        <node ref="/et:events/et:event[4]/@name" model="event_tracker" value="xforms-refresh"/>
+      </scenario>
+      <note>Each trigger's setvalue handler ends an outermost action, whose deferred update dispatches the sequence that fills event_tracker rows 2-4 after the initial empty row; the following setfocus changes no value.</note>
+    </case>
+    <case id="4.6.3.a" path="Chapt04/4.6/4.6.3/4.6.3.a.xhtml" section="4.6.3" title="event sequencing for select/select1 controls with incremental=&quot;true&quot;">
+      <criterion>When a value is selected you must see the output "xforms-select". The value in parentheses indicates which form control the event came from,the select or select1 control. The output may be followed by the output for the Value Change sequence ("xforms-recalculate", "xforms-revalidate", "xforms-refresh", and "xforms-value-changed"). When a value is deselected (which includes when a different value is selected and the old value is automatically deselected) you must see the outputs "xforms-deselect" and "xforms-select". The value in parentheses indicates which form control the event came from, the select or select1 control. The output may be followed by the output for the Value Change sequence ("xforms-recalculate", "xforms-revalidate", "xforms-refresh", and "xforms-value-changed").</criterion>
+      <not-checkable reason="interactive">Every output follows the user selecting or deselecting an item in the select or select1 control; xforms-select/xforms-deselect come from the selection UI and the form has no trigger that causes them.</not-checkable>
+    </case>
+    <case id="4.6.3.b" path="Chapt04/4.6/4.6.3/4.6.3.b.xhtml" section="4.6.3" title="event sequencing for select/select1 controls without incremental=&quot;true&quot;">
+      <criterion>When selecting and deselecting items within one of the selection controls, messages for "xforms-select" and "xforms-deselect", and only those, must appear. NOTE: When changing focus between controls, other messages may appear, but this is tested by another test and should be ignored for the purpose of the current test.</criterion>
+      <not-checkable reason="interactive">The outputs follow the user "selecting and deselecting items within one of the selection controls", which comes from the selection UI; the form has no trigger that causes them, and "only those" is an absence.</not-checkable>
+    </case>
+    <case id="4.6.3.c" path="Chapt04/4.6/4.6.3/4.6.3.c.xhtml" section="4.6.3" title="event sequencing for select/select1 controls (focus changes)">
+      <criterion>When changing focus between the two controls, messages for "xforms-recalculate", "xforms-revalidate", and "xforms-refresh" must appear if and only if the selection has changed for the control losing focus. NOTE: When selecting and deselecting items within one of the selection controls, messages for "xforms-select" and "xforms-deselect", and only those, must appear, but this is tested by another test and should be ignored for the purpose of the current test.</criterion>
+      <not-checkable reason="interactive">The criterion is about the user "changing focus between the two controls" after changing a selection in a non-incremental control, which is focus and selection UI the form provides no trigger for.</not-checkable>
+    </case>
+    <case id="4.6.4.a" path="Chapt04/4.6/4.6.4/4.6.4.a.xhtml" section="4.6.4" title="event sequencing for trigger controls">
+      <criterion>You must see a DOMActivate message appear after you activate the DOMActivate trigger.</criterion>
+      <scenario label="DOMActivate">
+        <activate trigger="DOMActivate"/>
+        <message level="modal">DOMActivate</message>
+      </scenario>
+    </case>
+    <case id="4.6.5.a" path="Chapt04/4.6/4.6.5/4.6.5.a.xhtml" section="4.6.5" title="event sequencing for submit controls">
+      <criterion>You must see the messages DOMActivate, xforms-submit, and xforms-submit-done when you activate the Submit 1 submit control. You must see the messages DOMActivate, xforms-submit, and xforms-submit-error when you activate the Submit 2 submit control.</criterion>
+      <scenario label="Submit 1">
+        <activate trigger="Submit 1"/>
+        <message level="modal">DOMActivate</message>
+        <message level="modal">xforms-submit</message>
+      </scenario>
+      <scenario label="Submit 2">
+        <activate trigger="Submit 2"/>
+        <message level="modal">DOMActivate</message>
+        <message level="modal">xforms-submit</message>
+      </scenario>
+      <not-captured>The final xforms-submit-done message needs the post to http://xformstest.org/cgi-bin/echo.sh to succeed, and the xforms-submit-error message needs the post to http://invaliduri to fail on the network (submission).</not-captured>
+    </case>
+    <case id="4.7.a" path="Chapt04/4.7/4.7.a.xhtml" section="4.7" title="invalid ID references that terminate with no effect">
+      <criterion>This case tests invalid ID references of dispatch, send, setfocus, setindex, and toggle elements. You must not see any errors or messages.</criterion>
+      <scenario>
+        <no-message/>
+      </scenario>
+      <not-captured>"Errors" that show no message (a fatal error the processor reports in its own way) are not expressed; the check is that no message at all is shown.</not-captured>
+      <note>The actions sit directly in the body with invalid IDs; the model shows a message on xforms-binding-exception or xforms-link-exception, so a processor that raised either would fail the case.</note>
+    </case>
+    <case id="4.7.b" path="Chapt04/4.7/4.7.b.xhtml" section="4.7" title="xforms-submit event not dispatched">
+      <criterion>When you activate the Invalid Submit submit control you must not see an xforms-submit message.</criterion>
+      <scenario label="Invalid Submit">
+        <activate trigger="Invalid Submit"/>
+        <no-message level="modal">xforms-submit</no-message>
+      </scenario>
+      <note>The submit's submission="invalid" is the same construct for which 4.5.1.a3 expects an xforms-binding-exception; the two cases agree only in that xforms-submit is never dispatched.</note>
+    </case>
+    <case id="4.7.c" path="Chapt04/4.7/4.7.c.xhtml" section="4.7" title="null result of IDREF search by index() function">
+      <criterion>You must see a value of "NaN" :</criterion>
+      <scenario>
+        <value expr="index('myrepeat')">NaN</value>
+      </scenario>
+    </case>
+    <case id="4.7.d" path="Chapt04/4.7/4.7.d.xhtml" section="4.7" title="null result of IDREF search by instance() function">
+      <criterion>You must see no values below:</criterion>
+      <scenario>
+        <node ref="instance('valid')/invalid" absent="true"/>
+      </scenario>
+    </case>
+    <case id="4.7.e1" path="Chapt04/4.7/4.7.e1.xhtml" section="4.7" title="null search for bind causes exception">
+      <criterion>You must have seen an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The output's bind="invalidBind" names no bind; the message is one of two acceptable outcomes, so only the exception common to both is checked.</note>
+    </case>
+    <case id="4.7.e2" path="Chapt04/4.7/4.7.e2.xhtml" section="4.7" title="null search for model causes exception">
+      <criterion>You must have seen an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+      <scenario>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The output's model="invalidModel" names no model; the message is one of two acceptable outcomes, so only the exception common to both is checked.</note>
+    </case>
+    <case id="4.7.e3" path="Chapt04/4.7/4.7.e3.xhtml" section="4.7" title="null search for instance causes exception">
+      <criterion>When you activate the Submit control below you must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception message.</criterion>
+      <scenario label="Submit">
+        <activate trigger="Submit"/>
+        <exception event="xforms-binding-exception"/>
+      </scenario>
+      <note>The submission's instance="invalid" names no instance in model_1; its action is the relative 4.7.e3_data.xml that ships beside the case, so only a local file read is involved.</note>
+    </case>
+    <case id="4.8.1.a" path="Chapt04/4.8/4.8.1/4.8.1.a.xhtml" section="4.8.1" title="getInstanceDocument() method">
+      <criterion>This test case uses Javascript to execute the getInstanceDocument() method. You may have seen a message box with the value "blue".</criterion>
+      <not-checkable reason="host">The case runs host JavaScript calling the DOM getInstanceDocument() method and shows an alert box, and "may have seen" states no requirement.</not-checkable>
+    </case>
+    <case id="4.8.1.b" path="Chapt04/4.8/4.8.1/4.8.1.b.xhtml" section="4.8.1" title="getInstanceDocument() throws a DOMException">
+      <criterion>This test case uses Javascript to execute the getInstanceDocument() method. You may have seen a message box with the value "DOMException".</criterion>
+      <not-checkable reason="host">The case runs host JavaScript calling the DOM getInstanceDocument() method with an unknown instance id and shows an alert box, and "may have seen" states no requirement.</not-checkable>
+    </case>
+  </chapter>
+  <chapter number="6" title="Model Item Properties">
+    <case id="6.1.1.a" path="Chapt06/6.1/6.1.1/6.1.1.a.xhtml" section="6.1.1" title="type property">
+      <criterion>When you activate the Check Month trigger you must see a message that says "You have entered a valid gMonth". When you activate the Check Year trigger you must see a message that says "You have entered a valid gYear".</criterion>
+      <scenario label="Check Month">
+        <activate trigger="Check Month"/>
+        <message level="modal">You have entered a valid gMonth</message>
+      </scenario>
+      <scenario label="Check Year">
+        <activate trigger="Check Year"/>
+        <message level="modal">You have entered a valid gYear</message>
+      </scenario>
+      <note>The year's type is the instance's xsi:type="xsd:gYear", not a bind: the type MIP and xsi:type both decide validity (XForms 1.1 §6.1.1).</note>
+      <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+    </case>
+    <case id="6.1.2.a" path="Chapt06/6.1/6.1.2/6.1.2.a.xhtml" section="6.1.2" title="readonly property">
+      <criterion>You must see the value "Roland" in the First Name input control and the value "Orlando" in the Last Name input control. You must only be able to change the value in the Last Name input control.</criterion>
+      <scenario>
+        <node ref="/person-name/first-name" value="Roland" readonly="true"/>
+        <node ref="/person-name/last-name" value="Orlando" readonly="false"/>
+      </scenario>
+    </case>
+    <case id="6.1.2.b" path="Chapt06/6.1/6.1.2/6.1.2.b.xhtml" section="6.1.2" title="inheritance rules of readonly property">
+      <criterion>You must see the value "Roland" in the First Name input control and the value "Orlando" in the Last Name input control. You must not be able to change the value in either of the input controls.</criterion>
+      <scenario>
+        <node ref="/person-name/first-name" value="Roland" readonly="true"/>
+        <node ref="/person-name/last-name" value="Orlando" readonly="true"/>
+      </scenario>
+      <note>last-name's own bind says readonly="false()"; readonly is inherited from /person-name (XForms 1.1 §6.1.2).</note>
+    </case>
+    <case id="6.1.3.a" path="Chapt06/6.1/6.1.3/6.1.3.a.xhtml" section="6.1.3" title="required property">
+      <criterion>The Submit First Name submit control must not replace this page with the form data until you have entered a value into the First Name input field.</criterion>
+      <scenario>
+        <node ref="/person-name/first-name" value="" required="true"/>
+      </scenario>
+      <not-captured>That the submission is refused while the required field is empty, and proceeds once it holds a value, needs a submission processor and a server (http://xformstest.org/cgi-bin/echo.sh).</not-captured>
+    </case>
+    <case id="6.1.4.a" path="Chapt06/6.1/6.1.4/6.1.4.a.xhtml" section="6.1.4" title="inheritance rules for relevant property">
+      <criterion>You must only be able to enter a value into the Last Name input field. The Title and First Name input fields must be hidden or unavailable.</criterion>
+      <scenario>
+        <node ref="/person-name/first-name/title" relevant="false"/>
+        <node ref="/person-name/first-name/name" relevant="false"/>
+        <node ref="/person-name/last-name" relevant="true" readonly="false"/>
+      </scenario>
+      <note>title and name have no bind of their own; non-relevance is inherited from first-name (XForms 1.1 §6.1.4).</note>
+    </case>
+    <case id="6.1.4.b" path="Chapt06/6.1/6.1.4/6.1.4.b.xhtml" section="6.1.4" title="relevant property">
+      <criterion>You must see the output "Discount : 100" after you activate the Enter 1500 trigger, but not when you activate the Enter 250 trigger.</criterion>
+      <scenario label="Enter 1500">
+        <activate trigger="Enter 1500"/>
+        <node ref="/order/item/discount" value="100" relevant="true"/>
+      </scenario>
+      <scenario label="Enter 250">
+        <activate trigger="Enter 250"/>
+        <node ref="/order/item/discount" relevant="false"/>
+      </scenario>
+    </case>
+    <case id="6.1.4.c" path="Chapt06/6.1/6.1.4/6.1.4.c.xhtml" section="6.1.4" title="relevant property inheritance to attributes">
+      <criterion>You must only be able to enter a value into the Person A, Favorite Color A, and Person B input fields. The Favorite Color B, Person C, and Favorite Color C input fields must be hidden or unavailable.</criterion>
+      <scenario>
+        <node ref="personA/value" relevant="true" readonly="false"/>
+        <node ref="personA/favcolor" relevant="true" readonly="false"/>
+        <node ref="personB/value" relevant="true" readonly="false"/>
+        <node ref="personB/favcolor" relevant="false"/>
+        <node ref="personC/value" relevant="false"/>
+        <node ref="personC/favcolor" relevant="false"/>
+      </scenario>
+    </case>
+    <case id="6.1.5.a" path="Chapt06/6.1/6.1.5/6.1.5.a.xhtml" section="6.1.5" title="calculate property">
+      <criterion>You must see the output "Discount : 750" after you have activated the Enter 1500 trigger. You must see the output "Discount : 1000" after you have activated the Enter 2000 trigger.</criterion>
+      <scenario label="Enter 1500">
+        <activate trigger="Enter 1500"/>
+        <node ref="/order/item/discount" value="750" relevant="true"/>
+      </scenario>
+      <scenario label="Enter 2000">
+        <activate trigger="Enter 2000"/>
+        <node ref="/order/item/discount" value="1000" relevant="true"/>
+      </scenario>
+    </case>
+    <case id="6.1.6.a" path="Chapt06/6.1/6.1.6/6.1.6.a.xhtml" section="6.1.6" title="constraint property">
+      <criterion>You must see an xforms-valid message when you activate the Valid Value trigger. You must see an xforms-invalid message when you activate the Invalid Value trigger.</criterion>
+      <scenario label="Valid Value">
+        <activate trigger="Valid Value"/>
+        <message level="modal">xforms-valid</message>
+      </scenario>
+      <scenario label="Invalid Value">
+        <activate trigger="Invalid Value"/>
+        <message level="modal">xforms-invalid</message>
+      </scenario>
+      <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+    </case>
+    <case id="6.1.7.a" path="Chapt06/6.1/6.1.7/6.1.7.a.xhtml" section="6.1.7" title="p3ptype property">
+      <criterion>Test case for the p3ptype property. After submitting data into the fields the fields may be auto filled the second time you try to input the same data.</criterion>
+      <not-checkable reason="host">p3ptype only annotates data for the host; the criterion is the browser's optional auto-fill after a submission to a server, and "may" states no requirement on the model.</not-checkable>
+    </case>
+    <case id="6.2.1.a" path="Chapt06/6.2/6.2.1/6.2.1.a.xhtml" section="6.2.1" title="atomic datatype">
+      <criterion>The First Name input control is bound to an atomic datatype. When you activate the Use Joe trigger you must see an xforms-valid message. When you activate the Use Empty String trigger you must see an xforms-invalid message.</criterion>
+      <scenario label="Use Joe">
+        <activate trigger="Use Joe"/>
+        <message level="modal">xforms-valid</message>
+      </scenario>
+      <scenario label="Use Empty String">
+        <activate trigger="Use Empty String"/>
+        <message level="modal">xforms-invalid</message>
+      </scenario>
+      <note>The criterion asks for the message only; the model item property the event reports is its cause, not the criterion, so it is not checked (XL3 re-check against the suite, 2026-10-16: an earlier version stated it as a node check).</note>
+    </case>
+  </chapter>
+  <chapter number="7" title="XPath Expressions in XForms">
+  <case id="7.2.a" path="Chapt07/7.2/7.2.a.xhtml" section="7.2" title="evaluation context for the outermost binding elements">
+    <criterion>You must see a value of "Seth" for First Name, a value of "Peters" for Last Name, and a value of "speters@example.com" for Email Address.</criterion>
+    <scenario>
+      <node ref="my:first" value="Seth"/>
+      <node ref="my:last" value="Peters"/>
+      <node ref="my:email" value="speters@example.com"/>
+    </scenario>
+    <note>The binds and the output are outermost binding elements, so their relative expressions are evaluated against the root element my:user of the default instance (XForms 1.1 §7.2).</note>
+  </case>
+  <case id="7.2.b" path="Chapt07/7.2/7.2.b.xhtml" section="7.2" title="evaluation context for the non-outermost binding elements">
+    <criterion>You must see a value of "Curtiss" for First Name, a value of "Hewie" for Last Name, and a value of "chewie@example.com" for Email Address.</criterion>
+    <scenario>
+      <node ref="name/first" value="Curtiss"/>
+      <node ref="name/last" value="Hewie"/>
+      <node ref="contact/email" value="chewie@example.com"/>
+    </scenario>
+  </case>
+  <case id="7.2.c" path="Chapt07/7.2/7.2.c.xhtml" section="7.2" title="context node always resides within the context model">
+    <criterion>You must see a value of "1" for the First Number output, a value of "2" for the Second Number output, and a value of "3" for the Third Number output.</criterion>
+    <scenario>
+      <node ref="/test:value" value="1"/>
+      <node ref="/test:value" model="M2" value="2"/>
+      <node ref="/test:value" model="M3" value="3"/>
+    </scenario>
+    <note>The third output has no model attribute; it takes model M3 from its enclosing group (XForms 1.1 §7.2). Each instance's text is the digit surrounded by indentation whitespace, which the criterion's "you must see" does not count, so the comparison is on the whitespace-trimmed string value.</note>
+  </case>
+  <case id="7.2.d" path="Chapt07/7.2/7.2.d.xhtml" section="7.2" title="context node for the computed expression is the node currently being processed">
+    <criterion>You must see a value of "6" for the first Subtotal output, a value of "20" for the second Subtotal output, and a value of "42" for the third Subtotal output.</criterion>
+    <scenario>
+      <node ref="test:Subtotal" context="/test:Lines/test:Line[1]" value="6"/>
+      <node ref="test:Subtotal" context="/test:Lines/test:Line[2]" value="20"/>
+      <node ref="test:Subtotal" context="/test:Lines/test:Line[3]" value="42"/>
+    </scenario>
+  </case>
+  <case id="7.2.e" path="Chapt07/7.2/7.2.e.xhtml" section="7.2" title="context size and position">
+    <criterion>You must see a value of "4" for the first Total output, a value of "5" for the second Total output, and a value of "6" for the third Total output.</criterion>
+    <scenario>
+      <node ref="." context="/test:root/test:child[1]" value="4"/>
+      <node ref="." context="/test:root/test:child[2]" value="5"/>
+      <node ref="." context="/test:root/test:child[3]" value="6"/>
+    </scenario>
+    <note>The calculate is position() + last(): each child's calculation sees the bind's nodeset as context, size 3 and its own position (XForms 1.1 §7.2).</note>
+  </case>
+  <case id="7.2.f" path="Chapt07/7.2/7.2.f.xhtml" section="7.2" title="namespace declarations in scope for the attribute are applied to the expression">
+    <criterion>The Car Make input control must contain the value "Mazda" and you must be unable to change the value.</criterion>
+    <scenario>
+      <node ref="/ex:Root" value="Mazda" readonly="true"/>
+    </scenario>
+    <note>The instance's Root is in the default namespace http://example.org; the bind and the input each declare ex: for it on their own element.</note>
+  </case>
+  <case id="7.4.6.a" path="Chapt07/7.4/7.4.6/7.4.6.a.xhtml" section="7.4.6" title="binding examples">
+    <criterion>You must see the value "John" in all three input fields.</criterion>
+    <scenario>
+      <node ref="/orderForm/shipTo/firstName" value="John"/>
+      <node ref="/orderForm/shipTo/firstName" model="orders" value="John"/>
+    </scenario>
+    <note>The three inputs bind the same node three ways: a ref, bind="fn" (whose nodeset is the same path) and model="orders" with the ref.</note>
+  </case>
+  <case id="7.5.a" path="Chapt07/7.5/7.5.a.xhtml" section="7.5" title="error in modal item property causes an xforms-compute-exception">
+    <criterion>You must see an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The readonly expression calls digest() with the invalid encoding 'INVALID'; the form's xforms:message handler is the visible half of the criterion's "message or fatal error", the event is what both halves share.</note>
+  </case>
+  <case id="7.5.b" path="Chapt07/7.5/7.5.b.xhtml" section="7.5" title="error not in modal item property causes an xforms-binding-exception">
+    <criterion>You must see an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+    <scenario>
+      <exception event="xforms-binding-exception"/>
+    </scenario>
+    <note>The error is in the output's ref predicate (digest() with the invalid encoding 'INVALID'), not in a model item property.</note>
+  </case>
+  <case id="7.6.1.a" path="Chapt07/7.6/7.6.1/7.6.1.a.xhtml" section="7.6.1" title="boolean-from-string() function">
+    <criterion>You must see the value "true" for the Safe Driver, Experienced Driver and Insured Driver outputs. You must see the value "false" for the License Points, Accidents, Moving Violations, and Junk Instance Data outputs.</criterion>
+    <scenario>
+      <value expr="boolean-from-string(ex:safe)">true</value>
+      <value expr="boolean-from-string(ex:experienced)">true</value>
+      <value expr="boolean-from-string(ex:insured)">true</value>
+      <value expr="boolean-from-string(ex:points)">false</value>
+      <value expr="boolean-from-string(ex:accidents)">false</value>
+      <value expr="boolean-from-string(ex:mv_violation)">false</value>
+      <value expr="boolean-from-string(ex:junk)">false</value>
+    </scenario>
+  </case>
+  <case id="7.6.2.a" path="Chapt07/7.6/7.6.2/7.6.2.a.xhtml" section="7.6.2" title="is-card-number() function">
+    <criterion>You must see the value "true" for the Test 1, Test 2, and Test 3 output controls. You must see the value "false" for the Test 4, Test 5, and Test 6 output controls.</criterion>
+    <scenario>
+      <value expr="is-card-number('541234567890125')">true</value>
+      <value expr="is-card-number('1002312234567990000')">true</value>
+      <value expr="is-card-number(.)">true</value>
+      <value expr="is-card-number('123456789012')">false</value>
+      <value expr="is-card-number('123')">false</value>
+      <value expr="is-card-number('12345a789012')">false</value>
+    </scenario>
+  </case>
+  <case id="7.7.1.a" path="Chapt07/7.7/7.7.1/7.7.1.a.xhtml" section="7.7.1" title="avg() function">
+    <criterion>You must see a value of "4" for Average A.</criterion>
+    <scenario>
+      <value expr="avg(ex:value)">4</value>
+    </scenario>
+  </case>
+  <case id="7.7.1.b" path="Chapt07/7.7/7.7.1/7.7.1.b.xhtml" section="7.7.1" title="avg() function negative test">
+    <criterion>Average A and Average B must show a value of "NaN".</criterion>
+    <scenario>
+      <value expr="avg(ex:valuea)">NaN</value>
+      <value expr="avg(ex:valueb)">NaN</value>
+    </scenario>
+    <note>The ex:valueb elements are in the model's second instance, so avg(ex:valueb), evaluated against the default instance, is the average of an empty node-set.</note>
+  </case>
+  <case id="7.7.2.a" path="Chapt07/7.7/7.7.2/7.7.2.a.xhtml" section="7.7.2" title="min() function">
+    <criterion>You must see a value of "2" for Minimum.</criterion>
+    <scenario>
+      <value expr="min(ex:value)">2</value>
+    </scenario>
+  </case>
+  <case id="7.7.2.b" path="Chapt07/7.7/7.7.2/7.7.2.b.xhtml" section="7.7.2" title="min() function negative test">
+    <criterion>You must see a value of "NaN" for Minimum A and Minimum B.</criterion>
+    <scenario>
+      <value expr="min(ex:valuea)">NaN</value>
+      <value expr="min(ex:valueb)">NaN</value>
+    </scenario>
+    <note>The ex:valueb elements are in the model's second instance, so min(ex:valueb), evaluated against the default instance, is the minimum of an empty node-set.</note>
+  </case>
+  <case id="7.7.3.a" path="Chapt07/7.7/7.7.3/7.7.3.a.xhtml" section="7.7.3" title="max() function">
+    <criterion>You must see a value of "6" for Maximum.</criterion>
+    <scenario>
+      <value expr="max(ex:value)">6</value>
+    </scenario>
+  </case>
+  <case id="7.7.3.b" path="Chapt07/7.7/7.7.3/7.7.3.b.xhtml" section="7.7.3" title="max() function negative test">
+    <criterion>You must see a value of "NaN" for Maximum A and Maximum B.</criterion>
+    <scenario>
+      <value expr="max(ex:valuea)">NaN</value>
+      <value expr="max(ex:valueb)">NaN</value>
+    </scenario>
+    <note>The ex:valueb elements are in the model's second instance, so max(ex:valueb), evaluated against the default instance, is the maximum of an empty node-set.</note>
+  </case>
+  <case id="7.7.4.a" path="Chapt07/7.7/7.7.4/7.7.4.a.xhtml" section="7.7.4" title="count-non-empty() function">
+    <criterion>You must see a value of "2" for the Set 1 output and a value of "0" for the Set 2 output.</criterion>
+    <scenario>
+      <value expr="count-non-empty(ex:value)">2</value>
+      <value expr="count-non-empty(ex:worth)">0</value>
+    </scenario>
+  </case>
+  <case id="7.7.5.a" path="Chapt07/7.7/7.7.5/7.7.5.a.xhtml" section="7.7.5" title="index() function">
+    <criterion>You must see the value "1" for Index.</criterion>
+    <scenario>
+      <value expr="index('myrepeat')">1</value>
+    </scenario>
+  </case>
+  <case id="7.7.5.b" path="Chapt07/7.7/7.7.5/7.7.5.b.xhtml" section="7.7.5" title="index() function negative test">
+    <criterion>You must see a value of "NaN" for Index.</criterion>
+    <scenario>
+      <value expr="index('nonexistent')">NaN</value>
+    </scenario>
+    <note>The model also carries an xforms-compute-exception message handler; the criterion does not ask for it.</note>
+  </case>
+  <case id="7.7.6.a" path="Chapt07/7.7/7.7.6/7.7.6.a.xhtml" section="7.7.6" title="power() function">
+    <criterion>You must see a value of "8" for the power(2,3) output control. You must see a value of "NaN" for the power(-1, 0.5) output control.</criterion>
+    <scenario>
+      <value expr="power(2,3)">8</value>
+      <value expr="power(-1, 0.5)">NaN</value>
+    </scenario>
+  </case>
+  <case id="7.7.7.a" path="Chapt07/7.7/7.7.7/7.7.7.a.xhtml" section="7.7.7" title="random() function">
+    <criterion>You must see three random numbers between 0.0 and 1.0 for the outputs Test 1, Test 2, and Test 3. The Test 3 output is set to be seeded with a source of randomness determined by the implementation.</criterion>
+    <not-checkable reason="host">"three random numbers between 0.0 and 1.0" names no fixed value an output check can compare against; the values come from the implementation's source of randomness.</not-checkable>
+  </case>
+  <case id="7.7.8.a" path="Chapt07/7.7/7.7.8/7.7.8.a.xhtml" section="7.7.8" title="compare() function">
+    <criterion>You must see a value of "-1" for the compare('apple','orange') output control. You must see a value of "0" for the compare('apple','apple') output control. You must see a value of "1" for the compare('orange','apple') output control.</criterion>
+    <scenario>
+      <value expr="compare('apple','orange')">-1</value>
+      <value expr="compare('apple','apple')">0</value>
+      <value expr="compare('orange','apple')">1</value>
+    </scenario>
+  </case>
+  <case id="7.8.1.a" path="Chapt07/7.8/7.8.1/7.8.1.a.xhtml" section="7.8.1" title="if() function">
+    <criterion>You must see the value "Yes" for the Adult output and the value "Unsafe" for the Safety output.</criterion>
+    <scenario>
+      <value expr="if(ex:age &gt; 17, 'Yes', 'No')">Yes</value>
+      <value expr="if(ex:points &lt; 6, 'Safe', 'Unsafe')">Unsafe</value>
+    </scenario>
+  </case>
+  <case id="7.8.2.a" path="Chapt07/7.8/7.8.2/7.8.2.a.xhtml" section="7.8.2" title="property() function with version property">
+    <criterion>You must see the value "1.1" for the Version output.</criterion>
+    <scenario>
+      <value expr="property('version')">1.1</value>
+    </scenario>
+  </case>
+  <case id="7.8.2.b" path="Chapt07/7.8/7.8.2/7.8.2.b.xhtml" section="7.8.2" title="property() function with conformance-level property">
+    <criterion>You must see either the values "basic", "full", or an output beginning with "basic" or "full" for the Conformance Level output control. You must determine if the correct value is displayed for your implementation of XForms.</criterion>
+    <not-checkable reason="host">The criterion accepts any value beginning with "basic" or "full" and asks the reader to "determine if the correct value is displayed for your implementation", which depends on the implementation's own conformance level.</not-checkable>
+  </case>
+  <case id="7.8.2.c" path="Chapt07/7.8/7.8.2/7.8.2.c.xhtml" section="7.8.2" title="property() function with invalid NCNAME property">
+    <criterion>You must have seen an xforms-binding-exception message or a fatal error due to an xforms-binding-exception. You must see no value for the Invalid Property output.</criterion>
+    <scenario>
+      <exception event="xforms-binding-exception"/>
+      <value expr="property('invalid')"></value>
+    </scenario>
+    <note>The form's xforms:message handler on the output is the visible half of the criterion's "message or fatal error"; both checks are stated as the criterion asks, though a fatal error would leave no output to read.</note>
+  </case>
+  <case id="7.8.2.d" path="Chapt07/7.8/7.8.2/7.8.2.d.xhtml" section="7.8.2" title="property() function with invalid QNamebutnotNCNAME property">
+    <criterion>You must see no value for the Invalid Property output.</criterion>
+    <scenario>
+      <value expr="property('in:valid')"></value>
+    </scenario>
+  </case>
+  <case id="7.8.3.a" path="Chapt07/7.8/7.8.3/7.8.3.a.xhtml" section="7.8.3" title="digest() function using sha1, md5, and sha256">
+    <criterion>You must see the group label "PASS" for all Tests. If the function does not return the correct value you will see a group label with the word "FAIL" and the incorrect value.</criterion>
+    <scenario>
+      <value expr="digest('abc', 'SHA-1', 'hex')">a9993e364706816aba3e25717850c26c9cd0d89d</value>
+      <value expr="digest('abc', 'MD5', 'hex')">900150983cd24fb0d6963f7d28e17f72</value>
+      <value expr="digest('abc', 'SHA-256', 'hex')">ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</value>
+      <value expr="digest('abc', 'SHA-1', 'base64')">qZk+NkcGgWq6PiVxeFDCbJzQ2J0=</value>
+      <value expr="digest('abc', 'MD5', 'base64')">kAFQmDzST7DWlj99KOF/cg==</value>
+      <value expr="digest('abc', 'SHA-256', 'base64')">ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=</value>
+    </scenario>
+    <note>Each PASS group is relevant exactly when its ref self::node()[digest(...) = 'X'] selects the root, so each check states the digest (the FAIL group's output expression) equal to the X the PASS predicate compares against.</note>
+  </case>
+  <case id="7.8.3.b" path="Chapt07/7.8/7.8.3/7.8.3.b.xhtml" section="7.8.3" title="digest() function using sha384 and sha512">
+    <criterion>This case tests the digest() attribute using the optional SHA-384 and SHA-512 hash algorithms. You must see the group label "PASS" for all Tests. If the function does not return the correct value you will see a group label with the word "FAIL" and the incorrect value.</criterion>
+    <scenario>
+      <value expr="digest('abc', 'SHA-384', 'hex')">cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7</value>
+      <value expr="digest('abc', 'SHA-512', 'hex')">ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f</value>
+      <value expr="digest('abc', 'SHA-384', 'base64')">ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn</value>
+      <value expr="digest('abc', 'SHA-512', 'base64')">3a81oZNherrMQXNJriBBMRLm+k6JqX6iCp7u5ktV05ohkpkqJ0/BqDa6PCOj/uu9RU1EI2Q86A4qmslPpUyknw==</value>
+    </scenario>
+    <note>SHA-384 and SHA-512 are optional algorithms (the form's own title says non-normative); each check is the PASS group's predicate, stated on the FAIL group's output expression.</note>
+  </case>
+  <case id="7.8.3.c" path="Chapt07/7.8/7.8.3/7.8.3.c.xhtml" section="7.8.3" title="digest() function negative test with invalid NCNAME property">
+    <criterion>You must have seen an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The failing call is digest('abc', 'invalid', 'hex') in a calculate bind; the form's xforms:message handler is the visible half of "message or fatal error".</note>
+  </case>
+  <case id="7.8.3.d" path="Chapt07/7.8/7.8.3/7.8.3.d.xhtml" section="7.8.3" title="digest() function negative test with a QNameButNotNCNAME">
+    <criterion>You must see an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The failing call is digest('abc', 'in:valid', 'hex') in a calculate bind; the form's xforms:message handler is the visible half of "message or fatal error".</note>
+  </case>
+  <case id="7.8.3.e" path="Chapt07/7.8/7.8.3/7.8.3.e.xhtml" section="7.8.3" title="digest() function with invalid encoding method">
+    <criterion>You must have seen an xforms-binding-exception message or a fatal error due to an xforms-binding-exception.</criterion>
+    <scenario>
+      <exception event="xforms-binding-exception"/>
+    </scenario>
+    <note>The failing call is digest('abc', 'SHA-1', 'INVALID') in an output's value attribute, not a bind, hence a binding rather than a compute exception.</note>
+  </case>
+  <case id="7.8.3.f" path="Chapt07/7.8/7.8.3/7.8.3.f.xhtml" section="7.8.3" title="digest() function default encoding base64">
+    <criterion>You must see the group label "PASS" for all Tests. If the function does not return the correct value you will see a group label with the word "FAIL" and the incorrect value.</criterion>
+    <scenario>
+      <value expr="digest('abc', 'SHA-256')">ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=</value>
+    </scenario>
+    <note>The PASS group's predicate, stated on the FAIL group's output expression; with no third argument the encoding defaults to base64.</note>
+  </case>
+  <case id="7.8.4.a" path="Chapt07/7.8/7.8.4/7.8.4.a.xhtml" section="7.8.4" title="hmac() function using sha1, md5, and sha256">
+    <criterion>You must see the group label "PASS" for all Tests. If the function does not return the correct value you will see a group label with the word "FAIL" and the incorrect value.</criterion>
+    <scenario>
+      <value expr="hmac('key', 'abc', 'SHA-1', 'hex')">4fd0b215276ef12f2b3e4c8ecac2811498b656fc</value>
+      <value expr="hmac('key', 'abc', 'MD5', 'hex')">d2fe98063f876b03193afb49b4979591</value>
+      <value expr="hmac('key', 'abc', 'SHA-256', 'hex')">9c196e32dc0175f86f4b1cb89289d6619de6bee699e4c378e68309ed97a1a6ab</value>
+      <value expr="hmac('key', 'abc', 'SHA-1', 'base64')">T9CyFSdu8S8rPkyOysKBFJi2Vvw=</value>
+      <value expr="hmac('key', 'abc', 'MD5', 'base64')">0v6YBj+HawMZOvtJtJeVkQ==</value>
+      <value expr="hmac('key', 'abc', 'SHA-256', 'base64')">nBluMtwBdfhvSxy4konWYZ3mvuaZ5MN45oMJ7Zehpqs=</value>
+    </scenario>
+    <note>Each PASS group is relevant exactly when its ref self::node()[hmac(...) = 'X'] selects the root, so each check states the hmac (the FAIL group's output expression) equal to the X the PASS predicate compares against.</note>
+  </case>
+  <case id="7.8.4.b" path="Chapt07/7.8/7.8.4/7.8.4.b.xhtml" section="7.8.4" title="hmac() function using sha384 and sha512">
+    <criterion>You must see the group label "PASS" for all Tests. If the function does not return the correct value you will see a group label with the word "FAIL" and the incorrect value.</criterion>
+    <scenario>
+      <value expr="hmac('key', 'abc', 'SHA-384', 'hex')">30ddb9c8f347cffbfb44e519d814f074cf4047a55d6f563324f1c6a33920e5edfb2a34bac60bdc96cd33a95623d7d638</value>
+      <value expr="hmac('key', 'abc', 'SHA-512', 'hex')">3926a207c8c42b0c41792cbd3e1a1aaaf5f7a25704f62dfc939c4987dd7ce060009c5bb1c2447355b3216f10b537e9afa7b64a4e5391b0d631172d07939e087a</value>
+      <value expr="hmac('key', 'abc', 'SHA-384', 'base64')">MN25yPNHz/v7ROUZ2BTwdM9AR6Vdb1YzJPHGozkg5e37KjS6xgvcls0zqVYj19Y4</value>
+      <value expr="hmac('key', 'abc', 'SHA-512', 'base64')">OSaiB8jEKwxBeSy9PhoaqvX3olcE9i38k5xJh9184GAAnFuxwkRzVbMhbxC1N+mvp7ZKTlORsNYxFy0Hk54Ieg==</value>
+    </scenario>
+    <note>SHA-384 and SHA-512 are optional algorithms (the form's own title says non-normative); each check is the PASS group's predicate, stated on the FAIL group's output expression.</note>
+  </case>
+  <case id="7.8.4.c" path="Chapt07/7.8/7.8.4/7.8.4.c.xhtml" section="7.8.4" title="hmac() function with invalid NCNAME property">
+    <criterion>You must see an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The failing call is hmac('key', 'abc', 'invalid', 'hex') in a calculate bind; the form's xforms:message handler is the visible half of "message or fatal error".</note>
+  </case>
+  <case id="7.8.4.d" path="Chapt07/7.8/7.8.4/7.8.4.d.xhtml" section="7.8.4" title="hmac() function with invalid QNameButNotNCNAME">
+    <criterion>You must see an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The failing call is hmac('key', 'abc', 'in:valid', 'hex') in a calculate bind; the form's xforms:message handler is the visible half of "message or fatal error".</note>
+  </case>
+  <case id="7.8.4.e" path="Chapt07/7.8/7.8.4/7.8.4.e.xhtml" section="7.8.4" title="hmac() function with invalid encoding method">
+    <criterion>You must have seen an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The failing call is hmac('key', 'abc', 'SHA-1', 'INVALID') in a calculate bind, so unlike 7.8.3.e the exception is a compute exception.</note>
+  </case>
+  <case id="7.8.4.f" path="Chapt07/7.8/7.8.4/7.8.4.f.xhtml" section="7.8.4" title="hmac() function using default encoding base64">
+    <criterion>You must see the group label "PASS" for all Tests. If the function does not return the correct value you will see a group label with the word "FAIL" and the incorrect value.</criterion>
+    <scenario>
+      <value expr="hmac('key', 'abc', 'SHA-256')">nBluMtwBdfhvSxy4konWYZ3mvuaZ5MN45oMJ7Zehpqs=</value>
+    </scenario>
+    <note>The PASS group's predicate, stated on the FAIL group's output expression; with no fourth argument the encoding defaults to base64.</note>
+  </case>
+  <case id="7.9.1.a" path="Chapt07/7.9/7.9.1/7.9.1.a.xhtml" section="7.9.1" title="local-date() function">
+    <criterion>You must see one of two values for the Local Date output: either the date based on your local time zone information or only the date portion of the results from the now() function.</criterion>
+    <not-checkable reason="host">local-date() reads the host's clock and time zone, so "the date based on your local time zone information" has no fixed value to compare against.</not-checkable>
+  </case>
+  <case id="7.9.2.a" path="Chapt07/7.9/7.9.2/7.9.2.a.xhtml" section="7.9.2" title="local-dateTime() function">
+    <criterion>You must see either the time based on local time zone information or only the time portion of the result of the now() function for the Local dateTime output.</criterion>
+    <not-checkable reason="host">local-dateTime() reads the host's clock and time zone, so "the time based on local time zone information" has no fixed value to compare against.</not-checkable>
+  </case>
+  <case id="7.9.3.a" path="Chapt07/7.9/7.9.3/7.9.3.a.xhtml" section="7.9.3" title="now() function">
+    <criterion>You must see the current system date and time. The format of the output is data for the year, month, day, hour, minute, and second. There may be optional timezone information at the end of the value.</criterion>
+    <not-checkable reason="host">now() reads the host's clock, so "the current system date and time" has no fixed value to compare against.</not-checkable>
+  </case>
+  <case id="7.9.4.a" path="Chapt07/7.9/7.9.4/7.9.4.a.xhtml" section="7.9.4" title="days-from-date() function">
+    <criterion>You must see the value "11688" for the Test 1 output. You must see the value "-1" for the Test 2 output.</criterion>
+    <scenario>
+      <value expr="days-from-date('2002-01-01')">11688</value>
+      <value expr="days-from-date('1969-12-31')">-1</value>
+    </scenario>
+  </case>
+  <case id="7.9.4.b" path="Chapt07/7.9/7.9.4/7.9.4.b.xhtml" section="7.9.4" title="days-from-date() function ignores hours, minutes, and seconds components">
+    <criterion>You must see the value "4" for the Test output.</criterion>
+    <scenario>
+      <value expr="days-from-date('1970-01-05T01:01:01.01Z')">4</value>
+    </scenario>
+  </case>
+  <case id="7.9.4.c" path="Chapt07/7.9/7.9.4/7.9.4.c.xhtml" section="7.9.4" title="days-from-date() function negative test">
+    <criterion>You must see the value "NaN" for the Test output.</criterion>
+    <scenario>
+      <value expr="days-from-date('01101010110')">NaN</value>
+    </scenario>
+  </case>
+  <case id="7.9.5.a" path="Chapt07/7.9/7.9.5/7.9.5.a.xhtml" section="7.9.5" title="days-to-date() function">
+    <criterion>You must see the value "2002-01-01" for the Test 1 output. You must see the value "1969-12-31" for the Test 2 output.</criterion>
+    <scenario>
+      <value expr="days-to-date(11688)">2002-01-01</value>
+      <value expr="days-to-date(-1)">1969-12-31</value>
+    </scenario>
+  </case>
+  <case id="7.9.6.a" path="Chapt07/7.9/7.9.6/7.9.6.a.xhtml" section="7.9.6" title="seconds-from-dateTime() function">
+    <criterion>You must see either the value "3.1536E7" or the value "31536000" for the Test 1 output. You must see the value "0.001" for the Test 2 output. You must see the value "NaN" for the Test 3 output.</criterion>
+    <scenario>
+      <value expr="seconds-from-dateTime('1971-01-01T00:00:00Z')">31536000</value>
+      <value expr="seconds-from-dateTime('1970-01-01T00:00:00.001Z')">0.001</value>
+      <value expr="seconds-from-dateTime('0110101010')">NaN</value>
+    </scenario>
+    <note>The criterion also accepts "3.1536E7" for Test 1; the check states "31536000", the XPath 1.0 string() of the number, which is how the output value is defined to render.</note>
+  </case>
+  <case id="7.9.7.a" path="Chapt07/7.9/7.9.7/7.9.7.a.xhtml" section="7.9.7" title="seconds-to-dateTime() function">
+    <criterion>You must see the value "1970-01-01T00:00:00Z" for the Test 1 output. You must not see a value for the Test 2 output.</criterion>
+    <scenario>
+      <value expr="seconds-to-dateTime(0)">1970-01-01T00:00:00Z</value>
+      <value expr="seconds-to-dateTime('NaN')"></value>
+    </scenario>
+  </case>
+  <case id="7.9.8.a" path="Chapt07/7.9/7.9.8/7.9.8.a.xhtml" section="7.9.8" title="adjust-dateTime-to-timezone() function">
+    <criterion>You must see the value "2007-10-07T02:22:00-07:00"(assuming Pacific Standard Time with daylight savings time) for the Test 1 output. You must see the value "2007-10-02T14:26:43-07:00" (assuming Pacific Standard Time with daylight savings time) for the Test 2 output. You must not see a value for the Test 3 output.</criterion>
+    <not-checkable reason="host">Tests 1 and 2 depend on the host's time zone ("assuming Pacific Standard Time with daylight savings time"), and Test 3 calls adjust-dateTime-to-timezone() with no argument, an arity error whose outcome (empty output or exception) the criterion's "must not see a value" does not decide.</not-checkable>
+  </case>
+  <case id="7.9.9.a" path="Chapt07/7.9/7.9.9/7.9.9.a.xhtml" section="7.9.9" title="seconds() function">
+    <criterion>You must see the value "0" for the Test 1 output. You must see the value "297001.5" for the Test 2 output. You must see the value "NaN" for the Test 3 output.</criterion>
+    <scenario>
+      <value expr="seconds('P1Y2M')">0</value>
+      <value expr="seconds('P3DT10H30M1.5S')">297001.5</value>
+      <value expr="seconds('3')">NaN</value>
+    </scenario>
+  </case>
+  <case id="7.9.10.a" path="Chapt07/7.9/7.9.10/7.9.10.a.xhtml" section="7.9.10" title="months() function">
+    <criterion>You must see the value "14" for the Test 1 output. You must see the value "-19" for the Test 2 output. You must see the value "NaN" for the Test 3 output.</criterion>
+    <scenario>
+      <value expr="months('P1Y2M')">14</value>
+      <value expr="months('-P19M')">-19</value>
+      <value expr="months('01101001')">NaN</value>
+    </scenario>
+  </case>
+  <case id="7.10.1.a" path="Chapt07/7.10/7.10.1/7.10.1.a.xhtml" section="7.10.1" title="instance() function">
+    <criterion>You must see the value "John" for the First Name output. You must see the value "George" for the Second Name output.</criterion>
+    <scenario>
+      <node ref="instance('orderform')/shipTo/firstName" value="John"/>
+      <node ref="instance()/shipTo/firstName" value="George"/>
+    </scenario>
+    <note>instance() with no argument returns the default instance, which is the first one, wrongInstance (XForms 1.1 §7.10.1).</note>
+  </case>
+  <case id="7.10.2.a" path="Chapt07/7.10/7.10.2/7.10.2.a.xhtml" section="7.10.2" title="current() function example 1">
+    <criterion>You must see the value "8023.451" for the Converted Amount output.</criterion>
+    <scenario>
+      <node ref="convertedAmount" value="8023.451"/>
+    </scenario>
+  </case>
+  <case id="7.10.2.b" path="Chapt07/7.10/7.10.2/7.10.2.b.xhtml" section="7.10.2" title="current() function example 2">
+    <criterion>You must see the value "Jan Feb Mar" for the Months output.</criterion>
+    <scenario>
+      <value expr="instance('i2')/month[@code = current()]" context="/months/mon[1]">Jan</value>
+      <value expr="instance('i2')/month[@code = current()]" context="/months/mon[2]">Feb</value>
+      <value expr="instance('i2')/month[@code = current()]" context="/months/mon[3]">Mar</value>
+    </scenario>
+    <note>"Jan Feb Mar" is the three rows of a repeat over mon, one output per row, so each row is one check in its own repeat item's context.</note>
+  </case>
+  <case id="7.10.3.a" path="Chapt07/7.10/7.10.3/7.10.3.a.xhtml" section="7.10.3" title="id() function">
+    <criterion>You must see the values "Node-A", "Node-B", and "Node-C" for the Node Values output.</criterion>
+    <scenario>
+      <count nodeset="id('a b c')">3</count>
+      <node ref="id('a b c')[1]" value="Node-A"/>
+      <node ref="id('a b c')[2]" value="Node-B"/>
+      <node ref="id('a b c')[3]" value="Node-C"/>
+    </scenario>
+    <note>The IDs are xml:id attributes; the repeat over id('a b c') shows its three nodes in document order.</note>
+  </case>
+  <case id="7.10.3.b" path="Chapt07/7.10/7.10.3/7.10.3.b.xhtml" section="7.10.3" title="id() function with xml:id">
+    <criterion>You must see the value "Node-A" for the Node Values output.</criterion>
+    <scenario>
+      <node ref="id('a b c', /root/level_1a)[1]" value="Node-A"/>
+    </scenario>
+    <not-captured>Whether Node-B and Node-C must be absent from the repeat is not stated: the criterion names only "Node-A", and the form's own comment ("...I think", and an older description that restricted the search to level_1a) leaves the intended reading of the two-argument id() open.</not-captured>
+  </case>
+  <case id="7.10.3.c" path="Chapt07/7.10/7.10.3/7.10.3.c.xhtml" section="7.10.3" title="id() function with xsi:type">
+    <criterion>You must see the values "Node-A", "Node-B", and "Node-C" for the Node Values output.</criterion>
+    <scenario>
+      <count nodeset="id('a b c')">3</count>
+      <node ref="id('a b c')[1]/@name" value="Node-A"/>
+      <node ref="id('a b c')[2]/@name" value="Node-B"/>
+      <node ref="id('a b c')[3]/@name" value="Node-C"/>
+    </scenario>
+    <note>The form binds xsi to "http://www.w3.org/XMLSchema-instance" (missing "2001/"), so its xsi:type="xsd:ID" is not in the XML Schema instance namespace; the checks follow the criterion, which assumes the elements are typed ID.</note>
+  </case>
+  <case id="7.10.4.a" path="Chapt07/7.10/7.10.4/7.10.4.a.xhtml" section="7.10.4" title="context() function">
+    <criterion>You must initially see the value "Unknown" for the Bad Fruit picked output and four triggers labeled "apple", "orange", "mandarine", and "tomato". When you activate one of these triggers, you must see one of these values for the Bad Fruit picked output: "apple", "orange", "mandarine", or "tomato".</criterion>
+    <scenario>
+      <node ref="instance('fruitInstance')/bad-fruit" value="Unknown"/>
+      <count nodeset="instance('fruitInstance')/fruit">4</count>
+    </scenario>
+    <not-captured>The activation part: the criterion accepts any of four values after activating any trigger, a disjunction a single value check cannot state, and pinning the activated row's own fruit would claim more than the criterion; the triggers' labels are also computed (label ref=".") and they carry no id.</not-captured>
+  </case>
+  <case id="7.11.1.a" path="Chapt07/7.11/7.11.1/7.11.1.a.xhtml" section="7.11.1" title="choose() function">
+    <criterion>You must see the values "Garfield", "Heathcliff", "Felix", and "Tom" output from the Nodeset output control.</criterion>
+    <scenario>
+      <count nodeset="choose(count(dogs/dog) &gt; count(cats/cat), dogs/dog, cats/cat)">4</count>
+      <node ref="choose(count(dogs/dog) &gt; count(cats/cat), dogs/dog, cats/cat)[1]/@name" value="Garfield"/>
+      <node ref="choose(count(dogs/dog) &gt; count(cats/cat), dogs/dog, cats/cat)[2]/@name" value="Heathcliff"/>
+      <node ref="choose(count(dogs/dog) &gt; count(cats/cat), dogs/dog, cats/cat)[3]/@name" value="Felix"/>
+      <node ref="choose(count(dogs/dog) &gt; count(cats/cat), dogs/dog, cats/cat)[4]/@name" value="Tom"/>
+    </scenario>
+  </case>
+  <case id="7.11.2.a" path="Chapt07/7.11/7.11.2/7.11.2.a.xhtml" section="7.11.2" title="event() function with inserted-nodes property">
+    <criterion>After you activate the Insert A Date trigger you must see the correct value as output. You must see the XPath expression "/Dates/date" or "2006-01-01" :</criterion>
+    <scenario>
+      <activate trigger="Insert A Date"/>
+      <node ref="insert_description" model="description_catcher" value="2006-01-01"/>
+    </scenario>
+    <note>The criterion also accepts the text "/Dates/date"; the check states "2006-01-01", the string value of event('inserted-nodes'), whose first node is the copy of the last date inserted before position 1.</note>
+  </case>
+  <case id="7.12.a" path="Chapt07/7.12/7.12.a.xhtml" section="7.12" title="invalid functions attribute in model element">
+    <criterion>You must see an xforms-compute-exception message or a fatal error due to an xforms-compute-exception.</criterion>
+    <scenario>
+      <exception event="xforms-compute-exception"/>
+    </scenario>
+    <note>The model declares functions="invalid", a function the processor does not provide (XForms 1.1 §7.12); the form's xforms:message handler is the visible half of "message or fatal error".</note>
+  </case>
+  </chapter>
+  <chapter number="10" title="XForms Actions">
+    <case id="10.a" path="Chapt10/10.a.xhtml" section="10" title="action syntax example">
+      <criterion>If you change the value in the Car Model input control and activate the Reset trigger the value must be set back to the initial value of "Del Sol".</criterion>
+      <scenario label="change, then Reset">
+        <input ref="/car">Prelude</input>
+        <activate trigger="Reset"/>
+        <node ref="/car" value="Del Sol"/>
+      </scenario>
+      <note>The typed value "Prelude" is arbitrary; any change must be undone by the reset of model thismodel.</note>
+    </case>
+    <case id="10.b" path="Chapt10/10.b.xhtml" section="10" title="rebuild in action element">
+      <criterion>When you activate the Insert Car trigger you must see an xforms:action message and an xforms-rebuild message.</criterion>
+      <scenario label="Insert Car">
+        <activate trigger="Insert Car"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <note>The rebuild is the deferred update run when the outermost action ends, so it follows the action's own message (XForms 1.1 §10.1).</note>
+    </case>
+    <case id="10.c" path="Chapt10/10.c.xhtml" section="10" title="recalculate in action element">
+      <criterion>When you activate the Update Car trigger you must see an xforms:action message and an xforms-recalculate message.</criterion>
+      <scenario label="Update Car">
+        <activate trigger="Update Car"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-recalculate</message>
+      </scenario>
+    </case>
+    <case id="10.d" path="Chapt10/10.d.xhtml" section="10" title="revalidate in action element">
+      <criterion>When you activate the Update Car trigger you must see an xforms:action message and an xforms-revalidate message.</criterion>
+      <scenario label="Update Car">
+        <activate trigger="Update Car"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-revalidate</message>
+      </scenario>
+    </case>
+    <case id="10.e" path="Chapt10/10.e.xhtml" section="10" title="refresh in action element">
+      <criterion>When you activate the Update Car trigger you must see an xforms:action message and an xforms-refresh message.</criterion>
+      <scenario label="Update Car">
+        <activate trigger="Update Car"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-refresh</message>
+      </scenario>
+    </case>
+    <case id="10.f" path="Chapt10/10.f.xhtml" section="10" title="insert in action element">
+      <criterion>When you activate the Insert trigger you must see five messages: xforms:action, xforms-rebuild, xforms-recalculate, xforms-revalidate, and xforms-refresh.</criterion>
+      <scenario label="Insert">
+        <activate trigger="Insert"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-rebuild</message>
+        <message level="modal">xforms-recalculate</message>
+        <message level="modal">xforms-revalidate</message>
+        <message level="modal">xforms-refresh</message>
+      </scenario>
+    </case>
+    <case id="10.g" path="Chapt10/10.g.xhtml" section="10" title="delete in action element">
+      <criterion>When you activate the Delete trigger you must see five messages: xforms:action, xforms-rebuild, xforms-recalculate, xforms-revalidate, and xforms-refresh.</criterion>
+      <scenario label="Delete">
+        <activate trigger="Delete"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-rebuild</message>
+        <message level="modal">xforms-recalculate</message>
+        <message level="modal">xforms-revalidate</message>
+        <message level="modal">xforms-refresh</message>
+      </scenario>
+    </case>
+    <case id="10.h" path="Chapt10/10.h.xhtml" section="10" title="setvalue in action element">
+      <criterion>When you activate the Set Value trigger you must see four messages: xforms:action, xforms-recalculate, xforms-revalidate, and xforms-refresh.</criterion>
+      <scenario label="Set Value">
+        <activate trigger="Set Value"/>
+        <message level="modal">xforms:action</message>
+        <message level="modal">xforms-recalculate</message>
+        <message level="modal">xforms-revalidate</message>
+        <message level="modal">xforms-refresh</message>
+      </scenario>
+      <note>The form also listens for xforms-rebuild, which a setvalue does not require; the criterion's four messages do not include it.</note>
+    </case>
+    <case id="10.i" path="Chapt10/10.i.xhtml" section="10" title="reset in action element">
+      <criterion>When you activate the Insert trigger you must see five messages: xforms-rebuild, xforms-recalculate, xforms-revalidate, xforms-refresh, and xforms:action.</criterion>
+      <scenario label="Insert">
+        <activate trigger="Insert"/>
+        <message level="modal">xforms-rebuild</message>
+        <message level="modal">xforms-recalculate</message>
+        <message level="modal">xforms-revalidate</message>
+        <message level="modal">xforms-refresh</message>
+        <message level="modal">xforms:action</message>
+      </scenario>
+      <note>The trigger's action runs insert, then reset, then the message: the reset's xforms-reset dispatches the four update events at once, ahead of the action's own message (XForms 1.1 §10.10, §4.3.5).</note>
+    </case>
+    <case id="10.1.a" path="Chapt10/10.1/10.1.a.xhtml" section="10.1" title="action element">
+      <criterion>After you activate the Fire Test trigger the value in the Car Model output must be "BMW".</criterion>
+      <scenario label="Fire Test">
+        <activate trigger="Fire Test"/>
+        <node ref="car" value="BMW"/>
+      </scenario>
+      <note>The Car Model control is an xforms:input, which the criterion calls an output.</note>
+    </case>
+    <case id="10.2.a" path="Chapt10/10.2/10.2.a.xhtml" section="10.2" title="setvalue elements with expression or literal">
+      <criterion>You must see the value "white" in the Color output control, the value "excellent" in the Condition output control, and the value "Toyoto" in the Make output control. When you activate the Set Color trigger the value in the Color output must change to "blue". When you activate the Set Condition trigger the value in the Condition output must change to "fair". When you activate the Set Make trigger the value in the Make output must not change.</criterion>
+      <scenario label="initial">
+        <node ref="/car/color" value="white"/>
+        <node ref="/car/originalCondition" value="excellent"/>
+        <node ref="/car/make" value="Toyota"/>
+      </scenario>
+      <scenario label="Set Color">
+        <activate trigger="Set Color"/>
+        <node ref="/car/color" value="blue"/>
+      </scenario>
+      <scenario label="Set Condition">
+        <activate trigger="Set Condition"/>
+        <node ref="/car/originalCondition" value="fair"/>
+      </scenario>
+      <scenario label="Set Make">
+        <activate trigger="Set Make"/>
+        <node ref="/car/make" value="Toyota"/>
+      </scenario>
+      <note>The criterion says "Toyoto" but the instance holds "Toyota" and no action writes it: a typo in the suite. The checks use the form's own "Toyota", the value a conforming processor shows; the criterion is kept verbatim. The Condition output is labelled "Original Condition" and is bound to /car/originalCondition.</note>
+    </case>
+    <case id="10.2.b" path="Chapt10/10.2/10.2.b.xhtml" section="10.2" title="setvalue element with expression and literal, element with neither">
+      <criterion>You must see the value "white" in the Color output control and the value "excellent" in the Condition output control. When you activate the Set Color trigger the value in the Color output must change to "blue". When you activate the Set Condition trigger the value in the Condition output must change being empty.</criterion>
+      <scenario label="initial">
+        <node ref="/car/originalColor" value="white"/>
+        <node ref="/car/originalCondition" value="excellent"/>
+      </scenario>
+      <scenario label="Set color">
+        <activate trigger="Set color"/>
+        <node ref="/car/originalColor" value="blue"/>
+      </scenario>
+      <scenario label="Set condition">
+        <activate trigger="Set condition"/>
+        <node ref="/car/originalCondition" value=""/>
+      </scenario>
+      <note>The triggers are spelled "Set color" and "Set condition" in the form; the value attribute takes precedence over the literal content, and a setvalue with neither sets the empty string (XForms 1.1 §10.2).</note>
+    </case>
+    <case id="10.3.a" path="Chapt10/10.3/10.3.a.xhtml" section="10.3" title="insert action using context attribute">
+      <criterion>You must see the correct values for each output control below. You must see the numbers 1, 2, 3, and 3 : You must see the numbers 4, 5, 6, 6, 6, and 6 : You must see the numbers 0 and 0 : You must not see a value : You must not see a value :</criterion>
+      <scenario>
+        <count nodeset="number_list[1]/number" instance="first">4</count>
+        <node ref="number_list[1]/number[1]" instance="first" value="1"/>
+        <node ref="number_list[1]/number[2]" instance="first" value="2"/>
+        <node ref="number_list[1]/number[3]" instance="first" value="3"/>
+        <node ref="number_list[1]/number[4]" instance="first" value="3"/>
+        <count nodeset="/number_lists/number_list[2]/number" instance="first">6</count>
+        <node ref="/number_lists/number_list[2]/number[1]" instance="first" value="4"/>
+        <node ref="/number_lists/number_list[2]/number[2]" instance="first" value="5"/>
+        <node ref="/number_lists/number_list[2]/number[3]" instance="first" value="6"/>
+        <node ref="/number_lists/number_list[2]/number[4]" instance="first" value="6"/>
+        <node ref="/number_lists/number_list[2]/number[5]" instance="first" value="6"/>
+        <node ref="/number_lists/number_list[2]/number[6]" instance="first" value="6"/>
+        <count nodeset="number_list/number" instance="second">2</count>
+        <node ref="number_list/number[1]" instance="second" value="0"/>
+        <node ref="number_list/number[2]" instance="second" value="0"/>
+        <count nodeset="/number_lists/number_list[3]/number">0</count>
+      </scenario>
+      <note>The inserts run on xforms-ready; the two "must not see a value" repeats are over the same empty nodeset (inserts into an empty nodeset with and without context terminate with no effect, XForms 1.1 §10.3), so one count states both.</note>
+    </case>
+    <case id="10.3.b" path="Chapt10/10.3/10.3.b.xhtml" section="10.3" title="insert action with bind and model attributes">
+      <criterion>You must see the correct values for each output control below. You must see the numbers 4, 5, 6, and 6 : You must see the numbers 7, 8, 9, 10, and 10 : You must see the numbers 11, 12, 13, 14, and 14 :</criterion>
+      <scenario>
+        <count nodeset="number_list[2]/number">4</count>
+        <node ref="number_list[2]/number[1]" value="4"/>
+        <node ref="number_list[2]/number[2]" value="5"/>
+        <node ref="number_list[2]/number[3]" value="6"/>
+        <node ref="number_list[2]/number[4]" value="6"/>
+        <count nodeset="number_list[1]/number" model="mod2">5</count>
+        <node ref="number_list[1]/number[1]" model="mod2" value="7"/>
+        <node ref="number_list[1]/number[2]" model="mod2" value="8"/>
+        <node ref="number_list[1]/number[3]" model="mod2" value="9"/>
+        <node ref="number_list[1]/number[4]" model="mod2" value="10"/>
+        <node ref="number_list[1]/number[5]" model="mod2" value="10"/>
+        <count nodeset="number_list[2]/number" model="mod2">5</count>
+        <node ref="number_list[2]/number[1]" model="mod2" value="11"/>
+        <node ref="number_list[2]/number[2]" model="mod2" value="12"/>
+        <node ref="number_list[2]/number[3]" model="mod2" value="13"/>
+        <node ref="number_list[2]/number[4]" model="mod2" value="14"/>
+        <node ref="number_list[2]/number[5]" model="mod2" value="14"/>
+      </scenario>
+      <note>The inserts run on mod2's xforms-ready; the first uses bind1 of mod1 (its context attribute is ignored), the others use mod2's default instance, not its instance "second".</note>
+    </case>
+    <case id="10.3.c" path="Chapt10/10.3/10.3.c.xhtml" section="10.3" title="insert action using origin attribute">
+      <criterion>You must see the correct values for each output control below. You must not see a value : You must see the numbers 1, 2, 3, 0, and 3 :</criterion>
+      <scenario>
+        <count nodeset="instance('second')/number_list[2]/number">0</count>
+        <count nodeset="number_list[1]/number" instance="first">5</count>
+        <node ref="number_list[1]/number[1]" instance="first" value="1"/>
+        <node ref="number_list[1]/number[2]" instance="first" value="2"/>
+        <node ref="number_list[1]/number[3]" instance="first" value="3"/>
+        <node ref="number_list[1]/number[4]" instance="first" value="0"/>
+        <node ref="number_list[1]/number[5]" instance="first" value="3"/>
+      </scenario>
+      <note>The origin "googlymoogly" selects nothing, so that last insert terminates with no effect (XForms 1.1 §10.3).</note>
+    </case>
+    <case id="10.3.d" path="Chapt10/10.3/10.3.d.xhtml" section="10.3" title="insert action using at attribute">
+      <criterion>After activating any of the Test triggers the integer sequence must match the one on the label of the activated trigger.</criterion>
+      <scenario label="Test A">
+        <activate trigger="Test A: 1 2 3 4 5 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="3"/>
+        <node ref="number_list[1]/number[4]" value="4"/>
+        <node ref="number_list[1]/number[5]" value="5"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test B">
+        <activate trigger="Test B: 1 2 5 3 4 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="5"/>
+        <node ref="number_list[1]/number[4]" value="3"/>
+        <node ref="number_list[1]/number[5]" value="4"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test C">
+        <activate trigger="Test C: 1 2 3 5 4 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="3"/>
+        <node ref="number_list[1]/number[4]" value="5"/>
+        <node ref="number_list[1]/number[5]" value="4"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test D">
+        <activate trigger="Test D: 1 5 2 3 4 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="5"/>
+        <node ref="number_list[1]/number[3]" value="2"/>
+        <node ref="number_list[1]/number[4]" value="3"/>
+        <node ref="number_list[1]/number[5]" value="4"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test E">
+        <activate trigger="Test E: 1 2 3 4 5 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="3"/>
+        <node ref="number_list[1]/number[4]" value="4"/>
+        <node ref="number_list[1]/number[5]" value="5"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test F">
+        <activate trigger="Test F: 1 2 3 4 5 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="3"/>
+        <node ref="number_list[1]/number[4]" value="4"/>
+        <node ref="number_list[1]/number[5]" value="5"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test G">
+        <activate trigger="Test G: List sizes remain 5 and 0, respectively"/>
+        <value expr="count(number_list[1]/number)">5</value>
+        <value expr="count(number_list[2]/number)">0</value>
+      </scenario>
+      <note>Each trigger first resets mod1, so every scenario starts from 1 2 3 4 5; the expected sequences are the trigger labels (at is rounded and clamped, NaN means the last node, XForms 1.1 §10.3).</note>
+    </case>
+    <case id="10.3.e" path="Chapt10/10.3/10.3.e.xhtml" section="10.3" title="insert action using position attribute">
+      <criterion>After activating any of the Test triggers the numbers output onto the page must match those on the label of the activated trigger control.</criterion>
+      <scenario label="Test A">
+        <activate trigger="Test A: 1 2 3 5 4 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="3"/>
+        <node ref="number_list[1]/number[4]" value="5"/>
+        <node ref="number_list[1]/number[5]" value="4"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test B">
+        <activate trigger="Test B: 1 2 5 3 4 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="5"/>
+        <node ref="number_list[1]/number[4]" value="3"/>
+        <node ref="number_list[1]/number[5]" value="4"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test C">
+        <activate trigger="Test C: 1 2 5 3 4 5"/>
+        <count nodeset="number_list[1]/number">6</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <node ref="number_list[1]/number[3]" value="5"/>
+        <node ref="number_list[1]/number[4]" value="3"/>
+        <node ref="number_list[1]/number[5]" value="4"/>
+        <node ref="number_list[1]/number[6]" value="5"/>
+      </scenario>
+      <scenario label="Test G">
+        <activate trigger="Test G: Sizes remain 5 and 0, respectively"/>
+        <value expr="count(number_list[1]/number)">5</value>
+        <value expr="count(number_list[2]/number)">0</value>
+      </scenario>
+    </case>
+    <case id="10.3.f" path="Chapt10/10.3/10.3.f.xhtml" section="10.3" title="insert action in repeat bound to collection">
+      <criterion>You must see an xforms-insert message after activating any of the Insert triggers. The Insert At index 1 trigger must insert a new item at the beginning of the list. The Insert At index 2 trigger must insert a new item after the first one in the list. The Insert At index 100 trigger must insert a new item at the end of the list. A new item with have a value of "0.00" for Price and no value for Name.</criterion>
+      <scenario label="Insert At index 1">
+        <activate trigger="Insert At index 1"/>
+        <message level="modal">xforms-insert</message>
+        <count nodeset="/lines/line">4</count>
+        <node ref="/lines/line[1]/price" value="0.00"/>
+        <node ref="/lines/line[1]/@name" value=""/>
+      </scenario>
+      <scenario label="Insert At index 1.5">
+        <activate trigger="Insert At index 1.5"/>
+        <message level="modal">xforms-insert</message>
+        <count nodeset="/lines/line">4</count>
+        <node ref="/lines/line[2]/price" value="0.00"/>
+        <node ref="/lines/line[2]/@name" value=""/>
+      </scenario>
+      <scenario label="Insert At index 100">
+        <activate trigger="Insert At index 100"/>
+        <message level="modal">xforms-insert</message>
+        <count nodeset="/lines/line">4</count>
+        <node ref="/lines/line[4]/price" value="0.00"/>
+        <node ref="/lines/line[4]/@name" value=""/>
+      </scenario>
+      <note>The criterion names an "Insert At index 2" trigger; the form's trigger is labelled "Insert At index 1.5" (at="1.5", rounded to 2, position before), which is the one stated here.</note>
+    </case>
+    <case id="10.3.g" path="Chapt10/10.3/10.3.g.xhtml" section="10.3" title="insert action - nodeset indicates root element">
+      <criterion>You must see the value "7" :</criterion>
+      <scenario>
+        <node ref="/number" value="7"/>
+      </scenario>
+      <note>The insert on xforms-ready targets the root element /number_lists, so the origin number element replaces it as the instance's root (XForms 1.1 §10.3).</note>
+    </case>
+    <case id="10.3.h" path="Chapt10/10.3/10.3.h.xhtml" section="10.3" title="insert action and repeat element">
+      <criterion>You must see the correct values for the two output controls both before and after activating the Perform Insert trigger. The conditions change after the trigger is activated. Before - You must see the value "1" : Before - You must see the value "3" : After - You must see the value "3" : After - You must see the value "1" :</criterion>
+      <scenario label="before">
+        <value expr="index('repeat_1')">1</value>
+        <value expr="index('repeat_2')">3</value>
+      </scenario>
+      <scenario label="after Perform Insert">
+        <activate trigger="Perform Insert"/>
+        <value expr="index('repeat_1')">3</value>
+        <value expr="index('repeat_2')">1</value>
+      </scenario>
+      <note>The "before" index of repeat_2 is 3 because of the model's setindex on xforms-ready; after the insert the outer index moves to the new third number_list and the inner repeat for that row starts at 1 (XForms 1.1 §10.3, §9.3.1).</note>
+    </case>
+    <case id="10.3.i" path="Chapt10/10.3/10.3.i.xhtml" section="10.3" title="insert action - xforms-insert event">
+      <criterion>You must have seen an xforms-insert message. The Node Count output must display a value of "6".</criterion>
+      <scenario>
+        <message level="modal">xforms-insert</message>
+        <value expr="count(number_list/number)">6</value>
+      </scenario>
+    </case>
+    <case id="10.3.j" path="Chapt10/10.3/10.3.j.xhtml" section="10.3" title="insert action - copying an attribute">
+      <criterion>You must not see the value "4.00" : You must not see the value "5.00" : You must not see the value "6.00" :</criterion>
+      <scenario>
+        <node ref="instance('first')/item_list/item[1]/@price" not-value="4.00"/>
+        <node ref="instance('first')/item_list/item[2]/@price" not-value="5.00"/>
+        <node ref="instance('first')/item_list/item[3]/@price" not-value="6.00"/>
+      </scenario>
+      <note>Each insert's nodeset is a non-empty set of elements and its origin an attribute, so the clone cannot be placed as a sibling and the insert has no effect (XForms 1.1 §10.3).</note>
+    </case>
+    <case id="10.4.a" path="Chapt10/10.4/10.4.a.xhtml" section="10.4" title="delete action using context attribute">
+      <criterion>You must see only the number 10: You must see only the number 4: You must see only the numbers 1 and 2:</criterion>
+      <scenario>
+        <count nodeset="number_list/number" instance="second">1</count>
+        <node ref="number_list/number[1]" instance="second" value="10"/>
+        <count nodeset="number_list[2]/number" instance="first">1</count>
+        <node ref="number_list[2]/number[1]" instance="first" value="4"/>
+        <count nodeset="number_list[1]/number" instance="first">2</count>
+        <node ref="number_list[1]/number[1]" instance="first" value="1"/>
+        <node ref="number_list[1]/number[2]" instance="first" value="2"/>
+      </scenario>
+      <note>The second delete has no at, so it deletes every node of number_list/number[3] (both 3 and 6) as XForms 1.1 §10.4 requires.</note>
+    </case>
+    <case id="10.4.b" path="Chapt10/10.4/10.4.b.xhtml" section="10.4" title="delete action using context and bind attributes">
+      <criterion>You must see only the numbers 4 and 5 : You must see only the numbers 7, 8, and 9 : You must see only the numbers 11, 12, and 13 :</criterion>
+      <scenario>
+        <count nodeset="number_list[2]/number">2</count>
+        <node ref="number_list[2]/number[1]" value="4"/>
+        <node ref="number_list[2]/number[2]" value="5"/>
+        <count nodeset="number_list[1]/number" model="mod2">3</count>
+        <node ref="number_list[1]/number[1]" model="mod2" value="7"/>
+        <node ref="number_list[1]/number[2]" model="mod2" value="8"/>
+        <node ref="number_list[1]/number[3]" model="mod2" value="9"/>
+        <count nodeset="number_list[2]/number" model="mod2">3</count>
+        <node ref="number_list[2]/number[1]" model="mod2" value="11"/>
+        <node ref="number_list[2]/number[2]" model="mod2" value="12"/>
+        <node ref="number_list[2]/number[3]" model="mod2" value="13"/>
+      </scenario>
+    </case>
+    <case id="10.4.c" path="Chapt10/10.4/10.4.c.xhtml" section="10.4" title="delete action using context attribute terminates with no effect">
+      <criterion>You must see the number 3 : You must see the number 6 : You must see the number 3 :</criterion>
+      <scenario>
+        <value expr="count(number_list)">3</value>
+        <value expr="count(number_list[1]/number)">6</value>
+        <value expr="count(number_list[2]/number)">3</value>
+      </scenario>
+      <note>Both deletes on xforms-ready must terminate with no effect: one targets an empty nodeset, the other the root element of an instance (XForms 1.1 §10.4).</note>
+    </case>
+    <case id="10.4.d" path="Chapt10/10.4/10.4.d.xhtml" section="10.4" title="delete action using at attribute">
+      <criterion>You must see the correct values for each output control below. You must see only the numbers 1 and 2 : You must see only the numbers 4 and 6 : You must see only the numbers 8 and 9: You must see only the numbers 10 and 11 : You must see only the numbers 13 and 14 : You must see only the number 17 :</criterion>
+      <scenario>
+        <count nodeset="number_list[1]/number">2</count>
+        <node ref="number_list[1]/number[1]" value="1"/>
+        <node ref="number_list[1]/number[2]" value="2"/>
+        <count nodeset="number_list[2]/number">2</count>
+        <node ref="number_list[2]/number[1]" value="4"/>
+        <node ref="number_list[2]/number[2]" value="6"/>
+        <count nodeset="number_list[3]/number">2</count>
+        <node ref="number_list[3]/number[1]" value="8"/>
+        <node ref="number_list[3]/number[2]" value="9"/>
+        <count nodeset="number_list[4]/number">2</count>
+        <node ref="number_list[4]/number[1]" value="10"/>
+        <node ref="number_list[4]/number[2]" value="11"/>
+        <count nodeset="number_list[5]/number">2</count>
+        <node ref="number_list[5]/number[1]" value="13"/>
+        <node ref="number_list[5]/number[2]" value="14"/>
+        <count nodeset="instance('instance_2')/number_list/number">1</count>
+        <node ref="instance('instance_2')/number_list/number[1]" value="17"/>
+      </scenario>
+    </case>
+    <case id="10.4.e" path="Chapt10/10.4/10.4.e.xhtml" section="10.4" title="delete element rules">
+      <criterion>When you activate the Delete Item At Index trigger you must see an xforms-delete message. After an item is deleted the Current index must not change unless the last item in the list was deleted, in which case the Current index must point to the new last item. If all items in the list are deleted the Current index must be the number 0.</criterion>
+      <scenario label="Delete Item At Index once">
+        <activate trigger="Delete Item At Index"/>
+        <message level="modal">xforms-delete</message>
+        <count nodeset="/lines/line">5</count>
+        <value expr="index('lineset')">1</value>
+      </scenario>
+      <scenario label="delete all six items">
+        <activate trigger="Delete Item At Index"/>
+        <activate trigger="Delete Item At Index"/>
+        <activate trigger="Delete Item At Index"/>
+        <activate trigger="Delete Item At Index"/>
+        <activate trigger="Delete Item At Index"/>
+        <activate trigger="Delete Item At Index"/>
+        <count nodeset="/lines/line">0</count>
+        <value expr="index('lineset')">0</value>
+      </scenario>
+      <not-captured>Deleting the last item while the index points at it (the index must move to the new last item) needs the reader to select the last row of the repeat, which no trigger of the form does.</not-captured>
+    </case>
+    <case id="10.4.f" path="Chapt10/10.4/10.4.f.xhtml" section="10.4" title="delete action and repeat element">
+      <criterion>You must see the correct values for each output control below. You must see the number 0 : You must see the number 2 : You must see the number 1 : You must see the number 2 : You must see the number 1 :</criterion>
+      <scenario>
+        <value expr="index('repeat_1')">0</value>
+        <node ref="instance('repeat_indices')/repeat_2" value="2"/>
+        <node ref="instance('repeat_indices')/repeat_2_inner" value="1"/>
+        <node ref="instance('repeat_indices')/repeat_3" value="2"/>
+        <node ref="instance('repeat_indices')/repeat_3_inner" value="1"/>
+      </scenario>
+      <note>The repeat_indices nodes are calculated from index() of each repeat, so they hold the indices after the xforms-ready setindex/delete sequence (XForms 1.1 §10.4, §9.3.1).</note>
+    </case>
+    <case id="10.4.g" path="Chapt10/10.4/10.4.g.xhtml" section="10.4" title="delete action with xforms-delete event">
+      <criterion>You must have seen an xforms-delete message and you must not see the numbers 1, 2 and 3 below.</criterion>
+      <scenario>
+        <message level="modal">xforms-delete</message>
+        <count nodeset="number_list/number">0</count>
+      </scenario>
+      <note>The delete on xforms-ready has no at, so all three numbers are deleted (XForms 1.1 §10.4).</note>
+    </case>
+    <case id="10.5.a" path="Chapt10/10.5/10.5.a.xhtml" section="10.5" title="setindex element rules">
+      <criterion>When you activate the Set index To -1 trigger you must see three xforms-scroll-first messages and the index must display the number 1. When you activate the Set index To 100 trigger you must see three xforms-scroll-last messages and the index must display the number 3. When you activate the Set index To 2 trigger you must not see a message and the index must display the number 2.</criterion>
+      <scenario label="Set index To -1">
+        <activate trigger="Set index To -1"/>
+        <message level="modal">xforms-scroll-first</message>
+        <message level="modal">xforms-scroll-first</message>
+        <message level="modal">xforms-scroll-first</message>
+        <value expr="index('lineset')">1</value>
+      </scenario>
+      <scenario label="Set index To 100">
+        <activate trigger="Set index To 100"/>
+        <message level="modal">xforms-scroll-last</message>
+        <message level="modal">xforms-scroll-last</message>
+        <message level="modal">xforms-scroll-last</message>
+        <value expr="index('lineset')">3</value>
+      </scenario>
+      <scenario label="Set index To 2">
+        <activate trigger="Set index To 2"/>
+        <value expr="index('lineset')">2</value>
+        <no-message/>
+      </scenario>
+      <note>The messages are three because each of the three repeat items carries its own handler observing lineset.</note>
+    </case>
+    <case id="10.6.a" path="Chapt10/10.6/10.6.a.xhtml" section="10.6" title="events dispatched by toggle element">
+      <criterion>If you are in the "in" case and you activate the Show Out Case trigger you must see an xforms-deselect(in) message followed by an xforms-select(out) message. If you are in the "out" case and you activate the Show In Case trigger you must see an xforms-deselect(out) message followed by an xforms-select(in) message.</criterion>
+      <scenario label="Show Out Case">
+        <activate trigger="Show Out Case"/>
+        <message level="modal">xforms-deselect(in)</message>
+        <message level="modal">xforms-select(out)</message>
+      </scenario>
+      <scenario label="Show Out Case, then Show In Case">
+        <activate trigger="Show Out Case"/>
+        <activate trigger="Show In Case"/>
+        <message level="modal">xforms-deselect(out)</message>
+        <message level="modal">xforms-select(in)</message>
+      </scenario>
+      <note>The "in" case is selected initially (the first case, none marked selected), so reaching the "out" case takes the Show Out Case trigger first.</note>
+    </case>
+    <case id="10.6.1.a" path="Chapt10/10.6/10.6.1/10.6.1.a.xhtml" section="10.6.1" title="case element child of the toggle element">
+      <criterion>When you activate the In Case trigger it must be replaced by the Out Case trigger. When you activate the Out Case trigger it must be replaced by the In Case trigger.</criterion>
+      <not-checkable reason="visual">The criterion is which trigger is displayed ("it must be replaced by the Out Case trigger"), i.e. which switch case is selected, which no instance check expresses.</not-checkable>
+    </case>
+    <case id="10.6.1.b" path="Chapt10/10.6/10.6.1/10.6.1.b.xhtml" section="10.6.1" title="case element child of the toggle element precedence testing">
+      <criterion>Activating different triggers will place the the switch element into different cases. When in the In case, you must see a Go To Out Case trigger. When in the Out case, you must see a Go To Exit Case trigger and a Go To In Case trigger. When in the Exit case, you must see a Go To Out Case trigger.</criterion>
+      <not-checkable reason="visual">The criterion is which triggers are displayed in each case ("you must see a Go To Out Case trigger"), i.e. the switch's selected case, which no instance check expresses.</not-checkable>
+    </case>
+    <case id="10.7.a" path="Chapt10/10.7/10.7.a.xhtml" section="10.7" title="setfocus element">
+      <criterion>The triggers below must shift the focus to the proper form controls when activated. The Set Focus To Shipping trigger must place the focus into the empty input control labeled Shipping. The Set Focus To First Item trigger must must place the focus into the input control containing the value "brake pad". The Set Focus To Third Item trigger must must place the focus into the input control containing the value "fan belt".</criterion>
+      <not-checkable reason="interactive">The criterion is only where the triggers "must place the focus", which is a property of the user interface, not the instance.</not-checkable>
+    </case>
+    <case id="10.7.1.a" path="Chapt10/10.7/10.7.1/10.7.1.a.xhtml" section="10.7.1" title="setfocus element with control child element">
+      <criterion>The triggers below must shift the focus to the proper form controls when activated. The "Set Focus To Age" trigger must place the focus into the input control labeled Age. The "Set Focus To DOB" trigger must place the focus into the input control labeled DOB.</criterion>
+      <not-checkable reason="interactive">The criterion is only where the triggers "must place the focus", which is a property of the user interface, not the instance.</not-checkable>
+    </case>
+    <case id="10.7.1.b" path="Chapt10/10.7/10.7.1/10.7.1.b.xhtml" section="10.7.1" title="control element precedence tests">
+      <criterion>The triggers below must shift the focus to the proper form controls when activated. The "Set Focus To Age" trigger must place the focus into the input control labeled Age. The "Set Focus To DOB" trigger must place the focus into the input control labeled DOB.</criterion>
+      <not-checkable reason="interactive">The criterion is only where the focus lands ("must place the focus into the input control labeled Age"), which is not a property of the instance.</not-checkable>
+    </case>
+    <case id="10.8.a" path="Chapt10/10.8/10.8.a.xhtml" section="10.8" title="dispatch element dispatches predefined event">
+      <criterion>After you activate the Rebuild trigger you must see an xforms-rebuild message.</criterion>
+      <scenario label="Rebuild">
+        <activate trigger="Rebuild"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+    </case>
+    <case id="10.8.b" path="Chapt10/10.8/10.8.b.xhtml" section="10.8" title="dispatch element dispatches custom event">
+      <criterion>After you activate the Fire Custom Event trigger you must see a custom-event message.</criterion>
+      <scenario label="Fire Custom Event">
+        <activate trigger="Fire Custom Event"/>
+        <message level="modal">custom-event</message>
+      </scenario>
+    </case>
+    <case id="10.8.c" path="Chapt10/10.8/10.8.c.xhtml" section="10.8" title="dispatch element with delay attribute">
+      <criterion>After you activate either trigger you must see an xforms-rebuild message. However, the Rebuild Without Delay trigger must display the message faster than the Rebuild With Delay trigger.</criterion>
+      <scenario label="Rebuild Without Delay">
+        <activate trigger="Rebuild Without Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <scenario label="Rebuild With Delay">
+        <activate trigger="Rebuild With Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <not-captured>That the delayed dispatch (delay="5000") shows its message later than the undelayed one is a timing property the checks cannot express.</not-captured>
+    </case>
+    <case id="10.8.d" path="Chapt10/10.8/10.8.d.xhtml" section="10.8" title="dispatch element dispatches custom event that bubbles">
+      <criterion>After activating the Fire Custom Event trigger you must see two messages: Child Element and Parent Element.</criterion>
+      <scenario label="Fire Custom Event">
+        <activate trigger="Fire Custom Event"/>
+        <message level="modal">Child Element</message>
+        <message level="modal">Parent Element</message>
+      </scenario>
+      <note>The event is dispatched to the instance "gohere" with bubbles="true"; the first handler observes the instance, the second the model it bubbles to, so the child's message comes first.</note>
+    </case>
+    <case id="10.8.e" path="Chapt10/10.8/10.8.e.xhtml" section="10.8" title="dispatch element dispatches cancelled custom event">
+      <criterion>When you activate the Fire Custom Event trigger you must not see a custom-event message.</criterion>
+      <scenario label="Fire Custom Event">
+        <activate trigger="Fire Custom Event"/>
+        <no-message>custom-event</no-message>
+      </scenario>
+      <note>The form puts ev:event="custom-event" ev:defaultAction="cancel" on the model element itself and has no instance, so even the intended mechanism is unclear.</note>
+    </case>
+    <case id="10.8.f" path="Chapt10/10.8/10.8.f.xhtml" section="10.8" title="dispatch element dispatches cancelled predefined event">
+      <criterion>When you activate the Reset trigger the value in the input control must NOT change to "Audi".</criterion>
+      <scenario label="Reset">
+        <activate trigger="Reset"/>
+        <node ref="/car" not-value="Audi"/>
+      </scenario>
+      <note>The instance starts as "Audi" and a setvalue on xforms-ready makes it "Kia", so not changing to "Audi" means it stays "Kia"; the model's ev:defaultAction="cancel" for xforms-reset is what stops the reset (XForms 1.1 §4.3.5).</note>
+      <note>The check is the criterion's "must NOT change to Audi" (not-value), not the stronger value="Kia" an earlier version stated; the head's xforms-ready setvalue does run, since the event bubbles from the model (XForms 1.1 §4.2.3: "Target: model Bubbles: Yes") (XL3 re-check, 2026-10-16).</note>
+    </case>
+    <case id="10.8.1.a" path="Chapt10/10.8/10.8.1/10.8.1.a.xhtml" section="10.8.1" title="dispatch element with name child element">
+      <criterion>After you activate the Rebuild trigger you must see an xforms-rebuild message. You must not see a custom-event message.</criterion>
+      <scenario label="Rebuild">
+        <activate trigger="Rebuild"/>
+        <message level="modal">xforms-rebuild</message>
+        <no-message>custom-event</no-message>
+      </scenario>
+    </case>
+    <case id="10.8.1.b" path="Chapt10/10.8/10.8.1/10.8.1.b.xhtml" section="10.8.1" title="name element has precedence over attribute">
+      <criterion>After you activate the Rebuild trigger you must see an xforms-rebuild message. If you see a custom-event message you have failed this test case.</criterion>
+      <scenario label="Rebuild">
+        <activate trigger="Rebuild"/>
+        <message level="modal">xforms-rebuild</message>
+        <no-message>custom-event</no-message>
+      </scenario>
+    </case>
+    <case id="10.8.1.c" path="Chapt10/10.8/10.8.1/10.8.1.c.xhtml" section="10.8.1" title="value attribute has precedence in name element">
+      <criterion>After you activate the Rebuild trigger you must see an xforms-rebuild message. You must not see a custom-event message.</criterion>
+      <scenario label="Rebuild">
+        <activate trigger="Rebuild"/>
+        <message level="modal">xforms-rebuild</message>
+        <no-message>custom-event</no-message>
+      </scenario>
+    </case>
+    <case id="10.8.2.a" path="Chapt10/10.8/10.8.2/10.8.2.a.xhtml" section="10.8.2" title="dispatch element with target child element">
+      <criterion>After you activate the Fire Custom Event trigger you must see a custom-event message.</criterion>
+      <scenario label="Fire Custom Event">
+        <activate trigger="Fire Custom Event"/>
+        <message level="modal">custom-event</message>
+      </scenario>
+      <note>The form's own title and markup use the XForms 1.1 element name targetid, where the driver page says "target".</note>
+    </case>
+    <case id="10.8.2.b" path="Chapt10/10.8/10.8.2/10.8.2.b.xhtml" section="10.8.2" title="target element has precedence over attribute">
+      <criterion>After you activate the Fire Custom Event trigger you must see a custom-event message. If you see a wrong custom-event message you have failed this test case.</criterion>
+      <scenario label="Fire Custom Event">
+        <activate trigger="Fire Custom Event"/>
+        <message level="modal">custom-event</message>
+        <no-message>wrong custom-event</no-message>
+      </scenario>
+    </case>
+    <case id="10.8.2.c" path="Chapt10/10.8/10.8.2/10.8.2.c.xhtml" section="10.8.2" title="value attribute has precedence in target element">
+      <criterion>After you activate the Fire Custom Event trigger you must see a custom-event message. If you see a wrong custom-event message you have failed this test case.</criterion>
+      <scenario label="Fire Custom Event">
+        <activate trigger="Fire Custom Event"/>
+        <message level="modal">custom-event</message>
+        <no-message>wrong custom-event</no-message>
+      </scenario>
+    </case>
+    <case id="10.8.3.a" path="Chapt10/10.8/10.8.3/10.8.3.a.xhtml" section="10.8.3" title="dispatch element with delay child element">
+      <criterion>After you activate either trigger you must see an xforms-rebuild message. However, the Rebuild Without Delay trigger must display the message faster than the Rebuild With Delay trigger.</criterion>
+      <scenario label="Rebuild Without Delay">
+        <activate trigger="Rebuild Without Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <scenario label="Rebuild With Delay">
+        <activate trigger="Rebuild With Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <not-captured>That the delayed dispatch (delay child element 5000) shows its message later than the undelayed one is a timing property the checks cannot express.</not-captured>
+    </case>
+    <case id="10.8.3.b" path="Chapt10/10.8/10.8.3/10.8.3.b.xhtml" section="10.8.3" title="delay element has precedence over attribute">
+      <criterion>After you activate either trigger you must see an xforms-rebuild message. However, the Rebuild Without Delay trigger must display the message faster than the Rebuild With Delay trigger.</criterion>
+      <scenario label="Rebuild Without Delay">
+        <activate trigger="Rebuild Without Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <scenario label="Rebuild With Delay">
+        <activate trigger="Rebuild With Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <not-captured>That the delayed dispatch (delay element 5000 over delay="0") shows its message later than the undelayed one is a timing property the checks cannot express.</not-captured>
+    </case>
+    <case id="10.8.3.c" path="Chapt10/10.8/10.8.3/10.8.3.c.xhtml" section="10.8.3" title="value attribute has precedence in delay element">
+      <criterion>After you activate either trigger you must see an xforms-rebuild message. However, the Rebuild Without Delay trigger must display the message faster than the Rebuild With Delay trigger.</criterion>
+      <scenario label="Rebuild Without Delay">
+        <activate trigger="Rebuild Without Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <scenario label="Rebuild With Delay">
+        <activate trigger="Rebuild With Delay"/>
+        <message level="modal">xforms-rebuild</message>
+      </scenario>
+      <not-captured>That the delayed dispatch (value="5000" over content 0) shows its message later than the undelayed one is a timing property the checks cannot express.</not-captured>
+    </case>
+    <case id="10.13.a" path="Chapt10/10.13/10.13.a.xhtml" section="10.13" title="reset element">
+      <criterion>When you activate the Reset trigger you must see an xforms-reset message.</criterion>
+      <scenario label="Reset">
+        <activate trigger="Reset"/>
+        <message level="modal">xforms-reset</message>
+      </scenario>
+    </case>
+    <case id="10.13.b" path="Chapt10/10.13/10.13.b.xhtml" section="10.13" title="reset element with model attribute">
+      <criterion>When you activate the Reset Car Type Value trigger the value in the Car Type output must change to "Mercedes". You must NOT see a message. When you activate the Reset Car Color Value trigger the value in the Car Color output must change to "white" and you must see an xforms-reset message.</criterion>
+      <scenario label="Reset Car Type Value">
+        <activate trigger="Reset Car Type Value"/>
+        <node ref="/car" model="m1" value="Mercedes"/>
+        <no-message/>
+      </scenario>
+      <scenario label="Reset Car Color Value">
+        <activate trigger="Reset Car Color Value"/>
+        <node ref="/car/color" model="m2" value="white"/>
+        <message level="modal">xforms-reset</message>
+      </scenario>
+      <note>Setvalues on xforms-ready first make m1's /car "BMW" and m2's /car/color "red"; the reset with no model attribute targets the first (default) model m1 (XForms 1.1 §10.13).</note>
+    </case>
+    <case id="10.14.a" path="Chapt10/10.14/10.14.a.xhtml" section="10.14" title="load element attributes">
+      <criterion>When activated, each of the three triggers below must take you to the XForms 1.1 specification on the W3C website.</criterion>
+      <not-checkable reason="host">The criterion is that load navigates the host to a web page ("must take you to the XForms 1.1 specification on the W3C website").</not-checkable>
+    </case>
+    <case id="10.14.b" path="Chapt10/10.14/10.14.b.xhtml" section="10.14" title="show attribute of load element">
+      <criterion>When activated, each of the three triggers below must take you to the XForms 1.1 specification on the W3C website. The Show Not Defined and Show=Replace triggers must replace this form with the specification. The Show=New trigger must display the specification without replacing this form.</criterion>
+      <not-checkable reason="host">The criterion is host navigation and window handling ("must replace this form", "without replacing this form").</not-checkable>
+    </case>
+    <case id="10.14.1.a" path="Chapt10/10.14/10.14.1/10.14.1.a.xhtml" section="10.14.1" title="load element with resource child element">
+      <criterion>After activating the trigger below this page must be replaced by the XForms 1.1 specification. If the page is replaced with the W3C homepage(http://www.w3.org) or no page loads this test case has failed.</criterion>
+      <not-checkable reason="host">The criterion is which page the host loads ("this page must be replaced by the XForms 1.1 specification").</not-checkable>
+    </case>
+    <case id="10.14.1.b" path="Chapt10/10.14/10.14.1/10.14.1.b.xhtml" section="10.14.1" title="value attribute has precedence in load element">
+      <criterion>After activating the trigger below this page must be replaced by the XForms 1.1 specification. If the page is replaced with the W3C homepage(http://www.w3.org) or no page loads this test case has failed.</criterion>
+      <not-checkable reason="host">The criterion is which page the host loads ("this page must be replaced by the XForms 1.1 specification").</not-checkable>
+    </case>
+    <case id="10.15.a" path="Chapt10/10.15/10.15.a.xhtml" section="10.15" title="send element">
+      <criterion>When you activate either trigger on this page you must see an xforms-submit-done message.</criterion>
+      <not-checkable reason="submission">The xforms-submit-done message needs the submissions to http://xformstest.org/cgi-bin/echo.sh to succeed, which needs a server.</not-checkable>
+    </case>
+    <case id="10.16.a" path="Chapt10/10.16/10.16.a.xhtml" section="10.16" title="message element using single node binding">
+      <criterion>When activated both triggers must cause you to see a message that says "Instance Message".</criterion>
+      <scenario label="Message with bind attribute">
+        <activate trigger="Message with bind attribute"/>
+        <message level="modal">Instance Message</message>
+      </scenario>
+      <scenario label="Message with ref attribute">
+        <activate trigger="Message with ref attribute"/>
+        <message level="modal">Instance Message</message>
+      </scenario>
+      <note>Each message also has inline content "Inline Message"; the bound node's value takes precedence (XForms 1.1 §10.16).</note>
+    </case>
+    <case id="10.16.b" path="Chapt10/10.16/10.16.b.xhtml" section="10.16" title="level attribute of message element">
+      <criterion>The Display Modal Message trigger must display a message that says "Modal Message" when activated. The Display Modeless Message trigger must display a message that says "Modeless Message" when activated. The Display Ephemeral Message trigger must display a message that says "Ephemeral Message" when activated.</criterion>
+      <scenario label="Display Modal Message">
+        <activate trigger="Display Modal Message"/>
+        <message level="modal">Modal Message</message>
+      </scenario>
+      <scenario label="Display Modeless Message">
+        <activate trigger="Display Modeless Message"/>
+        <message level="modeless">Modeless Message</message>
+      </scenario>
+      <scenario label="Display Ephemeral Message">
+        <activate trigger="Display Ephemeral Message"/>
+        <message level="ephemeral">Ephemeral Message</message>
+      </scenario>
+    </case>
+    <case id="10.16.c" path="Chapt10/10.16/10.16.c.xhtml" section="10.16" title="message element interface created at run time">
+      <criterion>When you activate the See Message trigger you must see a message that says "Hello, world!".</criterion>
+      <scenario label="See Message">
+        <activate trigger="See Message"/>
+        <message level="modal">Hello, world!</message>
+      </scenario>
+      <note>The message's text is computed: a setvalue on the same DOMActivate first sets /mail/message to "world", which the message's xforms:output value="message" then shows.</note>
+    </case>
+    <case id="10.17.a" path="Chapt10/10.17/10.17.a.xhtml" section="10.17" title="conditional execution of XForms actions">
+      <criterion>When you activate the Enter Correct Answers trigger you must see numbers appear as answers for the equations as well as the value "correct" output beside them. When you activate the Enter Incorrect Answers trigger you must see numbers appear as answers for the equations as well as the value "incorrect" output beside them.</criterion>
+      <scenario label="Enter Correct Answers">
+        <activate trigger="Enter Correct Answers"/>
+        <node ref="user_answers/one" value="2"/>
+        <node ref="user_answers/two" value="4"/>
+        <node ref="user_answers/three" value="6"/>
+        <node ref="user_answers/four" value="8"/>
+        <node ref="user_answers/five" value="10"/>
+        <node ref="instance('fb')/feedback_one" value="correct"/>
+        <node ref="instance('fb')/feedback_two" value="correct"/>
+        <node ref="instance('fb')/feedback_three" value="correct"/>
+        <node ref="instance('fb')/feedback_four" value="correct"/>
+        <node ref="instance('fb')/feedback_five" value="correct"/>
+      </scenario>
+      <scenario label="Enter Incorrect Answers">
+        <activate trigger="Enter Incorrect Answers"/>
+        <node ref="user_answers/one" value="0"/>
+        <node ref="user_answers/two" value="0"/>
+        <node ref="user_answers/three" value="0"/>
+        <node ref="user_answers/four" value="0"/>
+        <node ref="user_answers/five" value="0"/>
+        <node ref="instance('fb')/feedback_one" value="incorrect"/>
+        <node ref="instance('fb')/feedback_two" value="incorrect"/>
+        <node ref="instance('fb')/feedback_three" value="incorrect"/>
+        <node ref="instance('fb')/feedback_four" value="incorrect"/>
+        <node ref="instance('fb')/feedback_five" value="incorrect"/>
+      </scenario>
+      <note>The answer values are the triggers' setvalue contents; the feedback setvalues run in xforms-value-changed handlers on each output's enclosing group, so they depend on that event reaching the group from the output during refresh (XForms 1.1 §4.6).</note>
+    </case>
+    <case id="10.17.b" path="Chapt10/10.17/10.17.b.xhtml" section="10.17" title="conditional execution of XForms actions using action element">
+      <criterion>When you activate the Positive Test trigger you must see the message "This is the positive test". When you activate the Negative Test trigger you must NOT see the message "This is the negative test".</criterion>
+      <scenario label="Positive Test">
+        <activate trigger="Positive Test"/>
+        <message level="modal">This is the positive test</message>
+      </scenario>
+      <scenario label="Negative Test">
+        <activate trigger="Negative Test"/>
+        <no-message>This is the negative test</no-message>
+      </scenario>
+      <note>Each xforms:message also carries ev:event="DOMActivate" though it is a child of the action; the check assumes it runs as part of the enclosing action.</note>
+    </case>
+    <case id="10.17.c" path="Chapt10/10.17/10.17.c.xhtml" section="10.17" title="conditional execution of XForms actions - Automatic Focus Advancement example">
+      <criterion>This test case shifts the focus to different input controls depending on if conditions have been met. If you enter three characters into the Area Code input the focus must move to the Exchange input. If you enter three characters into the Exchange input the focus must move to the Local input. If you enter four characters into the Local input the focus must move to the Extension input.</criterion>
+      <not-checkable reason="interactive">The criterion is only where the focus moves ("the focus must move to the Exchange input"), which is not a property of the instance.</not-checkable>
+    </case>
+    <case id="10.17.d" path="Chapt10/10.17/10.17.d.xhtml" section="10.17" title="conditional execution of XForms actions - Handling Focus for Empty Repeats example">
+      <criterion>When you activate a Delete Row trigger the trigger and the output control on that row must disappear from the page and the focus must move to the Insert Row trigger when the last Delete Row trigger is activated.</criterion>
+      <scenario label="Delete Row once">
+        <activate trigger="Delete Row"/>
+        <count nodeset="purchaseOrder/lines/line">2</count>
+      </scenario>
+      <scenario label="Delete Row three times">
+        <activate trigger="Delete Row"/>
+        <activate trigger="Delete Row"/>
+        <activate trigger="Delete Row"/>
+        <count nodeset="purchaseOrder/lines/line">0</count>
+      </scenario>
+      <not-captured>That the focus moves to the Insert Row trigger when the last row is deleted is interactive, and which row each Delete Row activation removes depends on the repeat index set by activating that row's trigger.</not-captured>
+      <note>Every repeat row has a trigger labelled "Delete Row"; the delete removes the row at index('PurchaseOrderRepeat'), which activating a control in a row makes that row (XForms 1.1 §9.3.1), so each activation removes one of the three initial rows.</note>
+    </case>
+    <case id="10.18.a" path="Chapt10/10.18/10.18.a.xhtml" section="10.18" title="iteration of XForms actions">
+      <criterion>You must see the value "10" for the Number Of Nodes output :</criterion>
+      <scenario>
+        <value expr="count(number)">10</value>
+      </scenario>
+      <note>An insert on xforms-ready with while="count(number) &lt; 10" grows the single number element to ten.</note>
+    </case>
+    <case id="10.18.b" path="Chapt10/10.18/10.18.b.xhtml" section="10.18" title="iteration of XForms actions using action element">
+      <criterion>After you activate the Run Test trigger the Number Of Nodes output must show the value "10".</criterion>
+      <scenario label="Run Test">
+        <activate trigger="Run Test"/>
+        <value expr="count(number)">10</value>
+      </scenario>
+      <note>The insert inside the while-action carries a stray ev:event="xforms-ready"; the check follows the criterion, which assumes it runs on each iteration of the enclosing action.</note>
+    </case>
+    <case id="10.18.c" path="Chapt10/10.18/10.18.c.xhtml" section="10.18" title="iteration executed zero times">
+      <criterion>You must see the value "1" for the Number Of Nodes output :</criterion>
+      <scenario>
+        <value expr="count(number)">1</value>
+      </scenario>
+      <note>The xforms-ready insert's while="count(number) &gt; 10" is false at the outset, so it runs zero times.</note>
+    </case>
+    <case id="10.18.d" path="Chapt10/10.18/10.18.d.xhtml" section="10.18" title="XForms actions with if and while attributes">
+      <criterion>You must see the value "5" for the Number Of Nodes output :</criterion>
+      <scenario>
+        <value expr="count(number)">5</value>
+      </scenario>
+      <note>The xforms-ready insert has if="count(number) &lt; 5" and while="count(number) &lt; 10"; both are evaluated before each iteration, so the loop stops when the if becomes false at five (XForms 1.1 §10.18).</note>
+    </case>
+    <case id="10.18.e" path="Chapt10/10.18/10.18.e.xhtml" section="10.18" title="iteration of XForms actions - Summing Selected Results example">
+      <criterion>You must see a value of "6" for the Total Sum output and a value of "4" for the Counter output.</criterion>
+      <scenario label="Get Sum">
+        <activate trigger="Get Sum"/>
+        <node ref="instance('temps')/accumulator" value="6"/>
+        <node ref="instance('temps')/counter" value="4"/>
+      </scenario>
+      <note>The criterion names no step, but both outputs are empty until the form's only trigger, Get Sum, runs the summing loop, so the check activates it.</note>
+    </case>
+  </chapter>
+</catalogue>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="show-actuate">
+  <description>xlink:show and xlink:actuate — the enumerated values, the absence of any processing-level default, and undefined values (§5.6.1 Constraint: show Value; §5.6.2 Constraint: actuate Value).</description>
+  <test-case name="show-001"><description>All five show values are conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-show-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:show="new"/><b xlink:href="x" xlink:show="replace"/><c xlink:href="x" xlink:show="embed"/><d xlink:href="x" xlink:show="other"/><e xlink:href="x" xlink:show="none"/></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="show-002"><description>A show value XLink does not define is a violation.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-show-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:show="sideways"/></doc>]]></document></test>
+    <result><assert-violation constraint="cn-show-value" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="show-003"><description>show values are case-sensitive: "New" is undefined.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-show-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:show="New"/></doc>]]></document></test>
+    <result><assert-violation constraint="cn-show-value" xpath="/doc/a"/></result></test-case>
+  <test-case name="show-004"><description>An absent show attribute is conformant: the constraint applies only "if a value is supplied"; XLink mandates no processing-level default.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-show-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x"/></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="actuate-001"><description>All four actuate values are conformant.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-actuate-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:actuate="onLoad"/><b xlink:href="x" xlink:actuate="onRequest"/><c xlink:href="x" xlink:actuate="other"/><d xlink:href="x" xlink:actuate="none"/></doc>]]></document></test>
+    <result><assert-conformant/></result></test-case>
+  <test-case name="actuate-002"><description>An actuate value XLink does not define is a violation.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-actuate-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:actuate="onClick"/></doc>]]></document></test>
+    <result><assert-violation constraint="cn-actuate-value" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="actuate-003"><description>actuate values are case-sensitive: "onload" is undefined.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-actuate-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="x" xlink:actuate="onload"/></doc>]]></document></test>
+    <result><assert-violation constraint="cn-actuate-value" xpath="/doc/a"/></result></test-case>
+  <test-case name="show-actuate-001"><description>show and actuate on an arc-type element inside an extended link are checked the same way.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-show-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><e xlink:type="extended"><l xlink:type="locator" xlink:href="x" xlink:label="a"/><g xlink:type="arc" xlink:from="a" xlink:to="a" xlink:show="embed" xlink:actuate="bad"/></e></doc>]]></document></test>
+    <result><assert-violation constraint="cn-actuate-value" xpath="/doc/e/g"/><assert-violation-count>1</assert-violation-count></result></test-case>
+</test-set>

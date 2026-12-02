@@ -1,0 +1,12 @@
+# moved-between-gates.rq — what moved between two runs: every case whose
+# outcome in run ?before differs from its outcome in run ?after. The caller
+# binds both (tools/outcome-graph.lisp appends VALUES (?before ?after)); with
+# none bound it compares every pair of runs.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT DISTINCT ?case ?was ?now
+WHERE {
+  ?b :ofCase ?case ; :inRun ?before ; :outcome ?was .
+  ?a :ofCase ?case ; :inRun ?after ; :outcome ?now .
+  FILTER (?before != ?after && ?was != ?now)
+}
+ORDER BY ?case

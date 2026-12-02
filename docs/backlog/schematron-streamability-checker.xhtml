@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A Schematron streamability checker, and what it teaches both sides</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-05"/>
+    <link rel="about" href="spec:xslt-30#streamability"/>
+    <link rel="about" href="spec:xslt-30#general-streamability-rules"/>
+    <link rel="about" href="spec:xslt-30#determining-context-posture"/>
+    <link rel="about" href="src/xslt/streamability.lisp"/>
+    <link rel="about" href="src/schematron/compile.xsl"/>
+    <link rel="about" href="src/relaxng/patterns.lisp"/>
+    <link rel="about" href="src/xquery/xqueryx.lisp"/>
+    <link rel="about" href="data/corpora.sexp"/>
+    <link rel="about" href="docs/backlog/automata-classification.xhtml"/>
+    <link rel="about" href="docs/backlog/sx-streamability-regression.xhtml"/>
+  </head>
+  <body>
+    <h1>A Schematron streamability checker, and what it teaches both sides</h1>
+
+    <p>Opened 2026-10-05 from a conversation about whether XSLT 3.0
+    streamability could be answered with RELAX NG, XSD or Schematron. No
+    code has been written and there are no commits yet. The question this
+    item asks is not mainly whether the checker can be built. It asks what
+    building it would give us beyond the checker: what each side learns
+    from the other, and what checking the two against each other
+    finds.</p>
+
+    <h2>The proposal</h2>
+    <p>The §19 analysis is an attribute grammar over a finite lattice:</p>
+    <ul>
+      <li><em>Synthesized</em> (bottom-up): each construct's posture and
+      sweep, computed from its operands' usages.</li>
+      <li><em>Inherited</em> (top-down): the context posture.</li>
+    </ul>
+    <p>That shape splits naturally into two parts:</p>
+    <ul>
+      <li><strong>Inference</strong>, done by
+      <code>src/xslt/streamability.lisp</code>. It projects the expression
+      tree to XML and annotates every node with
+      <code>@posture</code>, <code>@sweep</code>,
+      <code>@context-posture</code>, the operand usage on each operand
+      edge, and the U-type.</li>
+      <li><strong>Checking</strong>, done by Schematron. Each general
+      streamability rule, each construct-specific rule, and each entry in
+      the function operand-usage tables becomes one <code>sch:rule</code>
+      that cites its spec anchor. A rule asserts that a node's annotation
+      follows from its operands' annotations. Cross-references to a
+      stylesheet function's declared <code>streamability</code> category,
+      and to its parameters, become <code>key()</code> lookups. These are
+      the two features a regular tree grammar cannot reach.</li>
+      <li><strong>Shape</strong>, given by a RELAX NG grammar for the
+      annotated tree.</li>
+    </ul>
+    <p>XSD is ruled out. EDC and UPA forbid one element name carrying
+    different types under the same parent, and that is exactly what
+    posture-typed nodes need. XSD 1.1 assertions cannot fold over a
+    subtree of unbounded depth.</p>
+
+    <h2>The question: beneficial side effects</h2>
+
+    <h3>What the engine could teach the Schematron side</h3>
+    <ul>
+      <li><strong>Which Schematron schemas can validate in a
+      stream.</strong> Compile a schema with
+      <code>src/schematron/compile.xsl</code>, then run
+      <code>streamability.lisp</code> over the XSLT it produces. The
+      verdict says which rule contexts and assertions are
+      guaranteed-streamable. Where a rule is not, the failing judgment and
+      its anchor name the rewrite: an accumulator in place of a
+      <code>preceding::</code> walk, or a grounded
+      <code>data()</code> in place of a climbing reference. The compiler
+      could emit <code>xsl:mode streamable="yes"</code> when every rule
+      passes. That would make Schematron streamability a measured property
+      rather than a general "no".</li>
+      <li><strong>The checker checks itself.</strong> The checker is a
+      Schematron schema compiled to XSLT, so the analysis can be run over
+      its own checker. Rules that need the whole annotated tree, such as
+      <code>key()</code> across functions, show up as the non-streamable
+      core. That is a measurement of how much of §19 is local.</li>
+    </ul>
+
+    <h3>What the Schematron side could teach the engine</h3>
+    <ul>
+      <li><strong>Special cases that a general rule could replace.</strong>
+      Writing one <code>sch:rule</code> per spec paragraph shows where
+      <code>streamability.lisp</code> encodes a special case that a general
+      rule already predicts. It also shows where the code merges two rules
+      the spec keeps apart. This is the "find the general rule" step of
+      spec-driven-repair, pointed at existing code.</li>
+      <li><strong>Declared tables instead of inline dispatch.</strong> The
+      function operand-usage tables (the
+      <code>streamability-fn-*</code> anchors and the categories in F&amp;O)
+      should be extracted from the spec by stylesheet into one tracked
+      artefact that both sides read. Drift between the Lisp dispatch and
+      the spec then becomes detectable instead of silent. The same artefact
+      may let the inferencer look its data up in a memoised table instead
+      of a branch tree, which is the efficiency question for that side.</li>
+      <li><strong>Diagnostics anchored to the spec.</strong> A failed
+      assertion names the rule, the node and the anchor. Today an XTSE3430
+      refusal is a verdict without a derivation. With the checker, it gets
+      one. The 153 false refusals in sx-streamability-regression are the
+      kind of case this would have explained the day it happened.</li>
+      <li><strong>Schematron as a workload.</strong> A large annotated AST
+      checked with many <code>key()</code> lookups is a realistic stress
+      case for the engine's key indexing and pattern matching. That is the
+      efficiency question on the engine side: what a heavy Schematron run
+      exposes about how the engine evaluates.</li>
+    </ul>
+
+    <h3>Parity checking</h3>
+    <ul>
+      <li><strong>Two independent implementations of one
+      judgment.</strong> The Lisp inferencer and the Schematron checker are
+      written in different idioms from the same spec text. Every node where
+      they disagree is a defect in one of them, located to a rule
+      (feedback_reimplementation_as_probe).</li>
+      <li><strong>A third party.</strong> Saxon's streamability verdicts on
+      the W3C <code>si-</code>, <code>sf-</code>, <code>su-</code> and
+      <code>sx-</code> sets arbitrate between the two
+      (reference_saxon_oracles).</li>
+      <li><strong>Known-bad cells first</strong>
+      (feedback_one_sided_oracle). Design these before running anything:
+      every test that expects XTSE3430, plus the booked false refusals. If
+      the corpus only contains streamable cases, a checker that accepts
+      everything will look correct.</li>
+      <li><strong>Falsify each rule</strong> (feedback_falsify_the_guard).
+      Break one <code>sch:rule</code>, and separately its Lisp counterpart,
+      and watch parity go red at the expected nodes. If the two always
+      agree, suspect the harness before believing the agreement
+      (feedback_uniform_probe_answer_is_harness).</li>
+      <li><strong>A third leg as a research probe.</strong> Generate a
+      RELAX NG grammar whose nonterminals are the lattice states, encoding
+      the whole local analysis as a regular tree language. That gives
+      three-way parity on the local fragment. The grammar's size against
+      the spec's rule count is also a data point for
+      automata-classification.</li>
+    </ul>
+
+    <h2>XQueryX as the projected tree</h2>
+    <p>Added 2026-10-05, from the same conversation. XQueryX may already
+    be the XML form the checker needs, so we would not have to design
+    one. Every grammar production has an element, so a query document's
+    tree is its parse tree. The repository already reads it:
+    <code>src/xquery/xqueryx.lisp</code> translates it into the engine's
+    IR.</p>
+    <ul>
+      <li><strong>There is no separate "XPathX".</strong> XPath 3.1 is
+      almost a subset of XQuery 3.1. The XPath half of XQueryX
+      (<code>pathExpr</code>, <code>stepExpr</code>,
+      <code>predicates</code>, <code>functionCallExpr</code>, …) is
+      therefore the XPath vocabulary, and <code>xqueryx.lisp</code>
+      translates those elements to the same IR that
+      <code>parse-xpath</code> produces.</li>
+      <li><strong>Coverage.</strong> XQueryX 3.1 follows the XQuery 3.1
+      grammar, so maps, arrays, <code>?</code> lookup, <code>=&gt;</code>,
+      inline functions and named function references are all in the
+      vocabulary.
+        <ul>
+          <li><strong>The lexical exception is string literals.</strong>
+          XQuery expands entity and character references in a string
+          literal and XPath does not: <code>"&amp;amp;"</code> is five
+          characters in XPath and one in XQuery. An XPath → XQueryX
+          converter must read literals by XPath's rules, not by passing the
+          expression through an XQuery front end.</li>
+          <li><strong>The local corpus is thin where 3.1 is
+          newest.</strong> <code>test/qt3tests/tools/xqueryxResults.txt</code>
+          lists 724 QT3 cases the W3C converter failed to convert. They
+          cluster in 3.1 features: <code>Serialization-json</code> 43,
+          <code>fn-serialize</code> 33, <code>map-get</code> 19,
+          <code>array-sort</code> 18, <code>array-fold</code> 17,
+          <code>fn-apply</code> 13, and so on. The likely reading is that
+          the converter jar lags the language and the 3.1 vocabulary is
+          not missing anything, but that has not been checked.</li>
+        </ul></li>
+      <li><strong>It round-trips meaning, not text.</strong>
+        <ul>
+          <li><strong>XQueryX → text</strong> is defined by the spec's
+          stylesheet (<code>test/qt3tests/tools/xqueryx.xsl</code>). Its
+          required property is that the result means the same thing.</li>
+          <li><strong>Text → XQueryX</strong> is not defined by the spec. It
+          is whatever parser is used.</li>
+          <li><strong>Lost on a round trip:</strong> comments, whitespace,
+          abbreviated syntax (<code>//</code>, <code>@</code> and
+          <code>..</code> come back as full axis steps), which parentheses
+          the author wrote, and source positions.</li>
+          <li><strong>Kept:</strong> operators, namespace prefixes on
+          QNames, structure, and meaning.</li>
+        </ul>
+      Text → XQueryX → text therefore yields a canonical text form. A
+      second round trip should reproduce the first, and that fixed point
+      is a testable property. It is stronger than comparing results.</li>
+      <li><strong>Canonical text: abbreviate when the pattern is
+      obvious.</strong> The spec's stylesheet never abbreviates. Our
+      printer should always abbreviate where one of four syntactic
+      patterns matches, and never otherwise. Always taking the
+      abbreviation makes the text for any tree unique.
+        <ul>
+          <li><code>child::T</code> → <code>T</code>, except when
+          <code>T</code> is <code>attribute(…)</code>,
+          <code>schema-attribute(…)</code> or
+          <code>namespace-node()</code>. Leaving out the axis there would
+          select the attribute or namespace axis instead.</li>
+          <li><code>attribute::T</code> → <code>@T</code>.</li>
+          <li><code>parent::node()</code> → <code>..</code>. Predicates
+          may follow.</li>
+          <li><code>descendant-or-self::node()</code> with no predicates,
+          between two steps or at the start of a path → <code>//</code>.
+          Never as the last step.</li>
+        </ul>
+      The printer makes no rewrites for meaning. In particular it never
+      turns <code>//x</code> into <code>descendant::x</code>: the two
+      differ under positional predicates, and the §19 rules analyse each
+      step separately. Whether a full-axis expression has a semantically
+      equivalent abbreviated form is a separate question, out of scope
+      here. It is undecidable in full XPath 3.1, and in navigational XPath
+      it is a definability question for automata-classification.</li>
+      <li><strong>Consequences for the checker.</strong>
+        <ul>
+          <li>Diagnostics need source positions, which XQueryX cannot
+          carry. They have to travel in attributes from our own
+          namespace.</li>
+          <li>The posture and sweep annotations are also foreign
+          attributes. The RELAX NG shape grammar therefore
+          <em>extends</em> the XQueryX schema rather than replacing
+          it.</li>
+          <li>The differential oracle planned in
+          <code>xqueryx.lisp</code> also guards the checker's input. If
+          <code>parse-xpath</code> on the text and <code>translate</code>
+          on the XQueryX agree structurally, the inferencer and the
+          Schematron checker are reading the same tree.</li>
+        </ul></li>
+    </ul>
+
+    <h2>Prerequisites to check first</h2>
+    <ul>
+      <li>Whether <code>streamability.lisp</code> already has, or can cheaply
+      produce, an XML projection of its annotated expression tree. The
+      projection idiom of <code>tools/code-document.lisp</code> is the
+      precedent. XQueryX, extended with annotation attributes, is the
+      candidate form (see above).</li>
+      <li>Whether the Schematron implementation's query binding allows
+      <code>xsl:key</code> and <code>xsl:function</code> as foreign
+      elements. The cross-reference rules need them.</li>
+    </ul>
+  </body>
+</html>

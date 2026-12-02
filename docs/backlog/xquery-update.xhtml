@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>The XQuery Update Facility as an optional system</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-10-23"/>
+    <link rel="about" href="spec:xquery-31"/>
+    <link rel="about" href="spec:xquery-40"/>
+    <link rel="about" href="src/xquery/peg.lisp"/>
+    <link rel="about" href="src/xquery/reader.lisp"/>
+    <link rel="about" href="src/xquery/eval.lisp"/>
+    <link rel="about" href="src/dom/mutation.lisp"/>
+    <link rel="about" href="src/xquery-update/grammar.lisp"/>
+    <link rel="about" href="src/xquery-update/static.lisp"/>
+    <link rel="about" href="src/xquery-update/pul.lisp"/>
+    <link rel="about" href="src/xquery-update/eval.lisp"/>
+    <link rel="about" href="test/qt3-driver.lisp"/>
+    <link rel="about" href="test/gate-40.lisp"/>
+    <link rel="about" href="test/cause-classes.lisp"/>
+  </head>
+  <body>
+    <h1>The XQuery Update Facility as an optional system</h1>
+
+    <p>David, 2026-10-23: "The XQuery Update Facility as an optional system
+    sounds good - error if called when off?" The coordinator's answer, which
+    this item implements: off is XPST0003, the standard answer for syntax that
+    is not XQuery without the extension, with a message naming the feature and
+    the system to load. Written before the code (WSL day12 item 01, U0).</p>
+
+    <h2>What is measured before anything is built</h2>
+    <ul>
+      <li><strong>The corpora.</strong> QT3 has no update sets: its
+      <code>catalog.xml</code> names no <code>upd/</code> test set (0,
+      counted 2026-10-23 in the qt3tests cache). QT4 has 40
+      (<code>upd/*.xml</code>, 815 test cases), each declaring
+      <code>&lt;dependency type="spec" value="XQ30+"/&gt;</code> and
+      <code>&lt;dependency type="feature" value="XQUpdate"/&gt;</code>. They
+      are booked in <code>test/qt4-gate.sexp</code> with the family reason
+      "XQuery Update Facility: not implemented" (GATE-40-REASON), which
+      <code>+family-reason-causes+</code> classes <code>:gap
+      "xquery-update-facility"</code> and <code>+ambiguous-for-david+</code>
+      lists as "whole specifications not built, no decision on record". That
+      decision is now on record: optional.</li>
+      <li><strong>The case shape.</strong> An update case is a SEQUENCE of
+      queries: <code>&lt;test update="true"&gt;</code> first, then one or more
+      plain <code>&lt;test&gt;</code> elements evaluated against the same
+      source after its pending updates were applied, the last one's result
+      judged. The source is declared <code>mutable="true"</code>. The driver
+      reads only the first <code>&lt;test&gt;</code> today
+      (<code>%RUN-QT3-TEST-SET</code>), so no update case could pass whatever
+      the engine did.</li>
+      <li><strong>The core reader, off.</strong> Every update form fails
+      XPST0003 at the token after its first keyword (<code>insert node</code>
+      at column 8, <code>copy $x</code> at column 6 …) with a list of the
+      expected operators and nothing naming the facility. <code>%simple</code>
+      is XQST0045 (reserved namespace), <code>fn:put</code> XPST0017. A step
+      named <code>insert</code>, a variable <code>$delete</code>, a function
+      <code>local:rename</code> all run.</li>
+      <li><strong>The substrate.</strong> <code>src/dom/mutation.lisp</code>
+      already edits piece documents in place: insert before/after/into,
+      delete, replace children, set and remove attributes, repoint content,
+      with text merging at the seams and a borrow discipline that refuses an
+      edit while <code>*document-order-index*</code> is bound. Nodes a query
+      constructs are piece nodes and accept those edits outside the read
+      extent (measured); a document read by <code>fn:doc</code> is a slice
+      scaffold and does not (<code>pd-from-scaffold</code> enters edit mode
+      as a fresh document, so identity is not preserved). There is no rename
+      primitive.</li>
+    </ul>
+
+    <h2>The target version</h2>
+    <p><strong>XQuery Update Facility 3.0</strong>, W3C Working Group Note of
+    24 January 2017 (https://www.w3.org/TR/xquery-update-30/). There is no
+    3.1: https://www.w3.org/TR/xquery-update-31/ answers 404 (2026-10-23). The
+    QT4 Community Group has published no Update Facility 4.0 draft
+    (https://qt4cg.org/specifications/xquery-update-40/ answers 404 the same
+    day), and the QT4 corpus's update sets still declare XQ30+.</p>
+    <p>Not yet a tracked document under <code>specs/</code>: the sentences
+    this note and the code quote were read through
+    <code>tools/spec-queries.lisp</code> over the dated retrieval
+    (https://www.w3.org/TR/2017/NOTE-xquery-update-30-20170124/) converted by
+    <code>tools/spec-convert.lisp</code> and registered in a scratch image
+    only. Acquiring it (the registrations every tracked document has) is a
+    follow-up; until then a citation "XQUF 3.0 §N" abstains in the citation
+    guards through the existing <code>"XQUF"</code> row.</p>
+    <p>XQUF 3.0's grammar is written against XQuery 3.0. Read over 3.1 and
+    over the adopted XQuery 4.0 productions it is a <em>delta</em>, not a
+    grammar: six alternatives added to ExprSingle ([41] InsertExpr,
+    DeleteExpr, RenameExpr, ReplaceExpr, UpdatingFunctionCall,
+    CopyModifyExpr), RevalidationDecl added to Setter ([8], [198]), the
+    CompatibilityAnnotation <code>updating</code> admitted in AnnotatedDecl
+    ([26], [27]), and [97] TransformWithExpr inserted under CastExpr as a new
+    level over whatever CastExpr's first operand is — ArrowExpr in 3.1,
+    PipelineExpr in the 4.0 draft. So the delta applies to whichever
+    production the language version selects (PRODUCTION) rather than
+    replacing it, and a 4.0 query keeps its 4.0 operators under the
+    facility. Nothing else of 3.1 or 4.0 changes.</p>
+
+    <h2>The mechanism: one shape for every optional system</h2>
+    <p>An optional system is an ASDF secondary system in the same
+    <code>.asd</code>, depending on the system it extends and on nothing the
+    core needs; loading it is turning it on. The core owns the
+    <em>seams</em> and never names an extension:</p>
+    <ol>
+      <li><strong>Grammar</strong> (<code>src/xquery/peg.lisp</code>): a
+      registry of grammar extensions, each a table of new productions and of
+      deltas on base productions, read by PRODUCTION when the extension is
+      active. One owner: <code>REGISTER-GRAMMAR-EXTENSION</code>. The active
+      set is a special, <code>*ACTIVE-GRAMMAR-EXTENSIONS*</code>, whose global
+      value the system's load sets; a test binds it to NIL to measure the off
+      path in an image that has the system loaded.</li>
+      <li><strong>Actions</strong>: the reader's action table, as today; an
+      extension's actions are checked against the extension's productions as
+      DEFINE-ACTION checks against the REC's numbers.</li>
+      <li><strong>Evaluation</strong>: <code>eval:register-ir-extension</code>,
+      the existing door every XQuery head already enters through.</li>
+      <li><strong>Functions</strong>: the engine's function registration
+      path, unchanged. Intel's EXPath Binary and File work registers its
+      functions through the same path; its note
+      (<code>docs/backlog/expath-extensions.xhtml</code>) is not in this tree
+      on 2026-10-23, so this note states the shape and the two reconcile when
+      they meet: one mechanism — a secondary system, the core's seams, loaded
+      means on.</li>
+      <li><strong>The snapshot</strong> (<code>src/xquery/eval.lisp</code>):
+      a query-extent seam in EVAL-S-XQUERY, functions wrapped around the
+      whole evaluation <em>outside</em> its read extent, so an extension can
+      collect a pending update list during the evaluation and apply it after
+      the read borrow has ended.</li>
+    </ol>
+    <p>In the tier layout (afluentlife128's release work on the
+    <code>cl-xml-vocabularies*.asd</code> tiers is not in this tree) the
+    system belongs to the optional-extensions tier: it is added to
+    <code>cl-xml-vocabularies.asd</code> as
+    <code>cl-xml-vocabularies/xquery-update</code>, depending on
+    <code>cl-xml-vocabularies/xquery</code>, with its sources under
+    <code>src/xquery-update/</code>, and moves with the tiering wherever the
+    XQuery tier's extensions go. The umbrella system does not load it.</p>
+
+    <h2>Off</h2>
+    <p>With the system not loaded the core GRAMMAR is unchanged. Only the
+    reader's error path learns the facility: when a parse fails, the two
+    tokens around the furthest failure are compared with the facility's
+    keyword shapes — <code>insert node(s)</code>, <code>delete
+    node(s)</code>, <code>replace node</code>, <code>replace value</code>,
+    <code>rename node</code>, <code>copy $</code>, <code>invoke
+    updating</code>, <code>declare updating</code>, <code>declare
+    revalidation</code>, <code>transform with</code> — and a match raises
+    XPST0003 whose message names the XQuery Update Facility 3.0, the
+    production, and the system to load. The failure position is what keeps
+    names safe: <code>$insert</code> or a step <code>insert</code> parse, so
+    no failure is ever reported at them.</p>
+    <p><strong>Two forms are not syntax, and keep the codes the
+    specifications give them.</strong> The coordinator's XPST0003 is "the
+    standard answer for syntax that is not XQuery without the extension". An
+    <code>%updating</code> (or <code>%simple</code>) annotation is XQuery 3.1
+    syntax; its name is in the reserved namespace, which is XQST0045 (XQuery
+    3.1 §4.15). <code>fn:put(…)</code> is a function call to an unknown
+    function, XPST0017. Both keep their codes, and their messages name the
+    facility and the system. A query that is not XQuery is XPST0003; a query
+    that is XQuery naming what this processor does not have gets the code
+    XQuery gives that. Listed for the coordinator in the queue's
+    QUESTIONS.md, in case the intent was XPST0003 for these two as well.</p>
+
+    <h2>On</h2>
+    <ul>
+      <li><strong>Static</strong>: every expression is simple or updating
+      (XQUF 3.0 §2.2: "any expression that directly contains an updating
+      expression (other than the modify expression of a copy modify or
+      transform with expression)" is updating). 3.0 is permissive where 1.0
+      was not: a comma, a conditional's branches, a constructor's operands, a
+      FLWOR's return clause may be of any category, and an updating
+      expression returns an XDM instance AND a pending update list. XUST0001
+      is raised only where a category rule prohibits an updating operand —
+      a FLWOR clause other than return (§7.1), a conditional's test (§7.4),
+      every expression §7.13 calls "other", a variable's value (§4.3), a
+      <code>%simple</code> function's body (§4.2, §7.9) — with XUST0032 and
+      XUST0033 for the annotations, by one walker over the IR before
+      evaluation. XQUF 1.0's XUST0002 and XUST0028 are not in 3.0's
+      appendix D.1 and are not raised.</li>
+      <li><strong>Dynamic</strong>: since an updating expression's value is
+      an XDM instance and its pending update list is merged by concatenation
+      (§7.1, §7.6, §7.10), the list is a COLLECTOR in force for the
+      evaluation, and each basic updating expression adds its primitive
+      (§8.1) to it and returns its own XDM instance (the empty sequence). The
+      query's list is collected through the query-extent seam and applied by
+      upd:applyUpdates (§8.2.3) once the evaluation has returned:
+      compatibility first (§8.2.1, §8.2.2 — XUDY0015, XUDY0016, XUDY0017,
+      XUDY0024, XUDY0031), then the primitives in the specification's order.
+      Copy-modify (§5.6) and transform with (§5.7) copy, collect their own
+      list from the modify clause, refuse a target outside the copies
+      (XUDY0014) and a put (XUDY0037), and apply it to the copies before the
+      return clause.</li>
+      <li><strong>fn:put</strong> (§6.1) WRITES. It is refused unless a named
+      trust allows writing files. The File module's trust is the right
+      owner; until it is in the tree the facility defines the cell, and the
+      two become one when they meet.</li>
+      <li><strong>Revalidation</strong> (XQUF 3.0 §2.6, §3.1, §4.1, §8.2.4):
+      all three modes, <code>strict</code>, <code>lax</code> and
+      <code>skip</code>, since internal record plan-0480. The declaration sets the mode in
+      its module's static context (the <code>:revalidation</code> stamp);
+      upd:removeType marks the topmost ancestor of each changed node, and
+      upd:applyUpdates revalidates every mark in the mode through
+      <code>XSD:VALIDATE-INSTANCE</code>, in place, invalid XQDY0027
+      (<code>REVALIDATE</code>, src/xquery-update/pul.lisp). Until internal record plan-0480
+      only skip, <code>strict</code> and <code>lax</code> XUST0026; the
+      corpus's strict and lax <code>*Unsupported</code> sets are now another
+      processor's cases.</li>
+    </ul>
+
+    <h2>Test plan</h2>
+    <ul>
+      <li><strong>Pins</strong>, appended to
+      <code>test/xqueryx-tests.lisp</code>, top level and nested twins: each
+      update form refused off with the facility named, the names that are
+      ordinary words still running; on, each expression's result and each
+      static and dynamic code. Each pin falsified.</li>
+      <li><strong>The driver</strong>: a case with several
+      <code>&lt;test&gt;</code> elements runs them in order over one source,
+      a <code>mutable="true"</code> source entering edit mode once; a case
+      depending on the XQUpdate feature is applicable only with the system
+      loaded, and is otherwise skipped as needing an optional extension not
+      loaded.</li>
+      <li><strong>The corpora</strong>: the QT4 <code>upd/</code> sets with
+      the system loaded, every moved case by name; what does not move is
+      booked with its reason. The cause classes read "optional extension"
+      for a case that needs one, and the lower limit's core figure excludes
+      such cases when the extension is not loaded; the gate prints the figure
+      with the extensions too.</li>
+    </ul>
+
+    <h2>As built (2026-10-23)</h2>
+    <ul>
+      <li><strong>The system</strong>: <code>cl-xml-vocabularies/xquery-update</code>
+      in <code>cl-xml-vocabularies.asd</code>, depending on
+      <code>cl-xml-vocabularies/xquery</code> only, five files under
+      <code>src/xquery-update/</code>: <code>grammar</code> (the delta and
+      the extension's switch-on), <code>actions</code>, <code>static</code>,
+      <code>pul</code>, <code>eval</code>. The core's seams, each named by no
+      extension: <code>EVAL::+OPTIONAL-EXTENSIONS+</code> and
+      <code>EVAL::*LOADED-EXTENSIONS*</code> (src/eval/eval.lisp);
+      <code>REGISTER-GRAMMAR-EXTENSION</code> with PRODUCTION reading it
+      (src/xquery/peg.lisp); <code>*DECLARATION-ANNOTATION-READERS*</code> and
+      <code>*PROLOG-DECLARATION-READERS*</code> (src/xquery/actions.lisp);
+      <code>REGISTER-QUERY-EXTENSION</code> around EVAL-S-XQUERY
+      (src/xquery/eval.lisp); <code>PD-RENAME</code> and
+      <code>PD-ADD-ATTRIBUTE</code> in the mutation layer
+      (src/dom/mutation.lisp); the XU codes declared in
+      src/eval/spec-codes.lisp.</li>
+      <li><strong>Copy modify is a FLWOR</strong>: <code>let $v := copy(S)
+      … return modify(M, R)</code>, so the copy clause's variables are bound and
+      scoped by every walker that knows a let clause. Transform with's
+      <code>$v!(U)</code> is its own focus head: a simple map is one of §7.13's
+      other expressions, so the equivalence read literally would refuse
+      every updating U with XUST0001.</li>
+      <li><strong>Copies</strong> are made by <code>document { $node }</code>
+      under <code>construction strip</code> — the constructors' copy rules,
+      xs:untyped and the copy-namespaces modes — and an element is then taken
+      out parentless as fn:copy-of takes one.</li>
+      <li><strong>The insertion sequence</strong> is an element constructor's
+      content over the source's value (§5.1, Rule 1e), its order checked on
+      the value first (XUTY0004, not XQTY0024; two attributes of one name
+      XUDY0021, not XQDY0025).</li>
+      <li><strong>The driver</strong>: a case is judged on its last
+      <code>&lt;test&gt;</code>, the ones before it run first over the same
+      sources (<code>*QT3-UPDATE-STEPS*</code>); a later step's focus is the
+      first source when the environment names no <code>.</code> source (246
+      cases read <code>./works</code> after binding only
+      <code>$input-context</code>); <code>mutable="true"</code> enters edit
+      mode (<code>PD-FROM-SCAFFOLD</code>); the XQUpdate feature is met when
+      the system is on, else <code>:optional-extension-not-loaded</code>; the
+      <code>put</code> and <code>revalidation</code> dependency types are
+      modelled (documents and elements; skip), at set level too.</li>
+      <li><strong>The gate</strong>: only the QT4 run measures the facility on
+      (<code>+QT4-OPTIONAL-EXTENSIONS+</code>, CALL-WITH-QT4-CORPUS); every
+      other suite measures the core. The lower limit's
+      <code>LOWER-LIMIT:</code> line is the core figure, without the cases of
+      <code>+OPTIONAL-EXTENSION-SETS+</code>, and
+      <code>LOWER-LIMIT-WITH-EXTENSIONS:</code> beside it counts them.</li>
+      <li><strong>Implementation-defined (XQUF 3.0 appendix B)</strong>:
+      revalidation modes supported, strict, lax and skip (internal record plan-0480; skip
+      alone before); the default revalidation mode, skip (XQUF 3.0 §3.1
+      makes lax the component's default initial value, overwritable by the
+      implementation); external functions return no pending update list; fn:put stores
+      document and element nodes, to a file: URI or a path, serialized, only
+      under EXPath File's trust cell, <code>DOM:*TRUST-EXPATH-FILE*</code>
+      (NIL, T or a root directory; <code>*FILE-WRITE-TRUST*</code> retired by
+      internal record plan-0147, review decision 38).</li>
+    </ul>
+
+    <h2>Status, and what is left by section of XQUF 3.0</h2>
+    <p>QT4 upd/ (815 cases), measured by name against the booking at
+    617049de: 783 booked failures, 27 skips, 5 passes before; 149 failures,
+    32 skips, 634 passes after (634 booked failures moved: 629 to pass, 4 to
+    the put node-kind skip, 1 to the revalidation-skip skip); none new, and
+    no case outside upd/ moved (the re-booked ledger differs outside upd/ in
+    no case list). The 149 are booked in six named tables
+    (test/xqueryx-tests.lisp), each one reason: 53 ask XQUF 1.0's category
+    rules (spec-correct by 3.0), 38 a revalidating processor (spec-correct:
+    implementation-defined), 42 schema-typed sources (gap), 11 no-inherit
+    (gap), 4 fn:put writes refused by the trust (decided), 1 an anyURI check
+    XSD 1.1 does not make (spec-correct). On 2026-10-24 (WSL day14 item 02)
+    the two gap tables moved: 52 of their 53 cases pass, and 97 remain in
+    five tables — the schema-typed one holding the single strip case.</p>
+    <ul>
+      <li>XQUF 3.0 §2.6, §8.2.4 revalidation strict and lax: BUILT (internal record plan-0480,
+      2026-11-23). Of the corpus's 41 revalidation cases 39 passed then; the
+      two ren-003 cases failed on a schema-element() test, not on
+      revalidation, and pass since internal record plan-0481 (decision 812) resolved the
+      test's substitution arm under the default element namespace (XPath 3.1
+      §2.5.5.4): all 41 pass, the booking and its cause retired. Not
+      done: a default or fixed element value the revalidation supplies is
+      not inserted (XQUF 3.0 §8.2.4's nodes with no counterpart).</li>
+      <li>§8.2.5 upd:removeType, §8.2.6 upd:setToUntyped, §5.6's copy is-id:
+      BUILT (WSL day14 item 02, 2026-10-24). Each primitive of §8.1 invokes
+      removeType where its section says (REMOVE-TYPE, the write
+      DOM::MARK-PIECE-NODE-TYPE-REMOVED), content landing under an untyped
+      parent is set to untyped (SET-TO-UNTYPED, DOM::MARK-PIECE-NODE-
+      UNVALIDATED), a copy modify's copy takes the same properties, and an
+      inserted attribute keeps its type (DOM::PD-CARRY-TYPE). The 42 cases'
+      first refusal was the core's: an external variable's declared type
+      was judged outside the module's default element namespace
+      (XQ::MODULE-DEFAULT-ELEMENT-NAMESPACE). 41 of the 42 pass; the one
+      left, removeType-valskip-repnode-006, needs XQuery 3.1 §3.9.1.3's
+      strip rule (is-idrefs false), which the piece builder does not apply
+      for XQuery (it keeps XSLT 3.0 §25.4's).</li>
+      <li>§8.2.3 $inherit-namespaces false, §8.2.7 upd:propagateNamespace:
+      BUILT (2026-10-24). A piece tree derives a scope from ancestors, which
+      is the propagation; under no-inherit an inserted element becomes a
+      scope root declaring its source's scope, and the children of an
+      element an update binds a prefix on keep the scope they had
+      (DOM::PD-ISOLATE-NAMESPACE-SCOPE). A copy modify reads its own static
+      context's mode; the query's snapshot reads the main module's (§2.5
+      names only the revalidation mode: a reading). All 11 cases pass.</li>
+      <li>§7.5 try/catch: the primitives a failed try target added stay on
+      the list (the collector is not unwound); no corpus case measures it.</li>
+      <li>§7.11 XUDY0038, a dynamic call of an updating function item without
+      <code>invoke updating</code>: not raised (function items carry no
+      updating mark); §7.9 an inline function's <code>%simple</code> body:
+      the reader drops inline functions' annotations, so its XUST0001 is not
+      raised.</li>
+      <li>§10 and appendix E, XQueryX for the facility: not built.</li>
+      <li>The specification itself: not yet a tracked document (the
+      registrations of specs/), nor a data/capabilities.xml row.</li>
+    </ul>
+  </body>
+</html>

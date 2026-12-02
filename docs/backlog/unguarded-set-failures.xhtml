@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Repair the failures booked by the newly guarded test sets</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-16"/>
+    <meta name="closed" content="2026-10-21"/>
+  </head>
+  <body>
+    <h1>Repair the failures booked by the newly guarded test sets</h1>
+
+    <p>Measured 2026-09-16 at <code>bda6bc7</code>, when
+    <code>result-document</code>, <code>si-iterate</code>,
+    <code>sf-min</code>, <code>sf-max</code> and
+    <code>normalize-unicode</code> were first given ceilings (narrative:
+    guard-unguarded-sets-2026-09). This item sizes the 53 booked failures
+    behind those ceilings, by shape, plus <code>sx-GeneralComp-eq</code>,
+    which was left unguarded at 89.5 s cold. The repairs are not taken; this
+    is the sizing, from cold verbose runs.</p>
+    <p>A ceiling is a maximum failure count; these are the cases under
+    each.</p>
+
+    <h2><code>result-document</code>: 46 failures (154 run, 43 skipped)</h2>
+    <ul>
+      <li>14 × <code>XTSE0010</code> "xsl:key requires use", raised statically
+      where the cases want <code>XTDE1480</code> (8) or a result (6). The
+      stylesheets declare <code>xsl:key</code> with a sequence constructor
+      instead of <code>use=</code>, which XSLT 3.0 §20.2 allows. One check, one
+      mechanism, 14 cases.</li>
+      <li>9 × "xsl:map / xsl:map-entry outside xsl:map, xsl:variable as=, or
+      xsl:sequence": a map constructed inside node content; §5.7.1's rules for
+      a map in a sequence constructor.</li>
+      <li>6 × any-of <code>XTRE1495</code> / <code>XTDE1490</code>
+      (<code>xsl:result-document</code> inside a function, or a duplicate href
+      under <code>xsl:try</code>): the refusal is not raised.</li>
+      <li>8 × assert-serialization mismatches (HTML method output, a
+      <code>|</code>-separated text, a namespaced output element).</li>
+      <li>Singles: <code>XTSE0020</code>; <code>FOAR0001</code> against
+      <code>XTDE1490</code> ordering; "expected error *" ×3; a
+      <code>doc-primary</code>; a <code>second.xml</code>
+      <code>doc()</code>.</li>
+    </ul>
+
+    <h2><code>si-iterate</code>: 2</h2>
+    <ul>
+      <li><code>-005</code>: a value mismatch (<code>1:BOOKLIST 2:BOOKS …</code>
+      numbering through <code>xsl:iterate</code>).</li>
+      <li><code>-037</code>: <code>XPST0003</code>; <code>permute</code> is
+      read as a function name where the stylesheet declares a function (a
+      user-function reference inside a streamed iterate).</li>
+    </ul>
+
+    <h2><code>sf-min</code>: 2, <code>sf-max</code>: 2</h2>
+    <p><code>-034</code> expects <code>FORG0006</code> and the transform
+    succeeds; <code>-035</code> expects <code>caught</code> (the same
+    <code>FORG0006</code> through <code>xsl:try</code>). Likely the same cell
+    as the backlog item on <code>min</code>/<code>max</code> over
+    numeric-looking strings.</p>
+
+    <h2><code>normalize-unicode</code>: 1</h2>
+    <p><code>-008</code> hits the per-case timeout (60 s) and costs the gate
+    that minute on every run. This case is the priority in this item: a
+    repair gives the minute back.</p>
+
+    <h2><code>sx-GeneralComp-eq</code>: 2 (unguarded, 89.5 s cold)</h2>
+    <p><code>-026</code> and <code>-126</code> want <code>FORG0001</code> for a
+    <code>string = date</code> general comparison (the untypedAtomic cast to
+    <code>xs:date</code> fails) and get <code>XPTY0004</code> "no comparison is
+    defined between xs:string and xs:date". This is a code question at the
+    general-comparison door: XPath 3.1 §3.7.2 rule 3 says the cast raises
+    <code>FORG0001</code>. Why the set takes 89 s is also unmeasured.</p>
+    <h2>2026-10-21: every booked failure drained before this item was taken (afl-cq C2)</h2>
+    <p>Re-sized cold at <code>54dc70ec</code>, one set at a time:</p>
+    <pre>result-document    154 run  142 pass  0 fail  12 skip   0.4 s
+si-iterate          35 run   35 pass  0 fail   0 skip   3.8 s
+sf-min              38 run   38 pass  0 fail   0 skip   1.6 s
+sf-max              38 run   38 pass  0 fail   0 skip   1.6 s
+normalize-unicode   18 run   18 pass  0 fail   0 skip   0.4 s
+sx-GeneralComp-eq   55 run   55 pass  0 fail   0 skip   4.4 s</pre>
+    <p>All five ceilings already read 0. The largest shape, the 14
+    <code>XTSE0010</code> "xsl:key requires use" refusals, went with
+    <code>c1574b48</code> (2026-09-18: §20.2.1's key specifier is
+    <code>use=</code> or the sequence constructor); result-document reached 0
+    at <code>255f334c</code>; sf-min / sf-max at <code>fde2f280</code>;
+    si-iterate and normalize-unicode were booked at 0 by K5
+    (<code>464a0240</code>), normalize-unicode-008 having stopped timing out.
+    sx-GeneralComp-eq's <code>FORG0001</code> came with
+    <code>0727190d</code> (2026-09-25, <code>UNTYPED-CAST-FOR-GENERAL</code>
+    raises the failed cast's own code), and the set no longer takes 89 s, so
+    it is now guarded at 0 in <code>*XSLT30-CEILING-SETS*</code>.</p>
+    <p>Pinned by <code>test-xquery-reader-cq2-unguarded-sets</code>: xsl:key
+    with a body (top level, nested through a function and
+    <code>$top</code>, several values, and the <code>XTSE1205</code>
+    both/neither refusal), <code>min</code>/<code>max</code> over numbers and
+    a string (<code>FORG0006</code>), and an untypedAtomic against an
+    <code>xs:date</code> (<code>FORG0001</code>). Each fix was reverted in
+    the image and its cells went red: <code>use=</code> required gives
+    "XTSE0010 — xsl:key requires `use`" on the three body cells; the
+    FORG0006 check disabled answers 3/2; the cast failure answering NIL
+    gives "[XPTY0004] no comparison is defined between xs:string and
+    xs:date", the message this item recorded.</p>
+  </body>
+</html>

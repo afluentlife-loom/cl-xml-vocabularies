@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="urn:x-xlink-conformance:catalog" name="type">
+  <description>xlink:type — the seven values, the absent-type defaulting to simple, and values XLink does not define (§5.1 Constraint: type Value; §3.2; §3.3.2).</description>
+  <test-case name="type-001"><description>Each of the seven type values classifies as itself.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-type-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><s xlink:type="simple" xlink:href="x"/><e xlink:type="extended"><l xlink:type="locator" xlink:href="x"/><a xlink:type="arc"/><r xlink:type="resource"/><t xlink:type="title"/></e><n xlink:type="none"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/s">simple</assert-type><assert-type xpath="/doc/e">extended</assert-type><assert-type xpath="/doc/e/l">locator</assert-type><assert-type xpath="/doc/e/a">arc</assert-type><assert-type xpath="/doc/e/r">resource</assert-type><assert-type xpath="/doc/e/t">title</assert-type><assert-type xpath="/doc/n">none</assert-type><assert-conformant/></result></test-case>
+  <test-case name="type-002"><description>An element with an href attribute and no type attribute is a simple link (the type value must be supplied UNLESS the element is a simple link with an href).</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-type-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="students.xml"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">simple</assert-type><assert-conformant/></result></test-case>
+  <test-case name="type-003"><description>An element with XLink attributes but neither type nor href is not an XLink element; the defaulting applies only when href is present.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-type-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:role="http://example.com/r"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">not-xlink</assert-type><assert-conformant/></result></test-case>
+  <test-case name="type-004"><description>A type value XLink does not define is a constraint violation, attributed to the element.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-type-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:type="hyper" xlink:href="x"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">invalid</assert-type><assert-violation constraint="cn-type-value" xpath="/doc/a"/><assert-violation-count>1</assert-violation-count></result></test-case>
+  <test-case name="type-005"><description>Type values are case-sensitive: "Simple" is not "simple".</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-type-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:type="Simple" xlink:href="x"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">invalid</assert-type><assert-violation constraint="cn-type-value" xpath="/doc/a"/></result></test-case>
+  <test-case name="type-006"><description>type="none" makes the element carry no XLink meaning even with an href.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="cn-type-value"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:type="none" xlink:href="x"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">none</assert-type><assert-conformant/></result></test-case>
+  <test-case name="type-007"><description>A type attribute outside the XLink namespace is not an xlink:type; the element is a simple link only if xlink:href is present.</description><created by="Selvedge" on="2026-09-05"/><spec anchor="markup-reqs"/>
+    <test><document><![CDATA[<doc xmlns:xlink="http://www.w3.org/1999/xlink"><a type="extended" xlink:href="x"/><b type="extended"/></doc>]]></document></test>
+    <result><assert-type xpath="/doc/a">simple</assert-type><assert-type xpath="/doc/b">not-xlink</assert-type><assert-conformant/></result></test-case>
+</test-set>

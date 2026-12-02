@@ -1,0 +1,5 @@
+#!/bin/sh
+# tools/githooks/pre-merge-commit — the same check for a merge git commits
+# without stopping (no conflicts): against, per file, the larger of HEAD's
+# and MERGE_HEAD's counts. See pre-commit beside this file.
+exec "$(dirname "$0")/pre-commit" "$@"

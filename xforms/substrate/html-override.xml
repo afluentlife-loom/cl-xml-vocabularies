@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- xforms/substrate/html-override.xml — an integrator's override of
+     html.xml (XE2, 2026-10-17): it extends the base, and its rules follow
+     the base's, so for the same declaration they win. The form and its IR
+     are untouched. -->
+<substrate target="html" extends="html.xml">
+  <rule key="name">
+    <declare name="width" value="100%"/>
+  </rule>
+  <rule state="invalid">
+    <declare name="outline" value="none"/>
+    <declare name="border-bottom" value="2px solid #b00"/>
+  </rule>
+  <rule state="pending">
+    <declare name="outline" value="none"/>
+    <declare name="border-bottom" value="1px dashed #888"/>
+  </rule>
+</substrate>

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Feed the compiled-stylesheet path's lessons back into the Common Lisp engine</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-17"/>
+    <link rel="about" href="src/eval/ir-manifest.lisp"/>
+    <link rel="about" href="tools/ir-manifest-conformance.lisp"/>
+    <link rel="about" href="tools/specials-census.lisp"/>
+    <link rel="about" href="docs/specials-census.md"/>
+    <link rel="about" href="src/fn/runtime.lisp"/>
+    <link rel="about" href="src/xslt/streamability.lisp"/>
+    <link rel="about" href="tools/emit-swift.lisp"/>
+    <link rel="about" href="tools/code-document.lisp"/>
+  </head>
+  <body>
+    <h1>Feed the compiled-stylesheet path's lessons back into the Common Lisp engine</h1>
+
+    <p>Opened 2026-09-17, out of session 7 of the compiled-stylesheet
+    (Rust) arc. It began as a
+    read-only measurement: <code>clgrep</code> plus source reads through the
+    image, nothing edited. Each item is a change to the Common Lisp engine
+    worth making whether or not the Rust artefact ever ships; the test of a
+    good probe is that its lesson survives the probe being abandoned. Every
+    original number is against <code>f0b8df2</code>; re-measure before
+    acting.</p>
+    <p><strong>All four Common Lisp halves landed on 2026-09-17</strong>
+    (<code>ab7cd77</code>, <code>3671771</code>, <code>24318f5</code>,
+    <code>5ea7dc5</code>, plus item 4's commit). What each left, for the
+    Common Lisp engine or for the Rust arc, is named at the head of its
+    section.</p>
+
+    <h2>1. Assay: landed 2026-09-17</h2>
+    <p>Landed: the XSLT heads are guarded; the specials census counts 214
+    with roles; the context struct has 16 fields, ten threaded. Left:
+    operand shapes, and the explicit context struct.</p>
+    <p>On branch <code>xslt-ir-manifest-and-specials-census</code>
+    (narrative: xslt-ir-manifest-and-specials-census-2026-09):
+    <code>+xslt-ir-heads+</code> is declared, streamability derives from it,
+    <code>check-xslt</code> guards it (falsified 3 of 3), and
+    <code>tools/specials-census.lisp</code> writes
+    <code>docs/specials-census.md</code>, which classifies
+    <strong>214</strong> specials (not 144; the original regex was
+    column-anchored): eval-time 119, compile-time 42, analysis 33, memo 18,
+    unmentioned 2.</p>
+
+    <h3>As originally measured</h3>
+    <p><strong>IR closure was half done, and the guarded half was the XPath
+    half.</strong></p>
+    <ul>
+      <li>XPath: <code>src/eval/ir-manifest.lisp</code> declares 69 heads;
+      <code>tools/ir-manifest-conformance.lisp</code> checks them against
+      <code>eval-xpath-ir</code>'s top-level dispatch (it found the
+      <code>:namespace</code> gap on 2026-09-01). The remaining door it names
+      itself: an unrecognised head is treated as a function call. Give calls
+      an explicit <code>(:call …)</code> head so <code>otherwise</code> can
+      be an error.</li>
+      <li>XSLT had no manifest and no conformance check. Measured:
+      <code>%execute-instruction</code> dispatches <strong>43</strong>
+      heads; <code>+sa-instruction-heads+</code>
+      (<code>streamability.lisp</code>) declares <strong>45</strong>
+      (<code>:on-empty</code> and <code>:on-non-empty</code> extra, handled
+      under <code>:conditional-content</code> in execution); executed minus
+      declared is empty. Two consumers agreed by luck, not by guard.
+      <strong>Lesson: lift the XPath guard to the XSLT heads</strong> (same
+      shape, same tool), and make one declaration both consumers read.</li>
+      <li>The <code>5ad6807</code> breakage (dotted pairs broke the
+      streamability walker) was operand shape, not head vocabulary; a head
+      manifest would not have caught it. <strong>Lesson: the manifest must
+      carry operand shapes and positions</strong>, which
+      <code>+compile-stamp-operand-positions+</code> already does for two
+      stamps; generalise it.</li>
+    </ul>
+    <p><strong>Implicit context was better than feared, and worse than a
+    compiler needs.</strong></p>
+    <ul>
+      <li>The dynamic focus is already reified: the
+      <code>xpath-runtime</code> defstruct (<code>src/fn/runtime.lisp</code>)
+      has 16 slots (context-item/position/size, variables,
+      implicit-timezone, current-datetime, xslt-current-node,
+      xslt-stylesheet, xslt-source-document, xslt-base-uri, xslt-key-cache,
+      current-group, current-grouping-key, regex-input, regex-match,
+      document-resolver), copied per <code>with-xpath-context</code>. One
+      special, one struct: lowering means passing the struct.</li>
+      <li>But the specials defined were counted as 52 in
+      <code>src/eval</code> and 92 in <code>src/xslt</code> (144, later
+      corrected to 214). Most are compile state, memo tables and
+      stream-analysis state, not evaluation-time reads; the assay's job was
+      to classify them (read at eval, compile time, or memo).
+      Evaluation-time reads outside the struct seen by name:
+      <code>*current-template*</code>, <code>*current-instruction*</code>,
+      <code>*template-call-depth*</code>, <code>*xsl-function-depth*</code>,
+      <code>*accumulator-caches*</code>, <code>*result-output-specs*</code>,
+      <code>*xslt-global-vars*</code>, <code>*matching-item*</code>,
+      <code>*stream-execution*</code>, <code>*item-separator*</code> and
+      others. <strong>Lesson: the count is the deliverable; the
+      classification says which become struct fields</strong> (threading,
+      with no special-binding cost, which is also what map concurrency
+      needs).</li>
+    </ul>
+
+    <h2>2. Door enumeration: landed 2026-09-17</h2>
+    <p>Landed (narrative: escape-doors-and-consing-ceiling-2026-09): an
+    escape class per head on both manifests plus
+    <code>+lazy-sequence-chain+</code>, guarded by
+    <code>check-escape</code>; consing ceilings 203 + 136 booked. Left: a
+    per-operand escape view (with item 1's operand shapes), and the
+    <code>(:call …)</code> head.</p>
+
+    <h3>As originally measured</h3>
+    <ul>
+      <li><strong>The lazy sequence's seams are in eval, not in
+      sequences.</strong> <code>lazy</code> is touched by
+      <code>coerce-fn-arg</code>, <code>convert-fn-value</code>,
+      <code>check-fn-value</code>, <code>convert-fn-args</code>,
+      <code>array-members</code>, <code>make-for-lazy-seq</code> and
+      <code>eval-for-take</code>. The <code>e2bcc7e</code> note ("range seams
+      don't handle lazy values yet") is a comment, not a contract.
+      <strong>Lesson: declare the door set (<code>+escape-doors+</code>) and
+      guard it; list the lazy sequence's non-handling seams as known
+      gaps.</strong></li>
+      <li><strong><code>cache="yes"</code> on <code>xsl:function</code> is
+      validated (<code>+xslt-attribute-value-types+</code>
+      <code>:yes-or-no</code>) and never implemented</strong>: no memo table
+      exists. One fewer door today; if ever built, build it bounded, with
+      declared eviction (§10.3.4 permits dropping).</li>
+      <li><strong>33 weak tables</strong> (<code>:weakness</code>) across
+      navigator, scaffold, stream-source, eval memos, regex, builder and
+      streamed. Each is a GC-dependent idiom; in WebAssembly it would be a
+      region-attached side table. Nothing to fix, but the list is the
+      ownership inventory: each weak key names the region its value belongs
+      to.</li>
+      <li>The <strong>result-documents registry</strong> lives on the
+      transform context, is consumed by
+      <code>deliver-result-documents</code>, <code>transform</code> and
+      <code>transform-prepared</code>, and is dropped with the context.
+      <code>inspect-contexts</code> and <code>invoke-template-scenario</code>
+      retain contexts by design (they are debug surfaces). No leak found;
+      the lesson is to keep it that way in the long-lived server (port
+      8767).</li>
+      <li><strong>No consing ceiling in the gate</strong>
+      (<code>verify-everything.lisp</code> had zero mentions). <strong>Lesson:
+      a bytes-consed ceiling per set beside the failure ceiling</strong>, the
+      guard the gate-heap-footprint item never got; it would have caught
+      <code>map:entry</code>'s hash-table-per-pair as a regression.</li>
+    </ul>
+
+    <h2>3. Kernel and generated surfaces: Common Lisp half landed 2026-09-17</h2>
+    <p>Landed (narrative: literal-hoisting-2026-09): regex measured at 63 ns
+    / 0 B and left alone; a <code>format-number</code> sub-picture cache
+    (−32% / −22%) with a ratchet row; <code>format-date</code> declined (one
+    pass). The Rust-surface half waits for the emitter.</p>
+
+    <h3>As originally measured</h3>
+    <ul>
+      <li><code>tools/emit-swift.lisp</code> already emits nine surfaces:
+      cast-matrix, conventions, spec-codes, ir-heads,
+      collation-capabilities, atomic-types, function-table, fn-signatures,
+      operator-table. A Rust emitter is the same generator with a second
+      printer. The surfaces it would add are the ones the compiled tier
+      needs and Swift did not: XSLT instruction heads and operand shapes
+      (item 1), the raise set per construct (item 4), and the escape doors
+      (item 2).</li>
+      <li><strong>Regex compiles are memoised</strong>
+      (<code>*compile-pattern-memo*</code> in regex,
+      <code>*regex-cache*</code> in api): runtime caches, not compile-time
+      specialisation. <strong>Lesson: a regex literal in a stylesheet can be
+      compiled at stylesheet-compile time</strong> (the automaton as data,
+      emitted as tables, tying to the automata-classification item); the
+      Common Lisp engine gains the same by hoisting literal regexes out of
+      the runtime cache into the IR. The same holds for format pictures:
+      <strong>no picture cache existed at all</strong>; each
+      <code>format-number</code>/<code>format-date</code> call re-parsed its
+      picture.</li>
+      <li>Representation decisions Rust forces and Common Lisp leaves
+      implicit (unbounded integers, exact rationals under
+      <code>xs:decimal</code>, strings as code points versus UTF-8): the
+      differential shows where the engine exceeds the specification by
+      accident. That is the precision-tracking design's question, answered
+      by the kernel.</li>
+    </ul>
+
+    <h2>4. Emitter and differential: Common Lisp half landed 2026-09-17</h2>
+    <p>Landed (narrative: dynamism-census-2026-09): a dynamism census (38
+    forms, 8 classes), guarded; <code>code-document</code> grew from 2 to 12
+    files. Waits for the Rust arc: the raise set as a declared per-construct
+    table, the differential ledger, and the memory floor.</p>
+
+    <h3>As originally measured</h3>
+    <ul>
+      <li><code>code-document</code> registers seven queries:
+      <code>:raises</code>, <code>:guards</code>, <code>:dispatch</code>,
+      <code>:calls</code>, <code>:callers-of</code>, <code>:cites</code>,
+      <code>:discharges</code>. The raise set per construct exists as a
+      projection. <strong>Lesson: make it authoritative</strong> (the
+      emitter's error ABI reads it, and the engine's error codes become
+      declared per construct rather than discovered per test); enumerate
+      more than the two files in <code>*checked-files*</code>.</li>
+      <li>The classifier's refusals map where the engine is too dynamic
+      (runtime symbol lookup, generic dispatch on runtime type,
+      <code>eval</code> of constructed forms). That is also the concurrency
+      and observability list.</li>
+      <li>The differential runs both ways (reimplementation as a probe);
+      keep the who-found-what ledger in a file the gate reads.</li>
+      <li><strong>Memory floor:</strong> the compiled artefact's allocation
+      for a transform is a floor; the engine's consing above it is
+      accommodated debt made visible. It arrives with the first differential
+      run.</li>
+    </ul>
+
+    <h2>Corrections to the session-7 discussion</h2>
+    <p>Recorded so they are not repeated:</p>
+    <ul>
+      <li>The streamed executor is built, not merely scoped:
+      <code>src/xslt/streamed.lisp</code> (three doors: transmission,
+      inspection, absorption) and <code>src/dom/stream-source.lisp</code>,
+      landed as streamed-execution-2026-09 (<code>6f607dd</code>) and
+      streamed-fan-out-2026-09 (<code>ef44b03</code>). The narrative index
+      line that still said "SCOPING, nothing built" was stale.</li>
+      <li>The focus is already a struct, not loose specials.</li>
+    </ul>
+
+    <h2>Order, as originally proposed</h2>
+    <p>1 (XSLT head guard and operand shapes; specials classification) → 2
+    (door set and guard; consing ceiling) → 3 (literal-regex hoisting;
+    picture cache) → 4 (<code>code-document</code> authoritative). Each is a
+    small arc with a falsifiable guard; none needs Rust.</p>
+  </body>
+</html>

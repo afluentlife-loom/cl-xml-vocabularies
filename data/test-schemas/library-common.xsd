@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Synthetic test schema — common types reused by library.xsd.
+  Demonstrates xs:include + cross-file simpleType reference for
+  the schema-aware SAX builder walker (phase 1).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.org/library"
+           xmlns="http://example.org/library"
+           elementFormDefault="qualified">
+
+  <!-- Simple types — phase-2 strict-typing targets -->
+  <xs:simpleType name="ISBN">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9\-X]{10,17}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Year">
+    <xs:annotation>
+      <xs:documentation>Year of publication; CE year between -3000 and 3000.</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="-3000"/>
+      <xs:maxInclusive value="3000"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="LibraryStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="active"/>
+      <xs:enumeration value="archived"/>
+      <xs:enumeration value="lost"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Attribute group reused across element declarations -->
+  <xs:attributeGroup name="trackingAttrs">
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="recorded" type="xs:dateTime"/>
+  </xs:attributeGroup>
+
+</xs:schema>

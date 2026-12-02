@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<host xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="frag.xml" xpointer="element(/1/2)" fragid="element(/1/1)"/></host>

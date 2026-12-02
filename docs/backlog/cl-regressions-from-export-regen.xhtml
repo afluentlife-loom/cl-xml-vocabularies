@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Three XSLT 3.0 regressions found by regenerating the Swift export</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-09-12"/>
+    <meta name="closed" content="2026-09-12"/>
+  </head>
+  <body>
+    <h1>Three XSLT 3.0 regressions found by regenerating the Swift export</h1>
+
+    <p>Found 2026-09-12 by regenerating the Swift port's export: three W3C
+    XSLT 3.0 test cases that the Common Lisp engine passed at
+    <code>328a3f1</code> (2026-08-18) and failed at <code>686c4b3</code>, while
+    the gate stayed green, because a ceiling had absorbed them. Closed
+    2026-09-12 by <code>e6293d7</code>.</p>
+
+    <h2>Resolution</h2>
+    <p>Closed by the work in narrative cl-export-regen-regressions-2026-09:</p>
+    <ul>
+      <li>The tunnel cases: tunnel parameter names were compared with
+      <code>STRING=</code> on name symbols. They are now compared with
+      <code>EQ</code>, and so is the sibling
+      <code>merge-iterate-bindings</code>.</li>
+      <li><code>whitespace-025</code>: XSLT 3.0 §5.7.2 step 2 had never been
+      implemented. It is now one rule for every door.</li>
+      <li>The ceilings were tightened.</li>
+    </ul>
+
+    <h2>As found</h2>
+    <p>Found during the Swift export regeneration (narrative:
+    swift-export-regen-2026-09). The old export (engine
+    <code>328a3f1</code>) recorded Common Lisp output equal to the W3C
+    expectation, and the then-current engine (<code>686c4b3</code>) failed the
+    W3C assertion (<code>run-xslt30-test-set :verbose t</code>):</p>
+    <table>
+      <thead>
+        <tr><th>case</th><th>W3C expects</th><th>328a3f1 wrote</th><th>686c4b3 writes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>tunnel/tunnel-0111</code></td><td><code>foo1 and bar1</code></td><td><code>foo1 and bar1</code></td><td><code>bar1 and bar2</code></td></tr>
+        <tr><td><code>tunnel/tunnel-0205</code></td><td><code>foo1 and bar1</code></td><td><code>foo1 and bar1</code></td><td><code>bar1 and bar2</code></td></tr>
+        <tr><td><code>whitespace/whitespace-025</code></td><td><code>/out = "'test''test'"</code></td><td><code>'test''test'</code></td><td><code>'test'' test '</code></td></tr>
+      </tbody>
+    </table>
+    <p>The two tunnel cases looked like one mechanism: a tunnel parameter's
+    value taken from the wrong binding, since the second value replaced the
+    first. The whitespace case looked like whitespace-only text being kept
+    where it used to be stripped. Neither had been diagnosed when found; the
+    plan was to bisect over <code>328a3f1..686c4b3</code> with the one-case
+    driver, since these cases are cheap and cold.</p>
+
+    <h2>Why the gate did not catch it</h2>
+    <p>The gate was green at <code>686c4b3</code>, so the XSLT 3.0 ceilings for
+    <code>tunnel</code> and <code>whitespace</code> must have had room for
+    these failures. A ceiling is a maximum failure count, so a regression
+    inside the headroom is invisible. It was worth checking whether those two
+    ceilings had been loosened after 2026-08-18, or already had the room.</p>
+    <p>The Swift port matches the old, correct answer on all three, so its
+    survey counted them as disagreements. The floor comment in the port's
+    <code>W3CSuiteTests</code> names them, so that nobody "fixes" the port
+    towards the regression.</p>
+  </body>
+</html>

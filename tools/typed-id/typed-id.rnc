@@ -1,0 +1,21 @@
+# tools/typed-id/typed-id.rnc — a TYPED ID: a definition's canonical
+# revision-URI pointer, reversibly encoded as an NCName so it can be an
+# xml:id and a naive #id pointer addresses it (rev-uri:encode-pointer /
+# decode-pointer; narrative reltable-2026-10; docs/design-revision-uris.md).
+#
+# Kept: [A-Za-z0-9.-]; every other character is _<decimal codepoint>_.
+#   function(script-pins::*exempt*) → function_40_script-pins_58__58__42_exempt_42__41_
+# A VERSION of a definition is `<pointer>@<digest>' encoded the same way
+# (the @ is _64_). An ORDINAL, form(n), names a position, not a definition:
+# excluded.
+#
+# Include it for `typed-id'; the start below is a harness for checking a
+# list of ids on their own.
+
+typed-id =
+  xsd:NCName {
+    pattern = "(function|variable|type|method|package|form|local)_40_([A-Za-z0-9.\-]|_[0-9]+_)*_41_(_64_([A-Za-z0-9.\-]|_[0-9]+_)+)?"
+  }
+  - xsd:NCName { pattern = "form_40_[0-9]+_41_(_64_.*)?" }
+
+start = element typed-ids { element id { attribute xml:id { typed-id } }* }

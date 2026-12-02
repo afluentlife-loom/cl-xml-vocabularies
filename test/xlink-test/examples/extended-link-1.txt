@@ -1,0 +1,48 @@
+
+<courseload>
+
+  <tooltip>Course Load for Pat Jones</tooltip>
+
+  <person
+    xlink:href="students/patjones62.xml"
+    xlink:label="student62"
+    xlink:role="http://www.example.com/linkprops/student"
+    xlink:title="Pat Jones" />
+
+  <person
+    xlink:href="profs/jaysmith7.xml"
+    xlink:label="prof7"
+    xlink:role="http://www.example.com/linkprops/professor"
+    xlink:title="Dr. Jay Smith" />
+  <!-- more remote resources for professors, teaching assistants, etc. -->
+
+  <course
+    xlink:href="courses/cs101.xml"
+    xlink:label="CS-101"
+    xlink:title="Computer Science 101" />
+  <!-- more remote resources for courses, seminars, etc. -->
+
+  <gpa xlink:label="PatJonesGPA">3.5</gpa>
+
+  <go
+    xlink:from="student62"
+    xlink:to="PatJonesGPA"
+    xlink:show="new"
+    xlink:actuate="onRequest"
+    xlink:title="Pat Jones's GPA" />
+  <go
+    xlink:from="CS-101"
+    xlink:arcrole="http://www.example.com/linkprops/auditor"
+    xlink:to="student62"
+    xlink:show="replace"
+    xlink:actuate="onRequest"
+    xlink:title="Pat Jones, auditing the course" />
+  <go
+    xlink:from="student62"
+    xlink:arcrole="http://www.example.com/linkprops/advisor"
+    xlink:to="prof7"
+    xlink:show="replace"
+    xlink:actuate="onRequest"
+    xlink:title="Dr. Jay Smith, advisor" />
+
+</courseload>

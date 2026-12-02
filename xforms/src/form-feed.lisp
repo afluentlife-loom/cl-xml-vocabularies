@@ -1,0 +1,182 @@
+;;;; xforms/src/form-feed.lisp — the FormModel's change feed as an event
+;;;; stream a target subscribes to (XF3, 2026-10-18): the design note's
+;;;; section 2.1 changes() → AsyncSequence<ChangeBatch>, with section 2.2's
+;;;; ordering requirements, in process.
+;;;;
+;;;; ONE OWNER. Every batch is built by CLOSE-BATCH and delivered by
+;;;; PUBLISH-BATCH, and nothing else reaches a subscriber. The guarantees the
+;;;; design note asks of a backend hold here by construction:
+;;;;   - "One batch per perform": a batch is closed only at the end of a host
+;;;;     operation (RUN-OPERATION), after its deferred update and everything
+;;;;     the update's handlers did — "A batch is never split across the
+;;;;     deferred-update boundary, so a client never shows a state the model
+;;;;     never had" (section 2.2);
+;;;;   - "Total order": batches carry consecutive revisions and every
+;;;;     subscriber receives them in that order, even when a subscriber writes
+;;;;     to the model from inside its delivery (the write's batch waits until
+;;;;     the current one has reached every subscriber);
+;;;;   - "A gap … makes the client fetch snapshot(since: R)": SUBSCRIBE with
+;;;;     :SINCE R first delivers the retained batches after R.
+;;;; A subscription is a callback (pushed) or a queue (pulled with
+;;;; NEXT-CHANGE-BATCH, AsyncSequence's next()).
+;;;;
+;;;; A BATCH (section 2.1): (:REVISION R :VALUES ((BIND-KEY . NODE) …)
+;;;; :STATES ((BIND-KEY NODE MIP NEW) …) :INSERTED ((REPEAT-KEY NODE AFTER) …)
+;;;; :DELETED (NODE …) :REBUILT BOOLEAN) — "XForms' refresh notifications as
+;;;; data: xforms-value-changed, the six MIP events, xforms-insert,
+;;;; xforms-delete". BIND-KEY / REPEAT-KEY is NIL for a node no bind / repeat
+;;;; addresses; AFTER the item before the new one in its repeat, or NIL. A
+;;;; :VALUES node is one written, or one a control reads now in place of
+;;;; another, with another value (refresh, decision 458): a target that reads
+;;;; only the feed sees every value a control shows. Likewise :STATES holds,
+;;;; after the states measured against the baseline, each state a control's
+;;;; new node differs in from its old one (refresh, decision 494).
+
+(in-package #:cl-xml-vocabularies-xforms)
+
+;;; ── Recording ────────────────────────────────────────────────────────
+
+(defun record-change (fm kind data)
+  "Add one change of KIND (:VALUE node, :INSERTED node, :DELETED node,
+   :REBUILT t, :STATE (node . mip)) to the open batch."
+  (push (cons kind data) (form-model-batch fm)))
+
+(defun bound-nodes (fm)
+  "Each (BIND-KEY . NODE) the binds apply, document order."
+  (loop for m in (form-model-models fm)
+        append (loop for b in (all-binds m)
+                     append (mapcar (lambda (n) (cons (fm-bind-key b) n)) (bind-node-list m (fm-bind-key b))))))
+
+(defun reset-state-baseline (fm)
+  "Record each bound node's state as the baseline the next batch's state
+   changes are measured against."
+  (setf (form-model-state-baseline fm)
+        (mapcar (lambda (pair) (list (car pair) (cdr pair) (node-state fm (cdr pair)))) (bound-nodes fm))))
+
+(defun state-changes (fm)
+  "(BIND-KEY NODE MIP NEW) for each bound node whose inherited state differs
+   from the baseline: the six MIP events of a refresh, as data. Then
+   (BIND-KEY NODE :VALIDITY NEW) when the node's validity of three moved to
+   or from :PENDING (afl-fp P5, 2026-10-21), the one move :VALID's boolean
+   does not tell: a field still to be filled, then filled wrongly, is
+   invalid all along to XForms 1.1 §4.3.3. With no schema validity is never
+   pending, so such a form's feed is what it was."
+  (let ((old (form-model-state-baseline fm)))
+    (loop for (key . node) in (bound-nodes fm)
+          for was = (third (find-if (lambda (o) (and (equal (first o) key) (eq (second o) node))) old))
+          for now = (node-state fm node)
+          append (loop for mip in '(:relevant :readonly :required :valid)
+                       unless (and was (eq (and (getf was mip) t) (and (getf now mip) t)))
+                         collect (list key node mip (getf now mip)))
+          when (and (not (eq (getf was :validity :valid) (getf now :validity)))
+                    (member :pending (list (getf was :validity) (getf now :validity))))
+            collect (list key node :validity (getf now :validity)))))
+
+;;; ── Building a batch ─────────────────────────────────────────────────
+
+(defun node-bind-key (fm node)
+  "The key of the first bind (document order) whose nodes include NODE, or
+   NIL — the BindKey a value change is reported under."
+  (car (find node (bound-nodes fm) :key #'cdr)))
+
+(defun inserted-entry (fm node)
+  "NODE, inserted, as (REPEAT-KEY NODE AFTER): the first run-time repeat
+   whose collection holds it, and the item before it there."
+  (loop for (repeat nil items) in (runtime-repeats fm)
+        for pos = (position node items)
+        when pos return (list (attr repeat "key") node (and (plusp pos) (nth (1- pos) items)))
+        finally (return (list nil node nil))))
+
+(defun rebound-states (fm raw measured)
+  "MEASURED (STATE-CHANGES) and, after it, each (NODE . MIP) refresh
+   recorded in RAW for a control rebound to another node (decision 494)
+   that MEASURED does not hold, as (BIND-KEY NODE MIP NEW), NEW read now:
+   the node's own state may not have moved, so the baseline cannot see it."
+  (let ((out (reverse measured)))
+    (loop for (kind . data) in raw
+          when (and (eq kind :state)
+                    (not (find-if (lambda (s) (and (eq (second s) (car data)) (eq (third s) (cdr data)))) out)))
+            do (push (list (node-bind-key fm (car data)) (car data) (cdr data)
+                           (getf (node-state fm (car data)) (cdr data)))
+                     out))
+    (nreverse out)))
+
+(defun close-batch (fm)
+  "End one host operation: the open batch, if anything changed, becomes the
+   next revision's ChangeBatch, retained on the feed and published."
+  (let* ((raw (reverse (form-model-batch fm)))
+         (states (rebound-states fm raw (state-changes fm))))
+    (setf (form-model-batch fm) '())
+    (when (or raw states)
+      (let ((batch (list :revision (incf (form-model-revision fm))
+                         :values (mapcar (lambda (n) (cons (node-bind-key fm n) n))
+                                         (remove-duplicates (loop for (k . d) in raw when (eq k :value) collect d)
+                                                            :from-end t))
+                         :states states
+                         :inserted (mapcar (lambda (n) (inserted-entry fm n))
+                                           (loop for (k . d) in raw when (eq k :inserted) collect d))
+                         :deleted (loop for (k . d) in raw when (eq k :deleted) collect d)
+                         :rebuilt (and (assoc :rebuilt raw) t))))
+        (setf (form-model-batches fm) (append (form-model-batches fm) (list batch)))
+        (reset-state-baseline fm)
+        (publish-batch fm batch)
+        batch))))
+
+;;; ── Subscriptions ────────────────────────────────────────────────────
+
+(defstruct (subscription (:constructor %make-subscription (function)))
+  "A target's subscription to the feed: FUNCTION, called with each batch, or
+   NIL for a pulled subscription, whose batches wait in QUEUE."
+  function (queue '()) (active t))
+
+(defun deliver (subscription batch)
+  (when (subscription-active subscription)
+    (if (subscription-function subscription)
+        (funcall (subscription-function subscription) batch)
+        (setf (subscription-queue subscription)
+              (append (subscription-queue subscription) (list batch))))))
+
+(defun publish-batch (fm batch)
+  "THE door to every subscriber: BATCH to each, in subscription order. A
+   batch closed while one is being published (a subscriber wrote to the
+   model) waits, so every subscriber receives revision R before any receives
+   R+1 — section 2.2's \"Total order\"."
+  (setf (form-model-unpublished fm) (append (form-model-unpublished fm) (list batch)))
+  (unless (form-model-publishing fm)
+    (setf (form-model-publishing fm) t)
+    (unwind-protect
+         (loop while (form-model-unpublished fm)
+               do (let ((next (pop (form-model-unpublished fm))))
+                    (dolist (s (copy-list (form-model-subscribers fm))) (deliver s next))))
+      (setf (form-model-publishing fm) nil))))
+
+(defun form-model-subscribe (fm &key function since)
+  "subscribe: a SUBSCRIPTION to FM's change feed — FUNCTION called with each
+   batch as it is published, or, without one, a queue NEXT-CHANGE-BATCH pulls.
+   SINCE, a revision, first delivers the retained batches after it (section
+   2.2: \"A gap … makes the client fetch snapshot(since: R)\")."
+  (let ((s (%make-subscription function)))
+    (when since
+      (dolist (b (form-model-changes-since fm since)) (deliver s b)))
+    (setf (form-model-subscribers fm) (append (form-model-subscribers fm) (list s)))
+    s))
+
+(defun form-model-unsubscribe (fm subscription)
+  "End SUBSCRIPTION: nothing more is delivered to it."
+  (setf (subscription-active subscription) nil
+        (form-model-subscribers fm) (remove subscription (form-model-subscribers fm)))
+  nil)
+
+(defun next-change-batch (subscription)
+  "The next batch of a pulled SUBSCRIPTION, or NIL when none is waiting —
+   AsyncSequence's next(), without the waiting: an in-process model has
+   published everything there is by the time its caller regains control."
+  (pop (subscription-queue subscription)))
+
+(defun form-model-changes (fm)
+  "changes(): every ChangeBatch so far, oldest first."
+  (form-model-batches fm))
+
+(defun form-model-changes-since (fm revision)
+  "The retained batches after REVISION, oldest first: snapshot(since: R)."
+  (remove-if-not (lambda (b) (> (getf b :revision) revision)) (form-model-batches fm)))

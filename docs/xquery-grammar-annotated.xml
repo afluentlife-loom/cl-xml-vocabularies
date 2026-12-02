@@ -1,0 +1,1188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<annotated-spec spec="XQuery 3.1" source="xquery-rec31.xhtml"
+                anchors="19" decisions="9" findings="13"
+                cross-references="114">
+  <anchor id="parse-note-leading-lone-slash" label="Constraint: leading-lone-slash" governs="1">
+    <spec>A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest , and the &lt; token could be either an operator or the start of a DirectConstructor . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /). If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it. A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses.</spec>
+    <references total="5">
+      <to target="doc-xquery31-RelativePathExpr" count="2" annotated="no"/>
+      <to target="doc-xquery31-DirectConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-NameTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="3">
+      <from section="id-grammar" count="1"/>
+      <from section="id-path-expressions" count="1"/>
+      <from section="id-relative-path-expressions" count="1"/>
+    </referenced-by>
+    <decision quote="If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.">NO CODE, and that answer was arrived at by deleting code
+   that looked like it worked.
+
+   [108] lists its alternatives as (&quot;/&quot; RelativePathExpr?) | (&quot;//&quot;
+   RelativePathExpr) | RelativePathExpr. An ORDERED choice takes the
+   `/' of `//a' and stops, so this note first got an override that
+   tried `//' first. Then MATCH-TERM's alternation was made unordered —
+   longest match, which is what the REC's `|' means — for an unrelated
+   reason (numeric literals), and the override became INERT: measured
+   2026-08-29 by removing it, after which `//a/b', `/a' and `(/) * 5'
+   all still parse and `/ * 5' still fails, exactly as the note
+   requires. A correct no-op and a dead branch look identical from a
+   green test, so the override is gone rather than kept as decoration.
+
+   What implements the note is therefore the general rule plus the
+   greedy `?' the generated term already has: `(&quot;/&quot; RelativePathExpr?)'
+   takes the RelativePathExpr whenever one starts there, which is the
+   note's sentence almost verbatim. NOTE-SELF-TEST holds all four
+   examples so that the day alternation stops being unordered, this
+   note goes red rather than quiet.</decision>
+    <governs><production>PathExpr</production></governs>
+    <finding name="a-note-can-need-no-code" kind="sharpens" status="resolved">
+      <says>If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.</says>
+      <statement>This note was implemented with an override reordering [108]'s
+   alternatives. Once alternation became unordered — for the unrelated
+   reason in `alternation-is-unordered' — the override did nothing. A
+   correct no-op and a dead branch are indistinguishable from a green
+   test, so it was deleted rather than kept.</statement>
+      <evidence>With the override removed, `//a/b', `/a' and `(/) * 5' all still
+   parse and `/ * 5' still fails, exactly as the note requires.</evidence>
+      <consequence>The note's implementation is now the general rule plus the greedy `?'
+   the generated term already has. Its examples stay in NOTE-SELF-TEST
+   so that the day alternation stops being unordered, the note goes red
+   rather than quiet.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="parse-note-xml-version" label="Constraint: xml-version" governs="6">
+    <spec>The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account. XML 1.0 and XML 1.1 differ in their handling of C0 control characters (specifically #x1 through #x1F, excluding #x9, #xA, and #xD) and C1 control characters (#x7F through #x9F). In XML 1.0, these C0 characters are prohibited, and the C1 characters are permitted. In XML 1.1, both sets of control characters are permitted, but only if written as character references. It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect; however, for backwards compatibility with XQuery 1.0 , implementations MAY allow C1 control characters to be used directly. Direct use of C1 control characters often suggests a character encoding error, such as using encoding CP-1252 and mislabeling it as iso-8859-1.</spec>
+    <references total="7">
+      <to target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+      <to target="XML" count="1" annotated="no"/>
+      <to target="XML1.1" count="1" annotated="no"/>
+      <to target="XMLNAMES" count="1" annotated="no"/>
+      <to target="XMLNAMES11" count="1" annotated="no"/>
+      <to target="dt-implementation-defined" count="1" annotated="no"/>
+      <to target="dt-qname" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="10">
+      <from section="terminal-symbols" count="6"/>
+      <from section="id-basics" count="2"/>
+      <from section="id-glossary" count="1"/>
+      <from section="id-terminal-delimitation" count="1"/>
+    </referenced-by>
+    <decision quote="Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document.">The six productions XQuery imports rather than defines —
+   Char, S, PITarget, CharRef, QName, NCName — are the whole of what
+   this grammar does not state for itself, and they are the whole of
+   what is written out by hand below. Leading ignorable whitespace is
+   skipped by the XQuery side before entry; INSIDE these productions
+   nothing is skipped, which is what makes `prefix : localname' fail as
+   the note requires. XML 1.0 is used: `The EBNF in this specification
+   links only to the 1.0 versions.'</decision>
+    <governs><production>PITarget</production><production>CharRef</production><production>QName</production><production>NCName</production><production>S</production><production>Char</production></governs>
+  </anchor>
+  <anchor id="parse-note-reserved-function-names" label="Constraint: reserved-function-names" governs="3">
+    <spec>Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names. A function named &quot;if&quot; can be called by binding its namespace to a prefix and using the prefixed form: &quot;library:if(foo)&quot; instead of &quot;if(foo)&quot;.</spec>
+    <references total="3">
+      <to target="doc-xquery31-ElementTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+      <to target="id-reserved-fn-names" count="1" annotated="yes"/>
+    </references>
+    <referenced-by total="7">
+      <from section="id-grammar" count="3"/>
+      <from section="FunctionDeclns" count="1"/>
+      <from section="id-function-calls" count="1"/>
+      <from section="id-introduction" count="1"/>
+      <from section="id-named-function-ref" count="1"/>
+    </referenced-by>
+    <decision quote="Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names.">A post-check on the three productions the REC attaches the
+   note to. The list is not typed here: A.3 was copied into
+   grammar-31.xml by the same stylesheet that copied the productions,
+   and *RESERVED-FUNCTION-NAMES* is that copy. `element(foo)' therefore
+   fails as a FunctionCall and is left to ElementTest, which is the
+   ambiguity the note exists to resolve.</decision>
+    <governs><production>FunctionDecl</production><production>FunctionCall</production><production>NamedFunctionRef</production></governs>
+  </anchor>
+  <anchor id="parse-note-occurrence-indicators" label="Constraint: occurrence-indicators" governs="1">
+    <spec>As written, the grammar in A XQuery 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType. Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of &quot;+&quot; as an addition operator (and the corresponding interpretation of the &quot;-&quot; as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation. function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation. This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in &quot;4 treat as item() + 5&quot;, the &quot;+&quot; is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</spec>
+    <references total="6">
+      <to target="doc-xquery31-SequenceType" count="3" annotated="no"/>
+      <to target="doc-xquery31-ItemType" count="1" annotated="no"/>
+      <to target="doc-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+      <to target="nt-bnf" count="1" annotated="yes"/>
+    </references>
+    <referenced-by total="3">
+      <from section="id-sequencetype-syntax" count="2"/>
+      <from section="id-grammar" count="1"/>
+    </referenced-by>
+    <decision quote="Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType.">No code. [184] SequenceType ends in `ItemType
+   OccurrenceIndicator?' and this recogniser's `?' is greedy, so an
+   indicator that CAN be read as an occurrence indicator IS — which is
+   the rule as stated. Recorded rather than implemented because the
+   honest description of the mechanism is that the generated term
+   already has it; NOTE-SELF-TEST asserts the REC's own discriminating
+   example, `4 treat as item() + - 5', to keep that claim falsifiable
+   rather than merely asserted.</decision>
+    <governs><production>OccurrenceIndicator</production></governs>
+  </anchor>
+  <anchor id="parse-note-parens" label="grammar-note: parens" governs="1">
+    <spec>Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named &quot;address&quot; unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword &quot;for&quot; must not be mistaken for a function name.</spec>
+    <references total="3">
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+      <to target="doc-xquery31-Pragma" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="3">
+      <from section="id-function-calls" count="1"/>
+      <from section="id-grammar" count="1"/>
+      <from section="id-introduction" count="1"/>
+    </referenced-by>
+    <decision quote="Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment.">Realised by ORDER rather than by lookahead: the whitespace
+   skipper runs before the `(' of an ArgumentList, and it consumes a
+   comment whole. So in `address (: this may be empty :)' the `(:' is
+   eaten as a comment and the FunctionCall alternative then fails to
+   find `(' — the REC's own example. A scannerless parser gets this for
+   free where a token-stream parser needs the lookahead; the note is
+   implemented, not absent, and NOTE-SELF-TEST parses both of the
+   REC's examples to show it.</decision>
+    <governs><production>FunctionCall</production></governs>
+  </anchor>
+  <anchor id="parse-note-comments" label="grammar-note: comments" governs="1">
+    <spec>Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling. Note that comments are not allowed in direct constructor content, though they are allowed in nested EnclosedExprs. A comment can contain nested comments, as long as all &quot;(:&quot; and &quot;:)&quot; patterns are balanced, no matter where they occur within the outer comment. Note: Lexical analysis may typically handle nested comments by incrementing a counter for each &quot;(:&quot; pattern, and decrementing the counter for each &quot;:)&quot; pattern. The comment does not terminate until the counter is back to zero. Some illustrative examples: (: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed. &quot;this is just a string :)&quot; is a syntactically valid expression. However, (: &quot;this is just a string :)&quot; :) will cause a syntax error. Likewise, &quot;this is another string (:&quot; is a syntactically valid expression, but (: &quot;this is another string (:&quot; :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments. for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment. 5 instance (: strange place for a comment :) of xs:integer is also syntactically valid. &lt;eg (: an example:)&gt;{$i//title}&lt;/eg&gt; is not syntactically valid. &lt;eg&gt; (: an example:) &lt;/eg&gt; is syntactically valid, but the characters that look like a comment are in fact literal element content.</spec>
+    <references total="4">
+      <to target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+      <to target="IgnorableWhitespace" count="1" annotated="no"/>
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedExpr" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="2">
+      <from section="comments" count="1"/>
+      <from section="terminal-symbols" count="1"/>
+    </referenced-by>
+    <decision quote="Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production).">Comments are consumed by the whitespace skipper rather than
+   by any production, which is what `does not explicitly appear on the
+   right-hand side' means operationally. The extracted grammar states
+   the same fact independently: Comment and CommentContents are the
+   only two of 239 productions unreachable from Module. Nesting is
+   counted, per `A comment can contain nested comments, as long as all
+   &quot;(:&quot; and &quot;:)&quot; patterns are balanced'.</decision>
+    <governs><production>Comment</production></governs>
+    <finding name="the-graph-restates-gn-comments" kind="confirms" status="resolved">
+      <says>the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production)</says>
+      <statement>Reachability over the extracted grammar says the same thing without
+   being told: of 239 productions, exactly two are unreachable from [1]
+   Module, and they are Comment and CommentContents.</statement>
+      <evidence>tools/xquery-grammar.lisp REPORT, :goal &quot;Module&quot;. The number is 2,
+   and the two are named.</evidence>
+      <consequence>A cheap, independent check that the extraction is faithful — if the
+   stylesheet had dropped references, this count would not be 2. Worth
+   more as a check on the pipeline than as a fact about XQuery.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="ws-explicit" label="ws: explicit" governs="21">
+    <spec>/* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.</spec>
+    <references total="3">
+      <to target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+      <to target="Whitespace" count="1" annotated="no"/>
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="45">
+      <from section="id-grammar" count="14"/>
+      <from section="terminal-symbols" count="7"/>
+      <from section="id-constructors" count="5"/>
+      <from section="id-literals" count="4"/>
+      <from section="id-otherConstructors" count="4"/>
+      <from section="id-string-constructors" count="3"/>
+      <from section="id-basics" count="2"/>
+      <from section="id-terminal-delimitation" count="2"/>
+      <from section="comments" count="1"/>
+      <from section="id-extension-expressions" count="1"/>
+      <from section="id-glossary" count="1"/>
+      <from section="node-tests" count="1"/>
+    </referenced-by>
+    <decision quote="In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.">PEG.LISP binds *LEXICAL* from the production's OWN flag on
+   entry, so SKIP-IGNORABLE does nothing inside a marked production —
+   and, because the binding is per-production rather than inherited, a
+   plain production referenced from a marked one returns to default
+   handling. MATCH-PRODUCTION also skips ignorable whitespace when
+   ENTERING a marked production from unmarked context: the annotation
+   governs what happens INSIDE the production, and the gap in front of
+   its first terminal is still a gap between two terminals, which
+   A.2.4.1 allows. That was measured, not guessed — without it both
+   `xquery version &quot;3.1&quot;' and `return &lt;n/&gt;' fail at the space, because
+   StringLiteral and DirElemConstructor are both marked, and the two
+   failures looked unrelated until they turned out to be one.
+   That is not an implementation convenience: the REC says
+   `This notation is not inherited. In other words, if an EBNF rule is
+   marked as /* ws: explicit */, the notation does not automatically
+   apply to all the child EBNF productions of that rule.' It also makes
+   a production's result depend only on (name, position), which is what
+   licenses the memo table in MATCH-PRODUCTION.</decision>
+    <governs><production>Pragma</production><production>Wildcard</production><production>DirElemConstructor</production><production>DirAttributeList</production><production>DirAttributeValue</production><production>DirCommentConstructor</production><production>DirCommentContents</production><production>DirPIConstructor</production><production>DirPIContents</production><production>CDataSection</production><production>CDataSectionContents</production><production>StringConstructor</production><production>StringConstructorContent</production><production>StringConstructorChars</production><production>DecimalLiteral</production><production>DoubleLiteral</production><production>StringLiteral</production><production>URIQualifiedName</production><production>BracedURILiteral</production><production>PredefinedEntityRef</production><production>Comment</production></governs>
+    <finding name="ws-explicit-governs-inside-not-in-front" kind="sharpens" status="resolved">
+      <says>In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply.</says>
+      <statement>Read as `no whitespace anywhere near this production', which is the
+   natural reading, the rule is wrong: the gap in FRONT of a marked
+   production's first terminal is still a gap between two terminals, and
+   A.2.4.1 allows it. The annotation governs the inside.</statement>
+      <evidence>Two failures that looked unrelated turned out to be one: `xquery
+   version &quot;3.1&quot;' and `return &lt;n/&gt;' both fail at the space, because
+   StringLiteral and DirElemConstructor are both marked.</evidence>
+      <consequence>MATCH-PRODUCTION skips on entry unless already inside a marked
+   production. A.2.2 states the same boundary from the other side, by
+   scoping its terminal classes to symbols not used EXCLUSIVELY in
+   marked productions.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="nt-bnf" label="A XQuery 3.1 Grammar">
+    <spec></spec>
+    <referenced-by total="4">
+      <from section="extra-grammatical-constraints" count="1"/>
+      <from section="id-expressions" count="1"/>
+      <from section="id-introduction" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <anchor id="id-grammar" label="A.1 EBNF">
+    <spec>The grammar of XQuery 3.1 uses the same simple Extended Backus-Naur Form (EBNF) notation as [XML 1.0] with the following minor differences. All named symbols have a name that begins with an uppercase letter. It adds a notation for referring to productions in external specifications. Comments or extra-grammatical constraints on grammar productions are between '/*' and '*/' symbols. A 'xgc:' prefix is an extra-grammatical constraint, the details of which are explained in A.1.2 Extra-grammatical Constraints A 'ws:' prefix explains the whitespace rules for the production, the details of which are explained in A.2.4 Whitespace Rules A 'gn:' prefix means a 'Grammar Note', and is meant as a clarification for parsing rules, and is explained in A.1.3 Grammar Notes. These notes are not normative. The terminal symbols for this grammar include the quoted strings used in the production rules below, and the terminal symbols defined in section A.2.1 Terminal Symbols. The EBNF notation is described in more detail in A.1.1 Notation.</spec>
+    <references total="686">
+      <to target="prod-xquery31-ExprSingle" count="29" annotated="no"/>
+      <to target="prod-xquery31-EQName" count="20" annotated="no"/>
+      <to target="prod-xquery31-EnclosedExpr" count="15" annotated="no"/>
+      <to target="ws-explicit" count="14" annotated="yes"/>
+      <to target="prod-xquery31-Expr" count="13" annotated="no"/>
+      <to target="prod-xquery31-URILiteral" count="13" annotated="no"/>
+      <to target="prod-xquery31-VarName" count="13" annotated="no"/>
+      <to target="prod-xquery31-SequenceType" count="12" annotated="no"/>
+      <to target="prod-xquery31-NCName" count="10" annotated="no"/>
+      <to target="prod-xquery31-TypeDeclaration" count="9" annotated="no"/>
+      <to target="prod-xquery31-StringLiteral" count="8" annotated="no"/>
+      <to target="prod-xquery31-S" count="7" annotated="no"/>
+      <to target="prod-xquery31-Char" count="6" annotated="no"/>
+      <to target="prod-xquery31-QName" count="4" annotated="no"/>
+      <to target="prod-xquery31-Separator" count="4" annotated="no"/>
+      <to target="prod-xquery31-TypeName" count="4" annotated="no"/>
+      <to target="parse-note-reserved-function-names" count="3" annotated="yes"/>
+      <to target="prod-xquery31-Annotation" count="3" annotated="no"/>
+      <to target="prod-xquery31-ArgumentList" count="3" annotated="no"/>
+      <to target="prod-xquery31-CommonContent" count="3" annotated="no"/>
+      <to target="prod-xquery31-IntegerLiteral" count="3" annotated="no"/>
+      <to target="prod-xquery31-ItemType" count="3" annotated="no"/>
+      <to target="prod-xquery31-Literal" count="3" annotated="no"/>
+      <to target="prod-xquery31-NameTest" count="3" annotated="no"/>
+      <to target="prod-xquery31-NodeTest" count="3" annotated="no"/>
+      <to target="prod-xquery31-ParenthesizedExpr" count="3" annotated="no"/>
+      <to target="prod-xquery31-RelativePathExpr" count="3" annotated="no"/>
+      <to target="prod-xquery31-AdditiveExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-AndExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-Argument" count="2" annotated="no"/>
+      <to target="prod-xquery31-AtomicOrUnionType" count="2" annotated="no"/>
+      <to target="prod-xquery31-AttributeName" count="2" annotated="no"/>
+      <to target="prod-xquery31-ComparisonExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-DirectConstructor" count="2" annotated="no"/>
+      <to target="prod-xquery31-ElementName" count="2" annotated="no"/>
+      <to target="prod-xquery31-ElementTest" count="2" annotated="no"/>
+      <to target="prod-xquery31-ForBinding" count="2" annotated="no"/>
+      <to target="prod-xquery31-FunctionBody" count="2" annotated="no"/>
+      <to target="prod-xquery31-GroupingSpec" count="2" annotated="no"/>
+      <to target="prod-xquery31-InitialClause" count="2" annotated="no"/>
+      <to target="prod-xquery31-InstanceofExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-IntersectExceptExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-KeySpecifier" count="2" annotated="no"/>
+      <to target="prod-xquery31-KindTest" count="2" annotated="no"/>
+      <to target="prod-xquery31-LetBinding" count="2" annotated="no"/>
+      <to target="prod-xquery31-MapConstructorEntry" count="2" annotated="no"/>
+      <to target="prod-xquery31-MultiplicativeExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-OrderSpec" count="2" annotated="no"/>
+      <to target="prod-xquery31-Param" count="2" annotated="no"/>
+      <to target="prod-xquery31-ParamList" count="2" annotated="no"/>
+      <to target="prod-xquery31-PathExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-PositionalVar" count="2" annotated="no"/>
+      <to target="prod-xquery31-Predicate" count="2" annotated="no"/>
+      <to target="prod-xquery31-Prolog" count="2" annotated="no"/>
+      <to target="prod-xquery31-RangeExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-SchemaElementTest" count="2" annotated="no"/>
+      <to target="prod-xquery31-SingleType" count="2" annotated="no"/>
+      <to target="prod-xquery31-StepExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-StringConcatExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-StringConstructorChars" count="2" annotated="no"/>
+      <to target="prod-xquery31-UnionExpr" count="2" annotated="no"/>
+      <to target="prod-xquery31-VarDefaultValue" count="2" annotated="no"/>
+      <to target="prod-xquery31-VarRef" count="2" annotated="no"/>
+      <to target="prod-xquery31-VarValue" count="2" annotated="no"/>
+      <to target="prod-xquery31-WindowEndCondition" count="2" annotated="no"/>
+      <to target="prod-xquery31-WindowStartCondition" count="2" annotated="no"/>
+      <to target="prod-xquery31-WindowVars" count="2" annotated="no"/>
+      <to target="EBNFNotation" count="1" annotated="yes"/>
+      <to target="XML" count="1" annotated="no"/>
+      <to target="doc-xquery31-AbbrevForwardStep" count="1" annotated="no"/>
+      <to target="doc-xquery31-AbbrevReverseStep" count="1" annotated="no"/>
+      <to target="doc-xquery31-AdditiveExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-AllowingEmpty" count="1" annotated="no"/>
+      <to target="doc-xquery31-AndExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-AnnotatedDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-Annotation" count="1" annotated="no"/>
+      <to target="doc-xquery31-AnyArrayTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-AnyFunctionTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-AnyKindTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-AnyMapTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-AposAttrValueContent" count="1" annotated="no"/>
+      <to target="doc-xquery31-Argument" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArgumentList" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArgumentPlaceholder" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArrayConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArrayTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArrowExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArrowFunctionSpecifier" count="1" annotated="no"/>
+      <to target="doc-xquery31-AtomicOrUnionType" count="1" annotated="no"/>
+      <to target="doc-xquery31-AttribNameOrWildcard" count="1" annotated="no"/>
+      <to target="doc-xquery31-AttributeDeclaration" count="1" annotated="no"/>
+      <to target="doc-xquery31-AttributeName" count="1" annotated="no"/>
+      <to target="doc-xquery31-AttributeTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-AxisStep" count="1" annotated="no"/>
+      <to target="doc-xquery31-BaseURIDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-BoundarySpaceDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-CDataSection" count="1" annotated="no"/>
+      <to target="doc-xquery31-CDataSectionContents" count="1" annotated="no"/>
+      <to target="doc-xquery31-CaseClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-CastExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-CastableExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-CatchClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-CatchErrorList" count="1" annotated="no"/>
+      <to target="doc-xquery31-CommentTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-CommonContent" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompAttrConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompCommentConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompDocConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompElemConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompNamespaceConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompPIConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CompTextConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-ComparisonExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ComputedConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-ConstructionDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-ContextItemExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-CopyNamespacesDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-CountClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-CurlyArrayConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-CurrentItem" count="1" annotated="no"/>
+      <to target="doc-xquery31-DFPropertyName" count="1" annotated="no"/>
+      <to target="doc-xquery31-DecimalFormatDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-DefaultCollationDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-DefaultNamespaceDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirAttributeList" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirAttributeValue" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirCommentConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirCommentContents" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirElemConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirElemContent" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirPIConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirPIContents" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirectConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-DocumentTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-EQName" count="1" annotated="no"/>
+      <to target="doc-xquery31-ElementDeclaration" count="1" annotated="no"/>
+      <to target="doc-xquery31-ElementName" count="1" annotated="no"/>
+      <to target="doc-xquery31-ElementNameOrWildcard" count="1" annotated="no"/>
+      <to target="doc-xquery31-ElementTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-EmptyOrderDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedContentExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedPrefixExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedTryTargetExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedURIExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Expr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ExprSingle" count="1" annotated="no"/>
+      <to target="doc-xquery31-ExtensionExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-FLWORExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ForClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-ForwardAxis" count="1" annotated="no"/>
+      <to target="doc-xquery31-ForwardStep" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionBody" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionItemExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-GeneralComp" count="1" annotated="no"/>
+      <to target="doc-xquery31-GroupByClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-GroupingSpec" count="1" annotated="no"/>
+      <to target="doc-xquery31-GroupingSpecList" count="1" annotated="no"/>
+      <to target="doc-xquery31-GroupingVariable" count="1" annotated="no"/>
+      <to target="doc-xquery31-IfExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Import" count="1" annotated="no"/>
+      <to target="doc-xquery31-InheritMode" count="1" annotated="no"/>
+      <to target="doc-xquery31-InitialClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-InlineFunctionExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-InstanceofExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-IntermediateClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-IntersectExceptExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ItemType" count="1" annotated="no"/>
+      <to target="doc-xquery31-KeySpecifier" count="1" annotated="no"/>
+      <to target="doc-xquery31-KindTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-LetClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-LibraryModule" count="1" annotated="no"/>
+      <to target="doc-xquery31-Literal" count="1" annotated="no"/>
+      <to target="doc-xquery31-Lookup" count="1" annotated="no"/>
+      <to target="doc-xquery31-MainModule" count="1" annotated="no"/>
+      <to target="doc-xquery31-MapConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-MapConstructorEntry" count="1" annotated="no"/>
+      <to target="doc-xquery31-MapKeyExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-MapTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-MapValueExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Module" count="1" annotated="no"/>
+      <to target="doc-xquery31-ModuleDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-ModuleImport" count="1" annotated="no"/>
+      <to target="doc-xquery31-MultiplicativeExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-NameTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-NamedFunctionRef" count="1" annotated="no"/>
+      <to target="doc-xquery31-NamespaceDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-NamespaceNodeTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-NextItem" count="1" annotated="no"/>
+      <to target="doc-xquery31-NodeComp" count="1" annotated="no"/>
+      <to target="doc-xquery31-NodeConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-NodeTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-NumericLiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+      <to target="doc-xquery31-OptionDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrderByClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrderModifier" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrderSpec" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrderSpecList" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrderedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrderingModeDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-PITest" count="1" annotated="no"/>
+      <to target="doc-xquery31-Param" count="1" annotated="no"/>
+      <to target="doc-xquery31-ParamList" count="1" annotated="no"/>
+      <to target="doc-xquery31-ParenthesizedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ParenthesizedItemType" count="1" annotated="no"/>
+      <to target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-PositionalVar" count="1" annotated="no"/>
+      <to target="doc-xquery31-PostfixExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Pragma" count="1" annotated="no"/>
+      <to target="doc-xquery31-PragmaContents" count="1" annotated="no"/>
+      <to target="doc-xquery31-Predicate" count="1" annotated="no"/>
+      <to target="doc-xquery31-PredicateList" count="1" annotated="no"/>
+      <to target="doc-xquery31-PreserveMode" count="1" annotated="no"/>
+      <to target="doc-xquery31-PreviousItem" count="1" annotated="no"/>
+      <to target="doc-xquery31-PrimaryExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Prolog" count="1" annotated="no"/>
+      <to target="doc-xquery31-QuantifiedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-QueryBody" count="1" annotated="no"/>
+      <to target="doc-xquery31-QuotAttrValueContent" count="1" annotated="no"/>
+      <to target="doc-xquery31-RangeExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-RelativePathExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ReturnClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-ReverseAxis" count="1" annotated="no"/>
+      <to target="doc-xquery31-ReverseStep" count="1" annotated="no"/>
+      <to target="doc-xquery31-SchemaAttributeTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-SchemaElementTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-SchemaImport" count="1" annotated="no"/>
+      <to target="doc-xquery31-SchemaPrefix" count="1" annotated="no"/>
+      <to target="doc-xquery31-Separator" count="1" annotated="no"/>
+      <to target="doc-xquery31-SequenceType" count="1" annotated="no"/>
+      <to target="doc-xquery31-SequenceTypeUnion" count="1" annotated="no"/>
+      <to target="doc-xquery31-Setter" count="1" annotated="no"/>
+      <to target="doc-xquery31-SimpleMapExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-SingleType" count="1" annotated="no"/>
+      <to target="doc-xquery31-SlidingWindowClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-SquareArrayConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-StepExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringConcatExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringConstructorChars" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringConstructorContent" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringConstructorInterpolation" count="1" annotated="no"/>
+      <to target="doc-xquery31-SwitchCaseClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-SwitchCaseOperand" count="1" annotated="no"/>
+      <to target="doc-xquery31-SwitchExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-TextTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-TreatExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-TryCatchExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-TryClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-TumblingWindowClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypeDeclaration" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypeName" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypedArrayTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypedFunctionTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypedMapTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypeswitchExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-URILiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnaryExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnaryLookup" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnionExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnorderedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ValidateExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ValidationMode" count="1" annotated="no"/>
+      <to target="doc-xquery31-ValueComp" count="1" annotated="no"/>
+      <to target="doc-xquery31-ValueExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-VarDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-VarDefaultValue" count="1" annotated="no"/>
+      <to target="doc-xquery31-VarName" count="1" annotated="no"/>
+      <to target="doc-xquery31-VarRef" count="1" annotated="no"/>
+      <to target="doc-xquery31-VarValue" count="1" annotated="no"/>
+      <to target="doc-xquery31-VersionDecl" count="1" annotated="no"/>
+      <to target="doc-xquery31-WhereClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-Wildcard" count="1" annotated="no"/>
+      <to target="doc-xquery31-WindowClause" count="1" annotated="no"/>
+      <to target="doc-xquery31-WindowEndCondition" count="1" annotated="no"/>
+      <to target="doc-xquery31-WindowStartCondition" count="1" annotated="no"/>
+      <to target="doc-xquery31-WindowVars" count="1" annotated="no"/>
+      <to target="extra-grammatical-constraints" count="1" annotated="yes"/>
+      <to target="notes-on-parsing" count="1" annotated="yes"/>
+      <to target="parse-note-leading-lone-slash" count="1" annotated="yes"/>
+      <to target="parse-note-occurrence-indicators" count="1" annotated="yes"/>
+      <to target="parse-note-parens" count="1" annotated="yes"/>
+      <to target="prod-xquery31-AbbrevForwardStep" count="1" annotated="no"/>
+      <to target="prod-xquery31-AbbrevReverseStep" count="1" annotated="no"/>
+      <to target="prod-xquery31-AllowingEmpty" count="1" annotated="no"/>
+      <to target="prod-xquery31-AnnotatedDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-AnyArrayTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-AnyFunctionTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-AnyKindTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-AnyMapTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-AposAttrContentChar" count="1" annotated="no"/>
+      <to target="prod-xquery31-AposAttrValueContent" count="1" annotated="no"/>
+      <to target="prod-xquery31-ArgumentPlaceholder" count="1" annotated="no"/>
+      <to target="prod-xquery31-ArrayConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-ArrayTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-ArrowExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-ArrowFunctionSpecifier" count="1" annotated="no"/>
+      <to target="prod-xquery31-AttribNameOrWildcard" count="1" annotated="no"/>
+      <to target="prod-xquery31-AttributeDeclaration" count="1" annotated="no"/>
+      <to target="prod-xquery31-AttributeTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-AxisStep" count="1" annotated="no"/>
+      <to target="prod-xquery31-BaseURIDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-BoundarySpaceDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-BracedURILiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-CDataSection" count="1" annotated="no"/>
+      <to target="prod-xquery31-CDataSectionContents" count="1" annotated="no"/>
+      <to target="prod-xquery31-CaseClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-CastExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-CastableExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-CatchClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-CatchErrorList" count="1" annotated="no"/>
+      <to target="prod-xquery31-CharRef" count="1" annotated="no"/>
+      <to target="prod-xquery31-CommentTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompAttrConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompCommentConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompDocConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompElemConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompNamespaceConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompPIConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CompTextConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-ComputedConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-ConstructionDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-ContextItemDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-ContextItemExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-CopyNamespacesDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-CountClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-CurlyArrayConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-CurrentItem" count="1" annotated="no"/>
+      <to target="prod-xquery31-DFPropertyName" count="1" annotated="no"/>
+      <to target="prod-xquery31-DecimalFormatDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-DecimalLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-DefaultCollationDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-DefaultNamespaceDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirAttributeList" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirAttributeValue" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirCommentConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirCommentContents" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirElemConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirElemContent" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirPIConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-DirPIContents" count="1" annotated="no"/>
+      <to target="prod-xquery31-DocumentTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-DoubleLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-ElementContentChar" count="1" annotated="no"/>
+      <to target="prod-xquery31-ElementDeclaration" count="1" annotated="no"/>
+      <to target="prod-xquery31-ElementNameOrWildcard" count="1" annotated="no"/>
+      <to target="prod-xquery31-EmptyOrderDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-EnclosedContentExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-EnclosedPrefixExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-EnclosedTryTargetExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-EnclosedURIExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-EscapeApos" count="1" annotated="no"/>
+      <to target="prod-xquery31-EscapeQuot" count="1" annotated="no"/>
+      <to target="prod-xquery31-ExtensionExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-FLWORExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-ForClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-ForwardAxis" count="1" annotated="no"/>
+      <to target="prod-xquery31-ForwardStep" count="1" annotated="no"/>
+      <to target="prod-xquery31-FunctionCall" count="1" annotated="no"/>
+      <to target="prod-xquery31-FunctionDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-FunctionItemExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-FunctionTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-GeneralComp" count="1" annotated="no"/>
+      <to target="prod-xquery31-GroupByClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-GroupingSpecList" count="1" annotated="no"/>
+      <to target="prod-xquery31-GroupingVariable" count="1" annotated="no"/>
+      <to target="prod-xquery31-IfExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-Import" count="1" annotated="no"/>
+      <to target="prod-xquery31-InheritMode" count="1" annotated="no"/>
+      <to target="prod-xquery31-InlineFunctionExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-IntermediateClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-LetClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-LibraryModule" count="1" annotated="no"/>
+      <to target="prod-xquery31-Lookup" count="1" annotated="no"/>
+      <to target="prod-xquery31-MainModule" count="1" annotated="no"/>
+      <to target="prod-xquery31-MapConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-MapKeyExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-MapTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-MapValueExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-ModuleDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-ModuleImport" count="1" annotated="no"/>
+      <to target="prod-xquery31-NamedFunctionRef" count="1" annotated="no"/>
+      <to target="prod-xquery31-NamespaceDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-NamespaceNodeTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-NextItem" count="1" annotated="no"/>
+      <to target="prod-xquery31-NodeComp" count="1" annotated="no"/>
+      <to target="prod-xquery31-NodeConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-NumericLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+      <to target="prod-xquery31-OptionDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-OrExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-OrderByClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-OrderModifier" count="1" annotated="no"/>
+      <to target="prod-xquery31-OrderSpecList" count="1" annotated="no"/>
+      <to target="prod-xquery31-OrderedExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-OrderingModeDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-PITarget" count="1" annotated="no"/>
+      <to target="prod-xquery31-PITest" count="1" annotated="no"/>
+      <to target="prod-xquery31-ParenthesizedItemType" count="1" annotated="no"/>
+      <to target="prod-xquery31-PostfixExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-Pragma" count="1" annotated="no"/>
+      <to target="prod-xquery31-PragmaContents" count="1" annotated="no"/>
+      <to target="prod-xquery31-PredefinedEntityRef" count="1" annotated="no"/>
+      <to target="prod-xquery31-PredicateList" count="1" annotated="no"/>
+      <to target="prod-xquery31-Prefix" count="1" annotated="no"/>
+      <to target="prod-xquery31-PreserveMode" count="1" annotated="no"/>
+      <to target="prod-xquery31-PreviousItem" count="1" annotated="no"/>
+      <to target="prod-xquery31-PrimaryExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-QuantifiedExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-QueryBody" count="1" annotated="no"/>
+      <to target="prod-xquery31-QuotAttrContentChar" count="1" annotated="no"/>
+      <to target="prod-xquery31-QuotAttrValueContent" count="1" annotated="no"/>
+      <to target="prod-xquery31-ReturnClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-ReverseAxis" count="1" annotated="no"/>
+      <to target="prod-xquery31-ReverseStep" count="1" annotated="no"/>
+      <to target="prod-xquery31-SchemaAttributeTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-SchemaImport" count="1" annotated="no"/>
+      <to target="prod-xquery31-SchemaPrefix" count="1" annotated="no"/>
+      <to target="prod-xquery31-SequenceTypeUnion" count="1" annotated="no"/>
+      <to target="prod-xquery31-Setter" count="1" annotated="no"/>
+      <to target="prod-xquery31-SimpleMapExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-SimpleTypeName" count="1" annotated="no"/>
+      <to target="prod-xquery31-SlidingWindowClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-SquareArrayConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-StringConstructor" count="1" annotated="no"/>
+      <to target="prod-xquery31-StringConstructorContent" count="1" annotated="no"/>
+      <to target="prod-xquery31-StringConstructorInterpolation" count="1" annotated="no"/>
+      <to target="prod-xquery31-SwitchCaseClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-SwitchCaseOperand" count="1" annotated="no"/>
+      <to target="prod-xquery31-SwitchExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-TextTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-TreatExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-TryCatchExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-TryClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-TumblingWindowClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-TypedArrayTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-TypedFunctionTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-TypedMapTest" count="1" annotated="no"/>
+      <to target="prod-xquery31-TypeswitchExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-URIQualifiedName" count="1" annotated="no"/>
+      <to target="prod-xquery31-UnaryExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-UnaryLookup" count="1" annotated="no"/>
+      <to target="prod-xquery31-UnorderedExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-ValidateExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-ValidationMode" count="1" annotated="no"/>
+      <to target="prod-xquery31-ValueComp" count="1" annotated="no"/>
+      <to target="prod-xquery31-ValueExpr" count="1" annotated="no"/>
+      <to target="prod-xquery31-VarDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-VersionDecl" count="1" annotated="no"/>
+      <to target="prod-xquery31-WhereClause" count="1" annotated="no"/>
+      <to target="prod-xquery31-Wildcard" count="1" annotated="no"/>
+      <to target="prod-xquery31-WindowClause" count="1" annotated="no"/>
+      <to target="terminal-symbols" count="1" annotated="yes"/>
+      <to target="whitespace-rules" count="1" annotated="yes"/>
+    </references>
+    <referenced-by total="4">
+      <from section="id-errors" count="1"/>
+      <from section="id-precedence-order" count="1"/>
+      <from section="terminal-symbols" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+    <finding name="production-numbers-carry-nbsp" kind="artefact" status="resolved">
+      <statement>Every production number is `[N]' followed by U+00A0 NO-BREAK SPACE.
+   normalize-space() collapses only #x20/#x9/#xD/#xA, so
+   `matches(normalize-space(td[1]), &quot;^\[\d+\]$&quot;)' is false on all 239
+   rows — a total failure that reports as a grammar problem rather than
+   as an encoding one.</statement>
+      <evidence>Caught only because the probe PRINTED the values that failed to
+   match. A count would have said 0 of 239 and explained nothing.</evidence>
+      <consequence>tools/xquery-grammar.xsl translates U+00A0 before matching, and says
+   why in a comment sized to the time it costs to rediscover.</consequence>
+    </finding>
+    <finding name="anchors-do-not-contain-what-they-name" kind="artefact" status="carried">
+      <statement>An anchor in this document is usually an empty &lt;a id=&quot;&quot;/&gt; marker
+   standing BESIDE the thing it names, not an element containing it. In
+   the raw W3C source 1281 of 1522 ids are that shape;
+   specs/to-semantic-xhtml.xsl raises 235 of them to &lt;section id=&quot;...&quot;&gt;,
+   which is why appendix sections can be extracted with a plain
+   //*[@id=$a] while every other anchor class in this pipeline needs a
+   shape-specific route - sibling &lt;td&gt; cells,
+   ancestor::div[@class='constraint'], ../following-sibling::dd.
+
+   The question David put to it: is there a general rule for raising the
+   rest? tools/spec-anchor-classify.lisp answers it across all nine
+   tracked specs, and the answer is NO - but the failure is
+   classifiable, which is more useful than a rule would have been.</statement>
+      <evidence>7,876 ids over nine specs: 3,308 already addressable, 1,369 raisable
+   (their nearest block is theirs alone), 681 needing a bespoke wrapper
+   (a &lt;dt&gt;+&lt;dd&gt; entry is a real unit with no element of its own), 2,518
+   with no container at all (the unit is a sentence in running prose).
+
+   THE COUNTEREXAMPLE IS IN THIS REPO, and it is the biggest category.
+   `a in td' - the grammar scrap rows - is RAISABLE in xquery-rec31 (563
+   rows, one per tbody) and xpath-rec31 (286, one per tbody), and NOT
+   raisable in xslt-rec30 (24 ids, up to 5 sharing a tbody) or
+   xslt-rec20 (8 ids, all 8 in one tbody). A rule of the form `move a
+   scrap anchor onto its tbody' is exactly right for the two grammar
+   specs and silently collides on the two XSLT ones. Only 2 of some 20
+   categories disagree between documents, and this is one of them.</evidence>
+      <consequence>Carried, not resolved. The classifier IS the deliverable: it says per
+   category and per document whether the move is safe, so bespoke work
+   is bounded and its exceptions are named rather than discovered by a
+   duplicate-id failure. The test that decides it is not `does this
+   anchor have a block ancestor' - everything does - but whether that
+   block is the anchor's alone.</consequence>
+    </finding>
+    <finding name="ten-references-are-not-markup" kind="artefact" status="carried">
+      <statement>The premise that made this pipeline cheap — every nonterminal
+   reference in a right-hand side is already an &lt;a href&gt; — is very
+   nearly true and not true. 469 of 479 are markup; ten are bare text.</statement>
+      <evidence>All ten are `Char', all in the SUBTRAHEND of a difference, in five
+   productions (PragmaContents, DirPIContents, CDataSectionContents,
+   StringConstructorChars, CommentContents). [106] links the first
+   `Char' of `(Char* - (Char* '#)' Char*))' and leaves the other two
+   plain.</evidence>
+      <consequence>The tokenizer refuses what it has not been shown, so it stopped
+   rather than guessing; bare names are read as references and
+   VERIFY-UNLINKED checks each denotes a real production before the term
+   is trusted. Carried, not resolved: the next spec extracted should
+   expect the same and measure it rather than assume either way.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="EBNFNotation" label="A.1.1 Notation">
+    <spec>[Definition: Each rule in the grammar defines one symbol, using the following format: ] [Definition: A terminal is a symbol or string or pattern that can appear in the right-hand side of a rule, but never appears on the left-hand side in the main grammar, although it may appear on the left-hand side of a rule in the grammar for terminals.] The following constructs are used to match strings of one or more characters in a terminal: [a-zA-Z] matches any Char with a value in the range(s) indicated (inclusive). [abc] matches any Char with a value among the characters enumerated. [^abc] matches any Char with a value not among the characters given. &quot;string&quot; matches the sequence of characters that appear inside the double quotes. 'string' matches the sequence of characters that appear inside the single quotes. [http://www.w3.org/TR/REC-example/#NT-Example] matches any string matched by the production defined in the external specification as per the provided reference. Patterns (including the above constructs) can be combined with grammatical operators to form more complex patterns, matching more complex sets of character strings. In the examples that follow, A and B represent (sub-)patterns. (A) A is treated as a unit and may be combined as described in this list. A? matches A or nothing; optional A. A B matches A followed by B. This operator has higher precedence than alternation; thus A B | C D is identical to (A B) | (C D). A | B matches A or B but not both. A - B matches any string that matches A but does not match B. A+ matches one or more occurrences of A. Concatenation has higher precedence than alternation; thus A+ | B+ is identical to (A+) | (B+). A* matches zero or more occurrences of A. Concatenation has higher precedence than alternation; thus A* | B* is identical to (A*) | (B*)</spec>
+    <references total="3">
+      <to target="prod-xquery31-Char" count="3" annotated="no"/>
+    </references>
+    <referenced-by total="2">
+      <from section="id-grammar" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+    <finding name="alternation-is-unordered" kind="gap" status="carried">
+      <says>A | B matches A or B but not both.</says>
+      <statement>The seven named grammar notes are a complete account of what XQuery
+   cannot say context-freely. They are NOT an account of what an
+   implementation must settle, and this is the gap: nothing in them
+   mentions that `|' is unordered, because from the REC's point of view
+   there is nothing to mention. A.1.1 defines the notation once, in
+   prose, outside the checklist — and an implementation built on a
+   formalism with ORDERED choice silently reads every alternation in the
+   grammar as first-wins.</statement>
+      <evidence>[218] NumericLiteral ::= IntegerLiteral | DecimalLiteral |
+   DoubleLiteral, read first-wins, parses `2.5' as `2' and then fails at
+   the dot; `1e2' fails the same way. Measured 2026-08-29. No note
+   governs [218] — it carries none at all.</evidence>
+      <consequence>MATCH-TERM takes the LONGEST match at every alternation, in one
+   place, uniformly. That is the notation applied rather than a
+   heuristic added. It is also what made the xgc:leading-lone-slash
+   override inert, since [108]'s alternatives no longer depend on their
+   order — see that note.</consequence>
+    </finding>
+    <finding name="difference-has-two-shapes" kind="sharpens" status="resolved">
+      <says>A - B matches any string that matches A but does not match B.</says>
+      <statement>The definition is exact but says nothing about how to RECOGNISE such
+   a string, and the two ways the REC actually uses the operator want
+   different treatments. Enumerated over all 239 productions there are
+   exactly ten uses in two shapes: five `Char - [charclass]' and five
+   `Char* - (Char* S Char*)'.</statement>
+      <evidence>The span shape is where a greedy reading is simply wrong — `Char*'
+   swallows the terminator S, so the naive translation of [106]
+   PragmaContents never terminates its match correctly.</evidence>
+      <consequence>EXPAND-DIFF recognises the two shapes and REFUSES a third rather than
+   approximating it. Ten uses, both shapes handled, nothing guessed.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="extra-grammatical-constraints" label="A.1.2 Extra-grammatical Constraints">
+    <spec>This section contains constraints on the EBNF productions, which are required to parse syntactically valid sentences. The notes below are referenced from the right side of the production, with the notation: /* xgc: &lt;id&gt; */. Constraint: leading-lone-slash A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest , and the &lt; token could be either an operator or the start of a DirectConstructor . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /). If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it. A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses. Constraint: xml-version The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account. XML 1.0 and XML 1.1 differ in their handling of C0 control characters (specifically #x1 through #x1F, excluding #x9, #xA, and #xD) and C1 control characters (#x7F through #x9F). In XML 1.0, these C0 characters are prohibited, and the C1 characters are permitted. In XML 1.1, both sets of control characters are permitted, but only if written as character references. It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect; however, for backwards compatibility with XQuery 1.0 , implementations MAY allow C1 control characters to be used directly. Note: Direct use of C1 control characters often suggests a character encoding error, such as using encoding CP-1252 and mislabeling it as iso-8859-1. Constraint: reserved-function-names Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names. A function named &quot;if&quot; can be called by binding its namespace to a prefix and using the prefixed form: &quot;library:if(foo)&quot; instead of &quot;if(foo)&quot;. Constraint: occurrence-indicators As written, the grammar in A XQuery 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType. Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of &quot;+&quot; as an addition operator (and the corresponding interpretation of the &quot;-&quot; as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation. function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation. This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in &quot;4 treat as item() + 5&quot;, the &quot;+&quot; is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</spec>
+    <references total="21">
+      <to target="doc-xquery31-SequenceType" count="3" annotated="no"/>
+      <to target="doc-xquery31-RelativePathExpr" count="2" annotated="no"/>
+      <to target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+      <to target="XML" count="1" annotated="no"/>
+      <to target="XML1.1" count="1" annotated="no"/>
+      <to target="XMLNAMES" count="1" annotated="no"/>
+      <to target="XMLNAMES11" count="1" annotated="no"/>
+      <to target="doc-xquery31-DirectConstructor" count="1" annotated="no"/>
+      <to target="doc-xquery31-ElementTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+      <to target="doc-xquery31-ItemType" count="1" annotated="no"/>
+      <to target="doc-xquery31-NameTest" count="1" annotated="no"/>
+      <to target="doc-xquery31-OccurrenceIndicator" count="1" annotated="no"/>
+      <to target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+      <to target="dt-implementation-defined" count="1" annotated="no"/>
+      <to target="dt-qname" count="1" annotated="no"/>
+      <to target="id-reserved-fn-names" count="1" annotated="yes"/>
+      <to target="nt-bnf" count="1" annotated="yes"/>
+    </references>
+    <referenced-by total="2">
+      <from section="id-grammar" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <anchor id="notes-on-parsing" label="A.1.3 Grammar Notes">
+    <spec>This section contains general notes on the EBNF productions, which may be helpful in understanding how to interpret and implement the EBNF. These notes are not normative. The notes below are referenced from the right side of the production, with the notation: /* gn: &lt;id&gt; */. Note: grammar-note: parens Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Pragma or Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named &quot;address&quot; unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword &quot;for&quot; must not be mistaken for a function name. grammar-note: comments Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling. Note that comments are not allowed in direct constructor content, though they are allowed in nested EnclosedExprs. A comment can contain nested comments, as long as all &quot;(:&quot; and &quot;:)&quot; patterns are balanced, no matter where they occur within the outer comment. Note: Lexical analysis may typically handle nested comments by incrementing a counter for each &quot;(:&quot; pattern, and decrementing the counter for each &quot;:)&quot; pattern. The comment does not terminate until the counter is back to zero. Some illustrative examples: (: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed. &quot;this is just a string :)&quot; is a syntactically valid expression. However, (: &quot;this is just a string :)&quot; :) will cause a syntax error. Likewise, &quot;this is another string (:&quot; is a syntactically valid expression, but (: &quot;this is another string (:&quot; :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments. for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment. 5 instance (: strange place for a comment :) of xs:integer is also syntactically valid. &lt;eg (: an example:)&gt;{$i//title}&lt;/eg&gt; is not syntactically valid. &lt;eg&gt; (: an example:) &lt;/eg&gt; is syntactically valid, but the characters that look like a comment are in fact literal element content.</spec>
+    <references total="7">
+      <to target="doc-xquery31-Comment" count="2" annotated="no"/>
+      <to target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+      <to target="IgnorableWhitespace" count="1" annotated="no"/>
+      <to target="doc-xquery31-EnclosedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-FunctionCall" count="1" annotated="no"/>
+      <to target="doc-xquery31-Pragma" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="2">
+      <from section="id-grammar" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+    <finding name="follow-the-anchor-graph-backwards" kind="sharpens" status="resolved">
+      <statement>This build first recorded that the sentence answering the
+   xgc:xml-version failure `was three sections away from the note that
+   raised it, and nothing connected them'. THE SECOND HALF WAS WRONG,
+   and the mistake is worth more than the finding it corrects.
+
+   The REC's prose carries its cross-references as MARKUP, exactly as
+   the scrap tables do. A.2.2 links to #ws-explicit twice and to
+   #parse-note-xml-version on the very sentence in question. The
+   document connected them perfectly well. What lost the connection was
+   THIS PIPELINE: prose blocks were extracted with normalize-space(),
+   which keeps every word and discards every link.
+
+   The premise that made the grammar extraction cheap — the reference
+   graph is markup, not something to parse out of strings — was applied
+   to right-hand sides and not to prose, in the same stylesheet, by the
+   same author, on the same afternoon.</statement>
+      <evidence>Inbound references, now extracted: xgc:xml-version is referenced from
+   A.2.1 Terminal Symbols SIX times and from A.2.2 once; ws:explicit
+   from A.2.1 seven times and A.2.2 twice, 45 inbound in all. Read
+   backwards from either note, A.2.1 and A.2.2 are the top of the list
+   and are one hop away. Reading A.2.1 on the strength of that then
+   turned up a third confirmation: `The following symbols are used only
+   in the definition of terminal symbols; they are not terminal symbols
+   in the grammar of A.1 EBNF' — which is the reachability result of
+   `the-graph-restates-gn-comments', stated in prose.
+
+   The question was David's: does A.2.2 reference its origin by anchor?
+   It does, and asking cost one query where the assertion had cost an
+   afternoon.</evidence>
+      <consequence>REGISTER-ANCHOR-GRAPH carries, for every annotated anchor, the
+   sections that reference it with counts. READING-LIST-FOR turns a
+   grammar note into the list of sections to read before writing code
+   against it. The annotated document shows it.
+
+   The generalisable rule for a spec-to-code pipeline: extract the
+   PROSE GRAPH as well as the grammar graph. A specification's
+   cross-references are its own account of which of its parts bear on
+   which, and dropping them to plain text discards the most useful
+   index the document has — while leaving prose that still reads
+   perfectly, so nothing looks lost.</consequence>
+    </finding>
+    <finding name="the-notes-map-where-a-generated-parser-breaks" kind="confirms" status="carried">
+      <statement>Taken as a whole, the seven notes turned out to be an accurate map of
+   where a mechanically generated recogniser fails. Every failure in
+   this build landed on a production the REC had already named, and
+   twice the note stated the fix before the diagnosis reached it.</statement>
+      <evidence>xgc:xml-version answered the DirAttributeList failure; ws:explicit
+   answered the lexical-entry failure; gn:parens and
+   xgc:occurrence-indicators needed no code because the notes describe
+   what the generated term already does. The exception is the one
+   recorded at A.1.1, which is not about XQuery at all.</evidence>
+      <consequence>The generalisable claim for the spec-to-code pipeline: a
+   specification that enumerates its own non-context-free content is
+   telling you where your generator will break, and the enumeration is
+   worth reading as a work list before writing any of it.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="terminal-symbols" label="A.2.1 Terminal Symbols">
+    <spec>The following symbols are used only in the definition of terminal symbols; they are not terminal symbols in the grammar of A.1 EBNF.</spec>
+    <references total="53">
+      <to target="ws-explicit" count="7" annotated="yes"/>
+      <to target="parse-note-xml-version" count="6" annotated="yes"/>
+      <to target="prod-xquery31-Digits" count="6" annotated="no"/>
+      <to target="prod-xquery31-Char" count="4" annotated="no"/>
+      <to target="prod-xquery31-CharRef" count="3" annotated="no"/>
+      <to target="prod-xquery31-PredefinedEntityRef" count="3" annotated="no"/>
+      <to target="doc-xquery31-AposAttrContentChar" count="1" annotated="no"/>
+      <to target="doc-xquery31-BracedURILiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+      <to target="doc-xquery31-CommentContents" count="1" annotated="no"/>
+      <to target="doc-xquery31-DecimalLiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-Digits" count="1" annotated="no"/>
+      <to target="doc-xquery31-DoubleLiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-ElementContentChar" count="1" annotated="no"/>
+      <to target="doc-xquery31-EscapeApos" count="1" annotated="no"/>
+      <to target="doc-xquery31-EscapeQuot" count="1" annotated="no"/>
+      <to target="doc-xquery31-IntegerLiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-PredefinedEntityRef" count="1" annotated="no"/>
+      <to target="doc-xquery31-QName" count="1" annotated="no"/>
+      <to target="doc-xquery31-QuotAttrContentChar" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringLiteral" count="1" annotated="no"/>
+      <to target="doc-xquery31-URIQualifiedName" count="1" annotated="no"/>
+      <to target="id-grammar" count="1" annotated="yes"/>
+      <to target="parse-note-comments" count="1" annotated="yes"/>
+      <to target="prod-xquery31-BracedURILiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-Comment" count="1" annotated="no"/>
+      <to target="prod-xquery31-CommentContents" count="1" annotated="no"/>
+      <to target="prod-xquery31-EscapeApos" count="1" annotated="no"/>
+      <to target="prod-xquery31-EscapeQuot" count="1" annotated="no"/>
+      <to target="prod-xquery31-NCName" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="4">
+      <from section="id-grammar" count="1"/>
+      <from section="id-terminal-delimitation" count="1"/>
+      <from section="lexical-structure" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <anchor id="id-terminal-delimitation" label="A.2.2 Terminal Delimitation">
+    <spec>XQuery 3.1 expressions consist of terminal symbols and symbol separators. Terminal symbols that are not used exclusively in /* ws: explicit */ productions are of two kinds: delimiting and non-delimiting. [Definition: The delimiting terminal symbols are: S, &quot;!&quot;, &quot;!=&quot;, StringLiteral, &quot;#&quot;, &quot;#)&quot;, &quot;$&quot;, &quot;%&quot;, &quot;(&quot;, &quot;(#&quot;, &quot;)&quot;, &quot;*&quot;, &quot;*:&quot;, &quot;+&quot;, (comma), &quot;-&quot;, &quot;--&gt;&quot;, (dot), &quot;..&quot;, &quot;/&quot;, &quot;//&quot;, &quot;/&gt;&quot;, (colon), &quot;:*&quot;, &quot;::&quot;, &quot;:=&quot;, (semi-colon), &quot;&lt;&quot;, &quot;&lt;!--&quot;, &quot;&lt;![CDATA[&quot;, &quot;&lt;/&quot;, &quot;&lt;&lt;&quot;, &quot;&lt;=&quot;, &quot;&lt;?&quot;, &quot;=&quot;, &quot;=&gt;&quot;, &quot;&gt;&quot;, &quot;&gt;=&quot;, &quot;&gt;&gt;&quot;, &quot;?&quot;, &quot;?&gt;&quot;, &quot;@&quot;, BracedURILiteral, &quot;[&quot;, &quot;]&quot;, &quot;]]&gt;&quot;, &quot;]``&quot;, &quot;``[&quot;, &quot;`{&quot;, &quot;{&quot;, &quot;|&quot;, &quot;||&quot;, &quot;}&quot;, &quot;}`&quot; ] [Definition: The non-delimiting terminal symbols are: IntegerLiteral, URIQualifiedName, NCName, DecimalLiteral, DoubleLiteral, QName, &quot;NaN&quot;, &quot;allowing&quot;, &quot;ancestor&quot;, &quot;ancestor-or-self&quot;, &quot;and&quot;, &quot;array&quot;, &quot;as&quot;, &quot;ascending&quot;, &quot;at&quot;, &quot;attribute&quot;, &quot;base-uri&quot;, &quot;boundary-space&quot;, &quot;by&quot;, &quot;case&quot;, &quot;cast&quot;, &quot;castable&quot;, &quot;catch&quot;, &quot;child&quot;, &quot;collation&quot;, &quot;comment&quot;, &quot;construction&quot;, &quot;context&quot;, &quot;copy-namespaces&quot;, &quot;count&quot;, &quot;decimal-format&quot;, &quot;decimal-separator&quot;, &quot;declare&quot;, &quot;default&quot;, &quot;descendant&quot;, &quot;descendant-or-self&quot;, &quot;descending&quot;, &quot;digit&quot;, &quot;div&quot;, &quot;document&quot;, &quot;document-node&quot;, &quot;element&quot;, &quot;else&quot;, &quot;empty&quot;, &quot;empty-sequence&quot;, &quot;encoding&quot;, &quot;end&quot;, &quot;eq&quot;, &quot;every&quot;, &quot;except&quot;, &quot;exponent-separator&quot;, &quot;external&quot;, &quot;following&quot;, &quot;following-sibling&quot;, &quot;for&quot;, &quot;function&quot;, &quot;ge&quot;, &quot;greatest&quot;, &quot;group&quot;, &quot;grouping-separator&quot;, &quot;gt&quot;, &quot;idiv&quot;, &quot;if&quot;, &quot;import&quot;, &quot;in&quot;, &quot;infinity&quot;, &quot;inherit&quot;, &quot;instance&quot;, &quot;intersect&quot;, &quot;is&quot;, &quot;item&quot;, &quot;lax&quot;, &quot;le&quot;, &quot;least&quot;, &quot;let&quot;, &quot;lt&quot;, &quot;map&quot;, &quot;minus-sign&quot;, &quot;mod&quot;, &quot;module&quot;, &quot;namespace&quot;, &quot;namespace-node&quot;, &quot;ne&quot;, &quot;next&quot;, &quot;no-inherit&quot;, &quot;no-preserve&quot;, &quot;node&quot;, &quot;of&quot;, &quot;only&quot;, &quot;option&quot;, &quot;or&quot;, &quot;order&quot;, &quot;ordered&quot;, &quot;ordering&quot;, &quot;parent&quot;, &quot;pattern-separator&quot;, &quot;per-mille&quot;, &quot;percent&quot;, &quot;preceding&quot;, &quot;preceding-sibling&quot;, &quot;preserve&quot;, &quot;previous&quot;, &quot;processing-instruction&quot;, &quot;return&quot;, &quot;satisfies&quot;, &quot;schema&quot;, &quot;schema-attribute&quot;, &quot;schema-element&quot;, &quot;self&quot;, &quot;sliding&quot;, &quot;some&quot;, &quot;stable&quot;, &quot;start&quot;, &quot;strict&quot;, &quot;strip&quot;, &quot;switch&quot;, &quot;text&quot;, &quot;then&quot;, &quot;to&quot;, &quot;treat&quot;, &quot;try&quot;, &quot;tumbling&quot;, &quot;type&quot;, &quot;typeswitch&quot;, &quot;union&quot;, &quot;unordered&quot;, &quot;validate&quot;, &quot;variable&quot;, &quot;version&quot;, &quot;when&quot;, &quot;where&quot;, &quot;window&quot;, &quot;xquery&quot;, &quot;zero-digit&quot; ] [Definition: Whitespace and Comments function as symbol separators. For the most part, they are not mentioned in the grammar, and may occur between any two terminal symbols mentioned in the grammar, except where that is forbidden by the /* ws: explicit */ annotation in the EBNF, or by the /* xgc: xml-version */ annotation.] One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true: T and U are both non-delimiting terminal symbols. T is a QName or an NCName and U is &quot;.&quot; or &quot;-&quot;. T is a numeric literal and U is &quot;.&quot;, or vice versa.</spec>
+    <references total="18">
+      <to target="symbolseparators" count="2" annotated="no"/>
+      <to target="ws-explicit" count="2" annotated="yes"/>
+      <to target="Whitespace" count="1" annotated="no"/>
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+      <to target="non-delimiting-token" count="1" annotated="yes"/>
+      <to target="parse-note-xml-version" count="1" annotated="yes"/>
+      <to target="prod-xquery31-BracedURILiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-DecimalLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-DoubleLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-IntegerLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-NCName" count="1" annotated="no"/>
+      <to target="prod-xquery31-QName" count="1" annotated="no"/>
+      <to target="prod-xquery31-S" count="1" annotated="no"/>
+      <to target="prod-xquery31-StringLiteral" count="1" annotated="no"/>
+      <to target="prod-xquery31-URIQualifiedName" count="1" annotated="no"/>
+      <to target="terminal-symbols" count="1" annotated="yes"/>
+    </references>
+    <referenced-by total="1">
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+    <decision quote="One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true: T and U are both non-delimiting terminal symbols.">KEYWORD-BOUNDARY-OK-P, and it is here rather than under
+   A.2.4.1 because this is where the REC states the rule.
+
+   This parser is scannerless, so nothing stops the terminal &quot;for&quot;
+   from matching the first three characters of `format'. The first
+   implementation guessed a boundary rule — `a terminal that ends in a
+   letter may not be followed by a name character' — and it worked.
+   Then A.2.2 turned out to STATE the rule, over two enumerated lists
+   the REC publishes: 54 delimiting and 134 non-delimiting terminal
+   symbols. Both lists are now copied into the artefact by the same
+   stylesheet that copies the productions, and the rule reads off them.
+
+   The scannerless specialisation: after a NON-DELIMITING terminal, the
+   next character may not be one that could continue a non-delimiting
+   terminal — a name character — because that is precisely when the REC
+   requires a separator. After a delimiting terminal (`(', `//',
+   `:=') no rule applies, and none is invented.
+
+   DELIMITATION-COMPARISON reports where the guess and the stated rule
+   disagree over every literal in the grammar. Keeping that number
+   visible is the point: it is the measure of how much a plausible
+   heuristic was worth.</decision>
+    <finding name="boundary-rule-is-stated-not-guessed" kind="sharpens" status="resolved">
+      <says>One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true: T and U are both non-delimiting terminal symbols.</says>
+      <statement>A scannerless recogniser needs a rule stopping the terminal &quot;for&quot;
+   from matching inside `format'. It was first written as a guess — `a
+   terminal ending in a letter may not be followed by a name character'
+   — and cited A.2.4.1, which only ILLUSTRATES the problem with `foo-
+   foo results in a syntax error'. A.2.2 STATES the rule, over two
+   lists the REC publishes in full: 54 delimiting and 134
+   non-delimiting terminal symbols. The implementation found the anchor;
+   reading the anchor then improved the implementation.</statement>
+      <evidence>DELIMITATION-COMPARISON over every literal in the grammar: 188 agree,
+   4 disagree — &quot;Q&quot;, &quot;amp&quot;, &quot;apos&quot;, &quot;quot&quot;.
+
+   And A.2.4.1's illustration does not even exercise the rule. `foo-
+   foo results in a syntax error' is true here, but it is true because
+   NCName's maximal munch takes `foo-' — with the boundary rule or
+   without it. Emptying A.2.2's non-delimiting list changes nothing
+   about that example. What it does change: `x instanceof item()' and
+   `1 to2' both start PARSING, which is A.2.2 clause 1 (two adjacent
+   non-delimiting terminals) and clause 3 (a numeric literal abutting
+   one). Those four cases are now in NOTE-SELF-TEST; the A.2.4.1 pair
+   is kept, attributed where it belongs.</evidence>
+      <consequence>KEYWORD-BOUNDARY-OK-P now reads off the copied non-delimiting list.
+   Both lists are extracted by the same stylesheet that extracts the
+   productions, so neither is transcribed. Unlike the
+   xgc:leading-lone-slash override, this rule is NOT inert — removing
+   it admits `x instanceof item()'. The difference was established the
+   same way in both cases: by taking the mechanism away and looking.</consequence>
+    </finding>
+    <finding name="a22-scopes-itself-and-the-scope-explains-the-residue" kind="confirms" status="resolved">
+      <says>Terminal symbols that are not used exclusively in /* ws: explicit */ productions are of two kinds: delimiting and non-delimiting.</says>
+      <statement>All four disagreements above are literals used ONLY inside
+   ws:explicit productions, which this sentence puts outside both lists.
+   The residue is not a defect in either rule; it is the scope the REC
+   declares for its own.</statement>
+      <evidence>EXPLAIN-DELIMITATION-DISAGREEMENTS: &quot;Q&quot; only in BracedURILiteral;
+   &quot;amp&quot;, &quot;apos&quot;, &quot;quot&quot; only in PredefinedEntityRef — all marked. 0
+   unexplained. The control is &quot;lt&quot; and &quot;gt&quot;, which occur in BOTH
+   ValueComp (unmarked) and PredefinedEntityRef (marked), are therefore
+   not exclusive, ARE in A.2.2's list, and duly agree.</evidence>
+      <consequence>Checked on every run rather than asserted once. A scoping sentence
+   that accounts for 4 of 4 residuals is a stronger reading of the
+   section than the rule alone.</consequence>
+    </finding>
+    <finding name="xml-version-lexicality-is-stated-here-too" kind="confirms" status="resolved">
+      <says>they are not mentioned in the grammar, and may occur between any two terminal symbols mentioned in the grammar, except where that is forbidden by the /* ws: explicit */ annotation in the EBNF, or by the /* xgc: xml-version */ annotation.</says>
+      <statement>That a production carrying xgc:xml-version is lexical was found the
+   hard way — by a failure — and then found again, stated in prose, in a
+   section that had not been read. A.2.2 names BOTH annotations as
+   forbidding separators, in one sentence, which is the whole of the
+   rule PRODUCTION-LEXICAL-P implements.</statement>
+      <evidence>Without the second clause, entering [236] S skips the very whitespace
+   S exists to match, [143] DirAttributeList matches nothing, and
+   `&lt;p a=&quot;1&quot;&gt;text&lt;/p&gt;' fails at the space. Falsified by reverting it.</evidence>
+      <consequence>The case for annotating a specification where it is read — but see
+   `follow-the-anchor-graph-backwards', which corrects the reason. The
+   sentence was not hard to FIND. It was one link away, and the link was
+   in the document.</consequence>
+    </finding>
+  </anchor>
+  <anchor id="whitespace-rules" label="A.2.4 Whitespace Rules">
+    <spec></spec>
+    <referenced-by total="3">
+      <from section="id-arithmetic" count="1"/>
+      <from section="id-grammar" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <anchor id="DefaultWhitespaceHandling" label="A.2.4.1 Default Whitespace Handling">
+    <spec>[Definition: A whitespace character is any of the characters defined by [http://www.w3.org/TR/REC-xml/#NT-S].] [Definition: Ignorable whitespace consists of any whitespace characters that may occur between terminals, unless these characters occur in the context of a production marked with a ws:explicit annotation, in which case they can occur only where explicitly specified (see A.2.4.2 Explicit Whitespace Handling).] Ignorable whitespace characters are not significant to the semantics of an expression. Whitespace is allowed before the first terminal and after the last terminal of a module. Whitespace is allowed between any two terminals. Comments may also act as &quot;whitespace&quot; to prevent two adjacent terminals from being recognized as one. Some illustrative examples are as follows: foo- foo results in a syntax error. &quot;foo-&quot; would be recognized as a QName. foo -foo is syntactically equivalent to foo - foo, two QNames separated by a subtraction operator. foo(: This is a comment :)- foo is syntactically equivalent to foo - foo. This is because the comment prevents the two adjacent terminals from being recognized as one. foo-foo is syntactically equivalent to single QName. This is because &quot;-&quot; is a valid character in a QName. When used as an operator after the characters of a name, the &quot;-&quot; must be separated from the name, e.g. by using whitespace or parentheses. 10div 3 results in a syntax error. 10 div3 also results in a syntax error. 10div3 also results in a syntax error.</spec>
+    <references total="6">
+      <to target="ExplicitWhitespaceHandling" count="2" annotated="yes"/>
+      <to target="terminal" count="2" annotated="no"/>
+      <to target="Whitespace" count="1" annotated="no"/>
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="5">
+      <from section="ExplicitWhitespaceHandling" count="1"/>
+      <from section="comments" count="1"/>
+      <from section="extra-grammatical-constraints" count="1"/>
+      <from section="notes-on-parsing" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+    <decision quote="Ignorable whitespace characters are not significant to the semantics of an expression. Whitespace is allowed before the first terminal and after the last terminal of a module. Whitespace is allowed between any two terminals. Comments may also act as &quot;whitespace&quot; to prevent two adjacent terminals from being recognized as one.">SKIP-WHITESPACE-AND-COMMENTS runs before every terminal
+   outside a ws:explicit production, and once more at end of input.
+   The other half of the story — what stops the terminal &quot;for&quot; from
+   matching inside `format' — lived here at first, on the strength of
+   this section's `foo- foo results in a syntax error' example. It
+   belongs under A.2.2 Terminal Delimitation, which states the rule
+   outright over two enumerated lists rather than illustrating it; the
+   citation moved when the implementation found the better anchor.</decision>
+  </anchor>
+  <anchor id="ExplicitWhitespaceHandling" label="A.2.4.2 Explicit Whitespace Handling">
+    <spec>Explicit whitespace notation is specified with the EBNF productions, when it is different from the default rules, using the notation shown below. This notation is not inherited. In other words, if an EBNF rule is marked as /* ws: explicit */, the notation does not automatically apply to all the 'child' EBNF productions of that rule. ws: explicit /* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears. For example, whitespace is not freely allowed by the direct constructor productions, but is specified explicitly in the grammar, in order to be more consistent with XML.</spec>
+    <references total="3">
+      <to target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+      <to target="Whitespace" count="1" annotated="no"/>
+      <to target="doc-xquery31-Comment" count="1" annotated="no"/>
+    </references>
+    <referenced-by total="6">
+      <from section="DefaultWhitespaceHandling" count="2"/>
+      <from section="id-glossary" count="2"/>
+      <from section="d2e41780" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <anchor id="id-reserved-fn-names" label="A.3 Reserved Function Names">
+    <spec>The following names are not allowed as function names in an unprefixed form because expression syntax takes precedence. array attribute comment document-node element empty-sequence function if item map namespace-node node processing-instruction schema-attribute schema-element switch text typeswitch</spec>
+    <referenced-by total="6">
+      <from section="d2e41563" count="1"/>
+      <from section="d2e41583" count="1"/>
+      <from section="extra-grammatical-constraints" count="1"/>
+      <from section="id-basics" count="1"/>
+      <from section="lexical-structure" count="1"/>
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <anchor id="id-precedence-order" label="A.4 Precedence Order (Non-Normative)">
+    <spec>The grammar in A.1 EBNF normatively defines built-in precedence among the operators of XQuery. These operators are summarized here to make clear the order of their precedence from lowest to highest. The associativity column indicates the order in which operators of equal precedence in an expression are applied. In the &quot;Associativity&quot; column, &quot;either&quot; indicates that all the operators at that level have the associative property (i.e., (A op B) op C is equivalent to A op (B op C)), so their associativity is inconsequential. &quot;NA&quot; (not applicable) indicates that the EBNF does not allow an expression that directly contains multiple operators from that precedence level, so the question of their associativity does not arise. Note: Parentheses can be used to override the operator precedence in the usual way. Square brackets in an expression such as A[B] serve two roles: they act as an operator causing B to be evaluated once for each item in the value of A, and they act as parentheses enclosing the expression B. Curly braces in an expression such as validate{E} or ordered{E} perform a similar bracketing role to the parentheses in a function call, but with the difference in most cases that E is an Expr rather than ExprSingle, meaning that it can use the comma operator.</spec>
+    <references total="30">
+      <to target="doc-xquery31-AdditiveExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-AndExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ArrowExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-CastExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-CastableExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Expr" count="1" annotated="no"/>
+      <to target="doc-xquery31-FLWORExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-GeneralComp" count="1" annotated="no"/>
+      <to target="doc-xquery31-IfExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-InstanceofExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-IntersectExceptExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Lookup" count="1" annotated="no"/>
+      <to target="doc-xquery31-MultiplicativeExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-NodeComp" count="1" annotated="no"/>
+      <to target="doc-xquery31-OrExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-PathExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-Predicate" count="1" annotated="no"/>
+      <to target="doc-xquery31-QuantifiedExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-RangeExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-SimpleMapExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-StringConcatExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-SwitchExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-TreatExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-TryCatchExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-TypeswitchExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnaryExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnaryLookup" count="1" annotated="no"/>
+      <to target="doc-xquery31-UnionExpr" count="1" annotated="no"/>
+      <to target="doc-xquery31-ValueComp" count="1" annotated="no"/>
+      <to target="id-grammar" count="1" annotated="yes"/>
+    </references>
+    <referenced-by total="1">
+      <from section="unsectioned" count="1"/>
+    </referenced-by>
+  </anchor>
+  <reltable edges="30" closed="yes">
+    <rel from="DefaultWhitespaceHandling" to="ExplicitWhitespaceHandling" count="2"/>
+    <rel from="ExplicitWhitespaceHandling" to="DefaultWhitespaceHandling" count="1"/>
+    <rel from="extra-grammatical-constraints" to="DefaultWhitespaceHandling" count="1"/>
+    <rel from="extra-grammatical-constraints" to="id-reserved-fn-names" count="1"/>
+    <rel from="extra-grammatical-constraints" to="nt-bnf" count="1"/>
+    <rel from="id-grammar" to="EBNFNotation" count="1"/>
+    <rel from="id-grammar" to="extra-grammatical-constraints" count="1"/>
+    <rel from="id-grammar" to="notes-on-parsing" count="1"/>
+    <rel from="id-grammar" to="parse-note-leading-lone-slash" count="1"/>
+    <rel from="id-grammar" to="parse-note-occurrence-indicators" count="1"/>
+    <rel from="id-grammar" to="parse-note-parens" count="1"/>
+    <rel from="id-grammar" to="parse-note-reserved-function-names" count="3"/>
+    <rel from="id-grammar" to="terminal-symbols" count="1"/>
+    <rel from="id-grammar" to="whitespace-rules" count="1"/>
+    <rel from="id-grammar" to="ws-explicit" count="14"/>
+    <rel from="id-precedence-order" to="id-grammar" count="1"/>
+    <rel from="id-terminal-delimitation" to="non-delimiting-token" count="1"/>
+    <rel from="id-terminal-delimitation" to="parse-note-xml-version" count="1"/>
+    <rel from="id-terminal-delimitation" to="terminal-symbols" count="1"/>
+    <rel from="id-terminal-delimitation" to="ws-explicit" count="2"/>
+    <rel from="notes-on-parsing" to="DefaultWhitespaceHandling" count="1"/>
+    <rel from="parse-note-comments" to="DefaultWhitespaceHandling" count="1"/>
+    <rel from="parse-note-occurrence-indicators" to="nt-bnf" count="1"/>
+    <rel from="parse-note-reserved-function-names" to="id-reserved-fn-names" count="1"/>
+    <rel from="parse-note-xml-version" to="DefaultWhitespaceHandling" count="1"/>
+    <rel from="terminal-symbols" to="id-grammar" count="1"/>
+    <rel from="terminal-symbols" to="parse-note-comments" count="1"/>
+    <rel from="terminal-symbols" to="parse-note-xml-version" count="6"/>
+    <rel from="terminal-symbols" to="ws-explicit" count="7"/>
+    <rel from="ws-explicit" to="DefaultWhitespaceHandling" count="1"/>
+  </reltable>
+</annotated-spec>

@@ -1,0 +1,2160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar spec="XSLT 4.0" source="xslt-40.xhtml" id-prefix="prod-xslt40-" xpath-prefix="prod-xpath40-" productions="211">
+  <production n="1" name="AbbrevForwardStepP" id="prod-xslt40-AbbrevForwardStepP">
+    <lhs>AbbrevForwardStepP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("@"  </t>
+      <xpath-nt name="NodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodeTest"/>
+      <t>)  |  </t>
+      <xpath-nt name="SimpleNodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SimpleNodeTest"/>
+    </rhs>
+  </production>
+  <production n="2" name="AbbreviatedStep" id="prod-xslt40-AbbreviatedStep">
+    <lhs>AbbreviatedStep</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>".."  |  ("@"  </t>
+      <xpath-nt name="NodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodeTest"/>
+      <t>)  |  </t>
+      <xpath-nt name="SimpleNodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SimpleNodeTest"/>
+    </rhs>
+  </production>
+  <production n="3" name="AbsolutePathExpr" id="prod-xslt40-AbsolutePathExpr">
+    <lhs>AbsolutePathExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("/"  </t>
+      <xpath-nt name="RelativePathExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RelativePathExpr"/>
+      <t>?)  |  ("//"  </t>
+      <xpath-nt name="RelativePathExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RelativePathExpr"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="4" name="AdditiveExpr" id="prod-xslt40-AdditiveExpr">
+    <lhs>AdditiveExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="MultiplicativeExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MultiplicativeExpr"/>
+      <t>  (("+"  |  "-")  </t>
+      <xpath-nt name="MultiplicativeExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MultiplicativeExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="5" name="AndExpr" id="prod-xslt40-AndExpr">
+    <lhs>AndExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ComparisonExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ComparisonExpr"/>
+      <t>  ("and"  </t>
+      <xpath-nt name="ComparisonExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ComparisonExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="6" name="AnyArrayType" id="prod-xslt40-AnyArrayType">
+    <lhs>AnyArrayType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="7" name="AnyFunctionType" id="prod-xslt40-AnyFunctionType">
+    <lhs>AnyFunctionType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("function"  |  "fn")  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="8" name="AnyItemPattern" id="prod-xslt40-AnyItemPattern">
+    <lhs>AnyItemPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"."</t>
+    </rhs>
+  </production>
+  <production n="9" name="AnyItemType" id="prod-xslt40-AnyItemType">
+    <lhs>AnyItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"item"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="10" name="AnyMapType" id="prod-xslt40-AnyMapType">
+    <lhs>AnyMapType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="11" name="AnyRecordType" id="prod-xslt40-AnyRecordType">
+    <lhs>AnyRecordType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"record"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="12" name="AnyXNodeType" id="prod-xslt40-AnyXNodeType">
+    <lhs>AnyXNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"xnode"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="13" name="Argument" id="prod-xslt40-Argument">
+    <lhs>Argument</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t>  |  </t>
+      <xpath-nt name="ArgumentPlaceholder" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArgumentPlaceholder"/>
+    </rhs>
+  </production>
+  <production n="14" name="ArgumentList" id="prod-xslt40-ArgumentList">
+    <lhs>ArgumentList</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  ((</t>
+      <xpath-nt name="PositionalArguments" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalArguments"/>
+      <t>  (","  </t>
+      <xpath-nt name="KeywordArguments" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-KeywordArguments"/>
+      <t>)?)  |  </t>
+      <xpath-nt name="KeywordArguments" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-KeywordArguments"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="15" name="ArgumentListP" id="prod-xslt40-ArgumentListP">
+    <lhs>ArgumentListP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  (</t>
+      <nt name="ArgumentP"/>
+      <t> ** ",")  ")"</t>
+    </rhs>
+  </production>
+  <production n="16" name="ArgumentP" id="prod-xslt40-ArgumentP">
+    <lhs>ArgumentP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="VarRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarRef"/>
+      <t>  |  </t>
+      <xpath-nt name="Constant" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Constant"/>
+    </rhs>
+  </production>
+  <production n="17" name="ArgumentPlaceholder" id="prod-xslt40-ArgumentPlaceholder">
+    <lhs>ArgumentPlaceholder</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"?"</t>
+    </rhs>
+  </production>
+  <production n="18" name="ArrayConstructor" id="prod-xslt40-ArrayConstructor">
+    <lhs>ArrayConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="SquareArrayConstructor" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SquareArrayConstructor"/>
+      <t>  |  </t>
+      <xpath-nt name="CurlyArrayConstructor" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CurlyArrayConstructor"/>
+    </rhs>
+  </production>
+  <production n="19" name="ArrayPattern" id="prod-xslt40-ArrayPattern">
+    <lhs>ArrayPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  "("  </t>
+      <nt name="SequencePattern"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="20" name="ArrayType" id="prod-xslt40-ArrayType">
+    <lhs>ArrayType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AnyArrayType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AnyArrayType"/>
+      <t>  |  </t>
+      <xpath-nt name="TypedArrayType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypedArrayType"/>
+    </rhs>
+  </production>
+  <production n="21" name="ArrowExpr" id="prod-xslt40-ArrowExpr">
+    <lhs>ArrowExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="UnaryExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-UnaryExpr"/>
+      <t>  (</t>
+      <xpath-nt name="SequenceArrowTarget" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceArrowTarget"/>
+      <t>  |  </t>
+      <xpath-nt name="MappingArrowTarget" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MappingArrowTarget"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="22" name="ArrowTarget" id="prod-xslt40-ArrowTarget">
+    <lhs>ArrowTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="FunctionCall" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionCall"/>
+      <t>  |  </t>
+      <xpath-nt name="RestrictedDynamicCall" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RestrictedDynamicCall"/>
+    </rhs>
+  </production>
+  <production n="23" name="AtomicPattern" id="prod-xslt40-AtomicPattern">
+    <lhs>AtomicPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"atomic"  "("  (</t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t> ++ "|")  ")"</t>
+    </rhs>
+  </production>
+  <production n="24" name="AttributeName" id="prod-xslt40-AttributeName">
+    <lhs>AttributeName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="25" name="AttributeNodeType" id="prod-xslt40-AttributeNodeType">
+    <lhs>AttributeNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"attribute"  "("  (</t>
+      <xpath-nt name="NameTestUnion" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NameTestUnion"/>
+      <t>  (","  </t>
+      <xpath-nt name="TypeName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeName"/>
+      <t>)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="26" name="Axis" id="prod-xslt40-Axis">
+    <lhs>Axis</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("ancestor"  |  "ancestor-or-self"  |  "attribute"  |  "child"  |  "descendant"  |
+                              "descendant-or-self"  |  "following"  |  "following-or-self"  |  "following-sibling"
+                              |  "following-sibling-or-self"  |  "item"  |  "namespace"  |  "parent"  |  "preceding"
+                              |  "preceding-or-self"  |  "preceding-sibling"  |  "preceding-sibling-or-self"  |
+                              "self")  "::"</t>
+    </rhs>
+  </production>
+  <production n="27" name="AxisStep" id="prod-xslt40-AxisStep">
+    <lhs>AxisStep</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="AbbreviatedStep" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AbbreviatedStep"/>
+      <t>  |  </t>
+      <xpath-nt name="FullStep" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FullStep"/>
+      <t>)  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="28" name="AxisStepP" id="prod-xslt40-AxisStepP">
+    <lhs>AxisStepP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="ForwardStepP"/>
+      <t>  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="29" name="BracedAction" id="prod-xslt40-BracedAction">
+    <lhs>BracedAction</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EnclosedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EnclosedExpr"/>
+    </rhs>
+  </production>
+  <production n="30" name="ButWithExpr" id="prod-xslt40-ButWithExpr">
+    <lhs>ButWithExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="InstanceofExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-InstanceofExpr"/>
+      <t>  ("but"  "with"  </t>
+      <xpath-nt name="InstanceofExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-InstanceofExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="31" name="CastableExpr" id="prod-xslt40-CastableExpr">
+    <lhs>CastableExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="CastExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CastExpr"/>
+      <t>  ("castable"  "as"  </t>
+      <xpath-nt name="CastTarget" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CastTarget"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="32" name="CastExpr" id="prod-xslt40-CastExpr">
+    <lhs>CastExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PipelineExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PipelineExpr"/>
+      <t>  ("cast"  "as"  </t>
+      <xpath-nt name="CastTarget" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CastTarget"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="33" name="CastTarget" id="prod-xslt40-CastTarget">
+    <lhs>CastTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="TypeName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeName"/>
+      <t>  "?"?</t>
+    </rhs>
+  </production>
+  <production n="34" name="ChoiceItemType" id="prod-xslt40-ChoiceItemType">
+    <lhs>ChoiceItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  (</t>
+      <xpath-nt name="ItemType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ItemType"/>
+      <t> ++ "|")  ")"</t>
+    </rhs>
+  </production>
+  <production n="35" name="CoerceExpr" id="prod-xslt40-CoerceExpr">
+    <lhs>CoerceExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="CastableExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CastableExpr"/>
+      <t>  ("coerce"  "as"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="36" name="CommentNodeType" id="prod-xslt40-CommentNodeType">
+    <lhs>CommentNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"comment"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="37" name="ComparisonExpr" id="prod-xslt40-ComparisonExpr">
+    <lhs>ComparisonExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="OtherwiseExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-OtherwiseExpr"/>
+      <t>  ((</t>
+      <xpath-nt name="ValueComp" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ValueComp"/>
+      <t>  |  </t>
+      <xpath-nt name="GeneralComp" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-GeneralComp"/>
+      <t>  |  </t>
+      <xpath-nt name="NodeComp" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodeComp"/>
+      <t>)  </t>
+      <xpath-nt name="OtherwiseExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-OtherwiseExpr"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="38" name="Constant" id="prod-xslt40-Constant">
+    <lhs>Constant</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="StringLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringLiteral"/>
+      <t>  |  ("-"?  </t>
+      <xpath-nt name="NumericLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NumericLiteral"/>
+      <t>)  |  </t>
+      <xpath-nt name="QNameLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-QNameLiteral"/>
+      <t>  |  ("true"  "("  ")")  |  ("false"  "("  ")")</t>
+    </rhs>
+  </production>
+  <production n="39" name="ContextValueRef" id="prod-xslt40-ContextValueRef">
+    <lhs>ContextValueRef</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"."</t>
+    </rhs>
+  </production>
+  <production n="40" name="CurlyArrayConstructor" id="prod-xslt40-CurlyArrayConstructor">
+    <lhs>CurlyArrayConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  </t>
+      <xpath-nt name="EnclosedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EnclosedExpr"/>
+    </rhs>
+  </production>
+  <production n="41" name="DocumentNodeType" id="prod-xslt40-DocumentNodeType">
+    <lhs>DocumentNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"document-node"  "("  (</t>
+      <xpath-nt name="ElementNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ElementNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="SchemaElementNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SchemaElementNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="NameTestUnion" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NameTestUnion"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="42" name="DynamicFunctionCall" id="prod-xslt40-DynamicFunctionCall">
+    <lhs>DynamicFunctionCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PostfixExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PostfixExpr"/>
+      <t>  </t>
+      <xpath-nt name="PositionalArgumentList" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalArgumentList"/>
+    </rhs>
+  </production>
+  <production n="43" name="DynamicNodeTest" id="prod-xslt40-DynamicNodeTest">
+    <lhs>DynamicNodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EnclosedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EnclosedExpr"/>
+    </rhs>
+  </production>
+  <production n="44" name="ElementName" id="prod-xslt40-ElementName">
+    <lhs>ElementName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="45" name="ElementNodeType" id="prod-xslt40-ElementNodeType">
+    <lhs>ElementNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"element"  "("  (</t>
+      <xpath-nt name="NameTestUnion" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NameTestUnion"/>
+      <t>  (","  </t>
+      <xpath-nt name="TypeName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeName"/>
+      <t>  "?"?)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="46" name="EnclosedExpr" id="prod-xslt40-EnclosedExpr">
+    <lhs>EnclosedExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"{"  </t>
+      <xpath-nt name="Expr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Expr"/>
+      <t>?  "}"</t>
+    </rhs>
+  </production>
+  <production n="47" name="EnumerationType" id="prod-xslt40-EnumerationType">
+    <lhs>EnumerationType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"enum"  "("  (</t>
+      <xpath-nt name="StringLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringLiteral"/>
+      <t> ++ ",")  ")"</t>
+    </rhs>
+  </production>
+  <production n="48" name="EQName" id="prod-xslt40-EQName">
+    <lhs>EQName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="QName"/>
+      <t>  |  </t>
+      <xpath-nt name="URIQualifiedName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-URIQualifiedName"/>
+    </rhs>
+  </production>
+  <production n="49" name="Expr" id="prod-xslt40-Expr">
+    <lhs>Expr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="50" name="ExprSingle" id="prod-xslt40-ExprSingle">
+    <lhs>ExprSingle</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ForExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForExpr"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="LetExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetExpr"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="QuantifiedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-QuantifiedExpr"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="IfExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-IfExpr"/>
+    </rhs>
+  </production>
+  <production n="51" name="FieldDecl" id="prod-xslt40-FieldDecl">
+    <lhs>FieldDecl</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="FieldName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FieldName"/>
+      <t>  ("as"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="52" name="FieldName" id="prod-xslt40-FieldName">
+    <lhs>FieldName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="NCName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NCName"/>
+      <t>  |  </t>
+      <xpath-nt name="StringLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringLiteral"/>
+    </rhs>
+  </production>
+  <production n="53" name="FieldNameAndType" id="prod-xslt40-FieldNameAndType">
+    <lhs>FieldNameAndType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="NCName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NCName"/>
+      <t>  ("as"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="54" name="FilterExpr" id="prod-xslt40-FilterExpr">
+    <lhs>FilterExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PostfixExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PostfixExpr"/>
+      <t>  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+    </rhs>
+  </production>
+  <production n="55" name="ForBinding" id="prod-xslt40-ForBinding">
+    <lhs>ForBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ForItemBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForItemBinding"/>
+      <t>  |  </t>
+      <xpath-nt name="ForMemberBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForMemberBinding"/>
+      <t>  |  </t>
+      <xpath-nt name="ForEntryBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForEntryBinding"/>
+    </rhs>
+  </production>
+  <production n="56" name="ForClause" id="prod-xslt40-ForClause">
+    <lhs>ForClause</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"for"  (</t>
+      <xpath-nt name="ForBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForBinding"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="57" name="ForEntryBinding" id="prod-xslt40-ForEntryBinding">
+    <lhs>ForEntryBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>((</t>
+      <xpath-nt name="ForEntryKeyBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForEntryKeyBinding"/>
+      <t>  </t>
+      <xpath-nt name="ForEntryValueBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForEntryValueBinding"/>
+      <t>?)  |  </t>
+      <xpath-nt name="ForEntryValueBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForEntryValueBinding"/>
+      <t>)  </t>
+      <xpath-nt name="PositionalVar" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalVar"/>
+      <t>?  "in"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="58" name="ForEntryKeyBinding" id="prod-xslt40-ForEntryKeyBinding">
+    <lhs>ForEntryKeyBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"key"  </t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+    </rhs>
+  </production>
+  <production n="59" name="ForEntryValueBinding" id="prod-xslt40-ForEntryValueBinding">
+    <lhs>ForEntryValueBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"value"  </t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+    </rhs>
+  </production>
+  <production n="60" name="ForExpr" id="prod-xslt40-ForExpr">
+    <lhs>ForExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ForClause" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForClause"/>
+      <t>  </t>
+      <xpath-nt name="ForLetReturn" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForLetReturn"/>
+    </rhs>
+  </production>
+  <production n="61" name="ForItemBinding" id="prod-xslt40-ForItemBinding">
+    <lhs>ForItemBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t>  </t>
+      <xpath-nt name="PositionalVar" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalVar"/>
+      <t>?  "in"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="62" name="ForLetReturn" id="prod-xslt40-ForLetReturn">
+    <lhs>ForLetReturn</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ForExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="LetExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetExpr"/>
+      <t>  |  ("return"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="63" name="ForMemberBinding" id="prod-xslt40-ForMemberBinding">
+    <lhs>ForMemberBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"member"  </t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t>  </t>
+      <xpath-nt name="PositionalVar" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalVar"/>
+      <t>?  "in"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="64" name="ForwardAxisP" id="prod-xslt40-ForwardAxisP">
+    <lhs>ForwardAxisP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("child"  "::")</t>
+      <br/>
+      <t>|  ("descendant"  "::")</t>
+      <br/>
+      <t>|  ("attribute"  "::")</t>
+      <br/>
+      <t>|  ("self"  "::")</t>
+      <br/>
+      <t>|  ("descendant-or-self"  "::")</t>
+      <br/>
+      <t>|  ("namespace"  "::")</t>
+    </rhs>
+  </production>
+  <production n="65" name="ForwardStepP" id="prod-xslt40-ForwardStepP">
+    <lhs>ForwardStepP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ForwardAxisP"/>
+      <t>  </t>
+      <xpath-nt name="NodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodeTest"/>
+      <t>)  |  </t>
+      <nt name="AbbrevForwardStepP"/>
+    </rhs>
+  </production>
+  <production n="66" name="FullStep" id="prod-xslt40-FullStep">
+    <lhs>FullStep</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="Axis" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Axis"/>
+      <t>  </t>
+      <xpath-nt name="NodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodeTest"/>
+    </rhs>
+  </production>
+  <production n="67" name="FunctionBody" id="prod-xslt40-FunctionBody">
+    <lhs>FunctionBody</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EnclosedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EnclosedExpr"/>
+    </rhs>
+  </production>
+  <production n="68" name="FunctionCall" id="prod-xslt40-FunctionCall">
+    <lhs>FunctionCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  </t>
+      <xpath-nt name="ArgumentList" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArgumentList"/>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgs: reserved-function-names"/>
+    <note anchor="parse-note-parens" label="gn: parens"/>
+  </production>
+  <production n="69" name="FunctionCallP" id="prod-xslt40-FunctionCallP">
+    <lhs>FunctionCallP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="OuterFunctionName"/>
+      <t>  </t>
+      <nt name="ArgumentListP"/>
+    </rhs>
+  </production>
+  <production n="70" name="FunctionItemExpr" id="prod-xslt40-FunctionItemExpr">
+    <lhs>FunctionItemExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="NamedFunctionRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NamedFunctionRef"/>
+      <t>  |  </t>
+      <xpath-nt name="InlineFunctionExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-InlineFunctionExpr"/>
+    </rhs>
+  </production>
+  <production n="71" name="FunctionSignature" id="prod-xslt40-FunctionSignature">
+    <lhs>FunctionSignature</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <xpath-nt name="ParamList" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ParamList"/>
+      <t>  ")"  </t>
+      <xpath-nt name="TypeDeclaration" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeDeclaration"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="72" name="FunctionType" id="prod-xslt40-FunctionType">
+    <lhs>FunctionType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AnyFunctionType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AnyFunctionType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="TypedFunctionType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypedFunctionType"/>
+    </rhs>
+  </production>
+  <production n="73" name="GeneralComp" id="prod-xslt40-GeneralComp">
+    <lhs>GeneralComp</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"="  |  "!="  |  "&lt;"  |  "&lt;="  |  "&gt;"  |  "&gt;="</t>
+    </rhs>
+  </production>
+  <production n="74" name="GNodeType" id="prod-xslt40-GNodeType">
+    <lhs>GNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="75" name="IfExpr" id="prod-xslt40-IfExpr">
+    <lhs>IfExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"if"  "("  </t>
+      <xpath-nt name="Expr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Expr"/>
+      <t>  ")"  (</t>
+      <xpath-nt name="UnbracedActions" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-UnbracedActions"/>
+      <t>  |  </t>
+      <xpath-nt name="BracedAction" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-BracedAction"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="76" name="InlineFunctionExpr" id="prod-xslt40-InlineFunctionExpr">
+    <lhs>InlineFunctionExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("function"  |  "fn")  </t>
+      <xpath-nt name="FunctionSignature" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionSignature"/>
+      <t>?  </t>
+      <xpath-nt name="FunctionBody" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionBody"/>
+    </rhs>
+  </production>
+  <production n="77" name="InstanceofExpr" id="prod-xslt40-InstanceofExpr">
+    <lhs>InstanceofExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="TreatExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TreatExpr"/>
+      <t>  ("instance"  "of"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="78" name="IntersectExceptExpr" id="prod-xslt40-IntersectExceptExpr">
+    <lhs>IntersectExceptExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ButWithExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ButWithExpr"/>
+      <t>  (("intersect"  |  "except")  </t>
+      <xpath-nt name="ButWithExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ButWithExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="79" name="IntersectExceptExprP" id="prod-xslt40-IntersectExceptExprP">
+    <lhs>IntersectExceptExprP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="PathExprP"/>
+      <t>  (("intersect"  |  "except")  </t>
+      <nt name="PathExprP"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="80" name="ItemPattern" id="prod-xslt40-ItemPattern">
+    <lhs>ItemPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="AnyItemPattern"/>
+      <t>  |  </t>
+      <nt name="AtomicPattern"/>
+      <t>  |  </t>
+      <nt name="MapPattern"/>
+      <t>  |  </t>
+      <nt name="RecordPattern"/>
+      <t>  |  </t>
+      <nt name="ArrayPattern"/>
+      <t>  |  </t>
+      <nt name="JNodePattern"/>
+    </rhs>
+  </production>
+  <production n="81" name="ItemType" id="prod-xslt40-ItemType">
+    <lhs>ItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="RegularItemType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RegularItemType"/>
+      <t>  |  </t>
+      <xpath-nt name="FunctionType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionType"/>
+      <t>  |  </t>
+      <xpath-nt name="TypeName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeName"/>
+      <t>  |  </t>
+      <xpath-nt name="ChoiceItemType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ChoiceItemType"/>
+    </rhs>
+  </production>
+  <production n="82" name="JNodePattern" id="prod-xslt40-JNodePattern">
+    <lhs>JNodePattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"jnode"  "("  </t>
+      <nt name="JNodePatternSelector"/>
+      <t>  ","  </t>
+      <nt name="SequencePattern"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="83" name="JNodePatternSelector" id="prod-xslt40-JNodePatternSelector">
+    <lhs>JNodePatternSelector</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"*"  |  </t>
+      <xpath-nt name="Constant" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Constant"/>
+    </rhs>
+  </production>
+  <production n="84" name="JNodeType" id="prod-xslt40-JNodeType">
+    <lhs>JNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"jnode"  "("  (("*"  |  </t>
+      <xpath-nt name="JRootSelector" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-JRootSelector"/>
+      <t>  |  </t>
+      <xpath-nt name="NCName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NCName"/>
+      <t>  |  </t>
+      <xpath-nt name="Constant" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Constant"/>
+      <t>)  (","  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="85" name="JRootSelector" id="prod-xslt40-JRootSelector">
+    <lhs>JRootSelector</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  ")"</t>
+    </rhs>
+  </production>
+  <production n="86" name="KeySpecifier" id="prod-xslt40-KeySpecifier">
+    <lhs>KeySpecifier</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="NCName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NCName"/>
+      <t>  |  </t>
+      <xpath-nt name="Literal" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Literal"/>
+      <t>  |  </t>
+      <xpath-nt name="ContextValueRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ContextValueRef"/>
+      <t>  |  </t>
+      <xpath-nt name="VarRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarRef"/>
+      <t>  |  </t>
+      <xpath-nt name="ParenthesizedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ParenthesizedExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="LookupWildcard" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LookupWildcard"/>
+    </rhs>
+  </production>
+  <production n="87" name="KeywordArgument" id="prod-xslt40-KeywordArgument">
+    <lhs>KeywordArgument</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  ":="  </t>
+      <xpath-nt name="Argument" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Argument"/>
+    </rhs>
+  </production>
+  <production n="88" name="KeywordArguments" id="prod-xslt40-KeywordArguments">
+    <lhs>KeywordArguments</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="KeywordArgument" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-KeywordArgument"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="89" name="LetArrayBinding" id="prod-xslt40-LetArrayBinding">
+    <lhs>LetArrayBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  "["  (</t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t> ++ ",")  "]"  </t>
+      <xpath-nt name="TypeDeclaration" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="90" name="LetBinding" id="prod-xslt40-LetBinding">
+    <lhs>LetBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="LetValueBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetValueBinding"/>
+      <t>  |  </t>
+      <xpath-nt name="LetSequenceBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetSequenceBinding"/>
+      <t>  |  </t>
+      <xpath-nt name="LetArrayBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetArrayBinding"/>
+      <t>  |  </t>
+      <xpath-nt name="LetMapBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetMapBinding"/>
+    </rhs>
+  </production>
+  <production n="91" name="LetClause" id="prod-xslt40-LetClause">
+    <lhs>LetClause</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"let"  (</t>
+      <xpath-nt name="LetBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetBinding"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="92" name="LetExpr" id="prod-xslt40-LetExpr">
+    <lhs>LetExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="LetClause" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LetClause"/>
+      <t>  </t>
+      <xpath-nt name="ForLetReturn" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ForLetReturn"/>
+    </rhs>
+  </production>
+  <production n="93" name="LetMapBinding" id="prod-xslt40-LetMapBinding">
+    <lhs>LetMapBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  "{"  (</t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t> ++ ",")  "}"  </t>
+      <xpath-nt name="TypeDeclaration" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="94" name="LetSequenceBinding" id="prod-xslt40-LetSequenceBinding">
+    <lhs>LetSequenceBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  "("  (</t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t> ++ ",")  ")"  </t>
+      <xpath-nt name="TypeDeclaration" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="95" name="LetValueBinding" id="prod-xslt40-LetValueBinding">
+    <lhs>LetValueBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t>  ":="  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="96" name="Literal" id="prod-xslt40-Literal">
+    <lhs>Literal</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="NumericLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NumericLiteral"/>
+      <t>  |  </t>
+      <xpath-nt name="StringLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringLiteral"/>
+      <t>  |  </t>
+      <xpath-nt name="QNameLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-QNameLiteral"/>
+    </rhs>
+  </production>
+  <production n="97" name="Lookup" id="prod-xslt40-Lookup">
+    <lhs>Lookup</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"?"  </t>
+      <xpath-nt name="KeySpecifier" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-KeySpecifier"/>
+    </rhs>
+  </production>
+  <production n="98" name="LookupExpr" id="prod-xslt40-LookupExpr">
+    <lhs>LookupExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PostfixExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PostfixExpr"/>
+      <t>  </t>
+      <xpath-nt name="Lookup" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Lookup"/>
+    </rhs>
+  </production>
+  <production n="99" name="LookupWildcard" id="prod-xslt40-LookupWildcard">
+    <lhs>LookupWildcard</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"*"</t>
+    </rhs>
+  </production>
+  <production n="100" name="MapConstructor" id="prod-xslt40-MapConstructor">
+    <lhs>MapConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"?  "{"  (</t>
+      <xpath-nt name="MapConstructorEntry" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MapConstructorEntry"/>
+      <t> ** ",")  "}"</t>
+    </rhs>
+  </production>
+  <production n="101" name="MapConstructorEntry" id="prod-xslt40-MapConstructorEntry">
+    <lhs>MapConstructorEntry</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t>  (":"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="102" name="MapEntryKey" id="prod-xslt40-MapEntryKey">
+    <lhs>MapEntryKey</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="Constant" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Constant"/>
+    </rhs>
+  </production>
+  <production n="103" name="MapEntryPattern" id="prod-xslt40-MapEntryPattern">
+    <lhs>MapEntryPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="MapEntryKey"/>
+      <t>  (":"  </t>
+      <nt name="SequencePattern"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="104" name="MapPattern" id="prod-xslt40-MapPattern">
+    <lhs>MapPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"?  "{"  (((</t>
+      <nt name="MapEntryPattern"/>
+      <t> ++ ",")  (","  "*")?)  |  "*")?  "}"</t>
+    </rhs>
+  </production>
+  <production n="105" name="MappingArrowTarget" id="prod-xslt40-MappingArrowTarget">
+    <lhs>MappingArrowTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"=!&gt;"  </t>
+      <xpath-nt name="ArrowTarget" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArrowTarget"/>
+    </rhs>
+  </production>
+  <production n="106" name="MapType" id="prod-xslt40-MapType">
+    <lhs>MapType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AnyMapType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AnyMapType"/>
+      <t>  |  </t>
+      <xpath-nt name="TypedMapType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypedMapType"/>
+    </rhs>
+  </production>
+  <production n="107" name="MethodCall" id="prod-xslt40-MethodCall">
+    <lhs>MethodCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PostfixExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PostfixExpr"/>
+      <t>  "=?&gt;"  </t>
+      <xpath-nt name="NCName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NCName"/>
+      <t>  </t>
+      <xpath-nt name="PositionalArgumentList" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalArgumentList"/>
+    </rhs>
+  </production>
+  <production n="108" name="MultiplicativeExpr" id="prod-xslt40-MultiplicativeExpr">
+    <lhs>MultiplicativeExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="UnionExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-UnionExpr"/>
+      <t>  (("*"  |  "×"  |  "div"  |  "÷"  |  "idiv"  |  "mod")  </t>
+      <xpath-nt name="UnionExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-UnionExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="109" name="NamedFunctionRef" id="prod-xslt40-NamedFunctionRef">
+    <lhs>NamedFunctionRef</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  "#"  </t>
+      <nt name="IntegerLiteral"/>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgs: reserved-function-names"/>
+  </production>
+  <production n="110" name="NamespaceNodeType" id="prod-xslt40-NamespaceNodeType">
+    <lhs>NamespaceNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"namespace-node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="111" name="NameTest" id="prod-xslt40-NameTest">
+    <lhs>NameTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  |  </t>
+      <xpath-nt name="Wildcard" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Wildcard"/>
+    </rhs>
+  </production>
+  <production n="112" name="NameTestUnion" id="prod-xslt40-NameTestUnion">
+    <lhs>NameTestUnion</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="NameTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NameTest"/>
+      <t> ++ "|")</t>
+    </rhs>
+  </production>
+  <production n="113" name="NodeComp" id="prod-xslt40-NodeComp">
+    <lhs>NodeComp</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"is"  |  "is-not"  |  </t>
+      <xpath-nt name="NodePrecedes" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodePrecedes"/>
+      <t>  |  </t>
+      <xpath-nt name="NodeFollows" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NodeFollows"/>
+      <t>  |  "precedes-or-is"  |  "follows-or-is"</t>
+    </rhs>
+  </production>
+  <production n="114" name="NodeFollows" id="prod-xslt40-NodeFollows">
+    <lhs>NodeFollows</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"&gt;&gt;"  |  "follows"</t>
+    </rhs>
+  </production>
+  <production n="115" name="NodePrecedes" id="prod-xslt40-NodePrecedes">
+    <lhs>NodePrecedes</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"&lt;&lt;"  |  "precedes"</t>
+    </rhs>
+  </production>
+  <production n="116" name="NodeTest" id="prod-xslt40-NodeTest">
+    <lhs>NodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="UnionNodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-UnionNodeTest"/>
+      <t>  |  </t>
+      <xpath-nt name="SimpleNodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SimpleNodeTest"/>
+      <t>  |  </t>
+      <xpath-nt name="DynamicNodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-DynamicNodeTest"/>
+    </rhs>
+  </production>
+  <production n="117" name="NumericLiteral" id="prod-xslt40-NumericLiteral">
+    <lhs>NumericLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="IntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="HexIntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="BinaryIntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="DecimalLiteral"/>
+      <t>  |  </t>
+      <nt name="DoubleLiteral"/>
+    </rhs>
+  </production>
+  <production n="118" name="OccurrenceIndicator" id="prod-xslt40-OccurrenceIndicator">
+    <lhs>OccurrenceIndicator</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"?"  |  "*"  |  "+"</t>
+    </rhs>
+    <note anchor="parse-note-occurrence-indicators" label="xgs: occurrence-indicators"/>
+  </production>
+  <production n="119" name="OrExpr" id="prod-xslt40-OrExpr">
+    <lhs>OrExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AndExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AndExpr"/>
+      <t>  ("or"  </t>
+      <xpath-nt name="AndExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AndExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="120" name="OtherwiseExpr" id="prod-xslt40-OtherwiseExpr">
+    <lhs>OtherwiseExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="StringConcatExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringConcatExpr"/>
+      <t>  ("otherwise"  </t>
+      <xpath-nt name="StringConcatExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringConcatExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="121" name="OuterFunctionName" id="prod-xslt40-OuterFunctionName">
+    <lhs>OuterFunctionName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="122" name="ParamList" id="prod-xslt40-ParamList">
+    <lhs>ParamList</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t> ** ",")</t>
+    </rhs>
+  </production>
+  <production n="123" name="ParenthesizedExpr" id="prod-xslt40-ParenthesizedExpr">
+    <lhs>ParenthesizedExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <xpath-nt name="Expr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Expr"/>
+      <t>?  ")"</t>
+    </rhs>
+  </production>
+  <production n="124" name="ParenthesizedPattern" id="prod-xslt40-ParenthesizedPattern">
+    <lhs>ParenthesizedPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="Pattern"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="125" name="PathExpr" id="prod-xslt40-PathExpr">
+    <lhs>PathExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AbsolutePathExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AbsolutePathExpr"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="RelativePathExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RelativePathExpr"/>
+    </rhs>
+    <note anchor="parse-note-leading-lone-slash" label="xgs: leading-lone-slash"/>
+  </production>
+  <production n="126" name="PathExprP" id="prod-xslt40-PathExprP">
+    <lhs>PathExprP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="RootedPath"/>
+      <br/>
+      <t>|  ("/"  </t>
+      <nt name="RelativePathExprP"/>
+      <t>?)</t>
+      <br/>
+      <t>|  ("//"  </t>
+      <nt name="RelativePathExprP"/>
+      <t>)</t>
+      <br/>
+      <t>|  </t>
+      <nt name="RelativePathExprP"/>
+    </rhs>
+    <note anchor="parse-note-leading-lone-slash" label="xgs: leading-lone-slash"/>
+  </production>
+  <production n="127" name="Pattern" id="prod-xslt40-Pattern">
+    <lhs>Pattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="XNodePattern"/>
+      <t>  |  </t>
+      <nt name="SimplePattern"/>
+    </rhs>
+  </production>
+  <production n="128" name="PipelineExpr" id="prod-xslt40-PipelineExpr">
+    <lhs>PipelineExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="ArrowExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArrowExpr"/>
+      <t> ++ "-&gt;")</t>
+    </rhs>
+  </production>
+  <production n="129" name="PositionalArgumentList" id="prod-xslt40-PositionalArgumentList">
+    <lhs>PositionalArgumentList</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <xpath-nt name="PositionalArguments" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalArguments"/>
+      <t>?  ")"</t>
+    </rhs>
+  </production>
+  <production n="130" name="PositionalArguments" id="prod-xslt40-PositionalArguments">
+    <lhs>PositionalArguments</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="Argument" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Argument"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="131" name="PositionalVar" id="prod-xslt40-PositionalVar">
+    <lhs>PositionalVar</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"at"  </t>
+      <xpath-nt name="VarName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarName"/>
+    </rhs>
+  </production>
+  <production n="132" name="PostfixExpr" id="prod-xslt40-PostfixExpr">
+    <lhs>PostfixExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PrimaryExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PrimaryExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="FilterExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FilterExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="DynamicFunctionCall" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-DynamicFunctionCall"/>
+      <t>  |  </t>
+      <xpath-nt name="LookupExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-LookupExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="MethodCall" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MethodCall"/>
+    </rhs>
+  </production>
+  <production n="133" name="PostfixExprP" id="prod-xslt40-PostfixExprP">
+    <lhs>PostfixExprP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="FunctionCallP"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedPattern"/>
+      <t>)  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="134" name="Predicate" id="prod-xslt40-Predicate">
+    <lhs>Predicate</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"["  </t>
+      <xpath-nt name="Expr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Expr"/>
+      <t>  "]"</t>
+    </rhs>
+  </production>
+  <production n="135" name="PredicatePattern" id="prod-xslt40-PredicatePattern">
+    <lhs>PredicatePattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"."  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="136" name="PrimaryExpr" id="prod-xslt40-PrimaryExpr">
+    <lhs>PrimaryExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="Literal" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Literal"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="VarRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarRef"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="ParenthesizedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ParenthesizedExpr"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="ContextValueRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ContextValueRef"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="FunctionCall" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionCall"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="FunctionItemExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionItemExpr"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="MapConstructor" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MapConstructor"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="ArrayConstructor" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArrayConstructor"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="StringTemplate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringTemplate"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="UnaryLookup" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-UnaryLookup"/>
+    </rhs>
+  </production>
+  <production n="137" name="ProcessingInstructionNodeType" id="prod-xslt40-ProcessingInstructionNodeType">
+    <lhs>ProcessingInstructionNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"processing-instruction"  "("  (</t>
+      <xpath-nt name="NCName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NCName"/>
+      <t>  |  </t>
+      <xpath-nt name="StringLiteral" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringLiteral"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="138" name="QNameLiteral" id="prod-xslt40-QNameLiteral">
+    <lhs>QNameLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"#"  </t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="139" name="QuantifiedExpr" id="prod-xslt40-QuantifiedExpr">
+    <lhs>QuantifiedExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("some"  |  "every")  (</t>
+      <xpath-nt name="QuantifierBinding" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-QuantifierBinding"/>
+      <t> ++ ",")  "satisfies"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="140" name="QuantifierBinding" id="prod-xslt40-QuantifierBinding">
+    <lhs>QuantifierBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="VarNameAndType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarNameAndType"/>
+      <t>  "in"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="141" name="RangeExpr" id="prod-xslt40-RangeExpr">
+    <lhs>RangeExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AdditiveExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AdditiveExpr"/>
+      <t>  ("to"  </t>
+      <xpath-nt name="AdditiveExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AdditiveExpr"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="142" name="RecordPattern" id="prod-xslt40-RecordPattern">
+    <lhs>RecordPattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"record"  "("  </t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="143" name="RecordType" id="prod-xslt40-RecordType">
+    <lhs>RecordType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AnyRecordType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AnyRecordType"/>
+      <t>  |  </t>
+      <xpath-nt name="TypedRecordType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypedRecordType"/>
+    </rhs>
+  </production>
+  <production n="144" name="RegularItemType" id="prod-xslt40-RegularItemType">
+    <lhs>RegularItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="AnyItemType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AnyItemType"/>
+      <t>  |  </t>
+      <xpath-nt name="XNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-XNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="GNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-GNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="JNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-JNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="MapType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MapType"/>
+      <t>  |  </t>
+      <xpath-nt name="ArrayType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArrayType"/>
+      <t>  |  </t>
+      <xpath-nt name="RecordType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RecordType"/>
+      <t>  |  </t>
+      <xpath-nt name="EnumerationType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EnumerationType"/>
+    </rhs>
+  </production>
+  <production n="145" name="RelativePathExpr" id="prod-xslt40-RelativePathExpr">
+    <lhs>RelativePathExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="StepExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StepExpr"/>
+      <t>  (("/"  |  "//")  </t>
+      <xpath-nt name="StepExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StepExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="146" name="RelativePathExprP" id="prod-xslt40-RelativePathExprP">
+    <lhs>RelativePathExprP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="StepExprP"/>
+      <t>  (("/"  |  "//")  </t>
+      <nt name="StepExprP"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="147" name="RestrictedDynamicCall" id="prod-xslt40-RestrictedDynamicCall">
+    <lhs>RestrictedDynamicCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <xpath-nt name="VarRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarRef"/>
+      <t>  |  </t>
+      <xpath-nt name="ParenthesizedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ParenthesizedExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="FunctionItemExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FunctionItemExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="MapConstructor" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-MapConstructor"/>
+      <t>  |  </t>
+      <xpath-nt name="ArrayConstructor" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArrayConstructor"/>
+      <t>)  </t>
+      <xpath-nt name="PositionalArgumentList" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PositionalArgumentList"/>
+    </rhs>
+  </production>
+  <production n="148" name="RootedPath" id="prod-xslt40-RootedPath">
+    <lhs>RootedPath</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="VarRef" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-VarRef"/>
+      <t>  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+      <t>*  (("/"  |  "//")  </t>
+      <nt name="RelativePathExprP"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="149" name="SchemaAttributeNodeType" id="prod-xslt40-SchemaAttributeNodeType">
+    <lhs>SchemaAttributeNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"schema-attribute"  "("  </t>
+      <xpath-nt name="AttributeName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AttributeName"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="150" name="SchemaElementNodeType" id="prod-xslt40-SchemaElementNodeType">
+    <lhs>SchemaElementNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"schema-element"  "("  </t>
+      <xpath-nt name="ElementName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ElementName"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="151" name="Selector" id="prod-xslt40-Selector">
+    <lhs>Selector</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  |  </t>
+      <xpath-nt name="Wildcard" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Wildcard"/>
+    </rhs>
+  </production>
+  <production n="152" name="SequenceArrowTarget" id="prod-xslt40-SequenceArrowTarget">
+    <lhs>SequenceArrowTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"=&gt;"  </t>
+      <xpath-nt name="ArrowTarget" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ArrowTarget"/>
+    </rhs>
+  </production>
+  <production n="153" name="SequencePattern" id="prod-xslt40-SequencePattern">
+    <lhs>SequencePattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("empty-sequence"  "("  ")")  |  (</t>
+      <nt name="Pattern"/>
+      <t>  </t>
+      <xpath-nt name="OccurrenceIndicator" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-OccurrenceIndicator"/>
+      <t>?)</t>
+    </rhs>
+  </production>
+  <production n="154" name="SequenceType" id="prod-xslt40-SequenceType">
+    <lhs>SequenceType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("empty-sequence"  "("  ")")</t>
+      <br/>
+      <t>|  (</t>
+      <xpath-nt name="ItemType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ItemType"/>
+      <t>  </t>
+      <xpath-nt name="OccurrenceIndicator" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-OccurrenceIndicator"/>
+      <t>?)</t>
+    </rhs>
+  </production>
+  <production n="155" name="SimpleMapExpr" id="prod-xslt40-SimpleMapExpr">
+    <lhs>SimpleMapExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PathExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PathExpr"/>
+      <t>  ("!"  </t>
+      <xpath-nt name="PathExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PathExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="156" name="SimpleNodeTest" id="prod-xslt40-SimpleNodeTest">
+    <lhs>SimpleNodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="TypeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeTest"/>
+      <t>  |  </t>
+      <xpath-nt name="Selector" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Selector"/>
+    </rhs>
+  </production>
+  <production n="157" name="SimplePattern" id="prod-xslt40-SimplePattern">
+    <lhs>SimplePattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="ItemPattern"/>
+      <t>  </t>
+      <xpath-nt name="Predicate" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="158" name="SquareArrayConstructor" id="prod-xslt40-SquareArrayConstructor">
+    <lhs>SquareArrayConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"["  (</t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t> ** ",")  "]"</t>
+    </rhs>
+  </production>
+  <production n="159" name="StepExpr" id="prod-xslt40-StepExpr">
+    <lhs>StepExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="PostfixExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-PostfixExpr"/>
+      <t>  |  </t>
+      <xpath-nt name="AxisStep" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AxisStep"/>
+    </rhs>
+  </production>
+  <production n="160" name="StepExprP" id="prod-xslt40-StepExprP">
+    <lhs>StepExprP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="PostfixExprP"/>
+      <t>  |  </t>
+      <nt name="AxisStepP"/>
+    </rhs>
+  </production>
+  <production n="161" name="StringConcatExpr" id="prod-xslt40-StringConcatExpr">
+    <lhs>StringConcatExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="RangeExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RangeExpr"/>
+      <t>  ("||"  </t>
+      <xpath-nt name="RangeExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-RangeExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="162" name="StringTemplate" id="prod-xslt40-StringTemplate">
+    <lhs>StringTemplate</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"`"  (</t>
+      <xpath-nt name="StringTemplateFixedPart" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringTemplateFixedPart"/>
+      <t>  |  </t>
+      <xpath-nt name="StringTemplateVariablePart" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-StringTemplateVariablePart"/>
+      <t>)*  "`"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="163" name="StringTemplateFixedPart" id="prod-xslt40-StringTemplateFixedPart">
+    <lhs>StringTemplateFixedPart</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>((</t>
+      <nt name="Char"/>
+      <t> - ('{' | '}' | '`'))  |  "{{"  |  "}}"  |  "``")+</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="164" name="StringTemplateVariablePart" id="prod-xslt40-StringTemplateVariablePart">
+    <lhs>StringTemplateVariablePart</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EnclosedExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EnclosedExpr"/>
+    </rhs>
+  </production>
+  <production n="165" name="TextNodeType" id="prod-xslt40-TextNodeType">
+    <lhs>TextNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"text"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="166" name="TreatExpr" id="prod-xslt40-TreatExpr">
+    <lhs>TreatExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="CoerceExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CoerceExpr"/>
+      <t>  ("treat"  "as"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="167" name="TypedArrayType" id="prod-xslt40-TypedArrayType">
+    <lhs>TypedArrayType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  "("  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="168" name="TypeDeclaration" id="prod-xslt40-TypeDeclaration">
+    <lhs>TypeDeclaration</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"as"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+    </rhs>
+  </production>
+  <production n="169" name="TypedFunctionParam" id="prod-xslt40-TypedFunctionParam">
+    <lhs>TypedFunctionParam</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("$"  </t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  "as")?  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+    </rhs>
+  </production>
+  <production n="170" name="TypedFunctionType" id="prod-xslt40-TypedFunctionType">
+    <lhs>TypedFunctionType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("function"  |  "fn")  "("  (</t>
+      <xpath-nt name="TypedFunctionParam" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypedFunctionParam"/>
+      <t> ** ",")  ")"  "as"  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+    </rhs>
+  </production>
+  <production n="171" name="TypedMapType" id="prod-xslt40-TypedMapType">
+    <lhs>TypedMapType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"  "("  </t>
+      <xpath-nt name="ItemType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ItemType"/>
+      <t>  ","  </t>
+      <xpath-nt name="SequenceType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="172" name="TypedRecordType" id="prod-xslt40-TypedRecordType">
+    <lhs>TypedRecordType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"record"  "("  (</t>
+      <xpath-nt name="FieldDecl" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-FieldDecl"/>
+      <t> ** ",")  ")"</t>
+    </rhs>
+  </production>
+  <production n="173" name="TypeName" id="prod-xslt40-TypeName">
+    <lhs>TypeName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="174" name="TypeTest" id="prod-xslt40-TypeTest">
+    <lhs>TypeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="GNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-GNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="XNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-XNodeType"/>
+      <t>  |  </t>
+      <xpath-nt name="JNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-JNodeType"/>
+    </rhs>
+  </production>
+  <production n="175" name="UnaryExpr" id="prod-xslt40-UnaryExpr">
+    <lhs>UnaryExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("-"  |  "+")*  </t>
+      <xpath-nt name="ValueExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ValueExpr"/>
+    </rhs>
+  </production>
+  <production n="176" name="UnaryLookup" id="prod-xslt40-UnaryLookup">
+    <lhs>UnaryLookup</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="Lookup" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-Lookup"/>
+    </rhs>
+  </production>
+  <production n="177" name="UnbracedActions" id="prod-xslt40-UnbracedActions">
+    <lhs>UnbracedActions</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"then"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+      <t>  "else"  </t>
+      <xpath-nt name="ExprSingle" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ExprSingle"/>
+    </rhs>
+  </production>
+  <production n="178" name="UnionExpr" id="prod-xslt40-UnionExpr">
+    <lhs>UnionExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="IntersectExceptExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-IntersectExceptExpr"/>
+      <t>  (("union"  |  "|")  </t>
+      <xpath-nt name="IntersectExceptExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-IntersectExceptExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="179" name="UnionExprP" id="prod-xslt40-UnionExprP">
+    <lhs>UnionExprP</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="IntersectExceptExprP"/>
+      <t>  (("union"  |  "|")  </t>
+      <nt name="IntersectExceptExprP"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="180" name="UnionNodeTest" id="prod-xslt40-UnionNodeTest">
+    <lhs>UnionNodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  (</t>
+      <xpath-nt name="SimpleNodeTest" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SimpleNodeTest"/>
+      <t> ++ "|")  ")"</t>
+    </rhs>
+  </production>
+  <production n="181" name="ValueComp" id="prod-xslt40-ValueComp">
+    <lhs>ValueComp</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"eq"  |  "ne"  |  "lt"  |  "le"  |  "gt"  |  "ge"</t>
+    </rhs>
+  </production>
+  <production n="182" name="ValueExpr" id="prod-xslt40-ValueExpr">
+    <lhs>ValueExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="SimpleMapExpr" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SimpleMapExpr"/>
+    </rhs>
+  </production>
+  <production n="183" name="VarName" id="prod-xslt40-VarName">
+    <lhs>VarName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  </t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="184" name="VarNameAndType" id="prod-xslt40-VarNameAndType">
+    <lhs>VarNameAndType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  </t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+      <t>  </t>
+      <xpath-nt name="TypeDeclaration" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TypeDeclaration"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="185" name="VarRef" id="prod-xslt40-VarRef">
+    <lhs>VarRef</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  </t>
+      <xpath-nt name="EQName" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-EQName"/>
+    </rhs>
+  </production>
+  <production n="186" name="Wildcard" id="prod-xslt40-Wildcard">
+    <lhs>Wildcard</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"*"</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="NCName"/>
+      <t>  ":"  "*")</t>
+      <br/>
+      <t>|  ("*"  ":"  </t>
+      <nt name="NCName"/>
+      <t>)</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="BracedURILiteral"/>
+      <t>  "*")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="187" name="XNodePattern" id="prod-xslt40-XNodePattern">
+    <lhs>XNodePattern</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="UnionExprP"/>
+    </rhs>
+  </production>
+  <production n="188" name="XNodeType" id="prod-xslt40-XNodeType">
+    <lhs>XNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xpath-nt name="DocumentNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-DocumentNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="ElementNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ElementNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="AttributeNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AttributeNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="SchemaElementNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SchemaElementNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="SchemaAttributeNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-SchemaAttributeNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="ProcessingInstructionNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-ProcessingInstructionNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="CommentNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-CommentNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="TextNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-TextNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="NamespaceNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-NamespaceNodeType"/>
+      <br/>
+      <t>|  </t>
+      <xpath-nt name="AnyXNodeType" href="https://qt4cg.org/specifications/xquery-40/xpath-40.html#prod-xpath40-AnyXNodeType"/>
+    </rhs>
+  </production>
+  <production n="189" name="IntegerLiteral" id="prod-xslt40-IntegerLiteral">
+    <lhs>IntegerLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="Digits"/>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="190" name="HexIntegerLiteral" id="prod-xslt40-HexIntegerLiteral">
+    <lhs>HexIntegerLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"0x"  </t>
+      <nt name="HexDigits"/>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="191" name="BinaryIntegerLiteral" id="prod-xslt40-BinaryIntegerLiteral">
+    <lhs>BinaryIntegerLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"0b"  </t>
+      <nt name="BinaryDigits"/>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="192" name="DecimalLiteral" id="prod-xslt40-DecimalLiteral">
+    <lhs>DecimalLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  "."  </t>
+      <nt name="Digits"/>
+      <t>?)</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="193" name="DoubleLiteral" id="prod-xslt40-DoubleLiteral">
+    <lhs>DoubleLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  ("."  </t>
+      <nt name="Digits"/>
+      <t>?)?))  [eE]  [+-]?  </t>
+      <nt name="Digits"/>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="194" name="StringLiteral" id="prod-xslt40-StringLiteral">
+    <lhs>StringLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="AposStringLiteral"/>
+      <t>  |  </t>
+      <nt name="QuotStringLiteral"/>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="195" name="AposStringLiteral" id="prod-xslt40-AposStringLiteral">
+    <lhs>AposStringLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"'"  (</t>
+      <nt name="EscapeApos"/>
+      <t>  |  [^'])*  "'"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="196" name="QuotStringLiteral" id="prod-xslt40-QuotStringLiteral">
+    <lhs>QuotStringLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>'"'  (</t>
+      <nt name="EscapeQuot"/>
+      <t>  |  [^"])*  '"'</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="197" name="URIQualifiedName" id="prod-xslt40-URIQualifiedName">
+    <lhs>URIQualifiedName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="BracedURILiteral"/>
+      <t>  (</t>
+      <nt name="NCName"/>
+      <t>  ":")?  </t>
+      <nt name="NCName"/>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="198" name="BracedURILiteral" id="prod-xslt40-BracedURILiteral">
+    <lhs>BracedURILiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"Q"  "{"  [^{}]*  "}"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="199" name="EscapeQuot" id="prod-xslt40-EscapeQuot">
+    <lhs>EscapeQuot</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>'""'</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="200" name="EscapeApos" id="prod-xslt40-EscapeApos">
+    <lhs>EscapeApos</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"''"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="201" name="Comment" id="prod-xslt40-Comment">
+    <lhs>Comment</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"(:"  (</t>
+      <nt name="CommentContents"/>
+      <t>  |  </t>
+      <nt name="Comment"/>
+      <t>)*  ":)"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+    <note anchor="parse-note-comments" label="gn: comments"/>
+  </production>
+  <production n="202" name="QName" id="prod-xslt40-QName">
+    <lhs>QName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xml-nt name="QName" href="https://www.w3.org/TR/REC-xml-names/#NT-QName"/>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgs: xml-version"/>
+  </production>
+  <production n="203" name="NCName" id="prod-xslt40-NCName">
+    <lhs>NCName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xml-nt name="NCName" href="https://www.w3.org/TR/REC-xml-names/#NT-NCName"/>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgs: xml-version"/>
+  </production>
+  <production n="204" name="Char" id="prod-xslt40-Char">
+    <lhs>Char</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <xml-nt name="NT-Char" href="https://www.w3.org/TR/REC-xml/#NT-NT-Char"/>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgs: xml-version"/>
+  </production>
+  <production n="205" name="Digits" id="prod-xslt40-Digits">
+    <lhs>Digits</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="DecDigit"/>
+      <t>  ((</t>
+      <nt name="DecDigit"/>
+      <t>  |  "_")*  </t>
+      <nt name="DecDigit"/>
+      <t>)?</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="206" name="DecDigit" id="prod-xslt40-DecDigit">
+    <lhs>DecDigit</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>[0-9]</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="207" name="HexDigits" id="prod-xslt40-HexDigits">
+    <lhs>HexDigits</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="HexDigit"/>
+      <t>  ((</t>
+      <nt name="HexDigit"/>
+      <t>  |  "_")*  </t>
+      <nt name="HexDigit"/>
+      <t>)?</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="208" name="HexDigit" id="prod-xslt40-HexDigit">
+    <lhs>HexDigit</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>[0-9a-fA-F]</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="209" name="BinaryDigits" id="prod-xslt40-BinaryDigits">
+    <lhs>BinaryDigits</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <nt name="BinaryDigit"/>
+      <t>  ((</t>
+      <nt name="BinaryDigit"/>
+      <t>  |  "_")*  </t>
+      <nt name="BinaryDigit"/>
+      <t>)?</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="210" name="BinaryDigit" id="prod-xslt40-BinaryDigit">
+    <lhs>BinaryDigit</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>[01]</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="211" name="CommentContents" id="prod-xslt40-CommentContents">
+    <lhs>CommentContents</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>+ - (Char* ('(:' | ':)') Char*))</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <prose>
+    <block anchor="pattern-syntax" label="6.3.1 Syntax of Patterns" container="section">
+      <p>[ERR XTSE0340] Where an attribute is defined to contain a pattern, it is a static error if the pattern does not match the production Pattern.</p>
+      <p>The complete grammar for patterns is listed in E Pattern Syntax Summary. It uses the notation defined in [XPath 4.0] section A.1.1 Notation.</p>
+      <p>The lexical rules for patterns are the same as the lexical rules for XPath expressions, as defined in [XPath 4.0] section A.3 Lexical structure. Comments are permitted between tokens, using the syntax (: ... :). All other provisions of the XPath grammar apply where relevant, for example the rules for whitespace handling and extra-grammatical constraints.</p>
+      <p>There are several kinds of pattern:</p>
+      <p>XNode patterns match XNodes using their name, content, and/or ancestry. An XNode pattern is the traditional kind of pattern available since XSLT 1.0: see 6.3.2 XNode Patterns.</p>
+      <p>Simple patterns can match any kind of item: see 6.3.3 Simple Patterns. Specific syntax is provided for matching:</p>
+    </block>
+    <block anchor="node-patterns" label="6.3.2 XNode Patterns" container="section">
+      <p>XNode patterns are used to match XNodes (often simply referred to as nodes).</p>
+      <p>[Definition: An XNode pattern uses a subset of the syntax for path expressions, and is defined to match an XNode if the corresponding path expression would select the XNode.]</p>
+      <p>The syntax for XNode patterns (XNodePattern in the grammar: see 6.3.1 Syntax of Patterns) is a subset of the syntax for expressions, and the semantics are defined by reference to the semantics of XPath expressions. XNode patterns are used only for matching XNodes.</p>
+      <p>Many of the constructs within an XNode pattern have names that are chosen to align with the XPath 4.0 grammar. Constructs whose names are suffixed with P are restricted forms of the corresponding XPath 4.0 construct without the suffix: for example, StepExprP is a restricted form of StepExpr. Constructs labeled with the supercript “XP” are defined in [XPath 4.0].</p>
+      <p>In XPath 4.0, path expressions of the form booklist/book/author can select either XNodes or JNodes. As an XSLT pattern, however, such a path will only match XNodes. The difference is that in XPath, it will usually be clear from the context which interpretation of the path is intended, while in XSLT, patterns in template rules provide no such context. An ambiguous interpretation would not only complicate implementations, it would also make the code less readable, and create the risk of subtle bugs, especially as it would change the meaning of existing XSLT 3.0 template rules in unexpected ways.</p>
+      <p>In a FunctionCallP, the EQName used for the function name must bind to one of the functions fn:doc#1, fn:id#1, fn:id#2, fn:element-with-id#1, fn:element-with-id#2 fn:key#2, fn:key#3, or fn:root#0, and the arguments (if any) must either be variable references or constants.</p>
+      <p>In the case of a call to the fn:root function, the argument list must be empty: that is, only the zero-arity form of the function is allowed.</p>
+      <p>As with XPath expressions, the pattern / union /* can be parsed in two different ways, and the chosen interpretation is to treat union as an element name rather than as an operator. The other interpretation can be achieved by writing (/) union (/*)</p>
+    </block>
+  </prose>
+</grammar>

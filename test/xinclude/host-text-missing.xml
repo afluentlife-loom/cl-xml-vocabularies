@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<host xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="missing.txt" parse="text"><xi:fallback><no-text/></xi:fallback></xi:include></host>

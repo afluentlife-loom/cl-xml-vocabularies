@@ -1,0 +1,4 @@
+
+<!ATTLIST commandname
+  xlink:type      (simple|none)   #IMPLIED
+  xlink:href      CDATA           #IMPLIED>

@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<host xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="missing.xml"><xi:fallback><wrap><xi:include href="frag.xml"/></wrap></xi:fallback></xi:include></host>

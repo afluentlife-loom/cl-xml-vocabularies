@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="http://example.org/library"
+         xmlns:dc="http://purl.org/dc/elements/1.1/"
+         xmlns:xml="http://www.w3.org/XML/1998/namespace">
+  <founded>1861-04-10</founded>
+  <book isbn="978-0136019702" status="active" id="b1"
+        recorded="2024-09-15T10:30:00Z">
+    <dc:title>Structure and Interpretation of Computer Programs</dc:title>
+    <dc:creator>Harold Abelson</dc:creator>
+    <dc:creator>Gerald Jay Sussman</dc:creator>
+    <published>1985</published>
+    <author role="lead">
+      <name>Harold Abelson</name>
+      <biography>Class of 1922 Professor of Computer Science and Engineering at MIT.</biography>
+    </author>
+  </book>
+  <book isbn="978-0262560993" status="active" id="b2"
+        recorded="2024-09-15T10:31:00Z">
+    <dc:title>The Little Schemer</dc:title>
+    <dc:creator>Daniel P. Friedman</dc:creator>
+    <dc:creator>Matthias Felleisen</dc:creator>
+    <published>1995</published>
+  </book>
+  <book isbn="0-13-110362-8" status="archived" id="b3"
+        recorded="2024-09-15T10:32:00Z">
+    <dc:title>The C Programming Language</dc:title>
+    <dc:creator>Brian W. Kernighan</dc:creator>
+    <dc:creator>Dennis M. Ritchie</dc:creator>
+    <published>1988</published>
+  </book>
+</library>

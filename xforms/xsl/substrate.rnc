@@ -1,0 +1,114 @@
+# xforms/xsl/substrate.rnc — a SUBSTRATE document: one target's look and feel
+# for a compiled form, the third layer of the three-layer rule (XE2,
+# 2026-10-17). Internal, like compiled-form.rnc: no namespace, not a
+# published contract.
+#
+# David, 2026-10-17: "decoupling structural from presentation with the middle
+# layer being structure to aid presentation … being able to easily intervene
+# at an appropriate layer — preserving the inner core would preserve business
+# decisions that have become relied on while being able to update your
+# presentation layers." So:
+#
+#   TRUTH             the model (instances, binds, MIPs, calculations,
+#                     actions' writes) — in the IR, from the form.
+#   DECLARED EFFECTS  target-neutral presentation structure — in the IR as
+#                     <presentation layer="effects">, from the form.
+#   SUBSTRATE         the target's look and feel — HERE, one document per
+#                     target, never in the IR and never read by the compiler.
+#
+# The emitters (the design note's Q8 on) read the IR and a substrate document
+# for their target; this grammar is the seam they read it through. THE RULE:
+#
+#   - a substrate document NAMES the IR — an element by its key, a control
+#     kind, a declared effect by property and value, a state the model
+#     decides (XForms 1.1 Appendix G.1's pseudo-classes) — and attaches the
+#     target's own declarations to what it names;
+#   - it can never change truth, and never change a declared effect: it has no
+#     binding, no expression, no value, no MIP, no action, no hint — nothing a
+#     target could read as the model or as the form's declared structure.
+#     What it names it can only style;
+#   - its declarations are the target's vocabulary (CSS properties for html;
+#     AppKit / SwiftUI attributes for those targets), opaque to the compiler;
+#   - every key it names must be a key of the compiled form it is supplied
+#     with (an emitter's check, pinned here on the example).
+#
+# OVERRIDES, per layer: an author overrides a declared effect IN THE FORM (the
+# element's appearance or inputmode) and recompiles, and truth does not move;
+# an integrator overrides the substrate IN A SUBSTRATE DOCUMENT — their own
+# for the target, or one that `extends` a base whose rules it follows, a
+# later rule winning for the same declaration — and the IR is not recompiled.
+
+default namespace = ""
+namespace svg = "http://www.w3.org/2000/svg"
+namespace s = "http://afluentlife.com/ns/ui-scene"
+
+start = substrate
+
+substrate = element substrate {
+  ## the target the look and feel is for
+  attribute target { "html" | "appkit" | "swiftui" | "scene" },
+  ## a base substrate document for the same target whose rules this one's
+  ## follow (and so override)
+  attribute extends { xsd:anyURI }?,
+  theme*,
+  rule*,
+  ## the scene target's static markup (internal record plan-0251)
+  fragment*
+}
+
+## THE SCENE TARGET (internal record plan-0251; David, 2026-11-14: "compiler splits it").
+## The static SVG of an SVG-hosted form, written by scene-substrate.xsl: one
+## fragment for the root (no `for'), one for each keyed IR element whose
+## content holds SVG. It names the IR — a slot by key, a host binding by
+## s:host — and carries only what is static: no binding, no expression, no
+## XForms element, so it can never change truth or a declared effect. An
+## integrator's substrate that `extends' this one replaces a fragment by its
+## `for'.
+fragment = element fragment {
+  attribute for { xsd:NCName }?,
+  svg-node*
+}
+svg-node = svg-element | text
+svg-element = element svg:* {
+  ## the IR host binding whose bound attributes this element takes
+  attribute s:host { xsd:NCName }?,
+  attribute * - (s:host) { text }*,
+  (svg-node | slot | sensor)*
+}
+## where the keyed IR element KEY stands
+slot = element s:slot { attribute key { xsd:NCName }, empty }
+## a pointing-device sensor (ISO/IEC 19775-1:2023 clause 20; internal record plan-0572),
+## static, its fields as written; the frame's grammar (scene-delta.rnc)
+## holds them to their X3D types
+sensor = element s:TouchSensor | s:PlaneSensor | s:CylinderSensor { attribute * { text }*, empty }
+
+## the target's own stylesheet, whole (a CSS file for html, an asset catalogue
+## or a theme for appkit / swiftui)
+theme = element theme { attribute href { xsd:anyURI }, empty }
+
+## declarations attached to every IR element the selector names
+rule = element rule { selector, declare+ }
+
+## by key (one IR element: a control, container, case or itemset — its id,
+## else the key the compiler derived); or by kind and / or a declared effect
+## and / or a state
+selector = ( attribute key { xsd:NCName }
+           | (kind, effect?, state?) | (effect, state?) | state )
+
+kind = attribute kind { "input" | "secret" | "textarea" | "output" | "upload" | "range"
+                      | "trigger" | "submit" | "select" | "select1"
+                      | "group" | "switch" | "case" | "repeat" }
+
+## a declared effect, as compiled-form.rnc's presentation names it
+effect = attribute property { "appearance" | "input-mode" }, attribute value { text }
+
+## XForms 1.1 Appendix G.1's pseudo-classes, the states the model decides
+## (truth, read; never written); and pending beside valid and invalid, "still
+## to fill", which a schema-held model decides (form partial validation,
+## intel-fe E1, 2026-10-22): a substrate that styles invalid styles pending
+## too (xforms/data/emitter-validity-rules.sch, V4)
+state = attribute state { "enabled" | "disabled" | "required" | "optional"
+                        | "valid" | "pending" | "invalid" | "read-only" | "read-write" }
+
+## one declaration in the target's vocabulary
+declare = element declare { attribute name { xsd:token }, attribute value { text }, empty }

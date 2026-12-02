@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>DTD validation: a validating XML reader, and where it would sit</title>
+    <meta name="status" content="musing"/>
+    <meta name="opened" content="2026-10-17"/>
+    <link rel="about" href="spec:xml-10#elementvalid"/>
+    <link rel="about" href="spec:xml-10#ValueType"/>
+    <link rel="about" href="spec:xml-10#vc-roottype"/>
+    <link rel="about" href="spec:fn-40#func-doc"/>
+    <link rel="about" href="spec:fn-40#func-parse-xml"/>
+    <link rel="about" href="spec:xslt-40#func-document"/>
+    <link rel="about" href="spec:xslt-40#id-in-data-model"/>
+    <link rel="about" href="spec:xdm-40#const-infoset-attribute"/>
+    <link rel="about" href="src/dom/scaffold.lisp"/>
+    <link rel="about" href="src/dom/dtd.lisp"/>
+    <link rel="about" href="src/xsd/instance-validator.lisp"/>
+    <link rel="about" href="src/fn/uri-schemes.lisp"/>
+    <link rel="about" href="tools/xmlconf.lisp"/>
+  </head>
+  <body>
+    <h1>DTD validation</h1>
+
+    <p>A design note, not a build (WSL X45c, 2026-10-17). It recommends and does not decide. DTD validation has come
+    up twice:</p>
+    <ul>
+      <li>the <code>dtd-validation</code> option, which this processor refuses with FODC0013;</li>
+      <li>the seven XSLT 4.0 document cases X42b exposed (document-4010, -4012a, -4013, -4032, -4033 among them), booked
+      on that refusal.</li>
+    </ul>
+    <p>Every number below was measured on play/wsl-x45 (from 84f64252), cold.</p>
+
+    <h2>1. What XML 1.0 validity requires</h2>
+    <p>XML 1.0 (Fifth Edition) states its validity rules as <em>validity constraints</em>. The tracked REC
+    (specs/xml-10-rec5e.xml) has 38 constraint blocks: 26 validity constraints and 12 well-formedness constraints.
+    The 26, by section and anchor:</p>
+    <table>
+      <thead><tr><th>Section</th><th>Validity constraints</th><th>What they need</th></tr></thead>
+      <tbody>
+        <tr><td>2.8 Prolog and Document Type Declaration</td>
+            <td>Root Element Type (<code>vc-roottype</code>), Proper Declaration/PE Nesting (<code>vc-PEinMarkupDecl</code>)</td>
+            <td>the DOCTYPE name; parameter-entity boundaries in the DTD</td></tr>
+        <tr><td>2.9 Standalone Document Declaration</td>
+            <td>Standalone Document Declaration (<code>vc-check-rmd</code>)</td>
+            <td>where each declaration came from (internal or external subset)</td></tr>
+        <tr><td>3 Logical Structures</td><td>Element Valid (<code>elementvalid</code>)</td>
+            <td>each element against its declared content model</td></tr>
+        <tr><td>3.1 Start-Tags, End-Tags, and Empty-Element Tags</td><td>Attribute Value Type (<code>ValueType</code>)</td>
+            <td>every attribute declared</td></tr>
+        <tr><td>3.2, 3.2.1, 3.2.2 Element Type Declarations</td>
+            <td>Unique Element Type Declaration (<code>EDUnique</code>), Proper Group/PE Nesting (<code>vc-PEinGroup</code>),
+            No Duplicate Types (<code>vc-MixedChildrenUnique</code>)</td>
+            <td>the content models as structure, not as text</td></tr>
+        <tr><td>3.3.1 Attribute Types</td>
+            <td>ID, One ID per Element Type, ID Attribute Default, IDREF, Entity Name, Name Token, Notation Attributes,
+            One Notation Per Element Type, No Notation on Empty Element, No Duplicate Tokens, Enumeration (11)</td>
+            <td>the full declared type of every attribute, its enumeration, document-wide ID/IDREF bookkeeping</td></tr>
+        <tr><td>3.3.2 Attribute Defaults</td>
+            <td>Required Attribute, Attribute Default Value Syntactically Correct, Fixed Attribute Default</td>
+            <td>#REQUIRED / #IMPLIED / #FIXED distinguished</td></tr>
+        <tr><td>3.4 Conditional Sections</td><td>Proper Conditional Section/PE Nesting</td>
+            <td>parameter-entity boundaries</td></tr>
+        <tr><td>4.1 / 4.2.2 / 4.7</td>
+            <td>Entity Declared (<code>vc-entdeclared</code>), Notation Declared, Unique Notation Name</td>
+            <td>notation declarations kept</td></tr>
+      </tbody>
+    </table>
+    <p>Content models are regular expressions over element names. Appendix E (Deterministic Content Models) makes them
+    deterministic for compatibility with SGML, so the matcher needs no backtracking. That is the same property XSD's UPA
+    gives the XSD matcher.</p>
+
+    <h2>2. What the W3C XML conformance suite would measure</h2>
+    <p>The suite is xmlts20130923, run by tools/xmlconf.lisp. Its catalog says <q>All parsers must accept "valid"
+    testcases</q> and <q>Nonvalidating parsers must also accept "invalid" testcases</q>. The runner is non-validating:
+    an <code>invalid</code> test passes today by being accepted. With the runner's own applicability rules (an edition
+    list including 5 for XML 1.0, no <code>NAMESPACE="no"</code>, 1.1 reported apart):</p>
+    <table>
+      <thead><tr><th/><th>valid</th><th>invalid</th></tr></thead>
+      <tbody>
+        <tr><td>XML 1.0, run</td><td>721</td><td>227</td></tr>
+        <tr><td>XML 1.1, run</td><td>79</td><td>13</td></tr>
+        <tr><td>not run (NAMESPACE="no")</td><td>12</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>A validating mode would add a column to the runner: the same routes with validation on, where
+    <code>valid</code> must be accepted and <code>invalid</code> must be rejected with the constraint named. The 227
+    XML 1.0 invalid tests by their first SECTIONS entry:</p>
+    <ul>
+      <li>3.3 (attribute-lists) 51;</li>
+      <li>3 (Element Valid) 32;</li>
+      <li>2.8 (DOCTYPE and PE nesting) 22;</li>
+      <li>3.1 (attribute value type) 19;</li>
+      <li>2.9 (standalone) 17;</li>
+      <li>2.3 10, 3.2 9;</li>
+      <li>errata sections (E06, E15, …) about 20;</li>
+      <li>the rest a few each.</li>
+    </ul>
+    <p>By ENTITIES: 173 need no external entity, 44 a parameter entity, 6 a general one, 4 both. So most of the suite
+    can be measured without fetching anything, and the parameter-entity cases need the DTD rewrite's PE expansion,
+    which exists.</p>
+
+    <h2>3. What the specifications need from it</h2>
+    <ul>
+      <li><strong>F&amp;O 4.0 fn:doc, fn:doc-available, fn:parse-xml</strong>, and <strong>XSLT 4.0 fn:document</strong>,
+      option <code>dtd-validation</code>:
+        <ul>
+          <li><q>The input is parsed using a validating XML parser, and a dynamic error is reported if there is no
+          DOCTYPE declaration to identify the DTD to be used for validation, or if the document is invalid against the
+          DTD. The DTD may be internal or external.</q></li>
+          <li>The error is <q>[err:FODC0007] if DTD validation is carried out and the supplied content is not valid
+          against the relevant DTD</q>.</li>
+          <li>Under <code>strip-space</code> "none": <q>All whitespace-only text nodes are preserved, unless either (a)
+          DTD validation marks them as ignorable</q>.</li>
+          <li>FODC0013's own note: <q>it is recommended that all processors should support the dtd-validation
+          option</q>.</li>
+        </ul></li>
+      <li><strong>XDM 4.0, construction from an infoset</strong>:
+        <ul>
+          <li><q>Default and fixed attributes provided by the DTD are added to the [attributes]</q>.</li>
+          <li>Attributes are xs:untypedAtomic, with is-id <q>If the [attribute type] property has the value ID,
+          true</q> and is-idrefs for IDREF or IDREFS.</li>
+          <li>spec:xslt-40#id-in-data-model “Attribute Types and DTD Validation” repeats it: the mapping <q>does not retain attribute types</q>.</li>
+        </ul>
+      Validation therefore changes no XDM typing beyond what the reader already does: defaults, normalisation, is-id
+      and is-idrefs. It decides only accept or refuse, and the whitespace rule.</li>
+      <li><strong>XQuery 4.0</strong> has no DTD validation of its own. Its <code>validate</code> expression is XSD only,
+      and it reaches DTD validation only through fn:doc's options. Its security section counts <q>external entity,
+      DTD</q> among secondary resources: that is <code>trust-external</code>'s concern, below.</li>
+      <li><strong>fn:system-property / the 4.0 system properties</strong>: <code>supports-dtd-validation</code> is
+      false today (src/eval/fn40-system-properties.lisp) and would become true.</li>
+    </ul>
+
+    <h2>4. What the reader has today</h2>
+    <p>The scaffold reader (src/dom/scaffold.lisp) is a non-validating parser that keeps exactly what a non-validating
+    parser needs. The declarations live in DTD-DECLARATIONS (<code>decls-</code>), frozen at the end of the DOCTYPE.</p>
+    <ul>
+      <li><strong>&lt;!ELEMENT&gt;</strong>: the content model is checked for grammar by %REQUIRE-ELEMENT-DECL (the
+      <code>%cm-*</code> readers) and then <em>discarded</em>. %NOTE-ELEMENT-DECL keeps one keyword per element
+      (<code>:element-only</code>, <code>:other</code>, <code>:multiple</code>), enough for the Infoset's [element
+      content whitespace].</li>
+      <li><strong>&lt;!ATTLIST&gt;</strong>: every type is checked by %ATTLIST-SKIP-TYPE, but only ID, IDREF/IDREFS or
+      other, and "tokenized", are kept. Enumerations, NOTATION names and the ENTITY/NMTOKEN distinctions are lost.
+      Defaults are kept, with #FIXED not told apart from a plain default.</li>
+      <li><strong>&lt;!NOTATION&gt;</strong>: read for well-formedness, not kept.</li>
+      <li><strong>Applied at parse time:</strong> attribute defaults (§3.3.2), non-CDATA normalisation (§3.3.3),
+      element-content whitespace, entity expansion, and is-id / is-idrefs. %MARK-DTD-ID-ATTRIBUTES walks the finished
+      tree after the scan.</li>
+      <li><strong>The DTD rewrite</strong> (src/dom/dtd.lisp, %DTD-FLATTEN) inlines the external subset and expands
+      parameter entities. ELEMENT and ATTLIST declarations are copied through it as text. It already notes PE nesting
+      as <q>a validity matter, not asked</q>.</li>
+      <li><strong>The event stream:</strong> SCAFFOLD-SCAN drives the XML event protocol (XML-START-ELEMENT … with
+      defaults applied) in the same pass that builds the tree. The streamed producer, OPEN-STREAM-DOCUMENT, runs the
+      same scanner in a thread.</li>
+      <li><strong>The XSD validator</strong> (VALIDATE-INSTANCE) validates a finished tree and collects violations. Its
+      content-model matcher is a first-set interpreter over particles, deterministic by UPA, defined inside a local
+      <code>labels</code>, so nothing outside can call it.</li>
+    </ul>
+
+    <h2>5. Where it would sit: options considered</h2>
+    <ol>
+      <li><strong>Translate the DTD into XSD components and run VALIDATE-INSTANCE.</strong> This reuses the matcher
+      and the violation reporting, but:
+        <ul>
+          <li>several of the 26 constraints have no XSD counterpart (Entity Name, Notation Attributes, the standalone
+          check, the three PE-nesting constraints, Unique Notation Name);</li>
+          <li>XSD ID semantics are per type, not per attribute declaration;</li>
+          <li>the errors would speak XSD.</li>
+        </ul>
+      Not recommended.</li>
+      <li><strong>A validator observing the event stream</strong>, as a second handler on SCAFFOLD-SCAN. It is
+      streaming by construction, so the streamed route would be covered too. But SCAFFOLD-SCAN takes one handler, so
+      this needs a tee, and refusing mid-scan must not leave a half-built tree.</li>
+      <li><strong>A validator walking the finished scaffold</strong> after the scan, at the place
+      %MARK-DTD-ID-ATTRIBUTES already runs (the precedent: a DTD-driven pass over the tree once the declarations are
+      frozen). It is the smallest door. The streamed route would refuse <code>dtd-validation</code> with FODC0013
+      until it is wanted.</li>
+    </ol>
+    <p><strong>Recommendation: option 3 first, with its content-model automaton shared.</strong></p>
+    <ul>
+      <li>Compile each DTD content model to a deterministic automaton. Appendix E makes the Glushkov construction
+      deterministic, and a non-deterministic model is itself an error to report.</li>
+      <li>Lift the XSD matcher's particle interpreter out of its <code>labels</code> only if a second consumer wants it.
+      The DTD automaton is the simpler of the two and need not wait for that.</li>
+      <li>The owner would be one new file, src/dom/dtd-validate.lisp. It reads a richer DTD-DECLARATIONS and is driven
+      by one keyword from %XML-PARSE-OPTIONS (which today turns <code>dtd-validation</code> into FODC0013).</li>
+    </ul>
+
+    <h2>6. Size, in slices</h2>
+    <ol>
+      <li><strong>V0, the declaration model.</strong> Keep what is discarded today:
+        <ul>
+          <li>content models as structure;</li>
+          <li>full attribute types with enumerations and NOTATION names;</li>
+          <li>#FIXED distinguished;</li>
+          <li>notations;</li>
+          <li>each declaration's origin (internal or external subset, for 2.9).</li>
+        </ul>
+      No behaviour changes; pins round-trip the declarations. This is the prerequisite for everything else, and the
+      largest edit to scaffold.lisp.</li>
+      <li><strong>V1, Element Valid.</strong> Content models to automata, the Appendix E determinism check, mixed
+      content (No Duplicate Types), EMPTY and ANY, Unique Element Type Declaration and Root Element Type, all in the
+      post-scan walk. This covers the 3 / 3.2 / 2.8 invalid tests (about 63).</li>
+      <li><strong>V2, attributes.</strong> The eleven §3.3.1 constraints, the three §3.3.2 ones and Attribute Value
+      Type, with ID uniqueness and IDREF resolution at the end of the document (about 70 invalid tests).</li>
+      <li><strong>V3, entities, notations, standalone, and PE nesting</strong> (in the DTD rewrite, where PEs are
+      expanded) (about 30 invalid tests).</li>
+      <li><strong>V4, wiring.</strong>
+        <ul>
+          <li><code>dtd-validation true()</code> becomes validation, FODC0007 when invalid, and an error for a missing
+          DOCTYPE.</li>
+          <li>Element-content whitespace under <code>strip-space</code> "none".</li>
+          <li><code>supports-dtd-validation</code> true.</li>
+          <li>The xmlconf runner's validating column.</li>
+          <li>Re-booking: XSLT 4.0 document-4010/-4011/-4012/-4012a/-4013/-4014/-4032/-4033; QT4 fn-doc-40-012a/-013/
+          -014, fn-doc-available-40-013, parse-xml-412/-413/-414.</li>
+        </ul></li>
+    </ol>
+    <p>Each of V1 to V3 is about the size of one W-queue item and independently measurable on its share of the 227. V0
+    is larger than any of them.</p>
+
+    <h2>7. The FODC0016 doors (X45d)</h2>
+    <p>X44a left <code>trusted: false()</code> / <code>trust-external: false()</code> → FODC0016 unbuilt. The rule
+    (F&amp;O 4.0 fn:doc) raises it <q>if external resources are required (for example, external entities) that are
+    not available because the trust-external option is not set to true</q>. There seemed to be three doors.</p>
+    <p>The survey for this note finds the fetch side is already <em>one</em> door. %READ-EXTERNAL-TEXT has exactly
+    two callers:</p>
+    <ul>
+      <li>the DTD rewrite (%DF-EXTERNAL-TEXT: external subset and parameter entities);</li>
+      <li>external general entities (%RECORD-EXTERNAL-ENTITY).</li>
+    </ul>
+    <p>What spreads it over three places is <em>timing</em>. An external general entity is read when it is
+    <em>declared</em> (<q>its text is read now</q>), while FODC0016 is due only when the resource is
+    <em>required</em>. The rewrite's fallback also turns any read failure into "DTD not rewritten" and swallows it.</p>
+    <p>So the design does give FODC0016 one owner, provided V0 records an external general entity unread (its
+    resolved system identifier only) and reads it at its first reference. That ordering is what validation wants too,
+    since an unreferenced entity need not be read. Then:</p>
+    <ul>
+      <li>a refusal policy bound at %READ-EXTERNAL-TEXT is the one door;</li>
+      <li>the rewrite passes that refusal through rather than falling back;</li>
+      <li>the reference site already reports an unusable entity (%UNEXPANDED-ENTITY-MESSAGE).</li>
+    </ul>
+    <p>Without the lazy read it remains three changes. It stays booked until V0 lands.</p>
+    <p><strong>Decided (David, 2026-10-20, issue #30: <q>yes, go ahead as suggested</q>), built as AM3.</strong>
+    trust-external defaults to FALSE under 4.0, by #30's rule that an inner scope may make trust stricter, never
+    looser. spec:fn-40#func-doc “fn:doc” and
+    spec:fn-40#func-parse-xml “fn:parse-xml” (read through <code>tools/spec-queries.lisp</code>): the option
+    <q>Indicates whether processing the supplied document may cause external resources to be fetched (including, for
+    example, external entities, an external DTD …)</q>, default <code>fn:false()</code>; <q>A dynamic error is raised
+    [err:FODC0016] if external resources are required (for example, external entities) that are not available because
+    the trust-external option is not set to true.</q> XSLT 4.0 fn:document has the same option and default.</p>
+    <ul>
+      <li><strong>The one door.</strong> <code>dom:*trust-external*</code> (default T) is read by
+      <code>%read-external-text</code> before it opens anything. Under NIL it signals
+      <code>dom:external-resource-untrusted</code>, a <code>serious-condition</code> and NOT an <code>error</code>, so
+      no "error → fallback" door can absorb it: the rewrite's unread-subset fallback, an entity noted unusable, a
+      parse's FODC0006 or FODC0002 wrapper. A refused fetch is not a malformed document.</li>
+      <li><strong>Required, not declared.</strong> The lazy read is not needed for the refusal's timing: under
+      untrusted, the declaration's read is refused before anything is opened, and the refusal is recorded as the
+      entity's unusable reason; a reference to the entity re-signals it. An external general entity declared and never
+      referenced raises nothing. An external DTD subset and an external parameter entity are required whenever the
+      rewrite reads them (F&amp;O's own case, parse-xml-008b: a DOCTYPE naming an external subset is FODC0016).</li>
+      <li><strong>Who passes the flag.</strong> The doors fn:doc, fn:doc-available, fn:parse-xml and XSLT's fn:document
+      bind it from their option: an explicit trust-external (or the corpus alias <code>trusted</code>) is used; an
+      ABSENT one is false under <code>:4.0</code> and true under 3.1, where nothing changes. Effective trust is the
+      request AND the trust already bound, so an inner call cannot widen an outer refusal. A door called by another door
+      with no options (fn:doc-available's fetch, fn:doc with options re-entering fn:doc) inherits the outer decision.
+      fn:doc and fn:parse-xml raise FODC0016; fn:doc-available answers false. fn:parse-xml-fragment needs no flag: a
+      fragment holds no DOCTYPE, so nothing external can be declared. Everything else (the principal source, a
+      stylesheet module, a host's parse) keeps the default T.</li>
+      <li><strong>Explicit false was FODC0013</strong> (<q>this processor's XML parser cannot refuse external
+      resources</q>), since X44a. It now refuses, so that message is gone.</li>
+      <li><strong>Known limit.</strong> A document fn:doc has already read in the execution is answered from its cache
+      (F&amp;O's stability), so an untrusted fn:doc of a URI a trusted one read earlier is not refused.</li>
+    </ul>
+  </body>
+</html>

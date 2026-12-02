@@ -1,0 +1,4 @@
+
+  <gpa xlink:type="resource"
+     xlink:role="http://www.example.com/linkprops/gpa"
+     xlink:label="PatJonesGPA">3.5</gpa>

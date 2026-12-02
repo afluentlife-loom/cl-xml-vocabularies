@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+  Test fixture for Step C bite 2 — verifies validation chases through
+  user-defined intermediate simpleTypes to apply inherited facets.
+
+  Chain: ModernYear → LooseYear → xs:integer
+
+  Each level contributes facets. ModernYear restricts the range to
+  modern dates (≥1900), but inherits LooseYear's wider envelope
+  (-3000 to 3000). The interesting test value is one that passes
+  ModernYear's own facets but fails LooseYear's — only reachable
+  via the base-chain walk.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.org/chain"
+           xmlns="http://example.org/chain"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="LooseYear">
+    <xs:annotation>
+      <xs:documentation>
+        Wide-envelope year — covers all CE dates within ±3000.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="-3000"/>
+      <xs:maxInclusive value="3000"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ModernYear">
+    <xs:annotation>
+      <xs:documentation>
+        Modern-era year — narrows LooseYear to ≥1900. Note: no
+        max-inclusive override; the upper bound is inherited
+        from LooseYear via the base chain.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="LooseYear">
+      <xs:minInclusive value="1900"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="year" type="ModernYear"/>
+
+</xs:schema>

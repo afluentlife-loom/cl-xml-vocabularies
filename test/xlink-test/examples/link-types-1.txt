@@ -1,0 +1,6 @@
+
+<xs:element name="simple-link-element">
+  ...
+  <xs:attribute ref="xlink:type" fixed="simple"/>
+  ...
+</xs:element>

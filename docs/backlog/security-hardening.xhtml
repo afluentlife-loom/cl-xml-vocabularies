@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Harden the engine for public-facing use</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-14"/>
+    <link rel="about" href="test/discipline-guards.lisp"/>
+    <link rel="about" href="src/sparql"/>
+  </head>
+  <body>
+    <h1>Harden the engine for public-facing use</h1>
+
+    <p>Recorded on 2026-08-14, when David Hart decided that
+    <code>xsl:evaluate</code> should default to disabled and have to be
+    enabled, and asked for advice on precautions. The framing that
+    organises everything below is the distinction between untrusted
+    <em>data</em> (source documents from outside) and untrusted
+    <em>stylesheets</em> (transforms from outside). Most deployments face
+    only the first; the second is a much larger commitment.</p>
+
+    <h2>Done (2026-08-14): xsl:evaluate is denied by default</h2>
+    <p><code>xslt:*dynamic-evaluation-enabled*</code> defaults to NIL;
+    <code>:enable-dynamic-evaluation t</code> on <code>TRANSFORM</code>
+    grants it for one call; disabled use raises XTDE3175 (§10.4's own code
+    for this configuration). The binding covers the whole transform
+    extent: test evaluate-017 caught the first draft, which bound it after
+    global-variable evaluation. A guard pins the default. The rationale: a
+    stylesheet that interpolates untrusted data into <code>@xpath</code>
+    hands the attacker an XPath interpreter, and through it every door
+    below.</p>
+
+    <h2>Done (2026-08-24): remote code execution via READ-FROM-STRING in the SPARQL evaluator</h2>
+    <p>This is a different surface from the XSLT one: not an untrusted
+    stylesheet or expression, but untrusted data alone. It was found by a
+    review of the declared-domain-tables work, item 1
+    (<code>f5de599</code>). About 13 SPARQL call sites parsed an
+    <code>rdf:literal</code>'s lexical form with
+    <code>READ-FROM-STRING</code> without binding <code>*READ-EVAL*</code>
+    to NIL (its Common Lisp default is T). A <code>#.</code> reader form
+    embedded in an ordinary typed literal (no special syntax, just
+    <code>"#.(...)"^^xsd:integer</code> in a Turtle document) executed
+    arbitrary Lisp the moment that literal reached an equality comparison,
+    an aggregate, <code>ORDER BY</code>, an effective-boolean-value check
+    or a numeric cast. Following the project's falsify-before-fixing
+    discipline, it was confirmed end to end before fixing: a graph with
+    such a literal, queried with an ordinary <code>FILTER(?x = ?y)</code>,
+    set a canary variable.</p>
+    <p>It was fixed at every site with <code>XNUM:PARSE-XNUM</code>, a
+    hand-rolled character scanner with no Common Lisp reader involved at
+    all, so it is immune by construction rather than by remembering an
+    extra binding. The exception is one JSON-number site
+    (<code>src/fn/json.lisp</code>) whose grammar does not fit
+    <code>PARSE-XNUM</code>; it was fixed with a direct
+    <code>*READ-EVAL*</code> NIL binding instead. That is defence in depth:
+    the site's own character scanning already bounds the input to a safe
+    character set, so it was not independently exploitable, but the
+    binding costs nothing and survives a future change to the scanner.
+    This is the same lesson the project's typed-reader convergence design
+    already names for <code>src/graph/facts.lisp</code> and
+    <code>src/form-schema/validator.lisp</code>, applied to a third
+    subsystem that had drifted from it.</p>
+    <p><strong>Durable, not just patched.</strong> Guard 32
+    (<code>test/discipline-guards.lisp</code>) feeds a
+    <code>#.</code>-bearing literal through every fixed coercion function
+    directly (the precise regression target) plus two full SPARQL query
+    paths, with <code>*READ-EVAL*</code> at its ordinary value; a canary
+    fires if any site regresses to a bare <code>READ-FROM-STRING</code>.
+    Falsified: reverting one site to the pre-fix implementation made both
+    its unit check and the end-to-end query fail with the canary tripped;
+    restored, the guard went green again.</p>
+    <p><strong>Audited, not fixed</strong> (trusted input, no reachability
+    from untrusted RDF): <code>src/code-dom/serializer.lisp</code> and
+    <code>src/xsd/define-vocabulary.lisp</code> both call
+    <code>READ-FROM-STRING</code>, but both process the project's own
+    source and schema files (developer tooling, and reads at
+    macro-expansion time), never externally supplied RDF or SPARQL. That is
+    the same trust boundary as compiling the codebase itself, not a new
+    surface. The mentions in <code>src/xquery/xqueryx.lisp</code> and
+    <code>src/types/reader.lisp</code> are comments only, with no live
+    call.</p>
+    <p><strong>Not fixed, filed separately</strong> (found while testing
+    this fix, not part of it): SPARQL <code>SUM</code> and
+    <code>AVG</code> silently exclude <code>xsd:decimal</code> values from
+    aggregation, because the aggregate coercion function never learned
+    about the <code>xnum:xpath-decimal</code> wrapper type the evaluator
+    uses internally. A correctness bug, not a security one.</p>
+
+    <h2>The remaining surfaces, in priority order</h2>
+    <ol>
+      <li><strong>External resource access</strong>:
+      <code>fn:doc</code>, <code>fn:document</code>,
+      <code>fn:unparsed-text</code>, <code>fn:collection</code>, and the
+      schema location of <code>xsl:import-schema</code>. Today these open
+      filesystem paths (and the evaluate-047/048 suite cases show http URIs
+      attempted). This is the read-exfiltration and SSRF surface, live for
+      untrusted data whenever a stylesheet computes URIs from input. The
+      seam already exists: <code>:document-resolver</code>. The hardening
+      move is a deny-by-default resource policy for public-facing callers:
+      resolver-only access with no fallback to the filesystem, the same
+      default-deny shape <code>xsl:evaluate</code> now has. It needs one
+      switch and a fall-through audit of the <code>fn:</code> door
+      sites.</li>
+      <li><strong>Resource ceilings</strong>: untrusted anything can cause
+      denial of service: runaway recursion (Common Lisp has no RunLimits
+      equivalent; the Swift side has one), exponential output (no
+      output-size ceiling), long-running expressions (no in-engine timeout;
+      the harnesses wrap <code>sb-ext:with-timeout</code> externally, which
+      a library caller must know to do). A
+      <code>with-transform-limits</code> (time, output bytes, recursion
+      depth) would make the external wrapper unnecessary.</li>
+      <li><strong><code>xsl:result-document</code></strong> currently
+      collects into a hash table (no disk writes), which is the right
+      default. If a write-to-disk feature ever lands, it joins the
+      deny-by-default family.</li>
+      <li><strong>Untrusted stylesheets</strong>: running arbitrary
+      third-party XSLT is equivalent to running a program: everything above
+      plus the extension surface. If ever needed, the honest posture is a
+      sandboxed profile (all switches deny, ceilings on) reviewed as its
+      own arc, not an incremental hardening.</li>
+    </ol>
+
+    <h2>The suggested public-facing profile</h2>
+    <p>When a server arc arrives: one function, for example
+    <code>transform-untrusted</code>, that composes evaluate disabled
+    (already the default), resolver-only resource access, ceilings on, and
+    (per the schema-aware arc) validation of input documents against the
+    expected schema before transformation. Strict validation acts as input
+    sanitation, and the piece pipeline makes it cheap.</p>
+
+    <h2>Related</h2>
+    <ul>
+      <li>The schema-aware arc (narrative: schema-aware-2026-08):
+      validation as input discipline.</li>
+      <li>The map concurrency item: ceilings interact with parallel
+      walks.</li>
+    </ul>
+  </body>
+</html>

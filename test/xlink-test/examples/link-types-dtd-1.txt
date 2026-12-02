@@ -1,0 +1,4 @@
+
+<!ATTLIST simple-link-element
+  xlink:type      (simple)        #FIXED "simple"
+  ...>

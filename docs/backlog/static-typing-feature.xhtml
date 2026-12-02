@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>The XPath Static Typing Feature</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-08-31"/>
+    <link rel="about" href="spec:xpath-31"/>
+    <link rel="about" href="src/eval/static-type.lisp"/>
+    <link rel="about" href="src/typing-kernel"/>
+    <link rel="about" href="tools/static-typing-guard.lisp"/>
+    <link rel="about" href="docs/static-typing-scope.md"/>
+    <link rel="about" href="docs/static-typing-arbitration.md"/>
+    <link rel="about" href="docs/census-targets/xpty0004-partition.md"/>
+  </head>
+  <body>
+    <h1>The XPath Static Typing Feature</h1>
+
+    <p>The feature (XPath 3.1 §4.1, optional) was scoped on 2026-08-31 at
+    <code>a56dd43</code>, built on 2026-09-01/02 (<code>ddf27e1</code>,
+    <code>a7007bc</code> + <code>e3edd20</code>, <code>107f347</code>)
+    with its flag off, and arbitrated on 2026-09-08 against XmlPrime's
+    Pedantic mode, which accepts 54 of the project's 55 judgeable
+    refusals. The flag therefore stays off for a measured reason. The full
+    scope is <code>docs/static-typing-scope.md</code> (narratives:
+    static-typing-scope-2026-08, static-typing-build-2026-09).</p>
+
+    <h2>Scope as recorded on 2026-08-31</h2>
+    <p>The feature is optional, and XPath 3.1 gives no inference rules: the
+    XPath 2.0 Formal Semantics was dropped and pessimism is
+    implementation-defined. It drains exactly 9 of the 60 declared missing
+    refusals, the XPTY0004 P2a/P2b cells of
+    <code>docs/census-targets/xpty0004-partition.md</code>, whose dynamic
+    answers are correct. The corpus prize is about 76 cases at most (two
+    unimplemented dedicated sets of 15 and 28, and about 33 at case
+    level). The §4.1 MAY clause (raising necessarily-failing errors early,
+    with no feature claim) wins none of the 9; that was measured and
+    recorded to close the door.</p>
+    <p>Two follow-ups were filed on 2026-08-31 [observed &gt;=a56dd43]:</p>
+    <ol>
+      <li>Reclassify the 9 into <code>*qt3-unsupported-features*</code>
+      (<code>test/qt3-driver.lisp</code>): behaviour-neutral, moving the
+      ledger from 60/16 to 51/15 in the harness's own taxonomy.</li>
+      <li>Decision probes for the feature arc, with no build: does an
+      oracle exist (Saxon-EE static mode; licence around 2026-09-13)? The
+      IR-head count gives the inference-surface size; a cold truth table of
+      the roughly 48 XPath-applicable cases. The build decision was then
+      David Hart's, with numbers.</li>
+    </ol>
+    <p>The discipline pinned in the scope document §4: specification quotes
+    are taken by extraction stylesheet; a census target
+    <code>static-type-xpst0005.md</code> is written before building; the
+    inference judgment is built as one surface over IR heads so the census
+    precondition holds by construction (XPTY0004's 13 raise sections are
+    the anti-pattern); and on completion the driver headnote's "retire
+    only if static typing is ever implemented" sentence and the
+    feature-gate entry retire together.</p>
+
+    <h2>Built (status 2026-09-07)</h2>
+    <p>Built as one surface, <code>static-type-of</code> in
+    <code>src/eval/static-type.lisp</code> (811 lines), with the rule table
+    checked total against the 68 IR heads at load.
+    <code>*static-typing-enabled*</code> defaults to NIL, so the pass is
+    inert and <code>staticTyping</code> stays in
+    <code>*qt3-unsupported-features*</code>.</p>
+    <ul>
+      <li>Cold corpus: 43/48 of the XPath-applicable cases. The residue is
+      fn-filter-023 (function coercion), fn-has-children-012 (simple-map
+      context type), parse-xml-fragment-022-st, and ST-Data001 (not this
+      feature).</li>
+      <li>Claiming the feature would cost 93 spurious refusals across the
+      passing corpus, which is why the flag stays off.</li>
+      <li>Coverage lives in <code>tools/static-typing-guard.lisp</code> (38
+      checks, both codes XPTY0004 and XPST0005, in the gate).</li>
+      <li>XSLT30TS accumulator-038 is the same feature on the XSLT side
+      (Saxon's compile-time XPTY0004).</li>
+    </ul>
+
+    <h2>On the XML-free typing kernel (2026-09-07)</h2>
+    <p>The instantiation now stands on the XML-free typing kernel,
+    <code>src/typing-kernel/</code> (narrative: typing-kernel-2026-09). The
+    occurrence algebra, the union and concatenation rules and the
+    rule-table totality are the kernel's;
+    <code>*xpath-item-type-system*</code> in <code>static-type.lisp</code>
+    is the whole of what XPath adds. The corpus score is unchanged
+    (38/5/4/1). The calibration questions (the 93 spurious refusals, the 4
+    residue) gained Z3 and CDuce as oracles for the subtype half and
+    XmlPrime Pedantic for the feature-level verdict.</p>
+
+    <h2>Arbitrated 2026-09-08</h2>
+    <p><code>5ee1051</code>, <code>docs/static-typing-arbitration.md</code>
+    (narrative: static-typing-calibration-2026-09).</p>
+    <ul>
+      <li>The "no oracle exists" premise was false, and narrower than it
+      read: it was measured against Saxon, which never implemented the
+      feature. XmlPrime's Pedantic mode is the dropped XPath 2.0 Formal
+      Semantics.</li>
+      <li>Of the would-be refusals the oracle can judge at all, essentially
+      one is confirmed. Pedantic accepts 54 of 55 arbitrable cells. Static
+      mode's apparent 12 confirmations reduce to about 1 once the 11
+      <code>fn:lang(…, /langs/para[N])</code> cells are recognised as
+      statically empty only because no source document was supplied.</li>
+      <li>So the two open calibration questions are closed: the spurious
+      refusals are mostly spurious by the Formal Semantics' own standard,
+      and the flag stays NIL, no longer because 93 is a big number but
+      because the refusals behind it are mostly wrong.</li>
+      <li>Denominator note: the sweep found 143 over all 453 QT3 files
+      (31,779 cases); the 93 was over the gate corpus (10,342 parseable).
+      They are not comparable: the ratio transfers, the counts do
+      not.</li>
+    </ul>
+    <p><strong>The next rung, not taken:</strong> 88 of the 143 cells are
+    unusable because the harness supplies no QT3 environment. Wiring
+    environments in would move most into the arbitrable column. It needs a
+    live XmlPrime licence.</p>
+
+    <h2>The XSLT side's one case, taken by the MAY clause (2026-09-10)</h2>
+    <p>XSLT30TS accumulator-038 is now green without the feature.
+    <code>static-type-necessarily-fails-p</code>
+    (<code>src/eval/static-type.lisp</code>) is the §4.1 MAY clause, refusing
+    only what necessarily fails, run by the XSLT compiler over accumulator
+    initial values and rule selects. XSLT 3.0 §2.9 permits a static type
+    error, and forbids one where the case is undecidable.
+    <code>*static-typing-enabled*</code> stays NIL. Two static-context
+    components the surface lacked are now host-supplied:
+    <code>*static-variable-types*</code> and
+    <code>*static-default-function-prefix*</code> (an unprefixed call
+    compiled from XSLT previously had no static type: string head)
+    (narrative: accumulator-038-static-check-2026-09).</p>
+    <p>The MAY clause remains no path to the nine (their evaluations
+    succeed). It is a path to compile-time refusals the working group's
+    suite expects, and the same judgment could run over
+    <code>xsl:variable</code> / <code>xsl:param as=</code> next.</p>
+  </body>
+</html>

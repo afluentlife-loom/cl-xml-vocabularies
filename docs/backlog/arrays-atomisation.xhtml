@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Array atomisation: what remains after the arrays arc</title>
+    <meta name="status" content="partial"/>
+    <meta name="opened" content="2026-09-16"/>
+    <link rel="about" href="src/eval/eval.lisp"/>
+    <link rel="about" href="src/xslt/instructions.lisp"/>
+    <link rel="about" href="src/fn/sequences.lisp"/>
+  </head>
+  <body>
+    <h1>Array atomisation: what remains after the arrays arc</h1>
+
+    <p>The array-atomisation arc landed on 2026-09-16 as <code>bda6bc7</code>
+    (narrative: arrays-atomisation-2026-09). <code>?*</code> now splices
+    member sequences, arrays atomise at the argument doors, and there is a
+    built-in template rule for arrays. Failures fell from 28 to 1 in the
+    <code>arrays</code> set, 25 to 0 in <code>sx-SquareArrayConstructor</code>,
+    and 13 to 9 in <code>sx-MapExpr</code>. This item keeps what the arc
+    measured and left open.</p>
+
+    <h2>Left open (measured cold, 2026-09-16, at <code>bda6bc7</code>)</h2>
+    <p>Each entry is a cell the arc observed and did not take, with the
+    sentence that decides it.</p>
+    <ul>
+      <li><strong><code>square-array-201</code></strong>, the one booked
+      failure in <code>arrays</code>: <code>[$extraItem, //ITEM]?*/PRICE</code>.
+      <code>/</code> sorts in document order; the case expects the streamed
+      document's seven <code>PRICE</code> elements before the temporary tree's,
+      or <code>XTSE3430</code>. Order across trees is implementation-dependent
+      (XDM 3.1 §2.4); this engine puts the variable's tree first, and Saxon's
+      order is the one the suite encodes. A fix would be a policy (tree
+      creation order?), not a rule.</li>
+      <li><strong><code>sum(map{1:2})</code></strong> answers
+      <code>FORG0006</code> ("neither numeric nor a duration"), but XPath 3.1
+      §2.4.2 says atomising a map is <code>FOTY0013</code>.
+      <code>atomize-for-anyatomic*</code> passes a hash table through; routing
+      it to <code>atomize</code> (which already raises <code>FOTY0013</code>)
+      is the fix, and QT3 may carry the cell. Check the ledgers first.</li>
+      <li><strong><code>sort([3,1])</code></strong> raises a raw Common Lisp
+      type error ("#(3 1) is not of type LIST"). <code>fn:sort</code>'s
+      <code>$input as item()*</code> does not atomise, so an array is one item
+      and the result is the array; <code>atomize-to-sequence</code> in
+      <code>src/fn/sequences.lisp</code> expands it anyway, and something
+      downstream wants a list.</li>
+      <li><strong>The built-in rule for an array under
+      <code>deep-copy</code> / <code>shallow-copy</code>:</strong> XSLT 3.0
+      §6.7.2 and §6.7.3 copy the item; <code>apply-builtin-template</code>
+      atomises a non-node for text and raises <code>FOTY0013</code> on an
+      array. No XSLT 3.0 test-suite case in <code>arrays</code> reaches
+      it.</li>
+      <li><strong>Parameters through built-in rules:</strong> §6.7 says that if
+      the built-in rule was invoked with parameters, those parameters are
+      passed on. <code>apply-on-no-match</code> receives none, for nodes or
+      arrays.</li>
+    </ul>
+
+    <h2>Where</h2>
+    <p><code>array-members</code> and <code>lookup-one</code>
+    (<code>src/eval/eval.lisp</code>); <code>on-no-match-non-node</code> and
+    <code>on-no-match-array</code> (<code>src/xslt/instructions.lisp</code>).</p>
+  </body>
+</html>

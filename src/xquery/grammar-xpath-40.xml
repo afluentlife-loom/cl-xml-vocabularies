@@ -1,0 +1,2633 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar spec="XPath 4.0" source="xpath-40.xhtml" draft="11 November 2026" id-prefix="prod-xpath40-" productions="197">
+  <production n="1" name="AbbreviatedStep" id="prod-xpath40-AbbreviatedStep">
+    <lhs>AbbreviatedStep</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>".."  |  ("@"  </t>
+      <nt name="NodeTest"/>
+      <t>)  |  </t>
+      <nt name="SimpleNodeTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="2" name="AbsolutePathExpr" id="prod-xpath40-AbsolutePathExpr">
+    <lhs>AbsolutePathExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("/"  </t>
+      <nt name="RelativePathExpr"/>
+      <t>?)  |  ("//"  </t>
+      <nt name="RelativePathExpr"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="3" name="AdditiveExpr" id="prod-xpath40-AdditiveExpr">
+    <lhs>AdditiveExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="MultiplicativeExpr"/>
+      <t>  (("+"  |  "-")  </t>
+      <nt name="MultiplicativeExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="4" name="AndExpr" id="prod-xpath40-AndExpr">
+    <lhs>AndExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ComparisonExpr"/>
+      <t>  ("and"  </t>
+      <nt name="ComparisonExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="5" name="AnyArrayType" id="prod-xpath40-AnyArrayType">
+    <lhs>AnyArrayType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="6" name="AnyFunctionType" id="prod-xpath40-AnyFunctionType">
+    <lhs>AnyFunctionType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("function"  |  "fn")  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="7" name="AnyItemType" id="prod-xpath40-AnyItemType">
+    <lhs>AnyItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"item"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="8" name="AnyMapType" id="prod-xpath40-AnyMapType">
+    <lhs>AnyMapType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="9" name="AnyRecordType" id="prod-xpath40-AnyRecordType">
+    <lhs>AnyRecordType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"record"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="10" name="AnyXNodeType" id="prod-xpath40-AnyXNodeType">
+    <lhs>AnyXNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"xnode"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="11" name="Argument" id="prod-xpath40-Argument">
+    <lhs>Argument</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  |  </t>
+      <nt name="ArgumentPlaceholder"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="12" name="ArgumentList" id="prod-xpath40-ArgumentList">
+    <lhs>ArgumentList</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  ((</t>
+      <nt name="PositionalArguments"/>
+      <t>  (","  </t>
+      <nt name="KeywordArguments"/>
+      <t>)?)  |  </t>
+      <nt name="KeywordArguments"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="13" name="ArgumentPlaceholder" id="prod-xpath40-ArgumentPlaceholder">
+    <lhs>ArgumentPlaceholder</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"?"</t>
+    </rhs>
+  </production>
+  <production n="14" name="ArrayConstructor" id="prod-xpath40-ArrayConstructor">
+    <lhs>ArrayConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SquareArrayConstructor"/>
+      <t>  |  </t>
+      <nt name="CurlyArrayConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="15" name="ArrayType" id="prod-xpath40-ArrayType">
+    <lhs>ArrayType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyArrayType"/>
+      <t>  |  </t>
+      <nt name="TypedArrayType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="16" name="ArrowExpr" id="prod-xpath40-ArrowExpr">
+    <lhs>ArrowExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnaryExpr"/>
+      <t>  (</t>
+      <nt name="SequenceArrowTarget"/>
+      <t>  |  </t>
+      <nt name="MappingArrowTarget"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="17" name="ArrowTarget" id="prod-xpath40-ArrowTarget">
+    <lhs>ArrowTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="FunctionCall"/>
+      <t>  |  </t>
+      <nt name="RestrictedDynamicCall"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="18" name="AttributeName" id="prod-xpath40-AttributeName">
+    <lhs>AttributeName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="19" name="AttributeNodeType" id="prod-xpath40-AttributeNodeType">
+    <lhs>AttributeNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"attribute"  "("  (</t>
+      <nt name="NameTestUnion"/>
+      <t>  (","  </t>
+      <nt name="TypeName"/>
+      <t>)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="20" name="Axis" id="prod-xpath40-Axis">
+    <lhs>Axis</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("ancestor"  |  "ancestor-or-self"  |  "attribute"  |  "child"  |  "descendant"  |
+                              "descendant-or-self"  |  "following"  |  "following-or-self"  |  "following-sibling"
+                              |  "following-sibling-or-self"  |  "item"  |  "namespace"  |  "parent"  |  "preceding"
+                              |  "preceding-or-self"  |  "preceding-sibling"  |  "preceding-sibling-or-self"  |
+                              "self")  "::"</t>
+    </rhs>
+  </production>
+  <production n="21" name="AxisStep" id="prod-xpath40-AxisStep">
+    <lhs>AxisStep</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="AbbreviatedStep"/>
+      <t>  |  </t>
+      <nt name="FullStep"/>
+      <t>)  </t>
+      <nt name="Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="22" name="BracedAction" id="prod-xpath40-BracedAction">
+    <lhs>BracedAction</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="23" name="ButWithExpr" id="prod-xpath40-ButWithExpr">
+    <lhs>ButWithExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="InstanceofExpr"/>
+      <t>  ("but"  "with"  </t>
+      <nt name="InstanceofExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="24" name="CastableExpr" id="prod-xpath40-CastableExpr">
+    <lhs>CastableExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CastExpr"/>
+      <t>  ("castable"  "as"  </t>
+      <nt name="CastTarget"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="25" name="CastExpr" id="prod-xpath40-CastExpr">
+    <lhs>CastExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PipelineExpr"/>
+      <t>  ("cast"  "as"  </t>
+      <nt name="CastTarget"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="26" name="CastTarget" id="prod-xpath40-CastTarget">
+    <lhs>CastTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="TypeName"/>
+      <t>  |  </t>
+      <nt name="ChoiceItemType"/>
+      <t>  |  </t>
+      <nt name="EnumerationType"/>
+      <t>  |  </t>
+      <nt name="ArrayType"/>
+      <t>  |  </t>
+      <nt name="MapType"/>
+      <t>  |  </t>
+      <nt name="RecordType"/>
+      <t>)  "?"?</t>
+    </rhs>
+  </production>
+  <production n="27" name="ChoiceItemType" id="prod-xpath40-ChoiceItemType">
+    <lhs>ChoiceItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  (</t>
+      <nt name="ItemType"/>
+      <t> ++ "|")  ")"</t>
+    </rhs>
+  </production>
+  <production n="28" name="CoerceExpr" id="prod-xpath40-CoerceExpr">
+    <lhs>CoerceExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CastableExpr"/>
+      <t>  ("coerce"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="29" name="CommentNodeType" id="prod-xpath40-CommentNodeType">
+    <lhs>CommentNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"comment"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="30" name="ComparisonExpr" id="prod-xpath40-ComparisonExpr">
+    <lhs>ComparisonExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="OtherwiseExpr"/>
+      <t>  ((</t>
+      <nt name="ValueComp"/>
+      <t>  |  </t>
+      <nt name="GeneralComp"/>
+      <t>  |  </t>
+      <nt name="NodeComp"/>
+      <t>)  </t>
+      <nt name="OtherwiseExpr"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="31" name="CompAttrConstructor" id="prod-xpath40-CompAttrConstructor">
+    <lhs>CompAttrConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"attribute"  </t>
+      <nt name="CompNodeName"/>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="32" name="CompCommentConstructor" id="prod-xpath40-CompCommentConstructor">
+    <lhs>CompCommentConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"comment"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="33" name="CompDocConstructor" id="prod-xpath40-CompDocConstructor">
+    <lhs>CompDocConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"document"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="34" name="CompElemConstructor" id="prod-xpath40-CompElemConstructor">
+    <lhs>CompElemConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"element"  </t>
+      <nt name="CompNodeName"/>
+      <t>
+                              </t>
+      <nt name="EnclosedContentExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="35" name="CompNamespaceConstructor" id="prod-xpath40-CompNamespaceConstructor">
+    <lhs>CompNamespaceConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"namespace"  </t>
+      <nt name="CompNodeNCName"/>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="36" name="CompNodeName" id="prod-xpath40-CompNodeName">
+    <lhs>CompNodeName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="QNameLiteral"/>
+      <t>  |  ("{"  </t>
+      <nt name="Expr"/>
+      <t>  "}")</t>
+    </rhs>
+  </production>
+  <production n="37" name="CompNodeNCName" id="prod-xpath40-CompNodeNCName">
+    <lhs>CompNodeNCName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="MarkedNCName"/>
+      <t>  |  ("{"  </t>
+      <nt name="Expr"/>
+      <t>  "}")</t>
+    </rhs>
+  </production>
+  <production n="38" name="CompPIConstructor" id="prod-xpath40-CompPIConstructor">
+    <lhs>CompPIConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"processing-instruction"  </t>
+      <nt name="CompNodeNCName"/>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="39" name="CompTextConstructor" id="prod-xpath40-CompTextConstructor">
+    <lhs>CompTextConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"text"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="40" name="ComputedConstructor" id="prod-xpath40-ComputedConstructor">
+    <lhs>ComputedConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CompDocConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompElemConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompAttrConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompNamespaceConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompTextConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompCommentConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CompPIConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="41" name="Constant" id="prod-xpath40-Constant">
+    <lhs>Constant</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringLiteral"/>
+      <t>  |  ("-"?  </t>
+      <nt name="NumericLiteral"/>
+      <t>)  |  </t>
+      <nt name="QNameLiteral"/>
+      <t>  |  ("true"  "("  ")")  |  ("false"  "("  ")")</t>
+    </rhs>
+  </production>
+  <production n="42" name="ContextValueRef" id="prod-xpath40-ContextValueRef">
+    <lhs>ContextValueRef</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"."</t>
+    </rhs>
+  </production>
+  <production n="43" name="CurlyArrayConstructor" id="prod-xpath40-CurlyArrayConstructor">
+    <lhs>CurlyArrayConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="44" name="DefaultElementNamespaceDecl" id="prod-xpath40-DefaultElementNamespaceDecl">
+    <lhs>DefaultElementNamespaceDecl</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"declare"  "default"  "element"  "namespace"  </t>
+      <nt name="URILiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="45" name="DocumentNodeType" id="prod-xpath40-DocumentNodeType">
+    <lhs>DocumentNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"document-node"  "("  (</t>
+      <nt name="ElementNodeType"/>
+      <t>  |  </t>
+      <nt name="SchemaElementNodeType"/>
+      <t>  |  </t>
+      <nt name="NameTestUnion"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="46" name="DynamicFunctionCall" id="prod-xpath40-DynamicFunctionCall">
+    <lhs>DynamicFunctionCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>
+                              </t>
+      <nt name="PositionalArgumentList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="47" name="DynamicNodeTest" id="prod-xpath40-DynamicNodeTest">
+    <lhs>DynamicNodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="48" name="ElementName" id="prod-xpath40-ElementName">
+    <lhs>ElementName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="49" name="ElementNodeType" id="prod-xpath40-ElementNodeType">
+    <lhs>ElementNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"element"  "("  (</t>
+      <nt name="NameTestUnion"/>
+      <t>  (","  </t>
+      <nt name="TypeName"/>
+      <t>  "?"?)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="50" name="EnclosedContentExpr" id="prod-xpath40-EnclosedContentExpr">
+    <lhs>EnclosedContentExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="51" name="EnclosedExpr" id="prod-xpath40-EnclosedExpr">
+    <lhs>EnclosedExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"{"  </t>
+      <nt name="Expr"/>
+      <t>?  "}"</t>
+    </rhs>
+  </production>
+  <production n="52" name="EnumerationType" id="prod-xpath40-EnumerationType">
+    <lhs>EnumerationType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"enum"  "("  (</t>
+      <nt name="StringLiteral"/>
+      <t> ++ ",")  ")"</t>
+    </rhs>
+  </production>
+  <production n="53" name="EQName" id="prod-xpath40-EQName">
+    <lhs>EQName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="QName"/>
+      <t>  |  </t>
+      <nt name="URIQualifiedName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="54" name="Expr" id="prod-xpath40-Expr">
+    <lhs>Expr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ExprSingle"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="55" name="ExprSingle" id="prod-xpath40-ExprSingle">
+    <lhs>ExprSingle</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ForExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="LetExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="QuantifiedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="IfExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="OrExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="56" name="FieldDecl" id="prod-xpath40-FieldDecl">
+    <lhs>FieldDecl</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="FieldName"/>
+      <t>  ("as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="57" name="FieldName" id="prod-xpath40-FieldName">
+    <lhs>FieldName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="58" name="FieldNameAndType" id="prod-xpath40-FieldNameAndType">
+    <lhs>FieldNameAndType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NCName"/>
+      <t>  ("as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="59" name="FilterExpr" id="prod-xpath40-FilterExpr">
+    <lhs>FilterExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>
+                              </t>
+      <nt name="Predicate"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="60" name="ForBinding" id="prod-xpath40-ForBinding">
+    <lhs>ForBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ForItemBinding"/>
+      <t>  |  </t>
+      <nt name="ForMemberBinding"/>
+      <t>  |  </t>
+      <nt name="ForEntryBinding"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="61" name="ForClause" id="prod-xpath40-ForClause">
+    <lhs>ForClause</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"for"  (</t>
+      <nt name="ForBinding"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="62" name="ForEntryBinding" id="prod-xpath40-ForEntryBinding">
+    <lhs>ForEntryBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>((</t>
+      <nt name="ForEntryKeyBinding"/>
+      <t>
+                              </t>
+      <nt name="ForEntryValueBinding"/>
+      <t>?)  |  </t>
+      <nt name="ForEntryValueBinding"/>
+      <t>)  </t>
+      <nt name="PositionalVar"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="63" name="ForEntryKeyBinding" id="prod-xpath40-ForEntryKeyBinding">
+    <lhs>ForEntryKeyBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"key"  </t>
+      <nt name="VarNameAndType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="64" name="ForEntryValueBinding" id="prod-xpath40-ForEntryValueBinding">
+    <lhs>ForEntryValueBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"value"  </t>
+      <nt name="VarNameAndType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="65" name="ForExpr" id="prod-xpath40-ForExpr">
+    <lhs>ForExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ForClause"/>
+      <t>
+                              </t>
+      <nt name="ForLetReturn"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="66" name="ForItemBinding" id="prod-xpath40-ForItemBinding">
+    <lhs>ForItemBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="VarNameAndType"/>
+      <t>
+                              </t>
+      <nt name="PositionalVar"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="67" name="ForLetReturn" id="prod-xpath40-ForLetReturn">
+    <lhs>ForLetReturn</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ForExpr"/>
+      <t>  |  </t>
+      <nt name="LetExpr"/>
+      <t>  |  ("return"  </t>
+      <nt name="ExprSingle"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="68" name="ForMemberBinding" id="prod-xpath40-ForMemberBinding">
+    <lhs>ForMemberBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"member"  </t>
+      <nt name="VarNameAndType"/>
+      <t>
+                              </t>
+      <nt name="PositionalVar"/>
+      <t>?  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="69" name="FullStep" id="prod-xpath40-FullStep">
+    <lhs>FullStep</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Axis"/>
+      <t>
+                              </t>
+      <nt name="NodeTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="70" name="FunctionBody" id="prod-xpath40-FunctionBody">
+    <lhs>FunctionBody</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="71" name="FunctionCall" id="prod-xpath40-FunctionCall">
+    <lhs>FunctionCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+      <nt name="ArgumentList"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+    <note anchor="parse-note-parens" label="gn: parens"/>
+  </production>
+  <production n="72" name="FunctionItemExpr" id="prod-xpath40-FunctionItemExpr">
+    <lhs>FunctionItemExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NamedFunctionRef"/>
+      <t>  |  </t>
+      <nt name="InlineFunctionExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="73" name="FunctionSignature" id="prod-xpath40-FunctionSignature">
+    <lhs>FunctionSignature</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="ParamList"/>
+      <t>  ")"  </t>
+      <nt name="TypeDeclaration"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="74" name="FunctionType" id="prod-xpath40-FunctionType">
+    <lhs>FunctionType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyFunctionType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TypedFunctionType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="75" name="GeneralComp" id="prod-xpath40-GeneralComp">
+    <lhs>GeneralComp</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"="  |  "!="  |  "&lt;"  |  "&lt;="  |  "&gt;"  |  "&gt;="</t>
+    </rhs>
+  </production>
+  <production n="76" name="GNodeType" id="prod-xpath40-GNodeType">
+    <lhs>GNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="77" name="IfExpr" id="prod-xpath40-IfExpr">
+    <lhs>IfExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"if"  "("  </t>
+      <nt name="Expr"/>
+      <t>  ")"  (</t>
+      <nt name="UnbracedActions"/>
+      <t>  |  </t>
+      <nt name="BracedAction"/>
+      <t>)</t>
+    </rhs>
+  </production>
+  <production n="78" name="InlineFunctionExpr" id="prod-xpath40-InlineFunctionExpr">
+    <lhs>InlineFunctionExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("function"  |  "fn")  </t>
+      <nt name="FunctionSignature"/>
+      <t>?  </t>
+      <nt name="FunctionBody"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="79" name="InstanceofExpr" id="prod-xpath40-InstanceofExpr">
+    <lhs>InstanceofExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TreatExpr"/>
+      <t>  ("instance"  "of"  </t>
+      <nt name="SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="80" name="IntersectExceptExpr" id="prod-xpath40-IntersectExceptExpr">
+    <lhs>IntersectExceptExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ButWithExpr"/>
+      <t>  (("intersect"  |  "except")  </t>
+      <nt name="ButWithExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="81" name="ItemType" id="prod-xpath40-ItemType">
+    <lhs>ItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="RegularItemType"/>
+      <t>  |  </t>
+      <nt name="FunctionType"/>
+      <t>  |  </t>
+      <nt name="TypeName"/>
+      <t>  |  </t>
+      <nt name="ChoiceItemType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="82" name="JNodeType" id="prod-xpath40-JNodeType">
+    <lhs>JNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"jnode"  "("  (("*"  |  </t>
+      <nt name="JRootSelector"/>
+      <t>  |  </t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="Constant"/>
+      <t>)  (","  </t>
+      <nt name="SequenceType"/>
+      <t>)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="83" name="JRootSelector" id="prod-xpath40-JRootSelector">
+    <lhs>JRootSelector</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  ")"</t>
+    </rhs>
+  </production>
+  <production n="84" name="KeySpecifier" id="prod-xpath40-KeySpecifier">
+    <lhs>KeySpecifier</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="Literal"/>
+      <t>  |  </t>
+      <nt name="ContextValueRef"/>
+      <t>  |  </t>
+      <nt name="VarRef"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>  |  </t>
+      <nt name="LookupWildcard"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="85" name="KeywordArgument" id="prod-xpath40-KeywordArgument">
+    <lhs>KeywordArgument</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  ":="  </t>
+      <nt name="Argument"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="86" name="KeywordArguments" id="prod-xpath40-KeywordArguments">
+    <lhs>KeywordArguments</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="KeywordArgument"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="87" name="LetArrayBinding" id="prod-xpath40-LetArrayBinding">
+    <lhs>LetArrayBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  "["  (</t>
+      <nt name="VarNameAndType"/>
+      <t> ++ ",")  "]"  </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="88" name="LetBinding" id="prod-xpath40-LetBinding">
+    <lhs>LetBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="LetValueBinding"/>
+      <t>  |  </t>
+      <nt name="LetSequenceBinding"/>
+      <t>  |  </t>
+      <nt name="LetArrayBinding"/>
+      <t>  |  </t>
+      <nt name="LetMapBinding"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="89" name="LetClause" id="prod-xpath40-LetClause">
+    <lhs>LetClause</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"let"  (</t>
+      <nt name="LetBinding"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="90" name="LetExpr" id="prod-xpath40-LetExpr">
+    <lhs>LetExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="LetClause"/>
+      <t>
+                              </t>
+      <nt name="ForLetReturn"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="91" name="LetMapBinding" id="prod-xpath40-LetMapBinding">
+    <lhs>LetMapBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  "{"  (</t>
+      <nt name="VarNameAndType"/>
+      <t> ++ ",")  "}"  </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="92" name="LetSequenceBinding" id="prod-xpath40-LetSequenceBinding">
+    <lhs>LetSequenceBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  "("  (</t>
+      <nt name="VarNameAndType"/>
+      <t> ++ ",")  ")"  </t>
+      <nt name="TypeDeclaration"/>
+      <t>?  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="93" name="LetValueBinding" id="prod-xpath40-LetValueBinding">
+    <lhs>LetValueBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="VarNameAndType"/>
+      <t>  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="94" name="Literal" id="prod-xpath40-Literal">
+    <lhs>Literal</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NumericLiteral"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>  |  </t>
+      <nt name="QNameLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="95" name="Lookup" id="prod-xpath40-Lookup">
+    <lhs>Lookup</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"?"  </t>
+      <nt name="KeySpecifier"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="96" name="LookupExpr" id="prod-xpath40-LookupExpr">
+    <lhs>LookupExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>
+                              </t>
+      <nt name="Lookup"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="97" name="LookupWildcard" id="prod-xpath40-LookupWildcard">
+    <lhs>LookupWildcard</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"*"</t>
+    </rhs>
+  </production>
+  <production n="98" name="MapConstructor" id="prod-xpath40-MapConstructor">
+    <lhs>MapConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"?  "{"  (</t>
+      <nt name="MapConstructorEntry"/>
+      <t> ** ",")  "}"</t>
+    </rhs>
+  </production>
+  <production n="99" name="MapConstructorEntry" id="prod-xpath40-MapConstructorEntry">
+    <lhs>MapConstructorEntry</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  (":"  </t>
+      <nt name="ExprSingle"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="100" name="MappingArrowTarget" id="prod-xpath40-MappingArrowTarget">
+    <lhs>MappingArrowTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"=!&gt;"  </t>
+      <nt name="ArrowTarget"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="101" name="MapType" id="prod-xpath40-MapType">
+    <lhs>MapType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyMapType"/>
+      <t>  |  </t>
+      <nt name="TypedMapType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="102" name="MarkedNCName" id="prod-xpath40-MarkedNCName">
+    <lhs>MarkedNCName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"#"  </t>
+      <nt name="NCName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="103" name="MethodCall" id="prod-xpath40-MethodCall">
+    <lhs>MethodCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>  "=?&gt;"  </t>
+      <nt name="NCName"/>
+      <t>
+                              </t>
+      <nt name="PositionalArgumentList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="104" name="MultiplicativeExpr" id="prod-xpath40-MultiplicativeExpr">
+    <lhs>MultiplicativeExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnionExpr"/>
+      <t>  (("*"  |  "×"  |  "div"  |  "÷"  |  "idiv"  |  "mod")  </t>
+      <nt name="UnionExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="105" name="NamedFunctionRef" id="prod-xpath40-NamedFunctionRef">
+    <lhs>NamedFunctionRef</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  "#"  </t>
+      <nt name="IntegerLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+  </production>
+  <production n="106" name="NamespaceDecl" id="prod-xpath40-NamespaceDecl">
+    <lhs>NamespaceDecl</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"declare"  "namespace"  </t>
+      <nt name="NCName"/>
+      <t>  "="  </t>
+      <nt name="URILiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="107" name="NamespaceNodeType" id="prod-xpath40-NamespaceNodeType">
+    <lhs>NamespaceNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"namespace-node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="108" name="NameTest" id="prod-xpath40-NameTest">
+    <lhs>NameTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  |  </t>
+      <nt name="Wildcard"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="109" name="NameTestUnion" id="prod-xpath40-NameTestUnion">
+    <lhs>NameTestUnion</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="NameTest"/>
+      <t> ++ "|")</t>
+    </rhs>
+  </production>
+  <production n="110" name="NodeComp" id="prod-xpath40-NodeComp">
+    <lhs>NodeComp</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"is"  |  "is-not"  |  </t>
+      <nt name="NodePrecedes"/>
+      <t>  |  </t>
+      <nt name="NodeFollows"/>
+      <t>  |  "precedes-or-is"  |  "follows-or-is"</t>
+    </rhs>
+  </production>
+  <production n="111" name="NodeConstructor" id="prod-xpath40-NodeConstructor">
+    <lhs>NodeConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ComputedConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="112" name="NodeFollows" id="prod-xpath40-NodeFollows">
+    <lhs>NodeFollows</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"&gt;&gt;"  |  "follows"</t>
+    </rhs>
+  </production>
+  <production n="113" name="NodePrecedes" id="prod-xpath40-NodePrecedes">
+    <lhs>NodePrecedes</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"&lt;&lt;"  |  "precedes"</t>
+    </rhs>
+  </production>
+  <production n="114" name="NodeTest" id="prod-xpath40-NodeTest">
+    <lhs>NodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnionNodeTest"/>
+      <t>  |  </t>
+      <nt name="SimpleNodeTest"/>
+      <t>  |  </t>
+      <nt name="DynamicNodeTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="115" name="NumericLiteral" id="prod-xpath40-NumericLiteral">
+    <lhs>NumericLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="IntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="HexIntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="BinaryIntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="DecimalLiteral"/>
+      <t>  |  </t>
+      <nt name="DoubleLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="116" name="OccurrenceIndicator" id="prod-xpath40-OccurrenceIndicator">
+    <lhs>OccurrenceIndicator</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"?"  |  "*"  |  "+"</t>
+    </rhs>
+    <note anchor="parse-note-occurrence-indicators" label="xgc: occurrence-indicators"/>
+  </production>
+  <production n="117" name="OrExpr" id="prod-xpath40-OrExpr">
+    <lhs>OrExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AndExpr"/>
+      <t>  ("or"  </t>
+      <nt name="AndExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="118" name="OtherwiseExpr" id="prod-xpath40-OtherwiseExpr">
+    <lhs>OtherwiseExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringConcatExpr"/>
+      <t>  ("otherwise"  </t>
+      <nt name="StringConcatExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="119" name="ParamList" id="prod-xpath40-ParamList">
+    <lhs>ParamList</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="VarNameAndType"/>
+      <t> ** ",")</t>
+    </rhs>
+  </production>
+  <production n="120" name="ParenthesizedExpr" id="prod-xpath40-ParenthesizedExpr">
+    <lhs>ParenthesizedExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="Expr"/>
+      <t>?  ")"</t>
+    </rhs>
+  </production>
+  <production n="121" name="PathExpr" id="prod-xpath40-PathExpr">
+    <lhs>PathExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AbsolutePathExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="RelativePathExpr"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-leading-lone-slash" label="xgc: leading-lone-slash"/>
+  </production>
+  <production n="122" name="PipelineExpr" id="prod-xpath40-PipelineExpr">
+    <lhs>PipelineExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ArrowExpr"/>
+      <t> ++ "-&gt;")</t>
+    </rhs>
+  </production>
+  <production n="123" name="PositionalArgumentList" id="prod-xpath40-PositionalArgumentList">
+    <lhs>PositionalArgumentList</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="PositionalArguments"/>
+      <t>?  ")"</t>
+    </rhs>
+  </production>
+  <production n="124" name="PositionalArguments" id="prod-xpath40-PositionalArguments">
+    <lhs>PositionalArguments</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Argument"/>
+      <t> ++ ",")</t>
+    </rhs>
+  </production>
+  <production n="125" name="PositionalVar" id="prod-xpath40-PositionalVar">
+    <lhs>PositionalVar</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"at"  </t>
+      <nt name="VarName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="126" name="PostfixExpr" id="prod-xpath40-PostfixExpr">
+    <lhs>PostfixExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PrimaryExpr"/>
+      <t>  |  </t>
+      <nt name="FilterExpr"/>
+      <t>  |  </t>
+      <nt name="DynamicFunctionCall"/>
+      <t>  |  </t>
+      <nt name="LookupExpr"/>
+      <t>  |  </t>
+      <nt name="MethodCall"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="127" name="Predicate" id="prod-xpath40-Predicate">
+    <lhs>Predicate</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"["  </t>
+      <nt name="Expr"/>
+      <t>  "]"</t>
+    </rhs>
+  </production>
+  <production n="128" name="PrimaryExpr" id="prod-xpath40-PrimaryExpr">
+    <lhs>PrimaryExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Literal"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="VarRef"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ContextValueRef"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="FunctionCall"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NodeConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="FunctionItemExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="MapConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ArrayConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="StringTemplate"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="UnaryLookup"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="129" name="ProcessingInstructionNodeType" id="prod-xpath40-ProcessingInstructionNodeType">
+    <lhs>ProcessingInstructionNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"processing-instruction"  "("  (</t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="130" name="QNameLiteral" id="prod-xpath40-QNameLiteral">
+    <lhs>QNameLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"#"  </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="131" name="QuantifiedExpr" id="prod-xpath40-QuantifiedExpr">
+    <lhs>QuantifiedExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("some"  |  "every")  (</t>
+      <nt name="QuantifierBinding"/>
+      <t> ++ ",")  "satisfies"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="132" name="QuantifierBinding" id="prod-xpath40-QuantifierBinding">
+    <lhs>QuantifierBinding</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="VarNameAndType"/>
+      <t>  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="133" name="RangeExpr" id="prod-xpath40-RangeExpr">
+    <lhs>RangeExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AdditiveExpr"/>
+      <t>  ("to"  </t>
+      <nt name="AdditiveExpr"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="134" name="RecordType" id="prod-xpath40-RecordType">
+    <lhs>RecordType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyRecordType"/>
+      <t>  |  </t>
+      <nt name="TypedRecordType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="135" name="RegularItemType" id="prod-xpath40-RegularItemType">
+    <lhs>RegularItemType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyItemType"/>
+      <t>  |  </t>
+      <nt name="XNodeType"/>
+      <t>  |  </t>
+      <nt name="GNodeType"/>
+      <t>  |  </t>
+      <nt name="JNodeType"/>
+      <t>  |  </t>
+      <nt name="MapType"/>
+      <t>  |  </t>
+      <nt name="ArrayType"/>
+      <t>  |  </t>
+      <nt name="RecordType"/>
+      <t>  |  </t>
+      <nt name="EnumerationType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="136" name="RelativePathExpr" id="prod-xpath40-RelativePathExpr">
+    <lhs>RelativePathExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StepExpr"/>
+      <t>  (("/"  |  "//")  </t>
+      <nt name="StepExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="137" name="RestrictedDynamicCall" id="prod-xpath40-RestrictedDynamicCall">
+    <lhs>RestrictedDynamicCall</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="VarRef"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>  |  </t>
+      <nt name="FunctionItemExpr"/>
+      <t>  |  </t>
+      <nt name="MapConstructor"/>
+      <t>  |  </t>
+      <nt name="ArrayConstructor"/>
+      <t>)  </t>
+      <nt name="PositionalArgumentList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="138" name="SchemaAttributeNodeType" id="prod-xpath40-SchemaAttributeNodeType">
+    <lhs>SchemaAttributeNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"schema-attribute"  "("  </t>
+      <nt name="AttributeName"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="139" name="SchemaElementNodeType" id="prod-xpath40-SchemaElementNodeType">
+    <lhs>SchemaElementNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"schema-element"  "("  </t>
+      <nt name="ElementName"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="140" name="Selector" id="prod-xpath40-Selector">
+    <lhs>Selector</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  |  </t>
+      <nt name="Wildcard"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="141" name="SequenceArrowTarget" id="prod-xpath40-SequenceArrowTarget">
+    <lhs>SequenceArrowTarget</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"=&gt;"  </t>
+      <nt name="ArrowTarget"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="142" name="SequenceType" id="prod-xpath40-SequenceType">
+    <lhs>SequenceType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("empty-sequence"  "("  ")")</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="ItemType"/>
+      <t>
+                              </t>
+      <nt name="OccurrenceIndicator"/>
+      <t>?)</t>
+    </rhs>
+  </production>
+  <production n="143" name="SimpleMapExpr" id="prod-xpath40-SimpleMapExpr">
+    <lhs>SimpleMapExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PathExpr"/>
+      <t>  ("!"  </t>
+      <nt name="PathExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="144" name="SimpleNodeTest" id="prod-xpath40-SimpleNodeTest">
+    <lhs>SimpleNodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TypeTest"/>
+      <t>  |  </t>
+      <nt name="Selector"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="145" name="SquareArrayConstructor" id="prod-xpath40-SquareArrayConstructor">
+    <lhs>SquareArrayConstructor</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"["  (</t>
+      <nt name="ExprSingle"/>
+      <t> ** ",")  "]"</t>
+    </rhs>
+  </production>
+  <production n="146" name="StepExpr" id="prod-xpath40-StepExpr">
+    <lhs>StepExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>  |  </t>
+      <nt name="AxisStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="147" name="StringConcatExpr" id="prod-xpath40-StringConcatExpr">
+    <lhs>StringConcatExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="RangeExpr"/>
+      <t>  ("||"  </t>
+      <nt name="RangeExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="148" name="StringTemplate" id="prod-xpath40-StringTemplate">
+    <lhs>StringTemplate</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"`"  (</t>
+      <nt name="StringTemplateFixedPart"/>
+      <t>  |  </t>
+      <nt name="StringTemplateVariablePart"/>
+      <t>)*  "`"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="149" name="StringTemplateFixedPart" id="prod-xpath40-StringTemplateFixedPart">
+    <lhs>StringTemplateFixedPart</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>((</t>
+      <nt name="Char"/>
+      <t> - ('{' | '}' | '`'))  |  "{{"  |  "}}"  |  "``")+</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="150" name="StringTemplateVariablePart" id="prod-xpath40-StringTemplateVariablePart">
+    <lhs>StringTemplateVariablePart</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="151" name="TextNodeType" id="prod-xpath40-TextNodeType">
+    <lhs>TextNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"text"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="152" name="TreatExpr" id="prod-xpath40-TreatExpr">
+    <lhs>TreatExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CoerceExpr"/>
+      <t>  ("treat"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?</t>
+    </rhs>
+  </production>
+  <production n="153" name="TypedArrayType" id="prod-xpath40-TypedArrayType">
+    <lhs>TypedArrayType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"array"  "("  </t>
+      <nt name="SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="154" name="TypeDeclaration" id="prod-xpath40-TypeDeclaration">
+    <lhs>TypeDeclaration</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"as"  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="155" name="TypedFunctionParam" id="prod-xpath40-TypedFunctionParam">
+    <lhs>TypedFunctionParam</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("$"  </t>
+      <nt name="EQName"/>
+      <t>  "as")?  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="156" name="TypedFunctionType" id="prod-xpath40-TypedFunctionType">
+    <lhs>TypedFunctionType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("function"  |  "fn")  "("  (</t>
+      <nt name="TypedFunctionParam"/>
+      <t> ** ",")  ")"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="157" name="TypedMapType" id="prod-xpath40-TypedMapType">
+    <lhs>TypedMapType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"map"  "("  </t>
+      <nt name="ItemType"/>
+      <t>  ","  </t>
+      <nt name="SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="158" name="TypedRecordType" id="prod-xpath40-TypedRecordType">
+    <lhs>TypedRecordType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"record"  "("  (</t>
+      <nt name="FieldDecl"/>
+      <t> ** ",")  ")"</t>
+    </rhs>
+  </production>
+  <production n="159" name="TypeName" id="prod-xpath40-TypeName">
+    <lhs>TypeName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="160" name="TypeTest" id="prod-xpath40-TypeTest">
+    <lhs>TypeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="GNodeType"/>
+      <t>  |  </t>
+      <nt name="XNodeType"/>
+      <t>  |  </t>
+      <nt name="JNodeType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="161" name="UnaryExpr" id="prod-xpath40-UnaryExpr">
+    <lhs>UnaryExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("-"  |  "+")*  </t>
+      <nt name="ValueExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="162" name="UnaryLookup" id="prod-xpath40-UnaryLookup">
+    <lhs>UnaryLookup</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Lookup"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="163" name="UnbracedActions" id="prod-xpath40-UnbracedActions">
+    <lhs>UnbracedActions</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"then"  </t>
+      <nt name="ExprSingle"/>
+      <t>  "else"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="164" name="UnionExpr" id="prod-xpath40-UnionExpr">
+    <lhs>UnionExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="IntersectExceptExpr"/>
+      <t>  (("union"  |  "|")  </t>
+      <nt name="IntersectExceptExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="165" name="UnionNodeTest" id="prod-xpath40-UnionNodeTest">
+    <lhs>UnionNodeTest</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"("  (</t>
+      <nt name="SimpleNodeTest"/>
+      <t> ++ "|")  ")"</t>
+    </rhs>
+  </production>
+  <production n="166" name="URILiteral" id="prod-xpath40-URILiteral">
+    <lhs>URILiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="167" name="ValueComp" id="prod-xpath40-ValueComp">
+    <lhs>ValueComp</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"eq"  |  "ne"  |  "lt"  |  "le"  |  "gt"  |  "ge"</t>
+    </rhs>
+  </production>
+  <production n="168" name="ValueExpr" id="prod-xpath40-ValueExpr">
+    <lhs>ValueExpr</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SimpleMapExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="169" name="VarName" id="prod-xpath40-VarName">
+    <lhs>VarName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="170" name="VarNameAndType" id="prod-xpath40-VarNameAndType">
+    <lhs>VarNameAndType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="171" name="VarRef" id="prod-xpath40-VarRef">
+    <lhs>VarRef</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="172" name="Wildcard" id="prod-xpath40-Wildcard">
+    <lhs>Wildcard</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"*"</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="NCName"/>
+      <t>  ":*")</t>
+      <br/>
+      <t>|  ("*:"  </t>
+      <nt name="NCName"/>
+      <t>)</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="BracedURILiteral"/>
+      <t>  "*")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="173" name="XNodeType" id="prod-xpath40-XNodeType">
+    <lhs>XNodeType</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="DocumentNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ElementNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="AttributeNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SchemaElementNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SchemaAttributeNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ProcessingInstructionNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CommentNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TextNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NamespaceNodeType"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="AnyXNodeType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="174" name="XPath" id="prod-xpath40-XPath">
+    <lhs>XPath</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="DefaultElementNamespaceDecl"/>
+      <t>  ";")?  (</t>
+      <nt name="NamespaceDecl"/>
+      <t>  ";")*  </t>
+      <nt name="Expr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="175" name="IntegerLiteral" id="prod-xpath40-IntegerLiteral">
+    <lhs>IntegerLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="Digits"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="176" name="HexIntegerLiteral" id="prod-xpath40-HexIntegerLiteral">
+    <lhs>HexIntegerLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"0x"  </t>
+      <nt name="HexDigits"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="177" name="BinaryIntegerLiteral" id="prod-xpath40-BinaryIntegerLiteral">
+    <lhs>BinaryIntegerLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"0b"  </t>
+      <nt name="BinaryDigits"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="178" name="DecimalLiteral" id="prod-xpath40-DecimalLiteral">
+    <lhs>DecimalLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  "."  </t>
+      <nt name="Digits"/>
+      <t>?)</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="179" name="DoubleLiteral" id="prod-xpath40-DoubleLiteral">
+    <lhs>DoubleLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  ("."  </t>
+      <nt name="Digits"/>
+      <t>?)?))  [eE]  [+-]?  </t>
+      <nt name="Digits"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="180" name="StringLiteral" id="prod-xpath40-StringLiteral">
+    <lhs>StringLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="AposStringLiteral"/>
+      <t>  |  </t>
+      <nt name="QuotStringLiteral"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="181" name="AposStringLiteral" id="prod-xpath40-AposStringLiteral">
+    <lhs>AposStringLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"'"  (</t>
+      <nt name="EscapeApos"/>
+      <t>  |  [^'])*  "'"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="182" name="QuotStringLiteral" id="prod-xpath40-QuotStringLiteral">
+    <lhs>QuotStringLiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>'"'  (</t>
+      <nt name="EscapeQuot"/>
+      <t>  |  [^"])*  '"'</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="183" name="URIQualifiedName" id="prod-xpath40-URIQualifiedName">
+    <lhs>URIQualifiedName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="BracedURILiteral"/>
+      <t>  (</t>
+      <nt name="NCName"/>
+      <t>  ":")?  </t>
+      <nt name="NCName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="184" name="BracedURILiteral" id="prod-xpath40-BracedURILiteral">
+    <lhs>BracedURILiteral</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"Q"  "{"  [^{}]*  "}"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="185" name="EscapeQuot" id="prod-xpath40-EscapeQuot">
+    <lhs>EscapeQuot</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>'""'</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="186" name="EscapeApos" id="prod-xpath40-EscapeApos">
+    <lhs>EscapeApos</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"''"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="187" name="Comment" id="prod-xpath40-Comment">
+    <lhs>Comment</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>"(:"  (</t>
+      <nt name="CommentContents"/>
+      <t>  |  </t>
+      <nt name="Comment"/>
+      <t>)*  ":)"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+    <note anchor="parse-note-comments" label="gn: comments"/>
+  </production>
+  <production n="188" name="QName" id="prod-xpath40-QName">
+    <lhs>QName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="QName" href="https://www.w3.org/TR/REC-xml-names/#NT-QName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="189" name="NCName" id="prod-xpath40-NCName">
+    <lhs>NCName</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="NCName" href="https://www.w3.org/TR/REC-xml-names/#NT-NCName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="190" name="Char" id="prod-xpath40-Char">
+    <lhs>Char</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="Char" href="https://www.w3.org/TR/REC-xml/#NT-Char"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="191" name="Digits" id="prod-xpath40-Digits">
+    <lhs>Digits</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="DecDigit"/>
+      <t>  ((</t>
+      <nt name="DecDigit"/>
+      <t>  |  "_")*  </t>
+      <nt name="DecDigit"/>
+      <t>)?</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="192" name="DecDigit" id="prod-xpath40-DecDigit">
+    <lhs>DecDigit</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>[0-9]</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="193" name="HexDigits" id="prod-xpath40-HexDigits">
+    <lhs>HexDigits</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="HexDigit"/>
+      <t>  ((</t>
+      <nt name="HexDigit"/>
+      <t>  |  "_")*  </t>
+      <nt name="HexDigit"/>
+      <t>)?</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="194" name="HexDigit" id="prod-xpath40-HexDigit">
+    <lhs>HexDigit</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>[0-9a-fA-F]</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="195" name="BinaryDigits" id="prod-xpath40-BinaryDigits">
+    <lhs>BinaryDigits</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="BinaryDigit"/>
+      <t>  ((</t>
+      <nt name="BinaryDigit"/>
+      <t>  |  "_")*  </t>
+      <nt name="BinaryDigit"/>
+      <t>)?</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="196" name="BinaryDigit" id="prod-xpath40-BinaryDigit">
+    <lhs>BinaryDigit</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>[01]</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="197" name="CommentContents" id="prod-xpath40-CommentContents">
+    <lhs>CommentContents</lhs>
+    <sep>::=</sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>+ - (Char* ('(:' | ':)') Char*))</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <reserved-function-names anchor="id-reserved-fn-names">
+    <name>attribute</name>
+    <name>comment</name>
+    <name>document-node</name>
+    <name>element</name>
+    <name>namespace-node</name>
+    <name>node</name>
+    <name>processing-instruction</name>
+    <name>schema-attribute</name>
+    <name>schema-element</name>
+    <name>text</name>
+    <name>xnode</name>
+    <name>array</name>
+    <name>enum</name>
+    <name>fn</name>
+    <name>function</name>
+    <name>if</name>
+    <name>item</name>
+    <name>jnode</name>
+    <name>map</name>
+    <name>record</name>
+    <name>switch</name>
+    <name>type</name>
+    <name>typeswitch</name>
+  </reserved-function-names>
+  <unreserved-name-keywords anchor="parse-note-unreserved-name"/>
+  <terminals kind="delimiting" anchor="delimiting-token">
+    <lit>!</lit>
+    <lit>!=</lit>
+    <lit>#</lit>
+    <lit>$</lit>
+    <lit>(</lit>
+    <lit>)</lit>
+    <lit>*</lit>
+    <lit>*:</lit>
+    <lit>+</lit>
+    <lit>,</lit>
+    <lit>-</lit>
+    <lit>.</lit>
+    <lit>..</lit>
+    <lit>/</lit>
+    <lit>//</lit>
+    <lit>:</lit>
+    <lit>:*</lit>
+    <lit>::</lit>
+    <lit>:=</lit>
+    <lit>;</lit>
+    <lit>&lt;</lit>
+    <lit>&lt;&lt;</lit>
+    <lit>&lt;=</lit>
+    <lit>=</lit>
+    <lit>=!&gt;</lit>
+    <lit>=&gt;</lit>
+    <lit>=?&gt;</lit>
+    <lit>&gt;</lit>
+    <lit>&gt;=</lit>
+    <lit>&gt;&gt;</lit>
+    <lit>?</lit>
+    <lit>@</lit>
+    <lit>[</lit>
+    <lit>]</lit>
+    <lit>`</lit>
+    <lit>``</lit>
+    <lit>{</lit>
+    <lit>{{</lit>
+    <lit>|</lit>
+    <lit>||</lit>
+    <lit>}</lit>
+    <lit>}}</lit>
+    <lit>×</lit>
+    <lit>÷</lit>
+    <nt name="AposStringLiteral"/>
+    <nt name="BracedURILiteral"/>
+    <nt name="QuotStringLiteral"/>
+    <nt name="StringLiteral"/>
+    <nt name="URIQualifiedName"/>
+  </terminals>
+  <terminals kind="non-delimiting" anchor="non-delimiting-token">
+    <lit>ancestor</lit>
+    <lit>ancestor-or-self</lit>
+    <lit>and</lit>
+    <lit>array</lit>
+    <lit>as</lit>
+    <lit>at</lit>
+    <lit>attribute</lit>
+    <lit>but</lit>
+    <lit>cast</lit>
+    <lit>castable</lit>
+    <lit>child</lit>
+    <lit>coerce</lit>
+    <lit>comment</lit>
+    <lit>declare</lit>
+    <lit>default</lit>
+    <lit>descendant</lit>
+    <lit>descendant-or-self</lit>
+    <lit>div</lit>
+    <lit>document</lit>
+    <lit>document-node</lit>
+    <lit>element</lit>
+    <lit>else</lit>
+    <lit>empty-sequence</lit>
+    <lit>enum</lit>
+    <lit>eq</lit>
+    <lit>every</lit>
+    <lit>except</lit>
+    <lit>false</lit>
+    <lit>fn</lit>
+    <lit>following</lit>
+    <lit>following-or-self</lit>
+    <lit>following-sibling</lit>
+    <lit>following-sibling-or-self</lit>
+    <lit>follows</lit>
+    <lit>follows-or-is</lit>
+    <lit>for</lit>
+    <lit>function</lit>
+    <lit>ge</lit>
+    <lit>gt</lit>
+    <lit>idiv</lit>
+    <lit>if</lit>
+    <lit>in</lit>
+    <lit>instance</lit>
+    <lit>intersect</lit>
+    <lit>is</lit>
+    <lit>is-not</lit>
+    <lit>item</lit>
+    <lit>jnode</lit>
+    <lit>key</lit>
+    <lit>le</lit>
+    <lit>let</lit>
+    <lit>lt</lit>
+    <lit>map</lit>
+    <lit>member</lit>
+    <lit>mod</lit>
+    <lit>namespace</lit>
+    <lit>namespace-node</lit>
+    <lit>ne</lit>
+    <lit>node</lit>
+    <lit>of</lit>
+    <lit>or</lit>
+    <lit>otherwise</lit>
+    <lit>parent</lit>
+    <lit>precedes</lit>
+    <lit>precedes-or-is</lit>
+    <lit>preceding</lit>
+    <lit>preceding-or-self</lit>
+    <lit>preceding-sibling</lit>
+    <lit>preceding-sibling-or-self</lit>
+    <lit>processing-instruction</lit>
+    <lit>record</lit>
+    <lit>return</lit>
+    <lit>satisfies</lit>
+    <lit>schema-attribute</lit>
+    <lit>schema-element</lit>
+    <lit>self</lit>
+    <lit>some</lit>
+    <lit>text</lit>
+    <lit>then</lit>
+    <lit>to</lit>
+    <lit>treat</lit>
+    <lit>true</lit>
+    <lit>union</lit>
+    <lit>value</lit>
+    <lit>with</lit>
+    <lit>xnode</lit>
+    <nt name="BinaryIntegerLiteral"/>
+    <nt name="DecimalLiteral"/>
+    <nt name="DoubleLiteral"/>
+    <nt name="HexIntegerLiteral"/>
+    <nt name="IntegerLiteral"/>
+    <nt name="NCName"/>
+    <nt name="QName"/>
+  </terminals>
+</grammar>

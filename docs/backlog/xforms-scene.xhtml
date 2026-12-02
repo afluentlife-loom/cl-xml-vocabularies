@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>A scene target for the XForms compiler: SVG presentation, scene deltas to thin native players, live to lean</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-11-14"/>
+    <link rel="about" href="docs/backlog/xforms-compiler.xhtml"/>
+    <link rel="about" href="docs/backlog/xforms-compose.xhtml"/>
+    <link rel="about" href="xforms/src/form-targets.lisp"/>
+    <link rel="about" href="xforms/data/address.xhtml"/>
+    <link rel="about" href="xforms/data/address-trace.json"/>
+    <link rel="about" href="docs/investigations/plan-0235-xforms-scene.xml"/>
+  </head>
+  <body>
+    <h1>A scene target for the XForms compiler: SVG presentation, scene deltas to thin native players, live to lean</h1>
+
+    <p>Opened 2026-11-14 as internal record plan-0235 (P0 of the scene work). David's
+    direction: UI that runs headless for AI users and reaches a human's
+    hands as early as possible, on Apple, Android, Linux and Windows,
+    ending in lean, low-energy native renderers; XForms kept compatible
+    unless an investigation shows it too limiting, the expectation being
+    "a superset of XForms" — in the precise term, a <strong>conservative
+    extension</strong>: every conforming XForms document keeps its meaning,
+    and what is added lives in a namespace of its own. The extension rule
+    comes from internal record plan-0008: what changes truth is an XForms action, so a
+    session replays against the FormModel.</p>
+
+    <p>The five existing targets map controls onto a platform's widget
+    toolkit. The scene target renders with its own SVG presentation: one
+    look on every platform, Linux and Windows included, custom-drawn and
+    direct-manipulation elements, and a headless form (XML) for AI users.
+    XForms 1.1 expects this host: its abstract says XForms "is intended to
+    be integrated into other markup languages, such as XHTML, ODF or SVG"
+    (xforms-11 abstract), and its appendix H.3 is a survey in XForms and
+    SVG, with the remark that "the complete set of rules for integrating
+    XForms and SVG are not fully specified" (xforms-11 N90418). The scene
+    target specifies that set of rules for this compiler.</p>
+
+    <h2>1. The census (S1)</h2>
+
+    <p>Every need of three UIs, classified by where it lives:</p>
+    <ul>
+      <li><strong>A</strong> — XForms 1.1 itself;</li>
+      <li><strong>A2</strong> — the 2.0 draft only (2026-10-30; its
+      additions as read in <code>xforms-compiler.xhtml</code> §1.4: typed
+      values, attribute value templates, custom functions and variables,
+      JSON/CSV instances, <code>@ref</code> everywhere, MIPs on controls,
+      an update action);</li>
+      <li><strong>B</strong> — presentation: the substrate, the declared
+      effects, the SVG profile, transient player state with no log
+      entry;</li>
+      <li><strong>C</strong> — an extension in a namespace of ours that
+      resolves to XForms actions or functions (the route XForms 1.1 §3.2.1
+      opens: "Foreign attributes are allowed on all XForms elements", which
+      <code>xfc:lens</code> already takes);</li>
+      <li><strong>D</strong> — a change to truth that no XForms action
+      expresses. One D row falsifies the XForms basis for that need.</li>
+    </ul>
+    <p>Section numbers are XForms 1.1's, read through
+    <code>spec-queries</code> (<code>:xforms-11</code>).</p>
+
+    <h3>1.1 The address form (<code>xforms/data/address.xhtml</code>)</h3>
+    <table>
+      <tr><th>need</th><th>class</th><th>rests on</th></tr>
+      <tr><td>steps as a switch, one case per screen; toggle to move</td><td>A</td><td>9.2.1 switch; 10.6 toggle</td></tr>
+      <tr><td>23 text inputs, one select1 with fixed items</td><td>A</td><td>8.1 controls</td></tr>
+      <tr><td>outputs of calculated values (the written address)</td><td>A</td><td>8.1.5 output; 6.1.5 calculate</td></tr>
+      <tr><td>relevance, required, constraint shown per field</td><td>A (state) + B (how it looks)</td><td>6.1.4, 6.1.6; the declared effects</td></tr>
+      <tr><td>Return activates; the back trigger (<code>sr:back</code>)</td><td>A (DOMActivate) + B (appearance)</td><td>4.4.12 DOMActivate</td></tr>
+      <tr><td>layout, type, colour, focus ring, caret</td><td>B</td><td>the SVG profile; the substrate</td></tr>
+      <tr><td>text editing with IME, selection, autocorrect</td><td>B — the player hands the active field to a native text widget and sends its value back as setvalue</td><td>10.2 setvalue (the ending)</td></tr>
+    </table>
+    <p>No row needs A2, C or D: the address form is a widget form, and the
+    scene renders it with no extension beyond presentation.</p>
+
+    <h3>1.2 The .asd editor (<code>xforms-compiler.xhtml</code> §5)</h3>
+    <table>
+      <tr><th>need</th><th>class</th><th>rests on</th></tr>
+      <tr><td>a system chosen by select1 over a read-only systems instance</td><td>A</td><td>8.1 select1; 7.10.1 instance()</td></tr>
+      <tr><td>name readonly; description required; version by constraint</td><td>A</td><td>6.1.2, 6.1.6</td></tr>
+      <tr><td>licence by select1 over an SPDX instance</td><td>A</td><td>8.1 select1</td></tr>
+      <tr><td>dependencies as a repeat; components as a nested repeat; depCount by calculate</td><td>A</td><td>9.3.1 repeat; 6.1.5</td></tr>
+      <tr><td>writes into Lisp source text through a ValueLens (<code>xfc:lens</code> on the bind)</td><td>C — already decided (2026-10-17); NOT YET RUN BY THE FORMMODEL, which refuses a non-xml-text lens (<code>lens-refused</code>)</td><td>3.2.1 foreign attributes; 10.2 setvalue</td></tr>
+      <tr><td>adding a dependency or a file: an insert that is a tree edit, keeping the source text (§6's invariants I1–I7)</td><td>C — the instance-level effect is 10.3's insert; the lens decides how it is written into text. Same implementation gap as the row above</td><td>10.3 insert; 10.4 delete</td></tr>
+    </table>
+    <p>No D row. The two C rows are the lens: an extension that is already
+    a decision and stays inside XForms's action semantics, but whose
+    implementation in the FormModel (Q6, the code-dom) is still open. A
+    scene for the .asd editor runs on the FormModel only once the lens
+    does; until then the census's node-graph rows below are judged
+    against an <code>xml-text</code> stand-in of the same instance.</p>
+
+    <h3>1.3 The node-graph editor (David, 2026-11-14)</h3>
+    <p>The instance: the .asd system graph — systems as nodes, their
+    <code>:depends-on</code> entries as edges, an edge being the symbol
+    that names the other system (a reference inside a tree, resolved by
+    XPath). Positions get their own row because they decide what the log
+    holds.</p>
+    <table>
+      <tr><th>need</th><th>class</th><th>rests on, and how it ends</th></tr>
+      <tr><td>nodes drawn from a repeat over the systems</td><td>A + B</td><td>9.3.1 repeat; the node's look is the substrate's</td></tr>
+      <tr><td>an edge drawn between two nodes: resolve the symbol to its node, draw from one position to the other</td><td>A (the lookup) + A2 or C (binding x1, y1, x2, y2 — attributes of host markup)</td><td>7.10.2 current(), 7.10.1 instance(); 1.1 binds no host attribute: 2.0's AVTs do, or a scene-namespace binding attribute does the same (H4)</td></tr>
+      <tr><td>node position, reading 1 — truth: a separate layout instance (never the .asd source), one entry per system</td><td>A</td><td>a drag ends in 10.2 setvalue on x and y, inside one 10.1 action; a session replays its layout</td></tr>
+      <tr><td>node position, reading 2 — presentation: computed every load</td><td>B</td><td>a drag ends in nothing the log holds; layout is lost on reload. FOR DAVID: the census recommends reading 1</td></tr>
+      <tr><td>node drag in progress (offset, snapping, the drop target's highlight)</td><td>B</td><td>transient; the model sees only the ending setvalue (H3)</td></tr>
+      <tr><td>moving several selected nodes at once</td><td>A</td><td>10.18 iteration (<code>while</code>) or one setvalue per node inside one 10.1 action: one deferred update (10's "Deferred Updates")</td></tr>
+      <tr><td>edge created by dragging from one node's port to another's</td><td>B (in progress) + A/C (ending)</td><td>ends in 10.3 insert of the symbol into the source's <code>:depends-on</code> (through the lens, as 1.2); guarded by 10.17 conditional execution (no self edge, no duplicate)</td></tr>
+      <tr><td>refusing an edge that closes a cycle</td><td>A or C</td><td>a 6.1.6 constraint on the deps, or the 10.17 guard; detecting a cycle in XPath 3.1 is a recursive function — 2.0's custom functions (A2) or an <code>xfc:</code> extension function (C)</td></tr>
+      <tr><td>edge or node deleted (select, then the Delete key)</td><td>A (ending) + C (the key)</td><td>10.4 delete; 1.1 defines no key event, so the key-to-action binding is the host's: a scene-namespace gesture binding that dispatches DOMActivate to a trigger (4.4.12) or runs an action</td></tr>
+      <tr><td>selection (one node, several, rubber band)</td><td>A — a selection instance, so actions on "the selected" replay and tests can assert it; the rubber band in progress is B</td><td>10.2 setvalue / 10.3 insert into the selection instance</td></tr>
+      <tr><td>zoom and pan</td><td>B</td><td>a viewport, like scroll: transient, no log entry (design_ui_binding_layer §2, 1 ↔ 3)</td></tr>
+      <tr><td>hover, focus ring, port highlight</td><td>B</td><td>transient</td></tr>
+      <tr><td>hit-testing: which node, edge or port is under the pointer</td><td>B</td><td>the scene core's geometry; resolves to a feed key, never to a node directly</td></tr>
+      <tr><td>auto-layout (Sugiyama or force-directed)</td><td>C (truth reading) or B (presentation reading)</td><td>truth: an action whose setvalues take positions from a deterministic <code>xfc:</code> layout function, so it replays; presentation: the scene core computes it</td></tr>
+      <tr><td>animated transition when the layout changes</td><td>B</td><td>a declared effect; the compositor animates it</td></tr>
+      <tr><td>undo and redo</td><td>C</td><td>XForms has no undo. The log has (§6 I6: "Undo is a transaction"): an <code>xfc:</code> action that appends an undo to the log, replayable like any action</td></tr>
+      <tr><td>Pencil ink over the graph (the sketch loop)</td><td>B (in progress) + C (ending)</td><td>strokes as SVG path data in the scene namespace (H5); ending: sent to the host as a sketch, never into the form's own instances</td></tr>
+    </table>
+    <p>No D row. Every gesture is transient while it runs and ends, if at
+    all, in an XForms action sequence; nothing the model computes reads a
+    gesture in progress. The extensions are four kinds, all in our
+    namespace: the lens (decided), a binding of host attributes (unless
+    2.0's AVTs are taken), gesture and key bindings that end in an action
+    or a DOMActivate, and deterministic extension functions or actions
+    (layout, undo).</p>
+
+    <h2>2. The feed against a player's needs (S2)</h2>
+
+    <p>Measured by <code>docs/investigations/plan-0235/s2-feed-probe.lisp</code>
+    (output beside it): a node-graph stand-in (two nodes in a repeat, an
+    insert trigger, a delete trigger) on the FormModel in a cold image.
+    For each host operation it prints the model's own ChangeBatch
+    (<code>form-feed.lisp</code>'s <code>CLOSE-BATCH</code>) next to what
+    the targets' line protocol (<code>FEED-BATCH-LINES</code>) carries.</p>
+    <table>
+      <tr><th>operation</th><th>the model's batch</th><th>FEED-BATCH-LINES</th></tr>
+      <tr><td>set a top-level control's value</td><td>values 1</td><td><code>title value alpha</code>, <code>title hint</code></td></tr>
+      <tr><td>set a value inside repeat item 2</td><td>values 1</td><td><code>title hint</code> only: the item's new value is missing</td></tr>
+      <tr><td>insert an item</td><td>inserted <code>("nodes" after …)</code>, states 4, rebuilt</td><td><code>title hint</code> only: no items, index or new item</td></tr>
+      <tr><td>delete the current item</td><td>deleted 1, rebuilt</td><td><code>title hint</code> only</td></tr>
+    </table>
+    <p>The first frame is complete: <code>CONTROL-STATE-LINES</code> plus
+    <code>FORM-STRUCTURE-LINES</code> (30 lines for two items) give a
+    player everything. The way back is complete too:
+    <code>FORM-CONTROLLER-ACTION</code>'s <code>:set-value</code>,
+    <code>:activate</code> and <code>:set-index</code> on feed keys, which
+    item keys (<code>px@2</code>) accept. The update path is where the
+    gaps are. Today a player can only stay correct by taking a fresh
+    <code>FORM-STRUCTURE-LINES</code> snapshot after every batch. That
+    costs work in proportion to the form's size on every keystroke, which
+    is exactly what the energy and latency goals rule out.</p>
+    <p>The gaps:</p>
+    <ol>
+      <li><strong>Inside repeat items, nothing is reported per batch.</strong>
+      <code>FEED-BATCH-LINES</code> removes every state with
+      <code>:item</code>. Additive fix: per-batch lines keyed
+      <code>KEY@ITEM</code>, as <code>FORM-STRUCTURE-LINES</code> already
+      spells them.</li>
+      <li><strong>Inserts and deletes are not reported.</strong> The batch
+      carries <code>:inserted</code> (repeat key, node, the item before it)
+      and <code>:deleted</code> (nodes). Additive fix: <code>items</code> and
+      <code>index</code> lines for the affected repeat, plus an insert line
+      naming the position. A delete's position is gone by the time the
+      batch closes (the node has left the collection), so the feed would
+      have to record the repeat and position when the delete happens. That
+      changes what the feed records, not what the model computes.</li>
+      <li><strong>Item keys are positional, so identity is lost (not
+      predicted).</strong> <code>nm@3</code> becomes <code>nm@2</code>
+      after a delete before it. A widget target redraws a list and doesn't
+      notice. A scene keeps one native layer per element, animates it, and
+      ties hit-testing to it, so it needs an item identity that survives
+      inserts and deletes around it. Additive fix: each item carries a
+      stable id (minted once per instance node, never reused) beside its
+      position. Positions stay what actions and <code>index()</code> use;
+      the id is what a player keys its layers by.</li>
+    </ol>
+    <p>All three are additive. None changes the deferred update, the event
+    order, or what any MIP computes.</p>
+
+    <h2>3. The contract (S3)</h2>
+
+    <h3>3.1 The pieces and who owns them</h3>
+    <table>
+      <tr><th>piece</th><th>owner</th><th>what it is</th></tr>
+      <tr><td>the form</td><td>the author</td><td>XForms (1.1 model semantics) in an SVG host: the model, repeats, outputs and actions, plus SVG elements for presentation. Example: <code>docs/investigations/plan-0235/node-graph-scene.xml</code></td></tr>
+      <tr><td>the compiled-form IR</td><td>the compiler (<code>xforms/xsl/</code>)</td><td>unchanged in kind; gains the host's attribute bindings as expressions with their reads, so the dependency graph covers them</td></tr>
+      <tr><td>the scene emitter</td><td><code>xforms/emit/scene.xsl</code> (P1)</td><td>reads the IR only, like every emitter; writes the scene template a producer instantiates</td></tr>
+      <tr><td>the producer</td><td>the CL image (live), then the Rust core (dev, ship)</td><td>FormModel feed → frames of <code>xforms/data/scene-delta.rnc</code>; events → <code>FORM-CONTROLLER-ACTION</code></td></tr>
+      <tr><td>the player</td><td>one per platform; headless first</td><td>applies frames to its retained tree; supplies the callbacks below; never holds truth</td></tr>
+    </table>
+
+    <h3>3.2 The SVG profile</h3>
+    <p>SVG 1.1's static subset: <code>g</code>, <code>rect</code>,
+    <code>circle</code>, <code>ellipse</code>, <code>line</code>,
+    <code>polyline</code>, <code>polygon</code>, <code>path</code>,
+    <code>text</code>/<code>tspan</code>, <code>image</code>, linear and
+    radial gradients, clip paths; presentation attributes and the
+    <code>class</code> attribute (styled by the substrate, never inline
+    truth). No scripting, no SMIL, no filters in the first profile:
+    animation is a declared effect (<code>set/@effect</code>) that the
+    player runs on its compositor. Text measurement belongs to the player
+    (callback below). Layout beyond SVG's absolute coordinates is the
+    substrate's, so a form never carries pixel positions as truth unless an
+    instance holds them (the node graph's layout instance).</p>
+    <p><strong>The style element (internal record plan-0254 H2).</strong> Presentation by
+    class needs one addition: an SVG <code>style</code> element whose text is
+    a CSS subset. The author writes it in the form, the compiler copies it
+    into the default substrate, and the authored scene carries it into the
+    full frame as content, its white space collapsed. A player resolves each
+    item's look against it (<code>xforms/src/scene-style.lisp</code>, the
+    headless resolver and every native player's oracle).</p>
+    <ul>
+      <li>Selectors: an element type, <code>.class</code>es, or a type then
+      classes, separated by commas. There are no combinators, ids,
+      attributes, pseudo-classes or <code>*</code>.</li>
+      <li>Properties: <code>display</code>, <code>fill</code>,
+      <code>fill-opacity</code>, <code>font-family</code>,
+      <code>font-size</code>, <code>font-style</code>,
+      <code>font-weight</code>, <code>opacity</code>, <code>stroke</code>,
+      <code>stroke-dasharray</code>, <code>stroke-linecap</code>,
+      <code>stroke-linejoin</code>, <code>stroke-opacity</code>,
+      <code>stroke-width</code>, <code>text-anchor</code> and
+      <code>visibility</code>, with SVG 1.1's inheritance and initial values.
+      <code>font-family</code>'s initial value is fixed as sans-serif.</li>
+      <li>Values: a colour is <code>none</code>, <code>#rgb</code>,
+      <code>#rrggbb</code> or a CSS basic keyword; a number is decimal,
+      optionally <code>px</code>; there is no <code>!important</code>.</li>
+      <li>The cascade: the most specific selector wins (more classes, then a
+      type), the later one on a tie. The sheet beats a presentation
+      attribute, which beats inheritance. Several style elements are one
+      sheet, in document order.</li>
+      <li>Anything outside the subset signals
+      <code>scene-style-refused</code> when the scene is rendered, so no frame
+      carries it, and a player refuses it for the same reason, word for
+      word.</li>
+    </ul>
+    <p>A frame that sets a class changes the look with no other op. An
+    integrator restyles a running form by giving its producer another
+    substrate: the next frame is one <code>content</code> op on the style
+    element, and nothing is recompiled.</p>
+
+    <h3>3.3 The scene namespace (<code>http://afluentlife.com/ns/ui-scene</code>)</h3>
+    <p>Foreign attributes on host and XForms elements (XForms 1.1 §3.2.1),
+    every one of which ends in an XForms action or is presentation:</p>
+    <ul>
+      <li><code>s:tap</code>, <code>s:drag</code>, <code>s:connect</code> /
+      <code>s:accept</code>, <code>s:key</code>: gesture and key bindings.
+      In progress they live in the player. Each ends by dispatching to the
+      <code>xf:action</code> whose <code>s:ending</code> names it, with the
+      gesture's result as event context (<code>event('s:x')</code>,
+      <code>event('s:from')</code>), or with DOMActivate on a trigger.</li>
+      <li><code>s:viewport</code>: pan and zoom, transient.</li>
+      <li><code>s:id</code>, <code>s:key</code>, <code>s:label</code>, <code>s:edit</code> in frames:
+      stable identity, the feed key events go back to, the label a player
+      names an item by, and the native text field a player hands editing
+      to.</li>
+    </ul>
+
+    <h3>3.4 The delta vocabulary</h3>
+    <p><code>xforms/data/scene-delta.rnc</code>. Producer to player:
+    <code>frame</code> (revision, full or not) holding <code>insert</code>,
+    <code>remove</code>, <code>set</code> (with an optional declared
+    effect), <code>content</code> (an item's text, replaced whole; SVG
+    text is content, not an attribute, as S4's spike found) and
+    <code>move</code>. Player to producer: <code>events</code>
+    holding <code>set-value</code>, <code>activate</code> and
+    <code>set-index</code> on feed keys (exactly
+    <code>FORM-CONTROLLER-ACTION</code>'s verbs), plus <code>ink</code>.
+    A stroke is SVG path data with one point per sample. Its other channels
+    (<code>t</code>, <code>force</code>, <code>azimuth</code>,
+    <code>altitude</code>, <code>roll</code>, <code>width</code>) are lists
+    aligned with the points, each value a shortest round-trip decimal.
+    Checked by <code>plan-0235/s3-contract-checks.lisp</code>: valid,
+    deep-equal after serialize and parse, every sample exact, and four
+    planted defects refused.</p>
+
+    <h3>3.5 The player's callbacks</h3>
+    <ul>
+      <li><strong>measure-text</strong>(font, string) → advance, ascent,
+      descent. Platform shaping (CoreText, Android, DirectWrite or
+      HarfBuzz). Headless uses a fixed metric so tests reproduce on every
+      host.</li>
+      <li><strong>events out</strong>: gesture endings and keys as
+      <code>events</code>; edits from the native text field as
+      <code>set-value</code> when editing ends, or as the user types if the
+      form's incremental flag says so.</li>
+      <li><strong>ink out</strong>: strokes as they finish.</li>
+      <li><strong>accessibility</strong>: a player exposes each item with
+      an <code>s:key</code> to the platform's accessibility tree, with the
+      item's label and state taken from the frame (VoiceOver, TalkBack,
+      UIA, AT-SPI). This is required, not a later polish: the
+      FluentManuals personas need it.</li>
+    </ul>
+    <p><strong>The headless player (internal record plan-0254 H7).</strong>
+    <code>xforms/src/scene-player.lisp</code> is the engine's own player and
+    the scene target for AI users.</p>
+    <ul>
+      <li>It applies frames as every player must: all or nothing, a gap
+      refused (<code>scene-frame-refused</code>, gap-p true), a full frame
+      replacing the tree.</li>
+      <li>It gives its tree as the fold (the SVG every player is compared
+      in), as items, and as each item's look.</li>
+      <li><code>scene-player-query</code> answers XPath over the tree, with
+      <code>svg</code> and <code>s</code> bound.</li>
+      <li><code>scene-player-keyed</code> lists the items a user can act on,
+      by feed key.</li>
+      <li>A <code>scene-session</code> joins it to a producer. An AI acts by
+      key (<code>scene-session-act</code>) or by events, exactly as a device
+      does, and sees what a device would show. A device's accessibility tree
+      should list the same keyed items.</li>
+    </ul>
+
+    <h3>3.6 The loop-latency contracts</h3>
+    <table>
+      <tr><th>metric</th><th>measured from → to</th><th>target</th></tr>
+      <tr><td>edit to pixel</td><td>a form or substrate saved in the image → the player's first committed frame showing it</td><td>under 100 ms on the LAN</td></tr>
+      <tr><td>tap to update</td><td>the player's input event → the frame answering it committed</td><td>within two display frames locally; plus the LAN round trip live</td></tr>
+      <tr><td>edit to delta</td><td>FORM-CONTROLLER-ACTION's call → the frame's last op written (producer only)</td><td>recorded from S4 on as the baseline</td></tr>
+      <tr><td>idle wakeups</td><td>a player with no input for a minute</td><td>zero frames, zero timers</td></tr>
+      <tr><td>binary size, energy per interaction</td><td>ship builds (Instruments, Battery Historian)</td><td>set at P4, once there is a ship build to measure</td></tr>
+    </table>
+
+    <h3>3.7 The version seam, for this target</h3>
+    <p>H4 counted the node-graph template's bindings: 8 of 12 bind host
+    attributes (positions, transforms, classes, visibility), which XForms
+    1.1 cannot express. The choice is between inventing a binding
+    attribute in our namespace and taking XForms 2.0's attribute value
+    templates. The recommendation is the 2.0 AVT, for this target only: a
+    profile of 1.1 model semantics plus 2.0's AVTs on host attributes. It
+    is the standard's own answer, it keeps the extension conservative, and
+    other 2.0 processors read it. The other 2.0 features (typed values,
+    <code>@ref</code> everywhere, custom functions, which the cycle check
+    in census 1.3 would use) are each taken when a need in the census
+    calls for them, and each is recorded where it is taken. Decided by
+    David on 2026-11-14 ("as recommended"), together with the other three
+    points: positions as truth in a layout instance; the namespace URI;
+    accessibility required in players from P2.</p>
+
+    <h2>4. The canonical frame form (internal record plan-0250)</h2>
+
+    <p>Rust stage 1 is accepted when the same form scripts give byte-identical
+    frames in CL and Rust. So everything below is a rule of the form.
+    <code>xforms/src/form-scene.lisp</code> implements it; the xforms suite's
+    XSC1 pins hold it, and each pin family was seen red with what it guards
+    broken.</p>
+
+    <h3>4.1 The generic scene and identity</h3>
+    <ul>
+      <li><strong>Item ids.</strong> Each repeat item gets an id the first
+      time a ui-objects walk meets it, in document order, from one counter
+      per FormModel: <code>i1</code>, <code>i2</code> and so on. An id is
+      never reused, and a deleted item's id is retired.</li>
+      <li><strong>Scene ids.</strong> A run-time UI object's id is its IR
+      key, followed by <code>~ID</code> for each repeat item around it,
+      outermost first. A repeat item's group is its repeat's key followed by
+      the same chain, ending with the item's own id. A control's text is its
+      id plus <code>~t</code>. The root is <code>scene</code>. Keys are
+      NCNames, which never contain <code>~</code>, so ids cannot
+      collide.</li>
+      <li><strong>Items, in ui-objects document order, parents before
+      children:</strong>
+        <ul>
+          <li>a switch: <code>svg:g</code>;</li>
+          <li>a case: <code>svg:g</code> with <code>visibility</code>
+          visible or hidden, by the selected case;</li>
+          <li>a repeat: <code>svg:g</code>, then one <code>svg:g</code> per
+          item, the index item's with <code>class="current"</code>;</li>
+          <li>a control or group bound to a node: <code>svg:g</code> with
+          <code>class</code> (the validity, then <code>readonly</code>, then
+          <code>required</code>) and <code>visibility</code> from
+          relevance;</li>
+          <li>a control or group with a label: <code>s:label</code> on its
+          <code>svg:g</code>, the label's string value, whether bound,
+          computed or inline text (XForms 1.1 §8.2.1). A label that changes
+          is a <code>set</code> of <code>s:label</code> (internal record plan-0254 H8; David,
+          2026-11-15, "Yes, add s:label");</li>
+          <li>a control with a value (not a trigger or a submit): an
+          <code>svg:text</code> child holding it, where an unbound output
+          shows its value expression.</li>
+        </ul>
+      Every item but the root and the texts carries <code>s:key</code>, its
+      positional feed key.</li>
+      <li>Hints and geometry are not in the generic scene. Geometry comes
+      with an authored scene (internal record plan-0251), or with a default layout for
+      generic forms (internal record plan-0254 R4). Labels came with accessibility in P2
+      (H8): internal record plan-0250's golden frames were regenerated with them, and
+      without them they are internal record plan-0250's bytes.</li>
+    </ul>
+
+    <h3>4.2 The diff: op order</h3>
+    <ol>
+      <li><strong>Removes:</strong> only the roots of removed subtrees, in
+      old document order. A remove takes the whole subtree.</li>
+      <li><strong>Moves:</strong> for each parent in new document order whose
+      retained children changed relative order, one move per retained child,
+      in new order, each <code>before</code> the next retained child.</li>
+      <li><strong>Inserts:</strong> one element per insert, in new document
+      order, with <code>parent</code>, and with <code>before</code> the next
+      retained sibling if there is one.</li>
+      <li><strong>Sets:</strong> retained items in new document order; within
+      an item, attribute names in codepoint order. A removed attribute is a
+      set with no value.</li>
+      <li><strong>Contents:</strong> retained items whose text changed, in new
+      document order.</li>
+    </ol>
+    <p>The first frame is the diff from the empty scene, marked
+    <code>full="true"</code>. <code>revision</code> is the producer's frame
+    sequence: 0, then one more per frame. A set-index changes no model
+    revision but is still a frame.</p>
+
+    <h3>4.3 The bytes</h3>
+    <ul>
+      <li>No XML declaration.</li>
+      <li>The root opens with <code>xmlns</code>, <code>xmlns:s</code>,
+      <code>xmlns:svg</code>, in that order. Op elements are unprefixed,
+      scene elements <code>svg:</code>, scene attributes
+      <code>s:</code>.</li>
+      <li>Every other attribute list is in codepoint order of the qualified
+      names, double-quoted.</li>
+      <li>No whitespace between elements. An element with no content
+      self-closes.</li>
+      <li>Escaping:
+        <ul>
+          <li>in attribute values: <code>&amp;</code>, <code>&lt;</code>,
+          <code>&gt;</code>, <code>"</code>, and tab, newline and carriage
+          return as <code>&amp;#9;</code>, <code>&amp;#10;</code>,
+          <code>&amp;#13;</code>;</li>
+          <li>in text: <code>&amp;</code>, <code>&lt;</code>,
+          <code>&gt;</code>, and carriage return;</li>
+          <li>in both: NEL (U+0085) and LINE SEPARATOR (U+2028) as
+          <code>&amp;#133;</code> and <code>&amp;#8232;</code> (decision
+          422, David, 2026-11-14). Serialization 3.1 §5 writes them as
+          character references, because an XML 1.1 parser normalizes them
+          to a newline. The Swift port already does this (internal record plan-0238).</li>
+        </ul>
+      </li>
+      <li>Ids are opaque tokens without white space (the grammar's
+      <code>id-ref</code>).</li>
+    </ul>
+    <p>What stage 1 must reproduce is these frames. The line protocol the
+    five widget targets read is unchanged. An incremental producer, the
+    energy goal, must reproduce these bytes; that is a later plan, and the
+    XSC1 pins are its oracle.</p>
+
+    <h2>5. SVG-hosted forms: the split and the authored scene (internal record plan-0251)</h2>
+
+    <p>David, 2026-11-14: "compiler splits it". An author writes one form,
+    SVG with XForms inside, and AVTs on SVG attributes where geometry or
+    style reads the model. Geometry is presentation unless the form binds it,
+    and then it is data. The compiler splits that one form along XE2.</p>
+    <ul>
+      <li><strong>Into the IR</strong> (<code>ui.xsl</code>): each SVG element
+      holding an AVT becomes a <code>host</code> binding, keyed
+      <code>hN</code> in a key space of its own, so no XForms key moves. It
+      carries each bound attribute's parts in order: literals, and
+      expressions whose reads come from <code>depend.xsl</code> like every
+      other expression's. No SVG element and no static attribute enters the
+      IR.</li>
+      <li><strong>Into a default scene substrate</strong>
+      (<code>xforms/substrate/scene-substrate.xsl</code>, by
+      <code>scene-substrate-to-string</code>):
+        <ul>
+          <li>everything static, as fragments: the root, and one per keyed
+          XForms element whose content holds SVG;</li>
+          <li><code>s:slot key</code> where an XForms element stands;</li>
+          <li><code>s:host</code> where a host binding supplies attributes;</li>
+          <li>gesture bindings (<code>s:tap</code>, <code>s:drag</code>,
+          <code>s:connect</code>, <code>s:accept</code>,
+          <code>s:viewport</code>, <code>s:shortcut</code>) kept as
+          presentation.</li>
+        </ul>
+      It lives beside the substrate documents, not among the compiler's
+      modules: XE2's guard keeps the compiler's directory free of any
+      substrate, and so this pass leaves the compiler hash alone.</li>
+      <li><strong>The authored scene</strong>
+      (<code>form-scene.lisp</code>'s <code>authored-scene</code>), rendered at
+      run time from the IR and the substrate, the same two documents Rust
+      will read. There is no build-time emitter.
+        <ul>
+          <li>Each fragment element is an item with its static attributes and
+          its host binding's attributes, evaluated in context: a repeat's
+          per-item glyph in its item's context.</li>
+          <li>A slot renders its UI object as the generic scene does, through
+          one owner, <code>object-items</code>, then its own fragment inside
+          it.</li>
+          <li>An <code>svg:text</code>'s content is its text plus the values
+          of the controls slotted in it.</li>
+          <li>New ids: an SVG element is its scope's id plus
+          <code>~eN</code>, where the scope is the root (<code>scene</code>)
+          or the repeat item or object whose fragment it is in.</li>
+          <li>§4's diff and bytes are unchanged.</li>
+        </ul>
+      </li>
+      <li><strong>An integrator</strong> restyles by supplying another
+      substrate document. The IR does not move.</li>
+    </ul>
+    <p><strong>Substrates that extend (internal record plan-0252).</strong> An integrator's
+    scene substrate names its base with <code>extends</code>. The base is
+    another file, typically the compiler's default written out by
+    <code>scene-substrate-to-string</code>: the default is a document like
+    any other.</p>
+    <ul>
+      <li><code>load-scene-substrate</code> follows the chain, resolving each
+      <code>extends</code> against its own document's directory, and returns
+      it nearest first.</li>
+      <li>The merge rule: for each <code>for</code> (the root's fragment has
+      none), the nearest document's fragment wins. A fragment no document
+      overrides comes from the base, so an override holds only what it
+      changes.</li>
+      <li>A cycle signals <code>scene-substrate-cycle</code>, naming the
+      chain.</li>
+      <li>No merged document is built: the producer takes the chain. Rust
+      implements the same rule over the same files.</li>
+    </ul>
+    <p><strong>Gesture endings (internal record plan-0253).</strong> A gesture in progress
+    is the player's alone. When it ends, the player sends
+    <code>&lt;gesture ending="NAME" target="ID"&gt;</code>, each
+    <code>&lt;with name="s:x" value="…"/&gt;</code> or
+    <code>&lt;with name="s:item" ref="SCENE-ID"/&gt;</code> one property of
+    the event context <code>event()</code> reads. A ref becomes the instance
+    node of the repeat item it lies in, through the stable item ids.
+    <code>scene-handle-events</code> applies an events document:</p>
+    <ul>
+      <li>It finds the action whose <code>ending</code> (the form's
+      <code>s:ending</code>, carried into the IR) names the gesture.</li>
+      <li>It resolves every event first: the ending, every ref, and every
+      <code>event()</code> name the action reads, taken from the IR. A gesture
+      lacking one is refused (<code>scene-event-refused</code>) before
+      anything is applied, because an absent property would fail a binding,
+      and XForms 1.1 makes that fatal to the whole form.</li>
+      <li>It runs each action as an outermost handler, so a session of
+      gestures replays against the FormModel byte for byte (internal record plan-0008's
+      directive).</li>
+    </ul>
+    <p>Not yet: AVTs whose expressions contain braces inside string literals
+    (the AVT splitter is the simple one); ink is accepted in events and left
+    to the host (the sketch loop).</p>
+  </body>
+</html>

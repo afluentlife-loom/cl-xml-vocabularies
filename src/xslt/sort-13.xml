@@ -1,0 +1,691 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sort-spec spec="xslt-rec30" source="specs/xslt-rec30.xml" title="XSL Transformations (XSLT) Version 3.0" status="W3C Recommendation 8 June 2017" scope="XSLT 3.0 section 13, Sorting">
+  <section id="sorting" heading="13 Sorting">
+    <block>
+               [Definition: A sort key
+                  specification is a sequence of one or more adjacent
+               <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> elements which together define rules for sorting the
+               items in an input sequence to form a sorted sequence.]
+               
+            </block>
+    <block>
+               [Definition: Within a <ref to="dt-sort-key-specification" title="sort key specification">sort key specification</ref>, each
+               <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element defines one sort key
+                  component.] The first <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element specifies the
+               primary component of the sort key specification, the second <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref>
+               element specifies the secondary component of the sort key specification, and so on.
+            </block>
+    <block>A sort key specification may occur immediately within an
+               <ref to="element-apply-templates">
+      <code>xsl:apply-templates</code>
+    </ref>, <ref to="element-for-each">
+      <code>xsl:for-each</code>
+    </ref>,
+               <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref>, or <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>
+               element.
+            </block>
+    <block>Note:</block>
+    <block>When used within <ref to="element-for-each">
+      <code>xsl:for-each</code>
+    </ref>, <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>,
+                  or <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref>, <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> elements must occur
+                  before any other children.
+               </block>
+  </section>
+  <section id="xsl-sort" heading="13.1 The xsl:sort Element">
+    <block>
+      <code>&lt;xsl:sort  select? = expression  lang? = { language }  order? = { "ascending" | "descending" }  collation? = { uri }  stable? = { boolean }  case-order? = { "upper-first" | "lower-first" }  data-type? = { "text" | "number" | eqname } &gt;  &lt;!-- Content: sequence-constructor --&gt;&lt;/xsl:sort&gt;</code>
+    </block>
+    <block>The <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element defines a <ref to="dt-sort-key-component" title="sort key component">sort key component</ref>. A sort key component specifies how a <ref to="dt-sort-key-value" title="sort key value">sort key value</ref> is to be computed for each item
+                  in the sequence being sorted, and also how two sort key values are to be
+                  compared.
+               </block>
+    <block>The value of a <ref to="dt-sort-key-component" title="sort key component">sort key component</ref> is
+                  determined either by its <code>select</code> attribute or by the contained <ref to="dt-sequence-constructor" title="sequence constructor">sequence constructor</ref>. If neither is
+                  present, the default is <code>select="."</code>, which has the effect of sorting on
+                  the actual value of the item if it is an atomic value, or on the typed-value of the
+                  item if it is a node. If a <code>select</code> attribute is present, its value
+                  <verb>must</verb> be an XPath <ref to="dt-expression" title="expression">expression</ref>.
+               </block>
+    <block id="err-XTSE1015">
+                  <errcode>[ERR XTSE1015] </errcode>It is a <ref to="dt-static-error" title="static error">static error</ref> if an
+                  <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element with a <code>select</code> attribute has
+                  non-empty content.
+                  
+               </block>
+    <block>Those attributes of the <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> elements whose values are <ref to="dt-attribute-value-template" title="attribute value template">attribute value templates</ref> are
+                  evaluated using the same <ref to="dt-focus" title="focus">focus</ref> as is used to
+                  evaluate the <code>select</code> attribute of the containing instruction
+                  (specifically, <ref to="element-apply-templates">
+      <code>xsl:apply-templates</code>
+    </ref>, <ref to="element-for-each">
+      <code>xsl:for-each</code>
+    </ref>,
+                  <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>, or <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref>).
+               </block>
+    <block>The <code>stable</code> attribute is permitted only on the first
+                  <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element within a <ref to="dt-sort-key-specification" title="sort key specification">sort key specification</ref>.
+                  
+               </block>
+    <block id="err-XTSE1017">
+                  <errcode>[ERR XTSE1017] </errcode>It is a <ref to="dt-static-error" title="static error">static error</ref> if an
+                  <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element other than the first in a sequence of
+                  sibling <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> elements has a <code>stable</code>
+                  attribute.
+                  
+               </block>
+    <block>
+                  [Definition: A <ref to="dt-sort-key-specification" title="sort key specification">sort
+                     key specification</ref> is said to be stable if its first
+                  <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element has no <code>stable</code> attribute, or has
+                  a <code>stable</code> attribute whose <ref to="dt-effective-value" title="effective value">effective
+                     value</ref> is <code>yes</code>.]
+                  
+               </block>
+  </section>
+  <section id="sorting-process" heading="13.1.1 The Sorting Process">
+    <block>
+                     [Definition: The sequence to be
+                     sorted is referred to as the initial sequence.]
+                     
+                  </block>
+    <block>
+                     [Definition: The sequence after sorting
+                     as defined by the <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> elements is referred to as the
+                     sorted sequence.]
+                     
+                  </block>
+    <block>
+                     [Definition:  For each item in the
+                     <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref>, a value is
+                     computed for each <ref to="dt-sort-key-component" title="sort key component">sort key
+                        component</ref> within the <ref to="dt-sort-key-specification" title="sort key specification">sort
+                        key specification</ref>. The value computed for an item by using the
+                     Nth sort key component is referred to as the Nth
+                     sort key value of that item.]
+                     
+                  </block>
+    <block>The items in the <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref> are
+                     ordered into a <ref to="dt-sorted-sequence" title="sorted sequence">sorted sequence</ref> by
+                     comparing their <ref to="dt-sort-key-value" title="sort key value">sort key values</ref>. The
+                     relative position of two items A and B in the sorted
+                     sequence is determined as follows. The first sort key value of A is
+                     compared with the first sort key value of B, according to the rules of
+                     the first <ref to="dt-sort-key-component" title="sort key component">sort key component</ref>. If,
+                     under these rules, A is less than B, then A will
+                     precede B in the sorted sequence, unless the <code>order</code>
+                     attribute of this <ref to="dt-sort-key-component" title="sort key component">sort key
+                        component</ref> specifies <code>descending</code>, in which case
+                     B will precede A in the sorted sequence. If, however, the
+                     relevant sort key values compare equal, then the second sort key value of
+                     A is compared with the second sort key value of B,
+                     according to the rules of the second <ref to="dt-sort-key-component" title="sort key component">sort key
+                        component</ref>. This continues until two sort key values are found that
+                     compare unequal. If all the sort key values compare equal, and the <ref to="dt-sort-key-specification" title="sort key specification">sort key specification</ref> is <ref to="dt-stable" title="stable">stable</ref>, then A will precede B
+                     in the <ref to="dt-sorted-sequence" title="sorted sequence">sorted sequence</ref> if and only if
+                     A preceded B in the <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref>. If all the sort key values compare equal, and the
+                     <ref to="dt-sort-key-specification" title="sort key specification">sort key specification</ref> is
+                     not <ref to="dt-stable" title="stable">stable</ref>, then the relative order of
+                     A and B in the <ref to="dt-sorted-sequence" title="sorted sequence">sorted
+                        sequence</ref> is <ref to="dt-implementation-dependent" title="implementation-dependent">implementation-dependent</ref>.
+                  </block>
+    <block>Note:</block>
+    <block>If two items have equal <ref to="dt-sort-key-value" title="sort key value">sort key
+                           values</ref>, and the sort is <ref to="dt-stable" title="stable">stable</ref>,
+                        then their order in the <ref to="dt-sorted-sequence" title="sorted sequence">sorted
+                           sequence</ref> will be the same as their order in the <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref>, regardless of whether
+                        <code>order="descending"</code> was specified on any or all of the <ref to="dt-sort-key-component" title="sort key component">sort key components</ref>.
+                     </block>
+    <block>The Nth sort key value is computed by evaluating either the
+                     <code>select</code> attribute or the contained <ref to="dt-sequence-constructor" title="sequence constructor">sequence constructor</ref> of the
+                     Nth <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element, or the expression
+                     <code>.</code> (dot) if neither is present. This evaluation is done with the
+                     <ref to="dt-focus" title="focus">focus</ref> set as follows:
+                  </block>
+    <block>The <ref to="dt-context-item" title="context item">context item</ref> is the item in the
+                           <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref> whose
+                           <ref to="dt-sort-key-value" title="sort key value">sort key value</ref> is being
+                           computed.
+                        </block>
+    <block>The <ref to="dt-context-position" title="context position">context position</ref> is the
+                           position of that item in the initial sequence.
+                        </block>
+    <block>The <ref to="dt-context-size" title="context size">context size</ref> is the size of the
+                           initial sequence.
+                        </block>
+    <block>Note:</block>
+    <block>As in any other XPath expression, the <ref to="func-current">
+      <code>current</code>
+    </ref> function may
+                        be used within the <code>select</code> expression of <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref>
+                        to refer to the item that is the context item for the expression as a whole;
+                        that is, the item whose <ref to="dt-sort-key-value" title="sort key value">sort key
+                           value</ref> is being computed.
+                     </block>
+    <block>The <ref to="dt-sort-key-value" title="sort key value">sort key values</ref> are <ref to="dt-atomization" title="atomize">atomized</ref>, and are then compared. The way they
+                     are compared depends on their datatype, as described in the next section.
+                  </block>
+  </section>
+  <section id="comparing-sort-keys" heading="13.1.2 Comparing Sort Key Values">
+    <block>It is possible to force the system to compare <ref to="dt-sort-key-value" title="sort key value">sort key values</ref> using the rules for a particular datatype by
+                     including a cast as part of the <ref to="dt-sort-key-component" title="sort key component">sort key
+                        component</ref>. For example, <code>&lt;xsl:sort
+                        select="xs:date(@dob)"/&gt;</code> will force the attributes to be compared as
+                     dates. In the absence of such a cast, the sort key values are compared using the
+                     rules appropriate to their datatype. Any values of type
+                     <code>xs:untypedAtomic</code> are cast to <code>xs:string</code>.
+                  </block>
+    <block>For backwards compatibility with XSLT 1.0, the <code>data-type</code> attribute
+                     remains available. If this has the <ref to="dt-effective-value" title="effective value">effective
+                        value</ref>
+                     <code>text</code>, the atomized <ref to="dt-sort-key-value" title="sort key value">sort key
+                        values</ref> are converted to strings before being compared. If it has the
+                     effective value <code>number</code>, the atomized sort key values are converted to
+                     doubles before being compared. The conversion is done by using the
+                     <extref href="https://www.w3.org/TR/xpath-functions-30/#func-string">
+      <code>string</code>
+    </extref>FO30 or <extref href="https://www.w3.org/TR/xpath-functions-30/#func-number">
+      <code>number</code>
+    </extref>FO30 function as
+                     appropriate. If the <code>data-type</code> attribute has
+                        any other <ref to="dt-effective-value" title="effective value">effective value</ref>, then
+                        this value <verb>must</verb> be an <ref to="dt-eqname" title="EQName">EQName</ref> denoting an <ref to="dt-expanded-qname" title="expanded QName">expanded
+                           QName</ref> with a non-absent namespace, and the effect of the
+                     attribute is <ref to="dt-implementation-defined" title="implementation-defined">implementation-defined</ref>.
+                  </block>
+    <block id="err-XTTE1020">
+                     <errcode>[ERR XTTE1020] </errcode>If any <ref to="dt-sort-key-value" title="sort key value">sort key value</ref>, after
+                     <ref to="dt-atomization" title="atomize">atomization</ref> and any type
+                     conversion <verb>required</verb> by the <code>data-type</code>
+                     attribute, is a sequence containing more than one item, then the effect
+                     depends on whether the <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element is processed with <ref to="dt-xslt-10-behavior" title="XSLT 1.0 behavior">XSLT 1.0
+                           behavior</ref>. With XSLT 1.0 behavior, the effective
+                     sort key value is the first item in the sequence. In other cases, this is a
+                     <ref to="dt-type-error" title="type error">type error</ref>.
+                     
+                  </block>
+    <block>The set of <ref to="dt-sort-key-value" title="sort key value">sort key values</ref> (after any
+                     conversion) is first divided into two categories: empty values, and ordinary
+                     values. The empty sort key values represent those items where the sort key value
+                     is an empty sequence. These values are considered for sorting purposes to be equal
+                     to each other, but less than any other value. The remaining values are classified
+                     as ordinary values.
+                  </block>
+    <block id="err-XTDE1030">
+                     <errcode>[ERR XTDE1030] </errcode>It is a <ref to="dt-dynamic-error" title="dynamic error"> dynamic error</ref> if, for any <ref to="dt-sort-key-component" title="sort key component">sort key component</ref>, the set of
+                     <ref to="dt-sort-key-value" title="sort key value">sort key values</ref> evaluated for
+                     all the items in the <ref to="dt-initial-sequence" title="initial sequence">initial
+                        sequence</ref>, after any type conversion requested, contains a pair
+                     of ordinary values for which the result of the XPath <code>lt</code>
+                     operator is an error. If the processor is
+                        able to detect the error statically, it <verb>may</verb> optionally
+                        signal it as a <ref to="dt-static-error" title="static error">static
+                           error</ref>.
+                     
+                  </block>
+    <block>Note:</block>
+    <block>The above error condition may occur if the values to be sorted are of a type
+                        that does not support ordering (for example, <code>xs:QName</code>) or if the
+                        sequence is heterogeneous (for example, if it contains both strings and
+                        numbers). The error can generally be prevented by invoking a cast or
+                        constructor function within the sort key component.
+                     </block>
+    <block>The error condition is subject to the usual caveat that a processor is not
+                        required to evaluate any expression solely in order to determine whether it
+                        raises an error. For example, if there are several sort key components, then a
+                        processor is not required to evaluate or compare minor sort key values unless
+                        the corresponding major sort key values are equal.
+                     </block>
+    <block>In general, comparison of two ordinary values is performed according to the rules
+                     of the XPath <code>lt</code> operator. To ensure a total ordering, the same
+                     implementation of the <code>lt</code> operator <verb>must</verb> be used for
+                     all the comparisons: the one that is chosen is the one appropriate to the most
+                     specific type to which all the values can be converted by subtype substitution
+                     and/or type promotion. For example, if the sequence contains both
+                     <code>xs:decimal</code> and <code>xs:double</code> values, then the values are
+                     compared using <code>xs:double</code> comparison, even when comparing two
+                     <code>xs:decimal</code> values. NaN values, for sorting purposes, are
+                     considered to be equal to each other, and less than any other numeric value.
+                     Special rules also apply to the <code>xs:string</code> and <code>xs:anyURI</code>
+                     types, and types derived by restriction therefrom, as described in the next
+                     section.
+                  </block>
+  </section>
+  <section id="collating-sequences" heading="13.1.3 Sorting Using Collations">
+    <block>The rules given in this section apply when comparing values whose type is
+                     <code>xs:string</code> or a type derived by restriction from
+                     <code>xs:string</code>, or whose type is <code>xs:anyURI</code> or a type
+                     derived by restriction from <code>xs:anyURI</code>.
+                  </block>
+    <block>
+                     [Definition: Facilities in XSLT 3.0 and XPath 3.0 that
+                     require strings to be ordered rely on the concept of a named
+                     collation. A collation is a set of rules that determine whether
+                     two strings are equal, and if not, which of them is to be sorted before the
+                     other.] A collation is identified by a URI, but the manner in which
+                     this URI is associated with an actual rule or algorithm is largely <ref to="dt-implementation-defined" title="implementation-defined">implementation-defined</ref>.
+                  </block>
+    <block>For more information about collations, see <extref href="https://www.w3.org/TR/xpath-functions-30/#string-compare">Section 
+                        
+                        5.3 Comparison of strings
+                        </extref>FO30 in <ref to="xpath-functions-30">[Functions and Operators 3.0]</ref>. Some
+                     specifications, for example <ref to="UNICODE-TR10">[UNICODE TR10]</ref>, use the term “collation”
+                     to describe rules that can be tailored or parameterized for various purposes. In
+                     this specification, a collation URI refers to a collation in which all such
+                     parameters have already been fixed. Therefore, if a collation URI is specified,
+                     other attributes such as <code>case-order</code> and <code>lang</code> are
+                     ignored. 
+                  </block>
+    <block>Every implementation <verb>must</verb>
+                        recognize the collation URI 
+                     <code>http://www.w3.org/2005/xpath-functions/collation/codepoint</code>, which
+                     provides the ability to compare strings based on the Unicode codepoint values of
+                     the characters in the string.
+                  </block>
+    <block>Furthermore, every implementation must recognize collation URIs
+                     representing tailorings of the Unicode Collation Algorithm (UCA), as described in
+                     <ref to="uca-collations">13.4 The Unicode Collation Algorithm</ref>. Although this form of collation URI must be
+                     recognized, implementations are not required to support every possible
+                     tailoring.
+                  </block>
+    <block>If the <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> element has a <code>collation</code> attribute,
+                     then the strings are compared according to the rules for the named <ref to="dt-collation" title="collation">collation</ref>: that is, they are compared using the
+                     XPath function call <code>compare($a, $b, $collation)</code>.
+                  </block>
+    <block>If the <ref to="dt-effective-value" title="effective value">effective value</ref> of the
+                     <code>collation</code> attribute of <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> is a relative
+                     URI, then it is resolved against the base URI of the <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref>
+                     element.
+                  </block>
+    <block id="err-XTDE1035">
+                     <errcode>[ERR XTDE1035] </errcode>It is a <ref to="dt-dynamic-error" title="dynamic error"> dynamic error</ref> if the
+                     <code>collation</code> attribute of <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> (after
+                     resolving against the base URI) is not a URI that is recognized by the
+                     implementation as referring to a collation.
+                     
+                  </block>
+    <block>Note:</block>
+    <block>It is entirely for the implementation to determine whether it recognizes a
+                        particular collation URI. For example, if the implementation allows collation
+                        URIs to contain parameters in the query part of the URI, it is the
+                        implementation that determines whether a URI containing an unknown or invalid
+                        parameter is or is not a recognized collation URI. The fact that this situation
+                        is described as an error thus does not prevent an implementation applying a
+                        fallback collation if it chooses to do so.
+                     </block>
+    <block>The <code>lang</code> and <code>case-order</code> attributes are ignored if a
+                     <code>collation</code> attribute is present. But in the absence of a
+                     <code>collation</code> attribute, these attributes provide input to an <ref to="dt-implementation-defined" title="implementation-defined">implementation-defined</ref> algorithm to
+                     locate a suitable collation:
+                  </block>
+    <block>The <code>lang</code> attribute indicates that a collation suitable for a
+                           particular natural language <verb>should</verb> be used. The <ref to="dt-effective-value" title="effective value">effective value</ref> of the attribute
+                           <verb>must</verb>
+                            either be a string in the value space of
+                              <code>xs:language</code>, or a zero-length string. Supplying the
+                              zero-length string has the same effect as omitting the attribute. If a
+                              language is requested that is not supported, the processor
+                              <verb>may</verb> use a fallback language identified by removing
+                              successive hyphen-separated suffixes from the supplied value until a
+                              supported language code is obtained; failing this, the processor behaves
+                              as if the <code>lang</code> attribute were omitted. </block>
+    <block>Note:</block>
+    <block>The fallback algorithm described above is 
+                              identical to the rules in RFC4647 Basic Filtering used in BCP 47,
+                              and is specified in <ref to="RFC4647">[RFC4647]</ref> in greater detail.
+                           </block>
+    <block>The <code>case-order</code> attribute indicates whether the desired
+                           collation <verb>should</verb> sort upper-case letters before
+                           lower-case or vice versa. The <ref to="dt-effective-value" title="effective value">effective
+                              value</ref> of the attribute <verb>must</verb> be either
+                           <code>lower-first</code> (indicating that lower-case letters precede
+                           upper-case letters in the collating sequence) or <code>upper-first</code>
+                           (indicating that upper-case letters precede lower-case).
+                        </block>
+    <block>When <code>lower-first</code> is requested, the returned collation
+                           <verb>should</verb> have the property that when two strings differ
+                           only in the case of one or more characters, then a string in which the first
+                           differing character is lower-case should precede a string in which the
+                           corresponding character is title-case, which should in turn precede a string
+                           in which the corresponding character is upper-case. When upper-first is
+                           requested, the returned collation <verb>should</verb> have the
+                           property that when two strings differ only in the case of one or more
+                           characters, then a string in which the first differing character is
+                           upper-case should precede a string in which the corresponding character is
+                           title-case, which should in turn precede a string in which the corresponding
+                           character is lower-case.
+                        </block>
+    <block>So, for example, if <code>lang="en"</code>, then <code>A a B b</code> are
+                           sorted with <code>case-order="upper-first"</code> and <code>a A b B</code>
+                           are sorted with <code>case-order="lower-first"</code>.
+                        </block>
+    <block>As a further example, if <code>lower-first</code> is requested, then a sorted sequence
+                           might be “MacAndrew, macintosh, macIntosh, Macintosh, MacIntosh,
+                           macintoshes, Macintoshes, McIntosh”. If <code>upper-first</code> is requested, the same
+                           sequence would sort as “MacAndrew, MacIntosh, Macintosh, macIntosh,
+                           macintosh, MacIntoshes, macintoshes, McIntosh”.
+                        </block>
+    <block>If none of the <code>collation</code>, <code>lang</code>, or
+                     <code>case-order</code> attributes is present, the collation is chosen in an
+                     <ref to="dt-implementation-defined" title="implementation-defined">implementation-defined</ref> way. It is not
+                     <verb>required</verb> that the default collation for sorting should be
+                     the same as the <ref to="dt-default-collation" title="default collation">default collation</ref>
+                     used when evaluating XPath expressions, as described in <ref to="static-context">5.3.1 Initializing the Static Context</ref> and <ref to="default-collation-attribute">3.7.1 The default-collation Attribute</ref>.
+                  </block>
+    <block>Note:</block>
+    <block>It is usually appropriate, when sorting, to use a strong collation, that is,
+                        one that takes account of secondary differences (accents) and tertiary
+                        differences (case) between strings that are otherwise equal. A weak collation,
+                        which ignores such differences, may be more suitable when comparing strings for
+                        equality.
+                     </block>
+    <block>Useful background information on international sorting is provided in <ref to="UNICODE-TR10">[UNICODE TR10]</ref>. The <code>case-order</code> attribute may be
+                        interpreted as described in section 6.6 of <ref to="UNICODE-TR10">[UNICODE TR10]</ref>.
+                     </block>
+  </section>
+  <section id="creating-sorted-sequence" heading="13.2 Creating a Sorted Sequence">
+    <block>
+      <code>&lt;!-- Category: instruction --&gt;&lt;xsl:perform-sort  select? = expression &gt;  &lt;!-- Content: (<ref to="element-sort">xsl:sort</ref>+, sequence-constructor) --&gt;&lt;/xsl:perform-sort&gt;</code>
+    </block>
+    <block>The <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref> instruction is used to return a <ref to="dt-sorted-sequence" title="sorted sequence">sorted sequence</ref>.
+               </block>
+    <block>The <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref> is obtained either
+                  by evaluating the <code>select</code> attribute or by evaluating the contained
+                  sequence constructor (but not both). If there is no <code>select</code> attribute and
+                  no sequence constructor then the <ref to="dt-initial-sequence" title="initial sequence">initial
+                     sequence</ref> (and therefore, the <ref to="dt-sorted-sequence" title="sorted sequence">sorted
+                     sequence</ref>) is an empty sequence.
+               </block>
+    <block id="err-XTSE1040">
+                  <errcode>[ERR XTSE1040] </errcode>It is a <ref to="dt-static-error" title="static error">static error</ref> if an
+                  <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref> instruction with a <code>select</code>
+                  attribute has any content other than <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref> and
+                  <ref to="element-fallback">
+      <code>xsl:fallback</code>
+    </ref> instructions.
+                  
+               </block>
+    <block>The result of the <ref to="element-perform-sort">
+      <code>xsl:perform-sort</code>
+    </ref> instruction is the result of
+                  sorting its <ref to="dt-initial-sequence" title="initial sequence">initial sequence</ref> using its
+                  contained <ref to="dt-sort-key-specification" title="sort key specification">sort key
+                     specification</ref>.
+               </block>
+    <block>The following stylesheet function sorts a sequence of atomic values using the
+                     value itself as the sort key.
+                  </block>
+    <block> </block>
+    <block>The following example defines a function that sorts books by price, and uses this
+                     function to output the five books that have the lowest prices:
+                  </block>
+  </section>
+  <section id="sorted-iteration" heading="13.3 Processing a Sequence in Sorted Order">
+    <block>When used within <ref to="element-for-each">
+      <code>xsl:for-each</code>
+    </ref> or
+                  <ref to="element-apply-templates">
+      <code>xsl:apply-templates</code>
+    </ref>, a <ref to="dt-sort-key-specification" title="sort key specification">sort key specification</ref> indicates that the sequence of items selected by
+                  that instruction is to be processed in sorted order, not in the order of the supplied
+                  sequence.
+               </block>
+    <block>For example, suppose an employee database has the form</block>
+    <block>Then a list of employees sorted by name could be generated using:</block>
+    <block>When used within <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>, a <ref to="dt-sort-key-specification" title="sort key specification">sort key specification</ref> indicates the
+                  order in which the groups are to be processed. For the effect of
+                  <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>, see <ref to="grouping">14 Grouping</ref>. 
+               </block>
+  </section>
+  <section id="uca-collations" heading="13.4 The Unicode Collation Algorithm">
+    <block>The description of the Unicode Collation Algorithm in this section is
+                     technically identical to the description found in <ref to="xpath-31">[XPath 3.1]</ref>. The
+                     description here is to be used by a processor that does not implement the <ref to="dt-xpath31-feature" title="XPath 3.1 Feature">XPath 3.1 Feature</ref>; if the processor does implement the <ref to="dt-xpath31-feature" title="XPath 3.1 Feature">XPath 3.1 Feature</ref>, the description in <ref to="xpath-31">[XPath 3.1]</ref>
+                     applies.</block>
+    <block>XSLT 3.0 defines a family of collation URIs representing tailorings of the Unicode
+                  Collation Algorithm (UCA) as defined in <ref to="UNICODE-TR10">[UNICODE TR10]</ref>. The parameters
+                  used for tailoring the UCA are based on the parameters defined in the Locale Data
+                  Markup Language (LDML), defined in <ref to="UNICODE-TR35">[UNICODE TR35]</ref>.
+               </block>
+    <block>This family of URIs use the scheme and path
+                  <code>http://www.w3.org/2013/collation/UCA</code> followed by an optional query
+                  part. The query part, if present, consists of a question mark followed by a sequence
+                  of zero or more semicolon-separated parameters. Each parameter is a keyword-value
+                  pair, the keyword and value being separated by an equals sign.
+               </block>
+    <block>All implementations must recognize URIs in this family. This applies to all places
+                  where collations are used, including (for example) the <ref to="element-sort">
+      <code>xsl:sort</code>
+    </ref>,
+                  <ref to="element-key">
+      <code>xsl:key</code>
+    </ref>, <ref to="element-for-each-group">
+      <code>xsl:for-each-group</code>
+    </ref>, and
+                  <ref to="element-merge-key">
+      <code>xsl:merge-key</code>
+    </ref> elements, the <code>[xsl:]default-collation</code>
+                  attribute, and the <code>collation</code> argument of functions such as <extref href="https://www.w3.org/TR/xpath-functions-30/#func-contains">
+      <code>contains</code>
+    </extref>FO30,
+                  <extref href="https://www.w3.org/TR/xpath-functions-30/#func-max">
+      <code>max</code>
+    </extref>FO30,
+                   and <ref to="func-collation-key">
+      <code>collation-key</code>
+    </ref>.
+                  If the <code>fallback</code> parameter is present with the
+                  value <code>no</code>, then the implementation <verb>must</verb> either use a
+                  collation that conforms with the rules in the Unicode specifications for the
+                  requested tailoring, or fail with a static or dynamic error indicating that it does
+                  not provide the collation (the error code should be the same as if the collation URI
+                  were not recognized). If the <code>fallback</code> parameter is omitted or takes the
+                  value <code>yes</code>, and if the collation URI is well-formed according to the
+                  rules in this section, then the implementation <verb>must</verb> accept the
+                  collation URI, and <verb>should</verb> use the available collation that most
+                  closely reflects the user’s intentions. For example, if the collation URI
+                  requested is <code>http://www.w3.org/2013/collation/UCA?lang=se;fallback=yes</code>
+                  and the implementation does not include a fully conformant version of the UCA
+                  tailored for Swedish, then it <verb>may</verb> choose to use a Swedish
+                  collation that is known to differ from the UCA definition, or one whose conformance
+                  has not been established. It might even, as a last resort, fall back to using
+                  codepoint collation.
+               </block>
+    <block>If two query parameters use the same keyword then the last one wins. If a query
+                  parameter uses a keyword or value which is not defined in this specification then
+                  the
+                  meaning is <ref to="dt-implementation-defined" title="implementation-defined">implementation-defined</ref>. If the implementation
+                  recognizes the meaning of the keyword and value then it <verb>should</verb>
+                  interpret it accordingly; if it does not recognize the keyword or value then if the
+                  <code>fallback</code> parameter is present with the value <code>no</code> it
+                  should reject the collation as unsupported, otherwise it should ignore the
+                  unrecognized parameter.
+               </block>
+    <block>The following query parameters are defined. If any parameter is absent, the default
+                  is <ref to="dt-implementation-defined" title="implementation-defined">implementation-defined</ref> except where otherwise stated. The
+                  meaning given for each parameter is non-normative; the normative specification is
+                  found in <ref to="UNICODE-TR35">[UNICODE TR35]</ref>.
+               </block>
+    <block>Note:</block>
+    <block>This list excludes parameters that are inconvenient to express in a URI, or that
+                     are applicable only to substring matching.
+                  </block>
+  </section>
+  <graph>
+    <anchor id="sorting" in-toc="1" in-self="1" in-cited="3">
+      <out to="dt-sort-key-specification" count="1" in-scope="no"/>
+      <out to="element-apply-templates" count="1" in-scope="no"/>
+      <out to="element-for-each" count="2" in-scope="no"/>
+      <out to="element-for-each-group" count="2" in-scope="no"/>
+      <out to="element-perform-sort" count="2" in-scope="no"/>
+      <out to="element-sort" count="5" in-scope="no"/>
+      <in from="applying-templates" count="1"/>
+      <in from="for-each" count="1"/>
+      <in from="order-of-groups" count="1"/>
+    </anchor>
+    <anchor id="xsl-sort" in-toc="1" in-self="2" in-cited="0">
+      <out to="dt-attribute-value-template" count="1" in-scope="no"/>
+      <out to="dt-effective-value" count="1" in-scope="no"/>
+      <out to="dt-expression" count="1" in-scope="no"/>
+      <out to="dt-focus" count="1" in-scope="no"/>
+      <out to="dt-sequence-constructor" count="1" in-scope="no"/>
+      <out to="dt-sort-key-component" count="2" in-scope="no"/>
+      <out to="dt-sort-key-specification" count="2" in-scope="no"/>
+      <out to="dt-sort-key-value" count="1" in-scope="no"/>
+      <out to="dt-static-error" count="2" in-scope="no"/>
+      <out to="element-apply-templates" count="1" in-scope="no"/>
+      <out to="element-for-each" count="1" in-scope="no"/>
+      <out to="element-for-each-group" count="1" in-scope="no"/>
+      <out to="element-perform-sort" count="1" in-scope="no"/>
+      <out to="element-sort" count="8" in-scope="no"/>
+    </anchor>
+    <anchor id="sorting-process" in-toc="1" in-self="1" in-cited="2">
+      <out to="dt-atomization" count="1" in-scope="no"/>
+      <out to="dt-context-item" count="1" in-scope="no"/>
+      <out to="dt-context-position" count="1" in-scope="no"/>
+      <out to="dt-context-size" count="1" in-scope="no"/>
+      <out to="dt-focus" count="1" in-scope="no"/>
+      <out to="dt-implementation-dependent" count="1" in-scope="no"/>
+      <out to="dt-initial-sequence" count="5" in-scope="no"/>
+      <out to="dt-sequence-constructor" count="1" in-scope="no"/>
+      <out to="dt-sort-key-component" count="5" in-scope="no"/>
+      <out to="dt-sort-key-specification" count="3" in-scope="no"/>
+      <out to="dt-sort-key-value" count="5" in-scope="no"/>
+      <out to="dt-sorted-sequence" count="4" in-scope="no"/>
+      <out to="dt-stable" count="3" in-scope="no"/>
+      <out to="element-sort" count="3" in-scope="no"/>
+      <out to="func-current" count="1" in-scope="no"/>
+      <in from="merge-action" count="1"/>
+      <in from="merge-keys" count="1"/>
+    </anchor>
+    <anchor id="comparing-sort-keys" in-toc="1" in-self="1" in-cited="1">
+      <out to="dt-atomization" count="1" in-scope="no"/>
+      <out to="dt-dynamic-error" count="1" in-scope="no"/>
+      <out to="dt-effective-value" count="2" in-scope="no"/>
+      <out to="dt-eqname" count="1" in-scope="no"/>
+      <out to="dt-expanded-qname" count="1" in-scope="no"/>
+      <out to="dt-implementation-defined" count="1" in-scope="no"/>
+      <out to="dt-initial-sequence" count="1" in-scope="no"/>
+      <out to="dt-sort-key-component" count="2" in-scope="no"/>
+      <out to="dt-sort-key-value" count="5" in-scope="no"/>
+      <out to="dt-static-error" count="1" in-scope="no"/>
+      <out to="dt-type-error" count="1" in-scope="no"/>
+      <out to="dt-xslt-10-behavior" count="1" in-scope="no"/>
+      <out to="element-sort" count="1" in-scope="no"/>
+      <in from="imp-def-ext" count="1"/>
+    </anchor>
+    <anchor id="collating-sequences" in-toc="1" in-self="1" in-cited="5">
+      <out to="RFC4647" count="1" in-scope="no"/>
+      <out to="UNICODE-TR10" count="3" in-scope="no"/>
+      <out to="default-collation-attribute" count="1" in-scope="no"/>
+      <out to="dt-collation" count="1" in-scope="no"/>
+      <out to="dt-default-collation" count="1" in-scope="no"/>
+      <out to="dt-dynamic-error" count="1" in-scope="no"/>
+      <out to="dt-effective-value" count="3" in-scope="no"/>
+      <out to="dt-implementation-defined" count="3" in-scope="no"/>
+      <out to="element-sort" count="4" in-scope="no"/>
+      <out to="static-context" count="1" in-scope="no"/>
+      <out to="uca-collations" count="1" in-scope="yes"/>
+      <out to="xpath-functions-30" count="1" in-scope="no"/>
+      <in from="imp-def-feature" count="3"/>
+      <in from="static-context" count="1"/>
+      <in from="xsl-for-each-group" count="1"/>
+    </anchor>
+    <anchor id="creating-sorted-sequence" in-toc="1" in-self="1" in-cited="0">
+      <out to="dt-initial-sequence" count="3" in-scope="no"/>
+      <out to="dt-sort-key-specification" count="1" in-scope="no"/>
+      <out to="dt-sorted-sequence" count="2" in-scope="no"/>
+      <out to="dt-static-error" count="1" in-scope="no"/>
+      <out to="element-fallback" count="1" in-scope="no"/>
+      <out to="element-perform-sort" count="3" in-scope="no"/>
+      <out to="element-sort" count="2" in-scope="no"/>
+    </anchor>
+    <anchor id="sorted-iteration" in-toc="1" in-self="1" in-cited="0">
+      <out to="dt-sort-key-specification" count="2" in-scope="no"/>
+      <out to="element-apply-templates" count="1" in-scope="no"/>
+      <out to="element-for-each" count="1" in-scope="no"/>
+      <out to="element-for-each-group" count="2" in-scope="no"/>
+      <out to="grouping" count="1" in-scope="no"/>
+    </anchor>
+    <anchor id="uca-collations" in-toc="1" in-self="1" in-cited="4">
+      <out to="ISO15924" count="1" in-scope="no"/>
+      <out to="ISO15924_register" count="1" in-scope="no"/>
+      <out to="UNICODE-TR10" count="1" in-scope="no"/>
+      <out to="UNICODE-TR35" count="2" in-scope="no"/>
+      <out to="dt-implementation-defined" count="2" in-scope="no"/>
+      <out to="dt-xpath31-feature" count="2" in-scope="no"/>
+      <out to="element-for-each-group" count="1" in-scope="no"/>
+      <out to="element-key" count="1" in-scope="no"/>
+      <out to="element-merge-key" count="1" in-scope="no"/>
+      <out to="element-sort" count="2" in-scope="no"/>
+      <out to="func-collation-key" count="1" in-scope="no"/>
+      <out to="xpath-31" count="2" in-scope="no"/>
+      <in from="collating-sequences" count="1"/>
+      <in from="default-collation-attribute" count="1"/>
+      <in from="imp-def-feature" count="1"/>
+      <in from="static-context" count="1"/>
+    </anchor>
+  </graph>
+</sort-spec>

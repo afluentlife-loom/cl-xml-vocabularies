@@ -1,0 +1,2318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar spec="XPath 3.1" source="xpath-rec31.xhtml" id-prefix="prod-xpath31-" productions="126">
+  <production n="1" name="XPath" id="prod-xpath31-XPath">
+    <lhs>XPath</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Expr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="2" name="ParamList" id="prod-xpath31-ParamList">
+    <lhs>ParamList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Param"/>
+      <t>  (","  </t>
+      <nt name="Param"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="3" name="Param" id="prod-xpath31-Param">
+    <lhs>Param</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="EQName"/>
+      <t>  
+                              </t>
+      <nt name="TypeDeclaration"/>
+      <t>?</t>
+    </rhs>
+  </production>
+  <production n="4" name="FunctionBody" id="prod-xpath31-FunctionBody">
+    <lhs>FunctionBody</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="5" name="EnclosedExpr" id="prod-xpath31-EnclosedExpr">
+    <lhs>EnclosedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"{"  </t>
+      <nt name="Expr"/>
+      <t>?  "}"</t>
+    </rhs>
+  </production>
+  <production n="6" name="Expr" id="prod-xpath31-Expr">
+    <lhs>Expr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  (","  </t>
+      <nt name="ExprSingle"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="7" name="ExprSingle" id="prod-xpath31-ExprSingle">
+    <lhs>ExprSingle</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ForExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="LetExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="QuantifiedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="IfExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="OrExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="8" name="ForExpr" id="prod-xpath31-ForExpr">
+    <lhs>ForExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SimpleForClause"/>
+      <t>  "return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="9" name="SimpleForClause" id="prod-xpath31-SimpleForClause">
+    <lhs>SimpleForClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"for"  </t>
+      <nt name="SimpleForBinding"/>
+      <t>  (","  </t>
+      <nt name="SimpleForBinding"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="10" name="SimpleForBinding" id="prod-xpath31-SimpleForBinding">
+    <lhs>SimpleForBinding</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="11" name="LetExpr" id="prod-xpath31-LetExpr">
+    <lhs>LetExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SimpleLetClause"/>
+      <t>  "return"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="12" name="SimpleLetClause" id="prod-xpath31-SimpleLetClause">
+    <lhs>SimpleLetClause</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"let"  </t>
+      <nt name="SimpleLetBinding"/>
+      <t>  (","  </t>
+      <nt name="SimpleLetBinding"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="13" name="SimpleLetBinding" id="prod-xpath31-SimpleLetBinding">
+    <lhs>SimpleLetBinding</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>  ":="  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="14" name="QuantifiedExpr" id="prod-xpath31-QuantifiedExpr">
+    <lhs>QuantifiedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("some"  |  "every")  "$"  </t>
+      <nt name="VarName"/>
+      <t>  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>  (","  "$"  </t>
+      <nt name="VarName"/>
+      <t>  "in"  </t>
+      <nt name="ExprSingle"/>
+      <t>)*  "satisfies"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="15" name="IfExpr" id="prod-xpath31-IfExpr">
+    <lhs>IfExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"if"  "("  </t>
+      <nt name="Expr"/>
+      <t>  ")"  "then"  </t>
+      <nt name="ExprSingle"/>
+      <t>  "else"  </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="16" name="OrExpr" id="prod-xpath31-OrExpr">
+    <lhs>OrExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AndExpr"/>
+      <t> ( "or"  </t>
+      <nt name="AndExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="17" name="AndExpr" id="prod-xpath31-AndExpr">
+    <lhs>AndExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ComparisonExpr"/>
+      <t> ( "and"  </t>
+      <nt name="ComparisonExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="18" name="ComparisonExpr" id="prod-xpath31-ComparisonExpr">
+    <lhs>ComparisonExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StringConcatExpr"/>
+      <t> ( (</t>
+      <nt name="ValueComp"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="GeneralComp"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NodeComp"/>
+      <t>)  </t>
+      <nt name="StringConcatExpr"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="19" name="StringConcatExpr" id="prod-xpath31-StringConcatExpr">
+    <lhs>StringConcatExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="RangeExpr"/>
+      <t> ( "||"  </t>
+      <nt name="RangeExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="20" name="RangeExpr" id="prod-xpath31-RangeExpr">
+    <lhs>RangeExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AdditiveExpr"/>
+      <t> ( "to"  </t>
+      <nt name="AdditiveExpr"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="21" name="AdditiveExpr" id="prod-xpath31-AdditiveExpr">
+    <lhs>AdditiveExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="MultiplicativeExpr"/>
+      <t> ( ("+"  |  "-")  </t>
+      <nt name="MultiplicativeExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="22" name="MultiplicativeExpr" id="prod-xpath31-MultiplicativeExpr">
+    <lhs>MultiplicativeExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnionExpr"/>
+      <t> ( ("*"  |  "div"  |  "idiv"  |  "mod")  </t>
+      <nt name="UnionExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="23" name="UnionExpr" id="prod-xpath31-UnionExpr">
+    <lhs>UnionExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="IntersectExceptExpr"/>
+      <t> ( ("union"  |  "|")  </t>
+      <nt name="IntersectExceptExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="24" name="IntersectExceptExpr" id="prod-xpath31-IntersectExceptExpr">
+    <lhs>IntersectExceptExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="InstanceofExpr"/>
+      <t> ( ("intersect"  |  "except")  </t>
+      <nt name="InstanceofExpr"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="25" name="InstanceofExpr" id="prod-xpath31-InstanceofExpr">
+    <lhs>InstanceofExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TreatExpr"/>
+      <t> ( "instance"  "of"  </t>
+      <nt name="SequenceType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="26" name="TreatExpr" id="prod-xpath31-TreatExpr">
+    <lhs>TreatExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CastableExpr"/>
+      <t> ( "treat"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="27" name="CastableExpr" id="prod-xpath31-CastableExpr">
+    <lhs>CastableExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="CastExpr"/>
+      <t> ( "castable"  "as"  </t>
+      <nt name="SingleType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="28" name="CastExpr" id="prod-xpath31-CastExpr">
+    <lhs>CastExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ArrowExpr"/>
+      <t> ( "cast"  "as"  </t>
+      <nt name="SingleType"/>
+      <t> )?</t>
+    </rhs>
+  </production>
+  <production n="29" name="ArrowExpr" id="prod-xpath31-ArrowExpr">
+    <lhs>ArrowExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="UnaryExpr"/>
+      <t> ( "=&gt;"  </t>
+      <nt name="ArrowFunctionSpecifier"/>
+      <t>  
+                              </t>
+      <nt name="ArgumentList"/>
+      <t> )*</t>
+    </rhs>
+  </production>
+  <production n="30" name="UnaryExpr" id="prod-xpath31-UnaryExpr">
+    <lhs>UnaryExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("-"  |  "+")* </t>
+      <nt name="ValueExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="31" name="ValueExpr" id="prod-xpath31-ValueExpr">
+    <lhs>ValueExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SimpleMapExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="32" name="GeneralComp" id="prod-xpath31-GeneralComp">
+    <lhs>GeneralComp</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"="  |  "!="  |  "&lt;"  |  "&lt;="  |  "&gt;"  |  "&gt;="</t>
+    </rhs>
+  </production>
+  <production n="33" name="ValueComp" id="prod-xpath31-ValueComp">
+    <lhs>ValueComp</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"eq"  |  "ne"  |  "lt"  |  "le"  |  "gt"  |  "ge"</t>
+    </rhs>
+  </production>
+  <production n="34" name="NodeComp" id="prod-xpath31-NodeComp">
+    <lhs>NodeComp</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"is"  |  "&lt;&lt;"  |  "&gt;&gt;"</t>
+    </rhs>
+  </production>
+  <production n="35" name="SimpleMapExpr" id="prod-xpath31-SimpleMapExpr">
+    <lhs>SimpleMapExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PathExpr"/>
+      <t>  ("!"  </t>
+      <nt name="PathExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="36" name="PathExpr" id="prod-xpath31-PathExpr">
+    <lhs>PathExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("/"  </t>
+      <nt name="RelativePathExpr"/>
+      <t>?)</t>
+      <br/>
+      <t>|  ("//"  </t>
+      <nt name="RelativePathExpr"/>
+      <t>)</t>
+      <br/>
+      <t>|  </t>
+      <nt name="RelativePathExpr"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-leading-lone-slash" label="xgc: leading-lone-slash"/>
+  </production>
+  <production n="37" name="RelativePathExpr" id="prod-xpath31-RelativePathExpr">
+    <lhs>RelativePathExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="StepExpr"/>
+      <t>  (("/"  |  "//")  </t>
+      <nt name="StepExpr"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="38" name="StepExpr" id="prod-xpath31-StepExpr">
+    <lhs>StepExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PostfixExpr"/>
+      <t>  |  </t>
+      <nt name="AxisStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="39" name="AxisStep" id="prod-xpath31-AxisStep">
+    <lhs>AxisStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ReverseStep"/>
+      <t>  |  </t>
+      <nt name="ForwardStep"/>
+      <t>)  </t>
+      <nt name="PredicateList"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="40" name="ForwardStep" id="prod-xpath31-ForwardStep">
+    <lhs>ForwardStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ForwardAxis"/>
+      <t>  
+                              </t>
+      <nt name="NodeTest"/>
+      <t>)  |  </t>
+      <nt name="AbbrevForwardStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="41" name="ForwardAxis" id="prod-xpath31-ForwardAxis">
+    <lhs>ForwardAxis</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("child"  "::")</t>
+      <br/>
+      <t>|  ("descendant"  "::")</t>
+      <br/>
+      <t>|  ("attribute"  "::")</t>
+      <br/>
+      <t>|  ("self"  "::")</t>
+      <br/>
+      <t>|  ("descendant-or-self"  "::")</t>
+      <br/>
+      <t>|  ("following-sibling"  "::")</t>
+      <br/>
+      <t>|  ("following"  "::")</t>
+      <br/>
+      <t>|  ("namespace"  "::")</t>
+    </rhs>
+  </production>
+  <production n="42" name="AbbrevForwardStep" id="prod-xpath31-AbbrevForwardStep">
+    <lhs>AbbrevForwardStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"@"?  </t>
+      <nt name="NodeTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="43" name="ReverseStep" id="prod-xpath31-ReverseStep">
+    <lhs>ReverseStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="ReverseAxis"/>
+      <t>  
+                              </t>
+      <nt name="NodeTest"/>
+      <t>)  |  </t>
+      <nt name="AbbrevReverseStep"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="44" name="ReverseAxis" id="prod-xpath31-ReverseAxis">
+    <lhs>ReverseAxis</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("parent"  "::")</t>
+      <br/>
+      <t>|  ("ancestor"  "::")</t>
+      <br/>
+      <t>|  ("preceding-sibling"  "::")</t>
+      <br/>
+      <t>|  ("preceding"  "::")</t>
+      <br/>
+      <t>|  ("ancestor-or-self"  "::")</t>
+    </rhs>
+  </production>
+  <production n="45" name="AbbrevReverseStep" id="prod-xpath31-AbbrevReverseStep">
+    <lhs>AbbrevReverseStep</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>".."</t>
+    </rhs>
+  </production>
+  <production n="46" name="NodeTest" id="prod-xpath31-NodeTest">
+    <lhs>NodeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="KindTest"/>
+      <t>  |  </t>
+      <nt name="NameTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="47" name="NameTest" id="prod-xpath31-NameTest">
+    <lhs>NameTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  |  </t>
+      <nt name="Wildcard"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="48" name="Wildcard" id="prod-xpath31-Wildcard">
+    <lhs>Wildcard</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"*"</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="NCName"/>
+      <t>  ":*")</t>
+      <br/>
+      <t>|  ("*:"  </t>
+      <nt name="NCName"/>
+      <t>)</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="BracedURILiteral"/>
+      <t>  "*")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="49" name="PostfixExpr" id="prod-xpath31-PostfixExpr">
+    <lhs>PostfixExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="PrimaryExpr"/>
+      <t>  (</t>
+      <nt name="Predicate"/>
+      <t>  |  </t>
+      <nt name="ArgumentList"/>
+      <t>  |  </t>
+      <nt name="Lookup"/>
+      <t>)*</t>
+    </rhs>
+  </production>
+  <production n="50" name="ArgumentList" id="prod-xpath31-ArgumentList">
+    <lhs>ArgumentList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  (</t>
+      <nt name="Argument"/>
+      <t>  (","  </t>
+      <nt name="Argument"/>
+      <t>)*)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="51" name="PredicateList" id="prod-xpath31-PredicateList">
+    <lhs>PredicateList</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Predicate"/>
+      <t>*</t>
+    </rhs>
+  </production>
+  <production n="52" name="Predicate" id="prod-xpath31-Predicate">
+    <lhs>Predicate</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"["  </t>
+      <nt name="Expr"/>
+      <t>  "]"</t>
+    </rhs>
+  </production>
+  <production n="53" name="Lookup" id="prod-xpath31-Lookup">
+    <lhs>Lookup</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"  </t>
+      <nt name="KeySpecifier"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="54" name="KeySpecifier" id="prod-xpath31-KeySpecifier">
+    <lhs>KeySpecifier</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="IntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>  |  "*"</t>
+    </rhs>
+  </production>
+  <production n="55" name="ArrowFunctionSpecifier" id="prod-xpath31-ArrowFunctionSpecifier">
+    <lhs>ArrowFunctionSpecifier</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  |  </t>
+      <nt name="VarRef"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="56" name="PrimaryExpr" id="prod-xpath31-PrimaryExpr">
+    <lhs>PrimaryExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="Literal"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="VarRef"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ParenthesizedExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ContextItemExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="FunctionCall"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="FunctionItemExpr"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="MapConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ArrayConstructor"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="UnaryLookup"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="57" name="Literal" id="prod-xpath31-Literal">
+    <lhs>Literal</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NumericLiteral"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="58" name="NumericLiteral" id="prod-xpath31-NumericLiteral">
+    <lhs>NumericLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="IntegerLiteral"/>
+      <t>  |  </t>
+      <nt name="DecimalLiteral"/>
+      <t>  |  </t>
+      <nt name="DoubleLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="59" name="VarRef" id="prod-xpath31-VarRef">
+    <lhs>VarRef</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"$"  </t>
+      <nt name="VarName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="60" name="VarName" id="prod-xpath31-VarName">
+    <lhs>VarName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="61" name="ParenthesizedExpr" id="prod-xpath31-ParenthesizedExpr">
+    <lhs>ParenthesizedExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="Expr"/>
+      <t>?  ")"</t>
+    </rhs>
+  </production>
+  <production n="62" name="ContextItemExpr" id="prod-xpath31-ContextItemExpr">
+    <lhs>ContextItemExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"."</t>
+    </rhs>
+  </production>
+  <production n="63" name="FunctionCall" id="prod-xpath31-FunctionCall">
+    <lhs>FunctionCall</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  
+                              </t>
+      <nt name="ArgumentList"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+    <note anchor="parse-note-parens" label="gn: parens"/>
+  </production>
+  <production n="64" name="Argument" id="prod-xpath31-Argument">
+    <lhs>Argument</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>  |  </t>
+      <nt name="ArgumentPlaceholder"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="65" name="ArgumentPlaceholder" id="prod-xpath31-ArgumentPlaceholder">
+    <lhs>ArgumentPlaceholder</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"</t>
+    </rhs>
+  </production>
+  <production n="66" name="FunctionItemExpr" id="prod-xpath31-FunctionItemExpr">
+    <lhs>FunctionItemExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="NamedFunctionRef"/>
+      <t>  |  </t>
+      <nt name="InlineFunctionExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="67" name="NamedFunctionRef" id="prod-xpath31-NamedFunctionRef">
+    <lhs>NamedFunctionRef</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>  "#"  </t>
+      <nt name="IntegerLiteral"/>
+      <t>
+                              </t>
+    </rhs>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names"/>
+  </production>
+  <production n="68" name="InlineFunctionExpr" id="prod-xpath31-InlineFunctionExpr">
+    <lhs>InlineFunctionExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"function"  "("  </t>
+      <nt name="ParamList"/>
+      <t>?  ")"  ("as"  </t>
+      <nt name="SequenceType"/>
+      <t>)?  </t>
+      <nt name="FunctionBody"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="69" name="MapConstructor" id="prod-xpath31-MapConstructor">
+    <lhs>MapConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"map"  "{"  (</t>
+      <nt name="MapConstructorEntry"/>
+      <t>  (","  </t>
+      <nt name="MapConstructorEntry"/>
+      <t>)*)?  "}"</t>
+    </rhs>
+  </production>
+  <production n="70" name="MapConstructorEntry" id="prod-xpath31-MapConstructorEntry">
+    <lhs>MapConstructorEntry</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="MapKeyExpr"/>
+      <t>  ":"  </t>
+      <nt name="MapValueExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="71" name="MapKeyExpr" id="prod-xpath31-MapKeyExpr">
+    <lhs>MapKeyExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="72" name="MapValueExpr" id="prod-xpath31-MapValueExpr">
+    <lhs>MapValueExpr</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ExprSingle"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="73" name="ArrayConstructor" id="prod-xpath31-ArrayConstructor">
+    <lhs>ArrayConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SquareArrayConstructor"/>
+      <t>  |  </t>
+      <nt name="CurlyArrayConstructor"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="74" name="SquareArrayConstructor" id="prod-xpath31-SquareArrayConstructor">
+    <lhs>SquareArrayConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"["  (</t>
+      <nt name="ExprSingle"/>
+      <t>  (","  </t>
+      <nt name="ExprSingle"/>
+      <t>)*)?  "]"</t>
+    </rhs>
+  </production>
+  <production n="75" name="CurlyArrayConstructor" id="prod-xpath31-CurlyArrayConstructor">
+    <lhs>CurlyArrayConstructor</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"array"  </t>
+      <nt name="EnclosedExpr"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="76" name="UnaryLookup" id="prod-xpath31-UnaryLookup">
+    <lhs>UnaryLookup</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"  </t>
+      <nt name="KeySpecifier"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="77" name="SingleType" id="prod-xpath31-SingleType">
+    <lhs>SingleType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="SimpleTypeName"/>
+      <t>  "?"?</t>
+    </rhs>
+  </production>
+  <production n="78" name="TypeDeclaration" id="prod-xpath31-TypeDeclaration">
+    <lhs>TypeDeclaration</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"as"  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="79" name="SequenceType" id="prod-xpath31-SequenceType">
+    <lhs>SequenceType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("empty-sequence"  "("  ")")</t>
+      <br/>
+      <t>|  (</t>
+      <nt name="ItemType"/>
+      <t>  
+                              </t>
+      <nt name="OccurrenceIndicator"/>
+      <t>?)</t>
+    </rhs>
+  </production>
+  <production n="80" name="OccurrenceIndicator" id="prod-xpath31-OccurrenceIndicator">
+    <lhs>OccurrenceIndicator</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"?"  |  "*"  |  "+"</t>
+    </rhs>
+    <note anchor="parse-note-occurrence-indicators" label="xgc: occurrence-indicators"/>
+  </production>
+  <production n="81" name="ItemType" id="prod-xpath31-ItemType">
+    <lhs>ItemType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="KindTest"/>
+      <t>  |  ("item"  "("  ")")  |  </t>
+      <nt name="FunctionTest"/>
+      <t>  |  </t>
+      <nt name="MapTest"/>
+      <t>  |  </t>
+      <nt name="ArrayTest"/>
+      <t>  |  </t>
+      <nt name="AtomicOrUnionType"/>
+      <t>  |  </t>
+      <nt name="ParenthesizedItemType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="82" name="AtomicOrUnionType" id="prod-xpath31-AtomicOrUnionType">
+    <lhs>AtomicOrUnionType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="83" name="KindTest" id="prod-xpath31-KindTest">
+    <lhs>KindTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="DocumentTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="ElementTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="AttributeTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SchemaElementTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="SchemaAttributeTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="PITest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="CommentTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TextTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="NamespaceNodeTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="AnyKindTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="84" name="AnyKindTest" id="prod-xpath31-AnyKindTest">
+    <lhs>AnyKindTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="85" name="DocumentTest" id="prod-xpath31-DocumentTest">
+    <lhs>DocumentTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"document-node"  "("  (</t>
+      <nt name="ElementTest"/>
+      <t>  |  </t>
+      <nt name="SchemaElementTest"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="86" name="TextTest" id="prod-xpath31-TextTest">
+    <lhs>TextTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"text"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="87" name="CommentTest" id="prod-xpath31-CommentTest">
+    <lhs>CommentTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"comment"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="88" name="NamespaceNodeTest" id="prod-xpath31-NamespaceNodeTest">
+    <lhs>NamespaceNodeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"namespace-node"  "("  ")"</t>
+    </rhs>
+  </production>
+  <production n="89" name="PITest" id="prod-xpath31-PITest">
+    <lhs>PITest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"processing-instruction"  "("  (</t>
+      <nt name="NCName"/>
+      <t>  |  </t>
+      <nt name="StringLiteral"/>
+      <t>)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="90" name="AttributeTest" id="prod-xpath31-AttributeTest">
+    <lhs>AttributeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"attribute"  "("  (</t>
+      <nt name="AttribNameOrWildcard"/>
+      <t>  (","  </t>
+      <nt name="TypeName"/>
+      <t>)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="91" name="AttribNameOrWildcard" id="prod-xpath31-AttribNameOrWildcard">
+    <lhs>AttribNameOrWildcard</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AttributeName"/>
+      <t>  |  "*"</t>
+    </rhs>
+  </production>
+  <production n="92" name="SchemaAttributeTest" id="prod-xpath31-SchemaAttributeTest">
+    <lhs>SchemaAttributeTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"schema-attribute"  "("  </t>
+      <nt name="AttributeDeclaration"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="93" name="AttributeDeclaration" id="prod-xpath31-AttributeDeclaration">
+    <lhs>AttributeDeclaration</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AttributeName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="94" name="ElementTest" id="prod-xpath31-ElementTest">
+    <lhs>ElementTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"element"  "("  (</t>
+      <nt name="ElementNameOrWildcard"/>
+      <t>  (","  </t>
+      <nt name="TypeName"/>
+      <t>  "?"?)?)?  ")"</t>
+    </rhs>
+  </production>
+  <production n="95" name="ElementNameOrWildcard" id="prod-xpath31-ElementNameOrWildcard">
+    <lhs>ElementNameOrWildcard</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ElementName"/>
+      <t>  |  "*"</t>
+    </rhs>
+  </production>
+  <production n="96" name="SchemaElementTest" id="prod-xpath31-SchemaElementTest">
+    <lhs>SchemaElementTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"schema-element"  "("  </t>
+      <nt name="ElementDeclaration"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="97" name="ElementDeclaration" id="prod-xpath31-ElementDeclaration">
+    <lhs>ElementDeclaration</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="ElementName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="98" name="AttributeName" id="prod-xpath31-AttributeName">
+    <lhs>AttributeName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="99" name="ElementName" id="prod-xpath31-ElementName">
+    <lhs>ElementName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="100" name="SimpleTypeName" id="prod-xpath31-SimpleTypeName">
+    <lhs>SimpleTypeName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="TypeName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="101" name="TypeName" id="prod-xpath31-TypeName">
+    <lhs>TypeName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="EQName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="102" name="FunctionTest" id="prod-xpath31-FunctionTest">
+    <lhs>FunctionTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyFunctionTest"/>
+      <t>
+                              </t>
+      <br/>
+      <t>|  </t>
+      <nt name="TypedFunctionTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="103" name="AnyFunctionTest" id="prod-xpath31-AnyFunctionTest">
+    <lhs>AnyFunctionTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"function"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="104" name="TypedFunctionTest" id="prod-xpath31-TypedFunctionTest">
+    <lhs>TypedFunctionTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"function"  "("  (</t>
+      <nt name="SequenceType"/>
+      <t>  (","  </t>
+      <nt name="SequenceType"/>
+      <t>)*)?  ")"  "as"  </t>
+      <nt name="SequenceType"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="105" name="MapTest" id="prod-xpath31-MapTest">
+    <lhs>MapTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyMapTest"/>
+      <t>  |  </t>
+      <nt name="TypedMapTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="106" name="AnyMapTest" id="prod-xpath31-AnyMapTest">
+    <lhs>AnyMapTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"map"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="107" name="TypedMapTest" id="prod-xpath31-TypedMapTest">
+    <lhs>TypedMapTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"map"  "("  </t>
+      <nt name="AtomicOrUnionType"/>
+      <t>  ","  </t>
+      <nt name="SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="108" name="ArrayTest" id="prod-xpath31-ArrayTest">
+    <lhs>ArrayTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="AnyArrayTest"/>
+      <t>  |  </t>
+      <nt name="TypedArrayTest"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="109" name="AnyArrayTest" id="prod-xpath31-AnyArrayTest">
+    <lhs>AnyArrayTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"array"  "("  "*"  ")"</t>
+    </rhs>
+  </production>
+  <production n="110" name="TypedArrayTest" id="prod-xpath31-TypedArrayTest">
+    <lhs>TypedArrayTest</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"array"  "("  </t>
+      <nt name="SequenceType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="111" name="ParenthesizedItemType" id="prod-xpath31-ParenthesizedItemType">
+    <lhs>ParenthesizedItemType</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"("  </t>
+      <nt name="ItemType"/>
+      <t>  ")"</t>
+    </rhs>
+  </production>
+  <production n="112" name="EQName" id="prod-xpath31-EQName">
+    <lhs>EQName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                              </t>
+      <nt name="QName"/>
+      <t>  |  </t>
+      <nt name="URIQualifiedName"/>
+      <t>
+                              </t>
+    </rhs>
+  </production>
+  <production n="113" name="IntegerLiteral" id="prod-xpath31-IntegerLiteral">
+    <lhs>IntegerLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="Digits"/>
+      <t>
+                                 </t>
+    </rhs>
+  </production>
+  <production n="114" name="DecimalLiteral" id="prod-xpath31-DecimalLiteral">
+    <lhs>DecimalLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  "."  [0-9]*)</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="115" name="DoubleLiteral" id="prod-xpath31-DoubleLiteral">
+    <lhs>DoubleLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(("."  </t>
+      <nt name="Digits"/>
+      <t>)  |  (</t>
+      <nt name="Digits"/>
+      <t>  ("."  [0-9]*)?))  [eE]  [+-]?  </t>
+      <nt name="Digits"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="116" name="StringLiteral" id="prod-xpath31-StringLiteral">
+    <lhs>StringLiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>('"'  (</t>
+      <nt name="EscapeQuot"/>
+      <t>  |  [^"])*  '"')  |  ("'"  (</t>
+      <nt name="EscapeApos"/>
+      <t>  |  [^'])*  "'")</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="117" name="URIQualifiedName" id="prod-xpath31-URIQualifiedName">
+    <lhs>URIQualifiedName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <nt name="BracedURILiteral"/>
+      <t>  
+                                 </t>
+      <nt name="NCName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="118" name="BracedURILiteral" id="prod-xpath31-BracedURILiteral">
+    <lhs>BracedURILiteral</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"Q"  "{"  [^{}]*  "}"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+  </production>
+  <production n="119" name="EscapeQuot" id="prod-xpath31-EscapeQuot">
+    <lhs>EscapeQuot</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>'""'</t>
+    </rhs>
+  </production>
+  <production n="120" name="EscapeApos" id="prod-xpath31-EscapeApos">
+    <lhs>EscapeApos</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"''"</t>
+    </rhs>
+  </production>
+  <production n="121" name="Comment" id="prod-xpath31-Comment">
+    <lhs>Comment</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>"(:"  (</t>
+      <nt name="CommentContents"/>
+      <t>  |  </t>
+      <nt name="Comment"/>
+      <t>)*  ":)"</t>
+    </rhs>
+    <note anchor="ws-explicit" label="ws: explicit"/>
+    <note anchor="parse-note-comments" label="gn: comments"/>
+  </production>
+  <production n="122" name="QName" id="prod-xpath31-QName">
+    <lhs>QName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="QName" href="https://www.w3.org/TR/REC-xml-names/#NT-QName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="123" name="NCName" id="prod-xpath31-NCName">
+    <lhs>NCName</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="NCName" href="https://www.w3.org/TR/REC-xml-names/#NT-NCName"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="124" name="Char" id="prod-xpath31-Char">
+    <lhs>Char</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>
+                                 </t>
+      <xml-nt name="Char" href="https://www.w3.org/TR/REC-xml/#NT-Char"/>
+      <t>
+                                 </t>
+    </rhs>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version"/>
+  </production>
+  <production n="125" name="Digits" id="prod-xpath31-Digits">
+    <lhs>Digits</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>[0-9]+</t>
+    </rhs>
+  </production>
+  <production n="126" name="CommentContents" id="prod-xpath31-CommentContents">
+    <lhs>CommentContents</lhs>
+    <sep>   ::=   </sep>
+    <rhs>
+      <t>(</t>
+      <nt name="Char"/>
+      <t>+ - (Char* ('(:' | ':)') Char*))</t>
+    </rhs>
+  </production>
+  <notes>
+    <note anchor="parse-note-leading-lone-slash" label="xgc: leading-lone-slash" governs="1"/>
+    <note anchor="ws-explicit" label="ws: explicit" governs="7"/>
+    <note anchor="parse-note-reserved-function-names" label="xgc: reserved-function-names" governs="2"/>
+    <note anchor="parse-note-parens" label="gn: parens" governs="1"/>
+    <note anchor="parse-note-occurrence-indicators" label="xgc: occurrence-indicators" governs="1"/>
+    <note anchor="parse-note-comments" label="gn: comments" governs="1"/>
+    <note anchor="parse-note-xml-version" label="xgc: xml-version" governs="3"/>
+  </notes>
+  <prose>
+    <block anchor="parse-note-leading-lone-slash" label="Constraint: leading-lone-slash" container="div.constraint">
+      <p>A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /).</p>
+      <p>If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.</p>
+      <p>A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses.</p>
+      <references>
+        <ref target="doc-xpath31-RelativePathExpr" count="2" annotated="no"/>
+        <ref target="doc-xpath31-NameTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PathExpr" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="parse-note-xml-version" label="Constraint: xml-version" container="div.constraint">
+      <p>The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="XML" count="1" annotated="no"/>
+        <ref target="XML1.1" count="1" annotated="no"/>
+        <ref target="XMLNAMES" count="1" annotated="no"/>
+        <ref target="XMLNAMES11" count="1" annotated="no"/>
+        <ref target="dt-implementation-defined" count="1" annotated="no"/>
+        <ref target="dt-qname" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="parse-note-reserved-function-names" label="Constraint: reserved-function-names" container="div.constraint">
+      <p>Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names.</p>
+      <p>A function named "if" can be called by binding its namespace to a prefix and using the prefixed form: "library:if(foo)" instead of "if(foo)".</p>
+      <references>
+        <ref target="doc-xpath31-ElementTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionCall" count="1" annotated="no"/>
+        <ref target="id-reserved-fn-names" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="parse-note-occurrence-indicators" label="Constraint: occurrence-indicators" container="div.constraint">
+      <p>As written, the grammar in A XPath 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType.</p>
+      <p>Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of "+" as an addition operator (and the corresponding interpretation of the "-" as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation.</p>
+      <p>function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation.</p>
+      <p>This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in "4 treat as item() + 5", the "+" is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</p>
+      <references>
+        <ref target="doc-xpath31-SequenceType" count="3" annotated="no"/>
+        <ref target="doc-xpath31-ItemType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="nt-bnf" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="parse-note-parens" label="grammar-note: parens" container="dl.dd">
+      <p>Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named "address" unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword "for" must not be mistaken for a function name.</p>
+      <references>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionCall" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="parse-note-comments" label="grammar-note: comments" container="dl.dd">
+      <p>Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling.</p>
+      <p>A comment can contain nested comments, as long as all "(:" and ":)" patterns are balanced, no matter where they occur within the outer comment.</p>
+      <p>Note:</p>
+      <p>Lexical analysis may typically handle nested comments by incrementing a counter for each "(:" pattern, and decrementing the counter for each ":)" pattern. The comment does not terminate until the counter is back to zero.</p>
+      <p>Some illustrative examples:</p>
+      <p>(: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed.</p>
+      <p>"this is just a string :)" is a syntactically valid expression. However, (: "this is just a string :)" :) will cause a syntax error. Likewise, "this is another string (:" is a syntactically valid expression, but (: "this is another string (:" :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments.</p>
+      <p>for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment.</p>
+      <p>5 instance (: strange place for a comment :) of xs:integer is also syntactically valid.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="IgnorableWhitespace" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="ws-explicit" label="ws: explicit" container="dl.dd">
+      <p>/* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="nt-bnf" label="A XPath 3.1 Grammar" container="section" named-note="no"/>
+    <block anchor="id-grammar" label="A.1 EBNF" container="section" named-note="no">
+      <p>The grammar of XPath 3.1 uses the same simple Extended Backus-Naur Form (EBNF) notation as [XML 1.0] with the following minor differences.</p>
+      <p>All named symbols have a name that begins with an uppercase letter.</p>
+      <p>It adds a notation for referring to productions in external specifications.</p>
+      <p>Comments or extra-grammatical constraints on grammar productions are between '/*' and '*/' symbols.</p>
+      <p>A 'xgc:' prefix is an extra-grammatical constraint, the details of which are explained in A.1.2 Extra-grammatical Constraints</p>
+      <p>A 'ws:' prefix explains the whitespace rules for the production, the details of which are explained in A.2.4 Whitespace Rules</p>
+      <p>A 'gn:' prefix means a 'Grammar Note', and is meant as a clarification for parsing rules, and is explained in A.1.3 Grammar Notes. These notes are not normative.</p>
+      <p>The terminal symbols for this grammar include the quoted strings used in the production rules below, and the terminal symbols defined in section A.2.1 Terminal Symbols.</p>
+      <p>The EBNF notation is described in more detail in A.1.1 Notation.</p>
+      <references>
+        <ref target="prod-xpath31-ExprSingle" count="16" annotated="no"/>
+        <ref target="prod-xpath31-EQName" count="10" annotated="no"/>
+        <ref target="prod-xpath31-SequenceType" count="9" annotated="no"/>
+        <ref target="prod-xpath31-Expr" count="5" annotated="no"/>
+        <ref target="prod-xpath31-VarName" count="5" annotated="no"/>
+        <ref target="prod-xpath31-NCName" count="4" annotated="no"/>
+        <ref target="prod-xpath31-ArgumentList" count="3" annotated="no"/>
+        <ref target="prod-xpath31-IntegerLiteral" count="3" annotated="no"/>
+        <ref target="prod-xpath31-NodeTest" count="3" annotated="no"/>
+        <ref target="prod-xpath31-ParenthesizedExpr" count="3" annotated="no"/>
+        <ref target="prod-xpath31-RelativePathExpr" count="3" annotated="no"/>
+        <ref target="prod-xpath31-TypeName" count="3" annotated="no"/>
+        <ref target="parse-note-reserved-function-names" count="2" annotated="yes"/>
+        <ref target="prod-xpath31-AdditiveExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-AndExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-Argument" count="2" annotated="no"/>
+        <ref target="prod-xpath31-AtomicOrUnionType" count="2" annotated="no"/>
+        <ref target="prod-xpath31-AttributeName" count="2" annotated="no"/>
+        <ref target="prod-xpath31-ComparisonExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-ElementName" count="2" annotated="no"/>
+        <ref target="prod-xpath31-ElementTest" count="2" annotated="no"/>
+        <ref target="prod-xpath31-EnclosedExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-InstanceofExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-IntersectExceptExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-ItemType" count="2" annotated="no"/>
+        <ref target="prod-xpath31-KeySpecifier" count="2" annotated="no"/>
+        <ref target="prod-xpath31-KindTest" count="2" annotated="no"/>
+        <ref target="prod-xpath31-MapConstructorEntry" count="2" annotated="no"/>
+        <ref target="prod-xpath31-MultiplicativeExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-Param" count="2" annotated="no"/>
+        <ref target="prod-xpath31-PathExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-Predicate" count="2" annotated="no"/>
+        <ref target="prod-xpath31-RangeExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-SchemaElementTest" count="2" annotated="no"/>
+        <ref target="prod-xpath31-SimpleForBinding" count="2" annotated="no"/>
+        <ref target="prod-xpath31-SimpleLetBinding" count="2" annotated="no"/>
+        <ref target="prod-xpath31-SingleType" count="2" annotated="no"/>
+        <ref target="prod-xpath31-StepExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-StringConcatExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-StringLiteral" count="2" annotated="no"/>
+        <ref target="prod-xpath31-UnionExpr" count="2" annotated="no"/>
+        <ref target="prod-xpath31-VarRef" count="2" annotated="no"/>
+        <ref target="EBNFNotation" count="1" annotated="yes"/>
+        <ref target="XML" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AbbrevForwardStep" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AbbrevReverseStep" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AdditiveExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AndExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AnyArrayTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AnyFunctionTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AnyKindTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AnyMapTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Argument" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArgumentList" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArgumentPlaceholder" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArrayConstructor" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArrayTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArrowExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArrowFunctionSpecifier" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AtomicOrUnionType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AttribNameOrWildcard" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AttributeDeclaration" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AttributeName" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AttributeTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AxisStep" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CastExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CastableExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CommentTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ComparisonExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ContextItemExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CurlyArrayConstructor" count="1" annotated="no"/>
+        <ref target="doc-xpath31-DocumentTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-EQName" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ElementDeclaration" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ElementName" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ElementNameOrWildcard" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ElementTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-EnclosedExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Expr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ExprSingle" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ForExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ForwardAxis" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ForwardStep" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionCall" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionItemExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-GeneralComp" count="1" annotated="no"/>
+        <ref target="doc-xpath31-IfExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-InlineFunctionExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-InstanceofExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-IntersectExceptExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ItemType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-KeySpecifier" count="1" annotated="no"/>
+        <ref target="doc-xpath31-KindTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-LetExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Literal" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Lookup" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MapConstructor" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MapConstructorEntry" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MapKeyExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MapTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MapValueExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MultiplicativeExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NameTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NamedFunctionRef" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NamespaceNodeTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NodeComp" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NodeTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NumericLiteral" count="1" annotated="no"/>
+        <ref target="doc-xpath31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="doc-xpath31-OrExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PITest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ParenthesizedExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ParenthesizedItemType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PathExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PostfixExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Predicate" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PredicateList" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PrimaryExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-QuantifiedExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-RangeExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-RelativePathExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ReverseAxis" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ReverseStep" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SchemaAttributeTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SchemaElementTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SequenceType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SimpleForBinding" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SimpleForClause" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SimpleLetBinding" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SimpleLetClause" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SimpleMapExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SingleType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SquareArrayConstructor" count="1" annotated="no"/>
+        <ref target="doc-xpath31-StepExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-StringConcatExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TextTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TreatExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TypeName" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TypedArrayTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TypedFunctionTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TypedMapTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-UnaryExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-UnaryLookup" count="1" annotated="no"/>
+        <ref target="doc-xpath31-UnionExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ValueComp" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ValueExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-VarName" count="1" annotated="no"/>
+        <ref target="doc-xpath31-VarRef" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Wildcard" count="1" annotated="no"/>
+        <ref target="doc-xpath31-XPath" count="1" annotated="no"/>
+        <ref target="extra-grammatical-constraints" count="1" annotated="yes"/>
+        <ref target="notes-on-parsing" count="1" annotated="yes"/>
+        <ref target="parse-note-leading-lone-slash" count="1" annotated="yes"/>
+        <ref target="parse-note-occurrence-indicators" count="1" annotated="yes"/>
+        <ref target="parse-note-parens" count="1" annotated="yes"/>
+        <ref target="prod-xpath31-AbbrevForwardStep" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AbbrevReverseStep" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AnyArrayTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AnyFunctionTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AnyKindTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AnyMapTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ArgumentPlaceholder" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ArrayConstructor" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ArrayTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ArrowExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ArrowFunctionSpecifier" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AttribNameOrWildcard" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AttributeDeclaration" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AttributeTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-AxisStep" count="1" annotated="no"/>
+        <ref target="prod-xpath31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-CastExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-CastableExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-CommentTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ContextItemExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-CurlyArrayConstructor" count="1" annotated="no"/>
+        <ref target="prod-xpath31-DecimalLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-DocumentTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-DoubleLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ElementDeclaration" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ElementNameOrWildcard" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ForExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ForwardAxis" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ForwardStep" count="1" annotated="no"/>
+        <ref target="prod-xpath31-FunctionBody" count="1" annotated="no"/>
+        <ref target="prod-xpath31-FunctionCall" count="1" annotated="no"/>
+        <ref target="prod-xpath31-FunctionItemExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-FunctionTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-GeneralComp" count="1" annotated="no"/>
+        <ref target="prod-xpath31-IfExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-InlineFunctionExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-LetExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-Literal" count="1" annotated="no"/>
+        <ref target="prod-xpath31-Lookup" count="1" annotated="no"/>
+        <ref target="prod-xpath31-MapConstructor" count="1" annotated="no"/>
+        <ref target="prod-xpath31-MapKeyExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-MapTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-MapValueExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NameTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NamedFunctionRef" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NamespaceNodeTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NodeComp" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NumericLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="prod-xpath31-OrExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-PITest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ParamList" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ParenthesizedItemType" count="1" annotated="no"/>
+        <ref target="prod-xpath31-PostfixExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-PredicateList" count="1" annotated="no"/>
+        <ref target="prod-xpath31-PrimaryExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-QName" count="1" annotated="no"/>
+        <ref target="prod-xpath31-QuantifiedExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ReverseAxis" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ReverseStep" count="1" annotated="no"/>
+        <ref target="prod-xpath31-SchemaAttributeTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-SimpleForClause" count="1" annotated="no"/>
+        <ref target="prod-xpath31-SimpleLetClause" count="1" annotated="no"/>
+        <ref target="prod-xpath31-SimpleMapExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-SimpleTypeName" count="1" annotated="no"/>
+        <ref target="prod-xpath31-SquareArrayConstructor" count="1" annotated="no"/>
+        <ref target="prod-xpath31-TextTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-TreatExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-TypeDeclaration" count="1" annotated="no"/>
+        <ref target="prod-xpath31-TypedArrayTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-TypedFunctionTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-TypedMapTest" count="1" annotated="no"/>
+        <ref target="prod-xpath31-URIQualifiedName" count="1" annotated="no"/>
+        <ref target="prod-xpath31-UnaryExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-UnaryLookup" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ValueComp" count="1" annotated="no"/>
+        <ref target="prod-xpath31-ValueExpr" count="1" annotated="no"/>
+        <ref target="prod-xpath31-Wildcard" count="1" annotated="no"/>
+        <ref target="terminal-symbols" count="1" annotated="yes"/>
+        <ref target="whitespace-rules" count="1" annotated="yes"/>
+        <ref target="ws-explicit" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="EBNFNotation" label="A.1.1 Notation" container="section" named-note="no">
+      <p>[Definition: Each rule in the grammar defines one symbol, using the following format:</p>
+      <p>]</p>
+      <p>[Definition: A terminal is a symbol or string or pattern that can appear in the right-hand side of a rule, but never appears on the left-hand side in the main grammar, although it may appear on the left-hand side of a rule in the grammar for terminals.] The following constructs are used to match strings of one or more characters in a terminal:</p>
+      <p>[a-zA-Z]</p>
+      <p>matches any Char with a value in the range(s) indicated (inclusive).</p>
+      <p>[abc]</p>
+      <p>matches any Char with a value among the characters enumerated.</p>
+      <p>[^abc]</p>
+      <p>matches any Char with a value not among the characters given.</p>
+      <p>"string"</p>
+      <p>matches the sequence of characters that appear inside the double quotes.</p>
+      <p>'string'</p>
+      <p>matches the sequence of characters that appear inside the single quotes.</p>
+      <p>[http://www.w3.org/TR/REC-example/#NT-Example]</p>
+      <p>matches any string matched by the production defined in the external specification as per the provided reference.</p>
+      <p>Patterns (including the above constructs) can be combined with grammatical operators to form more complex patterns, matching more complex sets of character strings. In the examples that follow, A and B represent (sub-)patterns.</p>
+      <p>(A)</p>
+      <p>A is treated as a unit and may be combined as described in this list.</p>
+      <p>A?</p>
+      <p>matches A or nothing; optional A.</p>
+      <p>A B</p>
+      <p>matches A followed by B. This operator has higher precedence than alternation; thus A B | C D is identical to (A B) | (C D).</p>
+      <p>A | B</p>
+      <p>matches A or B but not both.</p>
+      <p>A - B</p>
+      <p>matches any string that matches A but does not match B.</p>
+      <p>A+</p>
+      <p>matches one or more occurrences of A. Concatenation has higher precedence than alternation; thus A+ | B+ is identical to (A+) | (B+).</p>
+      <p>A*</p>
+      <p>matches zero or more occurrences of A. Concatenation has higher precedence than alternation; thus A* | B* is identical to (A*) | (B*)</p>
+      <references>
+        <ref target="prod-xpath31-Char" count="3" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="extra-grammatical-constraints" label="A.1.2 Extra-grammatical Constraints" container="section" named-note="no">
+      <p>This section contains constraints on the EBNF productions, which are required to parse syntactically valid sentences. The notes below are referenced from the right side of the production, with the notation: /* xgc: &lt;id&gt; */.</p>
+      <p>Constraint: leading-lone-slash</p>
+      <p>A single slash may appear either as a complete path expression or as the first part of a path expression in which it is followed by a RelativePathExpr. In some cases, the next token after the slash is insufficient to allow a parser to distinguish these two possibilities: the * token and keywords like union could be either an operator or a NameTest . For example, without lookahead the first part of the expression / * 5 is easily taken to be a complete expression, / *, which has a very different interpretation (the child nodes of /).</p>
+      <p>If the token immediately following a slash can form the start of a RelativePathExpr, then the slash must be the beginning of a PathExpr, not the entirety of it.</p>
+      <p>A single slash may be used as the left-hand argument of an operator by parenthesizing it: (/) * 5. The expression 5 * /, on the other hand, is syntactically valid without parentheses.</p>
+      <p>Constraint: xml-version</p>
+      <p>The version of XML and XML Names (e.g. [XML 1.0] and [XML Names], or [XML 1.1] and [XML Names 1.1]) is implementation-defined. It is recommended that the latest applicable version be used (even if it is published later than this specification). The EBNF in this specification links only to the 1.0 versions. Note also that these external productions follow the whitespace rules of their respective specifications, and not the rules of this specification, in particular A.2.4.1 Default Whitespace Handling. Thus prefix : localname is not a syntactically valid lexical QName for purposes of this specification, just as it is not permitted in a XML document. Also, comments are not permissible on either side of the colon. Also extra-grammatical constraints such as well-formedness constraints must be taken into account.</p>
+      <p>Constraint: reserved-function-names</p>
+      <p>Unprefixed function names spelled the same way as language keywords could make the language impossible to parse. For instance, element(foo) could be taken either as a FunctionCall or as an ElementTest. Therefore, an unprefixed function name must not be any of the names in A.3 Reserved Function Names.</p>
+      <p>A function named "if" can be called by binding its namespace to a prefix and using the prefixed form: "library:if(foo)" instead of "if(foo)".</p>
+      <p>Constraint: occurrence-indicators</p>
+      <p>As written, the grammar in A XPath 3.1 Grammar is ambiguous for some forms using the '+' and '*' occurrence indicators. The ambiguity is resolved as follows: these operators are tightly bound to the SequenceType expression, and have higher precedence than other uses of these symbols. Any occurrence of '+' and '*', as well as '?', following a sequence type is assumed to be an occurrence indicator, which binds to the last ItemType in the SequenceType.</p>
+      <p>Thus, 4 treat as item() + - 5 must be interpreted as (4 treat as item()+) - 5, taking the '+' as an OccurrenceIndicator and the '-' as a subtraction operator. To force the interpretation of "+" as an addition operator (and the corresponding interpretation of the "-" as a unary minus), parentheses may be used: the form (4 treat as item()) + -5 surrounds the SequenceType expression with parentheses and leads to the desired interpretation.</p>
+      <p>function () as xs:string * is interpreted as function () as (xs:string *), not as (function () as xs:string) *. Parentheses can be used as shown to force the latter interpretation.</p>
+      <p>This rule has as a consequence that certain forms which would otherwise be syntactically valid and unambiguous are not recognized: in "4 treat as item() + 5", the "+" is taken as an OccurrenceIndicator, and not as an operator, which means this is not a syntactically valid expression.</p>
+      <references>
+        <ref target="doc-xpath31-SequenceType" count="3" annotated="no"/>
+        <ref target="doc-xpath31-RelativePathExpr" count="2" annotated="no"/>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="XML" count="1" annotated="no"/>
+        <ref target="XML1.1" count="1" annotated="no"/>
+        <ref target="XMLNAMES" count="1" annotated="no"/>
+        <ref target="XMLNAMES11" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ElementTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionCall" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ItemType" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NameTest" count="1" annotated="no"/>
+        <ref target="doc-xpath31-OccurrenceIndicator" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PathExpr" count="1" annotated="no"/>
+        <ref target="dt-implementation-defined" count="1" annotated="no"/>
+        <ref target="dt-qname" count="1" annotated="no"/>
+        <ref target="id-reserved-fn-names" count="1" annotated="yes"/>
+        <ref target="nt-bnf" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="notes-on-parsing" label="A.1.3 Grammar Notes" container="section" named-note="no">
+      <p>This section contains general notes on the EBNF productions, which may be helpful in understanding how to interpret and implement the EBNF. These notes are not normative. The notes below are referenced from the right side of the production, with the notation: /* gn: &lt;id&gt; */.</p>
+      <p>Note:</p>
+      <p>grammar-note: parens</p>
+      <p>Look-ahead is required to distinguish FunctionCall from a EQName or keyword followed by a Comment. For example: address (: this may be empty :) may be mistaken for a call to a function named "address" unless this lookahead is employed. Another example is for (: whom the bell :) $tolls in 3 return $tolls, where the keyword "for" must not be mistaken for a function name.</p>
+      <p>grammar-note: comments</p>
+      <p>Comments are allowed everywhere that ignorable whitespace is allowed, and the Comment symbol does not explicitly appear on the right-hand side of the grammar (except in its own production). See A.2.4.1 Default Whitespace Handling.</p>
+      <p>A comment can contain nested comments, as long as all "(:" and ":)" patterns are balanced, no matter where they occur within the outer comment.</p>
+      <p>Note:</p>
+      <p>Lexical analysis may typically handle nested comments by incrementing a counter for each "(:" pattern, and decrementing the counter for each ":)" pattern. The comment does not terminate until the counter is back to zero.</p>
+      <p>Some illustrative examples:</p>
+      <p>(: commenting out a (: comment :) may be confusing, but often helpful :) is a syntactically valid Comment, since balanced nesting of comments is allowed.</p>
+      <p>"this is just a string :)" is a syntactically valid expression. However, (: "this is just a string :)" :) will cause a syntax error. Likewise, "this is another string (:" is a syntactically valid expression, but (: "this is another string (:" :) will cause a syntax error. It is a limitation of nested comments that literal content can cause unbalanced nesting of comments.</p>
+      <p>for (: set up loop :) $i in $x return $i is syntactically valid, ignoring the comment.</p>
+      <p>5 instance (: strange place for a comment :) of xs:integer is also syntactically valid.</p>
+      <references>
+        <ref target="doc-xpath31-Comment" count="2" annotated="no"/>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="IgnorableWhitespace" count="1" annotated="no"/>
+        <ref target="doc-xpath31-FunctionCall" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="terminal-symbols" label="A.2.1 Terminal Symbols" container="section" named-note="no">
+      <p>The following symbols are used only in the definition of terminal symbols; they are not terminal symbols in the grammar of A.1 EBNF.</p>
+      <references>
+        <ref target="prod-xpath31-Digits" count="6" annotated="no"/>
+        <ref target="ws-explicit" count="6" annotated="yes"/>
+        <ref target="parse-note-xml-version" count="3" annotated="yes"/>
+        <ref target="doc-xpath31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CommentContents" count="1" annotated="no"/>
+        <ref target="doc-xpath31-DecimalLiteral" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Digits" count="1" annotated="no"/>
+        <ref target="doc-xpath31-DoubleLiteral" count="1" annotated="no"/>
+        <ref target="doc-xpath31-EscapeApos" count="1" annotated="no"/>
+        <ref target="doc-xpath31-EscapeQuot" count="1" annotated="no"/>
+        <ref target="doc-xpath31-IntegerLiteral" count="1" annotated="no"/>
+        <ref target="doc-xpath31-QName" count="1" annotated="no"/>
+        <ref target="doc-xpath31-StringLiteral" count="1" annotated="no"/>
+        <ref target="doc-xpath31-URIQualifiedName" count="1" annotated="no"/>
+        <ref target="id-grammar" count="1" annotated="yes"/>
+        <ref target="parse-note-comments" count="1" annotated="yes"/>
+        <ref target="prod-xpath31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-Char" count="1" annotated="no"/>
+        <ref target="prod-xpath31-Comment" count="1" annotated="no"/>
+        <ref target="prod-xpath31-CommentContents" count="1" annotated="no"/>
+        <ref target="prod-xpath31-EscapeApos" count="1" annotated="no"/>
+        <ref target="prod-xpath31-EscapeQuot" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NCName" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="id-terminal-delimitation" label="A.2.2 Terminal Delimitation" container="section" named-note="no">
+      <p>XPath 3.1 expressions consist of terminal symbols and symbol separators.</p>
+      <p>Terminal symbols that are not used exclusively in /* ws: explicit */ productions are of two kinds: delimiting and non-delimiting.</p>
+      <p>[Definition: The delimiting terminal symbols are: "!", "!=", StringLiteral, "#", "$", "(", ")", "*", "*:", "+", (comma), "-", (dot), "..", "/", "//", (colon), ":*", "::", ":=", "&lt;", "&lt;&lt;", "&lt;=", "=", "=&gt;", "&gt;", "&gt;=", "&gt;&gt;", "?", "@", BracedURILiteral, "[", "]", "{", "|", "||", "}" ]</p>
+      <p>[Definition: The non-delimiting terminal symbols are: IntegerLiteral, URIQualifiedName, NCName, DecimalLiteral, DoubleLiteral, QName, "ancestor", "ancestor-or-self", "and", "array", "as", "attribute", "cast", "castable", "child", "comment", "descendant", "descendant-or-self", "div", "document-node", "element", "else", "empty-sequence", "eq", "every", "except", "following", "following-sibling", "for", "function", "ge", "gt", "idiv", "if", "in", "instance", "intersect", "is", "item", "le", "let", "lt", "map", "mod", "namespace", "namespace-node", "ne", "node", "of", "or", "parent", "preceding", "preceding-sibling", "processing-instruction", "return", "satisfies", "schema-attribute", "schema-element", "self", "some", "text", "then", "to", "treat", "union" ]</p>
+      <p>[Definition: Whitespace and Comments function as symbol separators. For the most part, they are not mentioned in the grammar, and may occur between any two terminal symbols mentioned in the grammar, except where that is forbidden by the /* ws: explicit */ annotation in the EBNF, or by the /* xgc: xml-version */ annotation.]</p>
+      <p>One or more symbol separators are required between two consecutive terminal symbols T and U (where T precedes U) when any of the following is true:</p>
+      <p>T and U are both non-delimiting terminal symbols.</p>
+      <p>T is a QName or an NCName and U is "." or "-".</p>
+      <p>T is a numeric literal and U is ".", or vice versa.</p>
+      <references>
+        <ref target="symbolseparators" count="2" annotated="no"/>
+        <ref target="ws-explicit" count="2" annotated="yes"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+        <ref target="non-delimiting-token" count="1" annotated="yes"/>
+        <ref target="parse-note-xml-version" count="1" annotated="yes"/>
+        <ref target="prod-xpath31-BracedURILiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-DecimalLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-DoubleLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-IntegerLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-NCName" count="1" annotated="no"/>
+        <ref target="prod-xpath31-QName" count="1" annotated="no"/>
+        <ref target="prod-xpath31-StringLiteral" count="1" annotated="no"/>
+        <ref target="prod-xpath31-URIQualifiedName" count="1" annotated="no"/>
+        <ref target="terminal-symbols" count="1" annotated="yes"/>
+      </references>
+    </block>
+    <block anchor="whitespace-rules" label="A.2.4 Whitespace Rules" container="section" named-note="no"/>
+    <block anchor="DefaultWhitespaceHandling" label="A.2.4.1 Default Whitespace Handling" container="section" named-note="no">
+      <p>[Definition: A whitespace character is any of the characters defined by [http://www.w3.org/TR/REC-xml/#NT-S].]</p>
+      <p>[Definition: Ignorable whitespace consists of any whitespace characters that may occur between terminals, unless these characters occur in the context of a production marked with a ws:explicit annotation, in which case they can occur only where explicitly specified (see A.2.4.2 Explicit Whitespace Handling).] Ignorable whitespace characters are not significant to the semantics of an expression. Whitespace is allowed before the first terminal and after the last terminal of an XPath expression. Whitespace is allowed between any two terminals. Comments may also act as "whitespace" to prevent two adjacent terminals from being recognized as one. Some illustrative examples are as follows:</p>
+      <p>foo- foo results in a syntax error. "foo-" would be recognized as a QName.</p>
+      <p>foo -foo is syntactically equivalent to foo - foo, two QNames separated by a subtraction operator.</p>
+      <p>foo(: This is a comment :)- foo is syntactically equivalent to foo - foo. This is because the comment prevents the two adjacent terminals from being recognized as one.</p>
+      <p>foo-foo is syntactically equivalent to single QName. This is because "-" is a valid character in a QName. When used as an operator after the characters of a name, the "-" must be separated from the name, e.g. by using whitespace or parentheses.</p>
+      <p>10div 3 results in a syntax error.</p>
+      <p>10 div3 also results in a syntax error.</p>
+      <p>10div3 also results in a syntax error.</p>
+      <references>
+        <ref target="ExplicitWhitespaceHandling" count="2" annotated="yes"/>
+        <ref target="terminal" count="2" annotated="no"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="ExplicitWhitespaceHandling" label="A.2.4.2 Explicit Whitespace Handling" container="section" named-note="no">
+      <p>Explicit whitespace notation is specified with the EBNF productions, when it is different from the default rules, using the notation shown below. This notation is not inherited. In other words, if an EBNF rule is marked as /* ws: explicit */, the notation does not automatically apply to all the 'child' EBNF productions of that rule.</p>
+      <p>ws: explicit</p>
+      <p>/* ws: explicit */ means that the EBNF notation explicitly notates, with S or otherwise, where whitespace characters are allowed. In productions with the /* ws: explicit */ annotation, A.2.4.1 Default Whitespace Handling does not apply. Comments are not allowed in these productions except where the Comment non-terminal appears.</p>
+      <references>
+        <ref target="DefaultWhitespaceHandling" count="1" annotated="yes"/>
+        <ref target="Whitespace" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Comment" count="1" annotated="no"/>
+      </references>
+    </block>
+    <block anchor="id-reserved-fn-names" label="A.3 Reserved Function Names" container="section" named-note="no">
+      <p>The following names are not allowed as function names in an unprefixed form because expression syntax takes precedence.</p>
+      <p>array</p>
+      <p>attribute</p>
+      <p>comment</p>
+      <p>document-node</p>
+      <p>element</p>
+      <p>empty-sequence</p>
+      <p>function</p>
+      <p>if</p>
+      <p>item</p>
+      <p>map</p>
+      <p>namespace-node</p>
+      <p>node</p>
+      <p>processing-instruction</p>
+      <p>schema-attribute</p>
+      <p>schema-element</p>
+      <p>switch</p>
+      <p>text</p>
+      <p>typeswitch</p>
+      <p>Note:</p>
+      <p>Although the keywords switch and typeswitch are not used in XPath, they are considered reserved function names for compatibility with XQuery.</p>
+    </block>
+    <block anchor="id-precedence-order" label="A.4 Precedence Order (Non-Normative)" container="section" named-note="no">
+      <p>The grammar in A.1 EBNF normatively defines built-in precedence among the operators of XPath. These operators are summarized here to make clear the order of their precedence from lowest to highest. The associativity column indicates the order in which operators of equal precedence in an expression are applied.</p>
+      <p>In the "Associativity" column, "either" indicates that all the operators at that level have the associative property (i.e., (A op B) op C is equivalent to A op (B op C)), so their associativity is inconsequential. "NA" (not applicable) indicates that the EBNF does not allow an expression that directly contains multiple operators from that precedence level, so the question of their associativity does not arise.</p>
+      <p>Note:</p>
+      <p>Parentheses can be used to override the operator precedence in the usual way. Square brackets in an expression such as A[B] serve two roles: they act as an operator causing B to be evaluated once for each item in the value of A, and they act as parentheses enclosing the expression B.</p>
+      <references>
+        <ref target="doc-xpath31-AdditiveExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-AndExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ArrowExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CastExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-CastableExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Expr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ForExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-GeneralComp" count="1" annotated="no"/>
+        <ref target="doc-xpath31-IfExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-InstanceofExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-IntersectExceptExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-LetExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Lookup" count="1" annotated="no"/>
+        <ref target="doc-xpath31-MultiplicativeExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-NodeComp" count="1" annotated="no"/>
+        <ref target="doc-xpath31-OrExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-PathExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-Predicate" count="1" annotated="no"/>
+        <ref target="doc-xpath31-QuantifiedExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-RangeExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-SimpleMapExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-StringConcatExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-TreatExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-UnaryExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-UnaryLookup" count="1" annotated="no"/>
+        <ref target="doc-xpath31-UnionExpr" count="1" annotated="no"/>
+        <ref target="doc-xpath31-ValueComp" count="1" annotated="no"/>
+        <ref target="id-grammar" count="1" annotated="yes"/>
+      </references>
+    </block>
+  </prose>
+  <terminals kind="delimiting" anchor="delimiting-token">
+    <t>
+                     [</t>
+    <t>: The </t>
+    <t> are: "!", "!=", </t>
+    <nt name="StringLiteral"/>
+    <t>, "#", "$", "(", ")", "*", "*:", "+", (comma), "-", (dot), "..", "/", "//", (colon),
+                     ":*", "::", ":=", "&lt;", "&lt;&lt;", "&lt;=", "=", "=&gt;", "&gt;", "&gt;=", "&gt;&gt;", "?", "@", </t>
+    <nt name="BracedURILiteral"/>
+    <t>, "[", "]", "{", "|", "||", "}"
+                     ]
+                     
+                  </t>
+  </terminals>
+  <terminals kind="non-delimiting" anchor="non-delimiting-token">
+    <t>
+                     [</t>
+    <t>: The
+                     </t>
+    <t> are: </t>
+    <nt name="IntegerLiteral"/>
+    <t>, </t>
+    <nt name="URIQualifiedName"/>
+    <t>, </t>
+    <nt name="NCName"/>
+    <t>, </t>
+    <nt name="DecimalLiteral"/>
+    <t>, </t>
+    <nt name="DoubleLiteral"/>
+    <t>, </t>
+    <nt name="QName"/>
+    <t>, "ancestor", "ancestor-or-self", "and", "array", "as", "attribute", "cast", "castable",
+                     "child", "comment", "descendant", "descendant-or-self", "div", "document-node", "element",
+                     "else", "empty-sequence", "eq", "every", "except", "following", "following-sibling",
+                     "for", "function", "ge", "gt", "idiv", "if", "in", "instance", "intersect", "is",
+                     "item", "le", "let", "lt", "map", "mod", "namespace", "namespace-node", "ne", "node",
+                     "of", "or", "parent", "preceding", "preceding-sibling", "processing-instruction",
+                     "return", "satisfies", "schema-attribute", "schema-element", "self", "some", "text",
+                     "then", "to", "treat", "union"
+                     ]
+                     
+                  </t>
+  </terminals>
+  <anchor-graph>
+    <anchor id="parse-note-leading-lone-slash" section="extra-grammatical-constraints" inbound="3">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="id-path-expressions" count="1"/>
+      <referenced-by section="id-relative-path-expressions" count="1"/>
+    </anchor>
+    <anchor id="parse-note-xml-version" section="extra-grammatical-constraints" inbound="7">
+      <referenced-by section="terminal-symbols" count="3"/>
+      <referenced-by section="id-basics" count="2"/>
+      <referenced-by section="id-glossary" count="1"/>
+      <referenced-by section="id-terminal-delimitation" count="1"/>
+    </anchor>
+    <anchor id="parse-note-reserved-function-names" section="extra-grammatical-constraints" inbound="5">
+      <referenced-by section="id-grammar" count="2"/>
+      <referenced-by section="id-function-calls" count="1"/>
+      <referenced-by section="id-introduction" count="1"/>
+      <referenced-by section="id-named-function-ref" count="1"/>
+    </anchor>
+    <anchor id="parse-note-occurrence-indicators" section="extra-grammatical-constraints" inbound="3">
+      <referenced-by section="id-sequencetype-syntax" count="2"/>
+      <referenced-by section="id-grammar" count="1"/>
+    </anchor>
+    <anchor id="parse-note-parens" section="notes-on-parsing" inbound="3">
+      <referenced-by section="id-function-calls" count="1"/>
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="id-introduction" count="1"/>
+    </anchor>
+    <anchor id="parse-note-comments" section="notes-on-parsing" inbound="2">
+      <referenced-by section="comments" count="1"/>
+      <referenced-by section="terminal-symbols" count="1"/>
+    </anchor>
+    <anchor id="ws-explicit" section="ExplicitWhitespaceHandling" inbound="17">
+      <referenced-by section="terminal-symbols" count="6"/>
+      <referenced-by section="id-literals" count="3"/>
+      <referenced-by section="id-basics" count="2"/>
+      <referenced-by section="id-terminal-delimitation" count="2"/>
+      <referenced-by section="comments" count="1"/>
+      <referenced-by section="id-glossary" count="1"/>
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="node-tests" count="1"/>
+    </anchor>
+    <anchor id="nt-bnf" section="nt-bnf" inbound="4">
+      <referenced-by section="extra-grammatical-constraints" count="1"/>
+      <referenced-by section="id-expressions" count="1"/>
+      <referenced-by section="id-introduction" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-grammar" section="id-grammar" inbound="4">
+      <referenced-by section="id-errors" count="1"/>
+      <referenced-by section="id-precedence-order" count="1"/>
+      <referenced-by section="terminal-symbols" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="EBNFNotation" section="EBNFNotation" inbound="2">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="extra-grammatical-constraints" section="extra-grammatical-constraints" inbound="2">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="notes-on-parsing" section="notes-on-parsing" inbound="2">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="terminal-symbols" section="terminal-symbols" inbound="4">
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="id-terminal-delimitation" count="1"/>
+      <referenced-by section="lexical-structure" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-terminal-delimitation" section="id-terminal-delimitation" inbound="1">
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="whitespace-rules" section="whitespace-rules" inbound="3">
+      <referenced-by section="id-arithmetic" count="1"/>
+      <referenced-by section="id-grammar" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="DefaultWhitespaceHandling" section="DefaultWhitespaceHandling" inbound="5">
+      <referenced-by section="ExplicitWhitespaceHandling" count="1"/>
+      <referenced-by section="comments" count="1"/>
+      <referenced-by section="extra-grammatical-constraints" count="1"/>
+      <referenced-by section="notes-on-parsing" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="ExplicitWhitespaceHandling" section="ExplicitWhitespaceHandling" inbound="6">
+      <referenced-by section="DefaultWhitespaceHandling" count="2"/>
+      <referenced-by section="id-glossary" count="2"/>
+      <referenced-by section="d2e24900" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-reserved-fn-names" section="id-reserved-fn-names" inbound="6">
+      <referenced-by section="d2e24209" count="1"/>
+      <referenced-by section="d2e24229" count="1"/>
+      <referenced-by section="extra-grammatical-constraints" count="1"/>
+      <referenced-by section="id-basics" count="1"/>
+      <referenced-by section="lexical-structure" count="1"/>
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="id-precedence-order" section="id-precedence-order" inbound="1">
+      <referenced-by section="unsectioned" count="1"/>
+    </anchor>
+    <anchor id="delimiting-token" section="id-terminal-delimitation" inbound="0"/>
+    <anchor id="non-delimiting-token" section="id-terminal-delimitation" inbound="1">
+      <referenced-by section="id-terminal-delimitation" count="1"/>
+    </anchor>
+  </anchor-graph>
+  <reserved-function-names anchor="id-reserved-fn-names">
+    <name>array</name>
+    <name>attribute</name>
+    <name>comment</name>
+    <name>document-node</name>
+    <name>element</name>
+    <name>empty-sequence</name>
+    <name>function</name>
+    <name>if</name>
+    <name>item</name>
+    <name>map</name>
+    <name>namespace-node</name>
+    <name>node</name>
+    <name>processing-instruction</name>
+    <name>schema-attribute</name>
+    <name>schema-element</name>
+    <name>switch</name>
+    <name>text</name>
+    <name>typeswitch</name>
+  </reserved-function-names>
+</grammar>

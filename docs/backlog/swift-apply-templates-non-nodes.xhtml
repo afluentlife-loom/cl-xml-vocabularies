@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Apply templates to atomic values and maps in the Swift port</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-09-14"/>
+    <link rel="about" href="spec:xslt-30"/>
+  </head>
+  <body>
+    <h1>Apply templates to atomic values and maps in the Swift port</h1>
+
+    <p>Found 2026-09-14, <code>[observed &gt;= Swift 89e195c]</code>,
+    while attributing the survey delta of the Swift function-sequence arc
+    (narrative: swift-function-sequence-2026-09). In the Swift port,
+    <code>xsl:apply-templates</code> over a non-node item (an atomic or a
+    map) emits nothing, silently, even against <code>match="."</code>.</p>
+
+    <h2>Measured</h2>
+    <pre>apply-templates select="5"        + match=".[. instance of xs:integer]"  -&gt; ""
+apply-templates select="map{1:2}" + match=".[. instance of map(*)]"      -&gt; ""
+apply-templates select="map{1:2}" + match="."                             -&gt; ""</pre>
+    <p>No error in any of the three. XSLT 3.0 makes <code>.</code> a
+    pattern that matches any item and <code>.[pred]</code> a predicate
+    pattern over it, so all three owe the template's output.</p>
+
+    <h2>Why it surfaced now</h2>
+    <p>XSLT30TS <code>maps-001</code> builds <code>$state-maps</code> in a
+    variable declared <code>as="map(*)*"</code>. Before the
+    sequence-result arc the port ignored <code>as</code>, built a tree,
+    and refused when <code>xsl:sequence</code> put a map into it — an
+    honest refusal. With <code>as</code> honoured, the variable is
+    correctly two maps, the <code>for-each</code> runs twice (the comma in
+    the output is the evidence), and each <code>apply-templates
+    select="." mode="to-json"</code> over a map emits nothing:</p>
+    <pre>port   &lt;json&gt;[,]&lt;/json&gt;
+REC    &lt;json&gt;[{"CA":[…]},{"MA":[…]}]&lt;/json&gt;</pre>
+    <p>So one case moved from an honest refusal to a wrong answer. The
+    wrong answer belongs to this defect, not to the arc that exposed it:
+    reverting a Recommendation-correct change to re-hide an unrelated bug
+    would keep two defects to conceal one. It is recorded rather than
+    excused.</p>
+
+    <h2>Where to start</h2>
+    <ul>
+      <li>The shape is familiar. <code>Transformer</code>'s own comment on
+      <code>xsl:for-each</code> records the same bug fixed once already:
+      filtering the selection down to nodes made that loop run zero times,
+      a wrong answer with no error.
+      <code>applyTemplates(to nodes: [any XDMNode] …)</code> takes nodes in
+      its signature, so a non-node selection has nowhere to go. This is the
+      third door of one rule, after <code>for-each</code>.</li>
+      <li>Pattern matching must accept an item, not only a node, for
+      <code>.</code> and <code>.[pred]</code>.</li>
+      <li>Built-in template behaviour for a non-node item with no matching
+      rule is its own sentence (§6.8, per <code>on-no-match</code>). Read it
+      rather than guessing whether it is "copy as text" or "nothing".</li>
+    </ul>
+    <p>Related: a refusal count measures only the first blocker; and the
+    Swift port's attribute value templates that cannot call stylesheet
+    functions.</p>
+  </body>
+</html>

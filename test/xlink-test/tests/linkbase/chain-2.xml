@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A linkbase fixture whose one extended link is itself a linkbase arc, to chain-3.xml. -->
+<linkbases xmlns:xlink="http://www.w3.org/1999/xlink">
+  <lb xlink:type="extended">
+    <here xlink:type="locator" xlink:href="chain-2.xml" xlink:label="here"/>
+    <next xlink:type="locator" xlink:href="chain-3.xml" xlink:label="next"/>
+    <load xlink:type="arc" xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase" xlink:from="here" xlink:to="next"/>
+  </lb>
+</linkbases>

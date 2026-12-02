@@ -1,0 +1,289 @@
+# patterns.ttl — codebase patterns as an RDFS/OWL ontology.
+#
+# TBox (schema) + ABox (instances) for the four patterns documented
+# in docs/patterns/. The pattern catalogue's structure as Turtle —
+# same content, machine-queryable via SPARQL under the :rdfs regime.
+#
+# Hand-written (not generated). When a new pattern lands or an
+# instance is added, edit here. specs.ttl is generated from the
+# spec-cohesion corpus; the citation graph is built on demand from the
+# source (tools/citation-graph.lisp) and is no longer a file here.
+
+@prefix : <https://afluentlife.com/cl-xml-vocabularies/ontology/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+# Relative IRIs below (a file, as :locatedIn) resolve against the project
+# root: the Turtle twin of data/reltable.xml's xml:base="../". A reader
+# supplies this file's own base — rdf:read-turtle :base-iri
+# rev:cl-xml-vocabularies@<commit>/docs/ontology/patterns.ttl — so the IRIs
+# are that revision's (cl-xml-vocabularies/iri; narrative iri-minting-2026-10).
+@base <../../> .
+
+###############################################################################
+# TBox — Classes
+###############################################################################
+
+:Pattern a rdfs:Class ;
+    rdfs:label "Pattern" ;
+    rdfs:comment "An architectural pattern repeatedly used in the codebase. Patterns are documented in docs/patterns/*.md once an instance count of >= 3 is reached." .
+
+:ArchitecturalPattern a rdfs:Class ;
+    rdfs:subClassOf :Pattern ;
+    rdfs:label "Architectural Pattern" ;
+    rdfs:comment "A pattern about how code is organised or coupled." .
+
+:MethodologyPattern a rdfs:Class ;
+    rdfs:subClassOf :Pattern ;
+    rdfs:label "Methodology Pattern" ;
+    rdfs:comment "A pattern about how refactor / development work is conducted." .
+
+:DocumentationPattern a rdfs:Class ;
+    rdfs:subClassOf :Pattern ;
+    rdfs:label "Documentation Pattern" ;
+    rdfs:comment "A pattern about how the codebase documents itself." .
+
+# Specific pattern classes — each subClass of one of the abstract ones.
+
+:DecisionTableConsolidation a rdfs:Class ;
+    rdfs:subClassOf :ArchitecturalPattern ;
+    rdfs:label "Decision-Table Consolidation" ;
+    rdfs:comment "Consolidate scattered decision sites into one file with the table at the top." ;
+    :patternDoc "docs/patterns/decision-table-consolidation.md" ;
+    :specReference "When the spec defines a decision as a table" .
+
+:StrictModeToggle a rdfs:Class ;
+    rdfs:subClassOf :ArchitecturalPattern ;
+    rdfs:label "Strict-Mode Toggle" ;
+    rdfs:comment "Dynamic variable bound at a layer boundary, read at the leaf where strict-vs-lenient semantics matter." ;
+    :patternDoc "docs/patterns/strict-mode-toggle.md" ;
+    :specReference "When one layer needs stricter semantics than the layer it sits on" .
+
+:LayeredHookRegistration a rdfs:Class ;
+    rdfs:subClassOf :ArchitecturalPattern ;
+    rdfs:label "Layered Hook Registration" ;
+    rdfs:comment "Lower layer publishes a hook variable; upper layer registers a function at load time." ;
+    :patternDoc "docs/patterns/layered-hook-registration.md" ;
+    :specReference "When the upper layer introduces value shapes the lower layer can't recognise without circular dependency" .
+
+:BisectableRefactorChain a rdfs:Class ;
+    rdfs:subClassOf :MethodologyPattern ;
+    rdfs:label "Bisectable Refactor Chain" ;
+    rdfs:comment "Big consolidations execute in atomic steps; each step preserves a measurable invariant; any regression is bisectable to one step." ;
+    :patternDoc "docs/patterns/bisectable-refactor-chain.md" ;
+    :specReference "When the refactor touches > 3 files or > 2 concerns" .
+
+# Other entities the ABox refers to.
+
+:PatternInstance a rdfs:Class ;
+    rdfs:label "Pattern Instance" ;
+    rdfs:comment "A specific occurrence of a pattern in the codebase." .
+
+:SessionArc a rdfs:Class ;
+    rdfs:label "Session Arc" ;
+    rdfs:comment "A bounded development arc — typically one consolidation or feature pass — with measurable invariants and a reset point." .
+
+# Phase 2.3 demonstration — cls-hv1 + cax-eqc2 derivation.
+#
+# An arc is BisectablyManaged iff its methodology is BisectableRefactorChain.
+# Under :owl-rl, the anonymous restriction below + cax-eqc1/2 (Phase 2.2)
+# derive (ArcX rdf:type :BisectablyManagedArc) for every arc declaring
+# :methodology :BisectableRefactorChain — zero direct memberships asserted.
+:BisectablyManagedArc a rdfs:Class ;
+    rdfs:label "Bisectably-Managed Arc" ;
+    rdfs:comment "An arc managed by the Bisectable Refactor Chain methodology. Membership derived under :owl-rl from the equivalentClass restriction." ;
+    owl:equivalentClass [
+        a owl:Restriction ;
+        owl:onProperty :methodology ;
+        owl:hasValue :BisectableRefactorChain
+    ] .
+
+###############################################################################
+# TBox — Properties
+###############################################################################
+
+:patternDoc a rdf:Property ;
+    rdfs:domain :Pattern ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Path to the pattern's markdown doc, relative to project root." .
+
+:specReference a rdf:Property ;
+    rdfs:domain :Pattern ;
+    rdfs:range xsd:string ;
+    rdfs:comment "One-line description of when to apply this pattern." .
+
+:locatedAt a rdf:Property ;
+    rdfs:domain :PatternInstance ;
+    rdfs:range xsd:string ;
+    rdfs:comment "File path (sometimes with :line) where the pattern instance lives." .
+
+:locatedIn a rdf:Property ;
+    rdfs:domain :PatternInstance ;
+    rdfs:comment "The file the pattern instance lives in, as its MINTED IRI (cl-xml-vocabularies/iri file-ref, written relative to @base): the name the reltable and the citation graph give that file, so a join with them is IRI equality. :locatedAt is the same file as a literal path." .
+
+:forVariable a rdf:Property ;
+    rdfs:domain :PatternInstance ;
+    rdfs:range xsd:string ;
+    rdfs:comment "For StrictModeToggle instances: the dynamic variable name." .
+
+:citesSpec a rdf:Property ;
+    rdfs:comment "The pattern instance cites this spec section in its implementation." .
+
+:composesWith a rdf:Property , owl:SymmetricProperty ;
+    rdfs:comment "This pattern composes naturally with another. Symmetric — under :owl-rl regime the reverse direction is derived; assert only one direction per pair below." .
+    # owl:SymmetricProperty declaration shipped v0.18.29 / Tier-2 Phase 2.1.
+    # Pre-Tier-2 the codebase hand-mirrored both directions; the audit
+    # (spec-cohesion:audit-ontology) caught one missing mirror, validating
+    # that hand-mirroring is brittle exactly where this axiom relieves it.
+
+:introducedIn a rdf:Property ;
+    rdfs:domain :PatternInstance ;
+    rdfs:range :SessionArc ;
+    rdfs:comment "The arc that introduced this instance." .
+
+:methodology a rdf:Property ;
+    rdfs:domain :SessionArc ;
+    rdfs:range :MethodologyPattern ;
+    rdfs:comment "The methodology pattern used by the arc." .
+
+:resetPoint a rdf:Property ;
+    rdfs:domain :SessionArc ;
+    rdfs:range xsd:string ;
+    rdfs:comment "git stash entry id at which this arc began." .
+
+:deltaTests a rdf:Property ;
+    rdfs:domain :SessionArc ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Net conformance test gain produced by the arc." .
+
+###############################################################################
+# Composition graph (pattern → pattern relationships)
+#
+# Under :owl-rl entailment regime, :composesWith is owl:SymmetricProperty
+# (declared above) — assert one direction per pair, the reverse is derived.
+# Four distinct pairs across the four-pattern catalogue.
+###############################################################################
+
+:DecisionTableConsolidation :composesWith :StrictModeToggle ;
+                            :composesWith :BisectableRefactorChain .
+
+:BisectableRefactorChain :composesWith :StrictModeToggle ;
+                         :composesWith :LayeredHookRegistration .
+
+###############################################################################
+# ABox — Decision-Table Consolidation instances
+###############################################################################
+
+:EqualityDispatcher a :DecisionTableConsolidation , :PatternInstance ;
+    rdfs:label "Equality Dispatcher" ;
+    :locatedAt "src/sparql/dispatch/equality.lisp" ;
+    :locatedIn <src/sparql/dispatch/equality.lisp> ;
+    :introducedIn :ArcEqualityConsolidation .
+
+:EbvDispatcher a :DecisionTableConsolidation , :PatternInstance ;
+    rdfs:label "EBV Dispatcher" ;
+    :locatedAt "src/sparql/dispatch/ebv.lisp" ;
+    :locatedIn <src/sparql/dispatch/ebv.lisp> ;
+    :introducedIn :ArcEbvConsolidation .
+
+:UpdateDispatcher a :DecisionTableConsolidation , :PatternInstance ;
+    rdfs:label "Update Dispatcher" ;
+    :locatedAt "src/sparql/eval/update.lisp" ;
+    :locatedIn <src/sparql/eval/update.lisp> ;
+    :introducedIn :ArcUpdateConsolidation .
+
+###############################################################################
+# ABox — Strict-Mode Toggle instances
+###############################################################################
+
+:ArithmeticStrictMode a :StrictModeToggle , :PatternInstance ;
+    rdfs:label "Arithmetic Strict Mode" ;
+    :locatedAt "src/eval/eval.lisp" ;
+    :locatedIn <src/eval/eval.lisp> ;
+    :forVariable "*arithmetic-strict-mode*" ;
+    :introducedIn :ArcProjexpFixes .
+
+:EbvMode a :StrictModeToggle , :PatternInstance ;
+    rdfs:label "EBV Mode" ;
+    :locatedAt "src/types/registry.lisp" ;
+    :locatedIn <src/types/registry.lisp> ;
+    :forVariable "*ebv-mode*" ;
+    :introducedIn :ArcEbvConsolidation .
+
+:FilterPassesDataset a :StrictModeToggle , :PatternInstance ;
+    rdfs:label "Filter-Passes Dataset" ;
+    :locatedAt "src/sparql/eval/eval.lisp" ;
+    :locatedIn <src/sparql/eval/eval.lisp> ;
+    :forVariable "*filter-passes-dataset*" ;
+    :introducedIn :ArcExistsInFilterExpr .
+
+:EntailmentRegime a :StrictModeToggle , :PatternInstance ;
+    rdfs:label "SPARQL Entailment Regime" ;
+    :locatedAt "src/sparql/eval/eval.lisp" ;
+    :locatedIn <src/sparql/eval/eval.lisp> ;
+    :forVariable "*sparql-entailment-regime*" ;
+    :introducedIn :ArcEntailmentRegime .
+
+###############################################################################
+# ABox — Layered Hook Registration instances
+###############################################################################
+
+:EbvExtensionHook a :LayeredHookRegistration , :PatternInstance ;
+    rdfs:label "EBV Extension Hook" ;
+    :locatedAt "src/types/registry.lisp" ;
+    :locatedIn <src/types/registry.lisp> ;
+    :forVariable "*ebv-extension*" ;
+    :introducedIn :ArcEbvConsolidation .
+
+:LiteralPredicatesHook a :LayeredHookRegistration , :PatternInstance ;
+    rdfs:label "Literal-Predicates Hook" ;
+    :locatedAt "src/eval/eval.lisp" ;
+    :locatedIn <src/eval/eval.lisp> ;
+    :forVariable "*literal-predicates*" ;
+    :introducedIn :ArcLiteralCompare .
+
+:TokenRewriterRulesHook a :LayeredHookRegistration , :PatternInstance ;
+    rdfs:label "Token-Rewriter Rules Registry" ;
+    :locatedAt "src/sparql/parser/token-rewriter.lisp" ;
+    :locatedIn <src/sparql/parser/token-rewriter.lisp> ;
+    :forVariable "*token-rewriter-rules*" .
+
+###############################################################################
+# ABox — Bisectable Refactor Chain instances (the arcs themselves)
+###############################################################################
+
+:ArcEqualityConsolidation a :SessionArc ;
+    rdfs:label "Equality Consolidation Arc" ;
+    :methodology :BisectableRefactorChain ;
+    :resetPoint "stash@{4}" ;
+    :deltaTests 5 .
+
+:ArcEbvConsolidation a :SessionArc ;
+    rdfs:label "EBV Consolidation Arc" ;
+    :methodology :BisectableRefactorChain ;
+    :resetPoint "stash@{3}" ;
+    :deltaTests 1 .
+
+:ArcUpdateConsolidation a :SessionArc ;
+    rdfs:label "Update Consolidation Arc" ;
+    :methodology :BisectableRefactorChain ;
+    :resetPoint "stash@{1}" ;
+    :deltaTests 5 .
+
+:ArcEntailmentRegime a :SessionArc ;
+    rdfs:label "Entailment Regime Arc" ;
+    :methodology :BisectableRefactorChain ;
+    :deltaTests 13 .
+
+:ArcProjexpFixes a :SessionArc ;
+    rdfs:label "Project-Expression Fixes" ;
+    :deltaTests 4 .
+
+:ArcExistsInFilterExpr a :SessionArc ;
+    rdfs:label "FILTER EXISTS in Expression Body" ;
+    :deltaTests 1 .
+
+:ArcLiteralCompare a :SessionArc ;
+    rdfs:label "Literal Compare Hook" ;
+    :deltaTests 1 .

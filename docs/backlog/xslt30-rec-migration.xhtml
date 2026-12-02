@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Migrate the specification registry from the XSLT 3.0 draft to the Recommendation</title>
+    <meta name="status" content="done"/>
+    <meta name="opened" content="2026-08-29"/>
+    <meta name="closed" content="2026-09-07"/>
+    <link rel="about" href="spec:xslt-30"/>
+    <link rel="about" href="specs/xslt-rec30.xml"/>
+    <link rel="about" href="rev:cl-xml-vocabularies@7e628d2695787d6a7de762682a2ab9825016cd53/specs/xslt-lcwd30.xml"/>
+    <link rel="about" href="tools/spec-rule-conformance.lisp"/>
+  </head>
+  <body>
+    <h1>Migrate the specification registry from the XSLT 3.0 draft to the Recommendation</h1>
+
+    <p>Done: the registration on 2026-08-29, the section-number residue on
+    2026-09-07. The item is kept for its method: the reliable renumbering
+    instrument is the section anchor, and the two instruments that failed
+    were tried on appendix F entries, which have no ids.</p>
+
+    <h2>Closing note (2026-09-07)</h2>
+    <p>Read this before the plan below. The plan was written on 2026-08-29,
+    and several of its claims were already false when it was filed.</p>
+    <ul>
+      <li>Steps 1–4 (register the Recommendation, rewrite the 10 quotes,
+      re-base the appendix F citations, change the denominator 61 → 49)
+      were done on 2026-08-29, apparently right after the plan was written;
+      the plan reads as if none of it had happened. Verified by behaviour on
+      2026-09-07: <code>spec-files</code> reads
+      <code>xslt-rec30.xml</code>, and a cold
+      <code>spec-rule-conformance</code> run shows no "quote NOT found
+      verbatim" and no "FAIL appendix F coverage".</li>
+      <li>What step 5 ("re-read all 22 rules") would have caught, and nobody
+      did: <strong>the section numbers were never re-based.</strong> Nine
+      of the 20 numbered XSLT 3.0 rules still carried the draft's numbering
+      on 2026-09-07, two of them naming a section that exists in the
+      Recommendation and says something else (§23 Extensibility → the
+      Recommendation's §23 Diagnostics; §2.11 Error Handling → its §2.11
+      Streaming). They were fixed, along with three more number errors in
+      F&amp;O 3.1 and XQuery 3.1 found by the same sweep (narrative:
+      xslt30-rec-registration-2026-09).</li>
+      <li><strong>The instrument the plan says does not exist, exists: the
+      section anchor.</strong> Both instruments measured unreliable below
+      were tried on appendix F entries, which carry no stable ids. Sections
+      do, and the W3C toolchain kept them from Last Call to Recommendation:
+      <code>#packages</code> 3.6 → 3.5, <code>#errors</code> 2.11 → 2.14,
+      <code>#extension</code> 23 → 24, <code>#static-context</code> 5.4.1 →
+      5.3.1, <code>#backwards</code> 3.10 → 3.9,
+      <code>#stylesheet-element</code> 3.8 → 3.7. Reading the two documents
+      through the anchor is exact. Generalise this before reaching for a
+      fuzzy matcher on any future specification migration.</li>
+      <li>A guard now exists (<code>%check-section-citations</code> in
+      <code>tools/spec-rule-conformance.lisp</code>): an unresolvable
+      section number fails, and a number resolving under another heading is
+      reported on the summary line. Falsified both ways before
+      landing.</li>
+    </ul>
+
+    <h2>The plan as written (2026-08-29, at 5d0c332)</h2>
+    <p>The document was already fetched: <code>specs/xslt-rec30.xml</code>,
+    4,945,348 bytes, the W3C Recommendation of 8 June 2017, its status line
+    read and confirmed ("This is a Recommendation of the W3C"). It was not
+    registered in <code>spec-prose</code>: <code>:xslt30</code> still
+    pointed at <code>xslt-lcwd30.xml</code>.</p>
+
+    <h3>What the re-verification found</h3>
+    <table>
+      <tr><td>XSLT 3.0 quotes total</td><td>33</td></tr>
+      <tr><td>present in the draft</td><td>33</td></tr>
+      <tr><td>present in the Recommendation</td><td>23</td></tr>
+      <tr><td>lost</td><td>10</td></tr>
+      <tr><td>gained</td><td>0</td></tr>
+    </table>
+    <p>The ten, by rule:</p>
+    <pre>F9-F11-F14-F16  the xsl:include/xsl:import URI-reference sentence
+F55-F58         "The default value of the byte-order-mark ... parameter"
+F47-F48         "...allowing a processor to disable checking of assertions"
+F45             "The set of media types recognized by the processor"
+F32-F35         "...languages for which numbering is supported by xsl:number"
+F32-F35         "The numbering sequences supported by the xsl:number instructions"
+F41-F43         "The posture and sweep of a call to an extension function..."
+F41-F43         "The posture and sweep of an extension instruction..."
+F46             "The values returned by the system-property function"
+F23             "The implicit timezone for a transformation..."</pre>
+    <p>Four had clear Recommendation rewordings already located: for
+    example the assertions one becomes "enable or disable checking", media
+    types becomes "by a processor", and numbering languages drops "by
+    xsl:number". The rest were merged into differently shaped entries.</p>
+
+    <h3>The bigger problem, and why this was not a quote fix</h3>
+    <p>Appendix F went from 61 entries to 49: the checklist was
+    consolidated between Last Call and Recommendation. So every
+    "(appendix F entry N)" citation in the 22 rules, and the coverage check
+    added in <code>69bc111</code> that asserts entries 1..61 are all
+    claimed, was keyed to a numbering the normative document no longer
+    has.</p>
+    <p>Two instruments were tried, and both were unreliable:</p>
+    <ul>
+      <li><em>Token overlap</em>: 45 strong, 14 weak, 2 none, and several
+      "weak" answers were visibly wrong (implicit timezone → entry 1, media
+      types → entry 6). 16 of 61 would need hand adjudication.</li>
+      <li><em>Section back-reference</em> (<code>(See §N)</code>), which
+      should have been the structural answer, was worse: 18 unique, 8
+      ambiguous, 35 no match, because the section numbers were renumbered
+      too.</li>
+    </ul>
+    <p>So the renumbering needed per-entry human judgement across 61
+    entries. Generating it from either instrument would have produced
+    confident wrong citations that still pass the guard, which is exactly
+    the failure the citation-anchors arc (<code>57b8d8a</code>) was about,
+    where the guard's own suggested repair was wrong for 2 of 5. A verbatim
+    check is exact about the wrong document as readily as the right one,
+    and the repair for that is not a better fuzzy matcher.</p>
+
+    <h3>The order of work, when taken</h3>
+    <ol>
+      <li>Register the Recommendation as <code>:xslt30</code>; keep the
+      draft file as evidence.</li>
+      <li>Rewrite the 10 quotes to the Recommendation's wording, checked
+      verbatim.</li>
+      <li>Re-base all "(appendix F entry N)" citations on the
+      Recommendation's 49, by hand, entry by entry. Two draft entries
+      (XQuery interoperability, extension dynamic context) have no
+      counterpart in the Recommendation at all and need re-basing on body
+      prose or dropping.</li>
+      <li>Change the coverage check's denominator 61 → 49.</li>
+      <li>Re-read all 22 rules: a consolidated entry may make two rules
+      one.</li>
+    </ol>
+    <p>The gate was expected to move for corpus reasons on top of
+    everything else: <code>scaffold-differential</code> and
+    <code>c14n-parity</code> both sample
+    <code>test/xslt30-test/**/*.xml</code>, and the specifications lived
+    inside that tree.</p>
+
+    <h3>The design smell, fixed in 679fef7 (2026-08-29)</h3>
+    <p>The specification documents used to live inside the walked corpus,
+    so acquiring a reference document perturbed two gate suites that had
+    nothing to do with it. They were moved to <code>specs/</code> at the
+    repository root. Falsified by adding a probe file and confirming that
+    the walked set stays at 2,523.</p>
+  </body>
+</html>

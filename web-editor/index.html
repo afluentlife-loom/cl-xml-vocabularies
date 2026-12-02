@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CSP is also sent as an HTTP header by the server; this meta tag
+         is belt-and-braces for when the shell is opened directly.
+         connect-src 'self' = no egress (no exfiltration channel). -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'" />
+    <title>cl-xml-vocabularies editor</title>
+    <link rel="stylesheet" href="/static/editor.css" />
+  </head>
+  <body>
+    <!-- Three panes for a wide display: Files | Outline | Editor.
+         The Outline pane is polymorphic on the selected file (archive
+         contents now; DOM tree / symbol list later) — driven by
+         /api/outline's "kind". -->
+    <div id="app">
+      <aside id="sidebar">
+        <h2>Files</h2>
+        <ul id="file-list"></ul>
+        <div id="status"></div>
+      </aside>
+      <aside id="outline">
+        <h2 id="outline-title">Outline</h2>
+        <ul id="outline-list"></ul>
+        <div id="outline-empty" class="muted">Select a file</div>
+      </aside>
+      <main id="main">
+        <header id="toolbar">
+          <span id="current-doc">— no document —</span>
+          <button id="save-btn" disabled>Save</button>
+        </header>
+        <!-- The editor slot. Today: a plain <textarea>. Later: a vendored,
+             pinned Monaco dist mounts into this same #editor element
+             (see client.js mountEditor()). -->
+        <div id="editor"></div>
+      </main>
+    </div>
+    <script type="module" src="/static/client.js"></script>
+  </body>
+</html>

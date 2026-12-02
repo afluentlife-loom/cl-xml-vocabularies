@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- data/literate-feedback.xml: the literate code server's feedback ledger
+     (internal record plan-0674, decision 1151). One row a note: the page's address (a file,
+     FILE#POINTER for a form, or a server route), the time (UTC) and the text
+     as typed. The server appends; a later session reads the rows, and each
+     round of David's feedback becomes the next small plan. -->
+<feedback xmlns="urn:cl-xml-vocabularies:literate-feedback">
+</feedback>

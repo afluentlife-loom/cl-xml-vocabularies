@@ -1,0 +1,15 @@
+# skips-now-passing.rq — cases a gate skipped, refused or excluded that a
+# complement pass ran and saw pass: a decline that has outlived its reason
+# (October's 36 namespace-axis skips were exactly this).
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT DISTINCT ?case ?outcome ?reason
+WHERE {
+  # the complement's passes first: the selective side
+  ?c :runKind "complement" .
+  ?p :inRun ?c ; :outcome "pass" ; :ofCase ?case .
+  ?s :ofCase ?case ; :inRun ?g ; :outcome ?outcome .
+  ?g :runKind "gate" .
+  OPTIONAL { ?s :reason ?reason }
+  FILTER (?outcome IN ("skipped", "refused", "excluded"))
+}
+ORDER BY ?case

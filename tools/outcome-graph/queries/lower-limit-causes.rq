@@ -1,0 +1,25 @@
+# lower-limit-causes.rq — the lower limit's causes, each with its cases: the
+# distinct gap causes over the latest outcome of each case (lower-limit.rq),
+# most cases first.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT ?causeId (COUNT(DISTINCT ?case) AS ?cases)
+WHERE {
+  ?o :ofCase ?case ; :inRun ?r ; :outcome ?outcome ; :causeClass "gap" ; :causedBy ?cause .
+  ?r :started ?latest .
+  ?cause :causeId ?causeId .
+  # the case's latest run (its latest measured one when it has one), joined
+  # after the selective pattern above (the
+  # evaluator threads solutions left to right; the join is a hash join)
+  { SELECT ?case (MAX(?t) AS ?latest)
+    WHERE { ?x :ofCase ?case ; :inRun ?xr ; :outcome ?xo . ?xr :started ?t .
+            # a case's latest MEASURED outcome (pass, fail, refused) when it
+            # has one: a later gate's skip of a case the complement pass ran
+            # does not undo the measurement (afl-tog T6)
+            FILTER (?xo IN ("pass", "fail", "refused")
+                    || NOT EXISTS { ?y :ofCase ?case ; :outcome ?yo .
+                                    FILTER (?yo IN ("pass", "fail", "refused")) }) }
+    GROUP BY ?case }
+  FILTER (?outcome != "pass")
+}
+GROUP BY ?causeId
+ORDER BY DESC(?cases) ?causeId

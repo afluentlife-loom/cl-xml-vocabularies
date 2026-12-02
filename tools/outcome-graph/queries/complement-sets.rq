@@ -1,0 +1,15 @@
+# complement-sets.rq — the complement pass's first selector (afl-tog T5,
+# 2026-10-22): every catalogue test set (catalogue-to-ntriples.xsl) that no
+# gate run holds an outcome for — a scope the normal gate excludes whole.
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT DISTINCT ?corpus ?set
+WHERE {
+  ?s :setName ?set ; :inCorpus ?c .
+  ?c :corpusName ?corpus .
+  FILTER NOT EXISTS {
+    ?case :inSet ?s .
+    ?o :ofCase ?case ; :inRun ?r .
+    ?r :runKind "gate" .
+  }
+}
+ORDER BY ?corpus ?set

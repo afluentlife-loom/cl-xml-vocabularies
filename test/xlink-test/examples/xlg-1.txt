@@ -1,0 +1,6 @@
+
+<basesloaded>
+  <startrsrc xlink:label="spec" xlink:href="spec.xml" />
+  <linkbase xlink:label="linkbase" xlink:href="linkbase.xml" />
+  <load xlink:from="spec" xlink:to="linkbase" actuate="onLoad" />
+</basesloaded>

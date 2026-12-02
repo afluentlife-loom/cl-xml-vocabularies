@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+  <head>
+    <title>Development records: struct-shaped types whose layout never changes in a live image</title>
+    <meta name="status" content="open"/>
+    <meta name="opened" content="2026-10-04"/>
+    <link rel="about" href="CLAUDE.md"/>
+    <link rel="about" href="src/xslt/ir.lisp"/>
+  </head>
+  <body>
+    <h1>Development records: struct-shaped types whose layout never changes in a live image</h1>
+
+    <p><strong>Status 2026-10-04: designed, not started.</strong> Proposed by
+    David Hart during the missing-static-checks arc; to start once that arc
+    lands.</p>
+
+    <h2>The cost this removes</h2>
+    <p>A <code>defstruct</code> slot change cannot be reloaded into a live
+    SBCL image. CLAUDE.md's warm-image rule: "A defstruct SLOT change means
+    RESTART the image", and taking the CONTINUE restart leaves a half-working
+    image whose introspection lies. The MCP image is the server process and
+    cannot be restarted from inside a session, so every slot change costs a
+    cold run, and design choices bend around it. Measured in the arc that
+    raised this item: XTSE1222 needed an <code>xsl:key</code>'s
+    <code>composite</code> value, and it went into a per-compilation ledger
+    (<code>*key-composites*</code>) only because adding a slot to
+    <code>xslt-key</code> would have meant a restart.</p>
+
+    <h2>Design</h2>
+    <p>One macro, <code>define-record</code>, written exactly like
+    <code>defstruct</code> (name, options, slots with defaults, types and
+    <code>:read-only</code>). It has two expansions.</p>
+    <ul>
+      <li><strong>Release mode</strong> (the default, and what the gate
+      runs): the real <code>defstruct</code>.</li>
+      <li><strong>Development mode</strong> (a feature flag): one
+      <code>defstruct</code> per record type with exactly ONE slot, an
+      <code>eq</code> hash table of slot name to value, plus generated
+      functions with the defstruct names: <code>make-x</code> (keyword
+      arguments, defaults), <code>x-slot</code> readers with
+      <code>setf</code> writers, <code>x-p</code>, <code>copy-x</code>, and
+      a <code>print-object</code> printing like <code>#S(...)</code>.
+      Adding or removing a slot changes only those functions, never the
+      struct's layout.</li>
+    </ul>
+
+    <h2>Why a hash table inside a struct, and not CLOS</h2>
+    <p>A CLOS class also survives slot changes in a live image (instances
+    are updated lazily), but <code>cl:equalp</code> compares two CLOS
+    instances by identity while it compares two structs slot by slot.
+    Shadowing <code>equalp</code> in the development package was considered
+    and rejected. An explicit <code>(make-hash-table :test
+    'cl:equalp)</code> or <code>#'cl:equalp</code> goes straight past the
+    shadowing, as does any caller in another package or library.</p>
+    <p>The one-slot struct needs no shadowing. <code>cl:equalp</code> on two
+    structs compares their slots, which here means comparing the two hash
+    tables. <code>cl:equalp</code> on hash tables compares counts and tests,
+    then each entry's value with <code>equalp</code>. So struct semantics
+    hold everywhere, including <code>equalp</code> hash tables and calls
+    from other packages. Type identity is kept by the per-type
+    <code>defstruct</code> (which can <code>:include</code> a common base),
+    so <code>typep</code>, <code>typecase</code>, the predicate and method
+    specialisation behave as in release mode.</p>
+
+    <h2>Own the equality: a thin, swappable boundary (David Hart, 2026-10-04)</h2>
+    <p>The stronger design is not to make the development representation
+    imitate <code>cl:equalp</code>, but to <strong>own the
+    equality</strong>. This is the "deliberate action" of <em>Turn the Ship
+    Around</em>: every comparison states which equality it means, and a
+    thin boundary decides what that compiles to. The XML vocabularies
+    already work this way (XDM equality is <code>fn:deep-equal</code>, never
+    a CL predicate); this extends the habit to the engine's own data.</p>
+    <p>A small boundary package (say <code>cl-xml-vocabularies/records</code>)
+    exports the only door code uses for record types:</p>
+    <ul>
+      <li><code>define-record</code>, as above.</li>
+      <li><code>record=</code> (and <code>record-hash</code>), as
+      <strong>macros</strong>. In production they expand at compile time to
+      <code>cl:equalp</code>, or better, to an inline slot-by-slot
+      comparison generated from the record's own definition, at zero run-time
+      cost. In development they expand to the comparator for the
+      development representation.</li>
+      <li><code>make-record-table</code>, expanding to
+      <code>make-hash-table :test 'equalp</code> in production, and to a test
+      registered with <code>sb-ext:define-hash-table-test</code> in
+      development.</li>
+    </ul>
+    <p>What owning it buys over imitation:</p>
+    <ul>
+      <li><strong>Equality is a declared decision.</strong> Identity
+      (<code>eq</code>), record value (<code>record=</code>) and XDM equality
+      (<code>fn:deep-equal</code>) are different questions, and every call
+      site names which one it asks.</li>
+      <li><strong>Equality can be shaped to purpose.</strong> A slot option
+      such as <code>:equality nil</code> can leave a cache, a memo table or a
+      back-pointer out of the comparison, which <code>cl:equalp</code> cannot
+      do. Production still compiles to straight-line code.</li>
+      <li><strong>The development representation becomes a free
+      choice.</strong> With equality owned, the hash-table-in-a-struct design
+      is no longer needed for <code>equalp</code>'s sake. It remains the
+      simplest way to keep the layout stable without leaning on CLOS's lazy
+      instance updating.</li>
+    </ul>
+    <p><strong>The boundary's own guard:</strong> a package that opts in may
+    not call <code>cl:equalp</code> or <code>cl:equal</code> on record types,
+    nor make <code>equalp</code> hash tables of them. That is checked
+    statically (clgrep / code-query), and together with the both-modes
+    equivalence suite it makes development and production swappable at
+    will.</p>
+
+    <h2>Rules the development expansion must keep</h2>
+    <ul>
+      <li><strong>Every declared slot is filled at construction</strong>,
+      defaults included, so two records that differ only in which slots were
+      explicitly set still have equal counts, as two structs would.</li>
+      <li><strong>Every table is made the same way</strong>: the same test
+      (<code>eq</code>) and symbol keys.</li>
+      <li><strong>Old instances after a slot is added</strong> lack the new
+      key. Readers return the default for a missing key, but
+      <code>equalp</code> between an old and a new instance would differ
+      until the old one is refreshed. Either refresh lazily on read, or keep
+      a weak registry of instances and back-fill on redefinition. In struct
+      mode such old instances could not exist (the image would need a
+      restart), so the gap is development-only and short-lived.</li>
+      <li><strong>Literal records in compiled code</strong> need a
+      generated <code>make-load-form</code>.</li>
+      <li><strong>Slot <code>:type</code> and <code>:read-only</code></strong>:
+      structs check them under safety; the development setters must emit
+      the same checks (and refuse writers for read-only slots).</li>
+      <li><strong><code>:include</code></strong> maps to the per-type
+      struct's <code>:include</code>; <code>:type</code>, <code>:named</code>
+      and BOA constructors are either translated or refused by the macro,
+      never silently approximated.</li>
+    </ul>
+
+    <h2>The guard</h2>
+    <p>A gate suite that compiles the record-using systems in BOTH modes
+    and runs the same tests, <code>equalp</code> cells included: one
+    interface, two expansions, equal behaviour. This is the same shape as
+    the differentials this codebase already runs. Development mode is
+    slower (a hash lookup per access); the gate measures release mode.</p>
+
+    <h2>First steps</h2>
+    <ol>
+      <li>Write <code>define-record</code> and its both-modes equivalence
+      suite.</li>
+      <li>Convert one struct-heavy file (<code>src/xslt/ir.lisp</code>, or
+      <code>piece-document</code>, the struct behind CLAUDE.md's
+      layout-invalid incident) and run the gate in release mode.</li>
+      <li>Migrate further structs as they are touched; then revisit
+      CLAUDE.md's restart rule for converted types.</li>
+    </ol>
+  </body>
+</html>
