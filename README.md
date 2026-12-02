@@ -277,10 +277,11 @@ David Hart (`david@afluentlife.com`).
 
 ## Contributing
 
-Whether this repository takes issues and pull requests from outside, and
-on what terms, is not decided yet; until it is, please do not open pull
-requests ([`CONTRIBUTING.md`](CONTRIBUTING.md)). Security problems are not
-reported in public ([`SECURITY.md`](SECURITY.md)).
+Issues are welcome: a bug report is most useful with a minimal failing
+case (the stylesheet or query, the input, the expected and the actual
+output, your SBCL version and platform). Pull requests are not accepted for
+now ([`CONTRIBUTING.md`](CONTRIBUTING.md) says why). Security problems are
+not reported in public ([`SECURITY.md`](SECURITY.md)).
 
 ## License
 
