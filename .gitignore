@@ -175,3 +175,19 @@ docs/view/topics/
 # A checkout without it runs that label's rule cells and a named skip.
 # Its last tracked text: `git show 82a83f1c:data/dependents-smoke.sexp`.
 data/local/
+
+# The corpus links tools/corpus.sh makes are symlinks, which a pattern
+# ending in / does not match: one internal record plan-0704 commit (757a0ba97, on WSL)
+# tracked all twelve, each pointing into that host's home.
+/test/XT-Speedo
+/test/blake3
+/test/qt3tests
+/test/qt4tests
+/test/rdf-tests
+/test/tzdata
+/test/xforms11-tests
+/test/xmlts
+/test/xsdtests
+/test/xslt30-test
+/test/xslt40-test
+/test/xspec

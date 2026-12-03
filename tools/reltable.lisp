@@ -184,8 +184,10 @@
       (remove-duplicates (nreverse edges) :test #'equal :from-end t))))
 
 (defun %dependency (item)
-  "(KIND NAME) of one :depends-on entry: :system for a name, :external for
-   a (:require …) module; (:version n …) and (:feature f n) name N."
+  "(KIND NAME) of one :depends-on entry: :system for a name, :require for
+   a (:require …) entry — a system of the table when its name is one
+   (INTERNAL-DEPENDENCY), else a module; (:version n …) and (:feature f n)
+   name N."
   (let ((x (rev-uri::%unprefix item)))
     (cond ((and (consp x) (stringp (first x)) (string-equal (first x) ":require"))
            (list :require (%string (second x))))
@@ -194,6 +196,14 @@
           ((and (consp x) (stringp (first x)) (string-equal (first x) ":feature"))
            (list :system (%string (third x))))
           (t (let ((s (%string x))) (and s (list :system s)))))))
+
+(defun internal-dependency (dependency by-name)
+  "The system of BY-NAME (a table, name to system) that DEPENDENCY, a (KIND
+   NAME) of %DEPENDENCY, is an edge to, or NIL: a plain name, or (:require
+   NAME), which ASDF resolves to the system NAME when there is one (most
+   in-project edges are written so: the trunk rule, cl-xml-vocabularies.asd)."
+  (and (member (first dependency) '(:system :require))
+       (values (gethash (second dependency) by-name))))
 
 (defun asd-systems (asd-path text)
   "Every defsystem of TEXT, in order: plists :name :pointer (its revision-URI
@@ -389,16 +399,16 @@
                              (if (eq kind :file) "component" "static") (if (eq kind :file) "source-file" "static-file")
                              (and (member path missing :test #'string=) "missing")))
           (loop for (kind name) in deps
-                do (let ((internal (and (eq kind :system) (gethash name by-name))))
+                do (let ((internal (internal-dependency (list kind name) by-name)))
                      (if internal
                          (%locator o "dependency" (getf internal :pointer) "dependency" "system")
                          (format o "    <external xlink:type=\"resource\" xlink:label=\"external\" xlink:role=\"~a\" name=\"~a\"/>~%"
                                  (%term (if (eq kind :require) "require-module" "external-system")) (%attr name)))))
           (when (find :file comps :key #'first) (%arc o "system" "component" "has-component"))
           (when (find :static-file comps :key #'first) (%arc o "system" "static" "has-static-file"))
-          (when (some (lambda (d) (and (eq (first d) :system) (gethash (second d) by-name))) deps)
+          (when (some (lambda (d) (internal-dependency d by-name)) deps)
             (%arc o "system" "dependency" "depends-on"))
-          (when (some (lambda (d) (not (and (eq (first d) :system) (gethash (second d) by-name)))) deps)
+          (when (notevery (lambda (d) (internal-dependency d by-name)) deps)
             (%arc o "system" "external" "depends-on"))
           (format o "  </system>~%")))
       ;; load order: per-FILE edges need per-file labels (a locator has one

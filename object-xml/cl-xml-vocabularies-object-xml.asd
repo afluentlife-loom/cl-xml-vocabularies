@@ -27,7 +27,7 @@
   :description "XPath over objects: the engine's evaluator with an object's document as the context."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :depends-on (#:cl-xml-vocabularies-object-xml #:cl-xml-vocabularies/xpath)
+  :depends-on ((:require #:cl-xml-vocabularies-object-xml) #:cl-xml-vocabularies/xpath)
   :components ((:module "src" :components ((:file "xpath")))))
 
 (asdf:defsystem #:cl-xml-vocabularies-object-xml/test

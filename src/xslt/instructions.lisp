@@ -749,12 +749,13 @@
   ;; state is now
   (when *stream-precomputed*
     (multiple-value-bind (value found) (gethash ir *stream-precomputed*)
-      (when found (return-from eval-xpath-in-context value))))
+      (when found (return-from eval-xpath-in-context (%stream-precomputed-value value)))))
   (let ((node (transform-context-context-node ctx)))
     (flet ((evaluate ()
              ;; a streamed node still unread: the streamed doors
              (case (and *stream-execution* (consp ir) (nav:stream-node-open-p node)
-                        (stream-sweep ir ctx))
+                        ;; fn:last() over a known size is no read (internal record plan-0721 H9)
+                        (stream-focus-sweep ir ctx))
                (:consuming (streamed-eval-xpath ir ctx))
                (:free-ranging
                 (stream-degrade-eval ir ctx (format nil "free-ranging ~a" (ir-label ir))))
@@ -1209,7 +1210,26 @@
       (coerce-supplied-param-for-as raw as-type)
       raw))
 
-(defun resolve-with-params (with-params ctx)
+(defun %with-param-stream-usage (p-name as-type target)
+  "The usage a streamed with-param's select is evaluated under, or the
+   caller's (*STREAM-USAGE*): absorption when its own AS-TYPE, or the
+   AS of the parameter P-NAME of TARGET (a named template, or NIL), is
+   atomic. XSLT 3.0 §19.8.4.9 Streamability of xsl:call-template: `its
+   operand usage is the type-determined usage based on the type declared
+   in the xsl:with-param/@as attribute, or the xsl:param/@as attribute of
+   the corresponding parameter on the target named template, whichever is
+   more restrictive' (internal record plan-0721 H12: until then no usage, a snapshot per
+   item, si-call-template-002)."
+  (let* ((key (xeval:name-symbol p-name))
+         (param (and target
+                     (find key (xslt-template-params target)
+                           :key (lambda (p) (xeval:name-symbol (second p)))))))
+    (if (or (eq (sa-type-usage as-type) :absorption)
+            (and param (eq (sa-type-usage (fifth param)) :absorption)))
+        :absorption
+        *stream-usage*)))
+
+(defun resolve-with-params (with-params ctx &optional target)
   "Evaluate the with-param IRs in CTX, returning two values:
    (REGULAR-VALS TUNNEL-VALS), each an alist of (name . value).
    Each WITH-PARAM is (name source tunnel-p as-type); AS-TYPE is
@@ -1221,7 +1241,9 @@
    once. Doing it HERE also gives §10.1.2's two-stage rule for free:
    this is the \"first processed according to ... the xsl:with-param
    element\" stage, and the callee's own xsl:param as= then applies
-   downstream as the \"further processed\" stage."
+   downstream as the \"further processed\" stage. TARGET, the named
+   template when xsl:call-template is the caller, decides a streamed
+   select's usage by its params (%WITH-PARAM-STREAM-USAGE, internal record plan-0721 H12)."
   (let ((reg nil) (tun nil))
     (dolist (wp with-params)
       (destructuring-bind (p-name source tunnel-p &optional as-type) wp
@@ -1230,7 +1252,20 @@
         ;; environment's alist (rung 3 phase A).
         (let ((v (cons (xeval:name-symbol p-name)
                        (coerce-with-param-value
-                         (resolve-param-source source ctx as-type) as-type))))
+                         ;; streamed, an atomic parameter's select absorbs
+                         ;; (XSLT 3.0 §19.8.4.9; internal record plan-0721 H12)
+                         ;; the usage is read only over an unread streamed
+                         ;; context node (EVAL-XPATH-IN-CONTEXT); elsewhere
+                         ;; no lookup and no binding per call (perf-ratchet
+                         ;; xslt-params, 300,000 with-params)
+                         (if (or tunnel-p
+                                 (not *stream-execution*)
+                                 (let ((node (transform-context-context-node ctx)))
+                                   (not (and node (nav:stream-node-open-p node)))))
+                             (resolve-param-source source ctx as-type)
+                             (let ((*stream-usage* (%with-param-stream-usage p-name as-type target)))
+                               (resolve-param-source source ctx as-type)))
+                         as-type))))
           (if tunnel-p (push v tun) (push v reg)))))
     (values (nreverse reg) (nreverse tun))))
 
@@ -5795,9 +5830,17 @@
       (cond ((text-builder-p builder) nil)     ; absorbs below, through the string-value door
             ((nav:sink-collecting-items-p builder)
              ;; the items are kept as nodes — the counted snapshot, unless
-             ;; the selection is grounded: the expression door's value (G3)
-             (unless (stream-grounded-select-p ir ctx)
-               (setf ctx (stream-degrade-context ctx "xsl:sequence of streamed nodes into a collecting sink"))))
+             ;; the selection is grounded: the expression door's value (G3),
+             ;; or one the typing kernel classes grounded, which delivers no
+             ;; streamed node (XSLT 3.0 §19.7), its kept items declared
+             ;; :COPY as %COLLECTED-SEQUENCE-VALUE declares them (internal record plan-0717 H5)
+             (cond ((stream-grounded-select-p ir ctx))
+                   ((eq (stream-posture ir ctx) :grounded)
+                    (let ((val (let ((*stream-usage* :copy)) (eval-xpath-in-context ir ctx))))
+                      (dolist (item (if (seq:xpath-range-p val) (seq:materialize val) (select-items-list val)))
+                        (append-item builder item)))
+                    (return-from exec-xsl-sequence nil))
+                   (t (setf ctx (stream-degrade-context ctx "xsl:sequence of streamed nodes into a collecting sink")))))
             (t
              (stream-select-items ir ctx
                                   (lambda (item pos size)
@@ -5935,7 +5978,13 @@
    the value is the sequence the constructor produced)."
   (destructuring-bind (tag key-ir select-ir body) instr
     (declare (ignore tag))
-    (let* ((key-val (eval-xpath-in-context key-ir ctx))
+    ;; the key's usage is absorption (XSLT 3.0 §19.8.4.24 Streamability
+    ;; of xsl:map-entry): over a streamed node the door delivers its
+    ;; atomized values, which the conversion below takes as they are
+    ;; (internal record plan-0722 H7; until then `usage no declared usage of a kernel
+    ;; under child in map-entry', and in a function the open node's string
+    ;; value asked after its subtree was read)
+    (let* ((key-val (let ((*stream-usage* :absorption)) (eval-xpath-in-context key-ir ctx)))
            (keys (cond ((null key-val) '())
                        ((listp key-val) key-val)
                        (t (list key-val))))
@@ -9700,6 +9749,14 @@
         ((eq (stream-posture select-ir ctx) :grounded)
          (let ((*stream-usage* :copy))
            (eval-xpath-in-context select-ir ctx)))
+        ;; each item's snapshot is the walk's own: snapshot(select) through
+        ;; the expression door, each copy grafted under its ancestors'
+        ;; copies as it is delivered (S1) — XSLT 3.0 §18.4 fn:snapshot, the
+        ;; value kept; until internal record plan-0717 H5 a counted snapshot per item
+        ((and (%per-item-snapshot-select-p select-ir ctx)
+              (not (eq (car (%stream-unwrap select-ir)) :sequence)))
+         (let ((*stream-usage* :copy))
+           (eval-xpath-in-context (%stream-snapshot-ir select-ir) ctx)))
         ((%per-item-snapshot-select-p select-ir ctx)
          (let ((items '()))
            (stream-select-items
@@ -9716,6 +9773,12 @@
                           items))
                   (push item items))))
            (nreverse items)))
+        ;; any other selection the walk takes under fn:snapshot: the
+        ;; same value, the walk's own (internal record plan-0721 H13)
+        ((and (not (eq (car (%stream-unwrap select-ir)) :sequence))
+              (stream-snapshot-walkable-p select-ir ctx))
+         (let ((*stream-usage* :copy))
+           (eval-xpath-in-context (%stream-snapshot-ir select-ir) ctx)))
         (t (eval-xpath-in-context
             select-ir (stream-degrade-context ctx "xsl:sequence of streamed nodes collected")))))
 
@@ -10295,11 +10358,13 @@
 (defun %conditional-instruction-items (op ctx)
   "The items an xsl:on-empty / xsl:on-non-empty op yields when it IS
    evaluated: its select expression's value, or its sequence
-   constructor's items — xsl:sequence's rules, per §8.4.2/§8.4.3."
+   constructor's items — xsl:sequence's rules, per §8.4.2/§8.4.3, its
+   select's value the one an xsl:sequence keeps (%COLLECTED-SEQUENCE-
+   VALUE: on a stream, streamed nodes kept as snapshots; internal record plan-0721 H13)."
   (destructuring-bind (tag select-ir body) op
     (declare (ignore tag))
     (if select-ir
-        (let ((val (eval-xpath-in-context select-ir ctx)))
+        (let ((val (%collected-sequence-value select-ir ctx)))
           (cond ((null val) nil)
                 ((seq:xpath-range-p val) (seq:materialize val))
                 ((listp val) val)
@@ -10552,7 +10617,7 @@
       ;;    tunnel-p so tunnel with-params flow through the
       ;;    tunnel-vars channel rather than the explicit param map.
       (multiple-value-bind (caller-vals tunnel-vals)
-          (resolve-with-params with-params ctx)
+          (resolve-with-params with-params ctx tmpl)
         ;; 2. Build callee ctx (same focus as caller per §9.5). Walk
         ;;    the template's declared params; for each, use the
         ;;    caller-supplied value if present, else evaluate its
@@ -10996,9 +11061,14 @@
              ((and (= (length body) 1)
                    (consp (car body))
                    (eq (caar body) :xsl-sequence))
-              (let ((ctx (make-transform-context :vars vars
-                                                 :stylesheet stylesheet)))
-                (eval-xpath-in-context (second (car body)) ctx)))
+              ;; a parameter bound to an open streamed node: the body
+              ;; with `.' for it, the node its focus (STREAM-FUNCTION-
+              ;; FOCUS, internal record plan-0721 H5); else focus-less, as §10.3 has it
+              (multiple-value-bind (node select) (stream-function-focus fn vars (second (car body)))
+                (let ((ctx (make-transform-context :vars vars
+                                                   :stylesheet stylesheet
+                                                   :context-node node)))
+                  (eval-xpath-in-context select ctx))))
              ;; §10.3.3 / §9.3: with an as=, the result is the SEQUENCE
              ;; the constructor produced, at INSTRUCTION granularity,
              ;; whatever the instructions are. The old guard here was

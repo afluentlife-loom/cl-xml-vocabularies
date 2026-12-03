@@ -446,17 +446,13 @@
    contrib, UIOP or ASDF — must be a system of a pinned release: a
    dependency added without the pin made again is a problem, by name."
   (let ((problems '()) (sources (getf pin :sources)))
-    (flet ((dep-name (d)
-             (let ((x (cond ((and (consp d) (eq (car d) :feature)) (third d))
-                            ((and (consp d) (eq (car d) :version)) (second d))
-                            (t d))))
-               (cond ((stringp x) x) ((symbolp x) (string-downcase x))))))
+    (progn
       (asdf:map-systems
        (lambda (s)
          (let ((name (asdf:component-name s)))
            (when (eql 0 (search "cl-xml-vocabularies" name))
              (dolist (d (append (asdf:system-defsystem-depends-on s) (asdf:system-depends-on s)))
-               (let ((dep (dep-name d)))
+               (let ((dep (dependency-spec-name d)))
                  (when (and dep
                             (not (eql 0 (search "cl-xml-vocabularies" dep)))
                             (not (eql 0 (search "sb-" dep)))
@@ -631,17 +627,24 @@
             for c = (chain r nil)
             when c collect (cons r c)))))
 
+(defun dependency-spec-name (d)
+  "The lowercase system name of D, one :depends-on entry: a feature, a
+   version and a (:require NAME) unwrapped — most in-project edges are
+   written (:require ...) (the trunk rule, cl-xml-vocabularies.asd), and a
+   walk that dropped them would find no GPL boundary to cross. NIL for a
+   spec that names nothing."
+  (cond ((and (consp d) (eq (car d) :feature)) (dependency-spec-name (third d)))
+        ((and (consp d) (member (car d) '(:version :require))) (dependency-spec-name (second d)))
+        ((and d (or (stringp d) (symbolp d))) (string-downcase (string d)))))
+
 (defun asdf-dependency-names (name)
   "The names of the systems NAME's definition depends on (defsystem-depends-on
-   and depends-on, features and versions unwrapped), or NIL for a system
+   and depends-on, each read by DEPENDENCY-SPEC-NAME), or NIL for a system
    ASDF does not find."
   (let ((s (ignore-errors (asdf:find-system name nil))))
     (when s
-      (loop for d in (append (asdf:system-defsystem-depends-on s) (asdf:system-depends-on s))
-            for x = (cond ((and (consp d) (eq (car d) :feature)) (third d))
-                          ((and (consp d) (eq (car d) :version)) (second d))
-                          (t d))
-            when (and x (or (stringp x) (symbolp x))) collect (string-downcase (string x))))))
+      (remove nil (mapcar #'dependency-spec-name
+                          (append (asdf:system-defsystem-depends-on s) (asdf:system-depends-on s)))))))
 
 (defun defsystem-names-in (stream)
   "The names of the systems DEFSYSTEM forms read from STREAM define, in
@@ -691,6 +694,10 @@
             (let ((hits (systems-reaching "lwcells" '("clean" "loop") #'deps)))
               (list "a system whose closure has no lwcells (or only a cycle) is not"
                     (null hits) hits))
+            (let ((names (mapcar #'dependency-spec-name
+                                 '("a" #:b (:require #:c) (:version "d" "1") (:feature :sbcl (:require "e"))))))
+              (list "a dependency written (:require ...) is an edge the walk follows"
+                    (equal names '("a" "b" "c" "d" "e")) names))
             (let ((names (with-input-from-string (in "(asdf:defsystem #:cl-xml-vocabularies/x :depends-on (#:lwcells)) (defsystem \"cl-xml-vocabularies/y\") (defpackage #:z)")
                            (defsystem-names-in in))))
               (list "the contrib file's systems are read from its text, either spelling"

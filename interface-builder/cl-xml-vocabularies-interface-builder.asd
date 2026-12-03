@@ -12,7 +12,7 @@
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies/dom #:cl-ppcre
                ;; the objects' XML view, so XPath runs over them
-               #:cl-xml-vocabularies-object-xml)
+               (:require #:cl-xml-vocabularies-object-xml))
   :components ((:module "src"
                 :serial t
                 :components
@@ -29,7 +29,7 @@
   :description "IB1: every exemplar read and written back; byte-identical where Interface Builder wrote it; ibtool judges the written file as it judges the original; XPath over the objects answers as over the file."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :depends-on (#:cl-xml-vocabularies-interface-builder
+  :depends-on ((:require #:cl-xml-vocabularies-interface-builder)
                ;; XPath over the objects, compared with XPath over the file
                #:cl-xml-vocabularies-object-xml/xpath)
   :components ((:module "test"

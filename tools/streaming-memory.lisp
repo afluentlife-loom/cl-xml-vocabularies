@@ -57,11 +57,13 @@
    a grounded selection under the instructions that iterate one). A
    SELECT that opens with xsl:function declarations has them placed at
    the top level and the rest measured as above (G25, 2026-10-25: a
-   stylesheet function in a map operand)."
-  (let* ((end (and (eql 0 (search "<xsl:function" select))
-                   (search "</xsl:function>" select :from-end t)))
-         (decls (if end (subseq select 0 (+ end (length "</xsl:function>"))) ""))
-         (body (if end (subseq select (+ end (length "</xsl:function>"))) select)))
+   stylesheet function in a map operand), or with named templates
+   (internal record plan-0721 H12: a template called with a streamed with-param)."
+  (let* ((close (cond ((eql 0 (search "<xsl:function" select)) "</xsl:function>")
+                      ((eql 0 (search "<xsl:template" select)) "</xsl:template>")))
+         (end (and close (search close select :from-end t)))
+         (decls (if end (subseq select 0 (+ end (length close))) ""))
+         (body (if end (subseq select (+ end (length close))) select)))
     (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema'>
   <xsl:output method='text'/>~a
@@ -272,7 +274,36 @@
     "sum(for $x in account/t/@v/data() return $x * 2)"
     "<xsl:copy-of select=\"count([copy-of(account/t[@v = '7.07']), 0]?1)\"/>"
     "<xsl:for-each select=\"account/t\"><xsl:variable name=\"m\" select=\"map{'n': string(n), 'v': string(@v)}\"/><xsl:if test=\"$m?n = 'row 7'\"><xsl:value-of select=\"$m?v\"/></xsl:if></xsl:for-each>"
-    "<xsl:copy-of select=\"account/t[@v = '7.07']\" validation=\"lax\"/>")
+    "<xsl:copy-of select=\"account/t[@v = '7.07']\" validation=\"lax\"/>"
+    "<xsl:fork><xsl:sequence select='sum(outermost(//t)/@v)'/><xsl:sequence select='count(account/t/n/string())'/></xsl:fork>"
+    "<xsl:variable name='v' as='xs:anyAtomicType*'><xsl:sequence select=\"account/descendant::t[@v = '7.07']/data(.)\"/></xsl:variable><xsl:value-of select='$v'/>"
+    "<xsl:element name='o'><xsl:sequence select='account/t/q'/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
+    "count((. | account/t) ! name())"
+    "<xsl:function name='Q{urn:p0717}cd' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()*'/><xsl:sequence select='count($n/descendant::*)'/></xsl:function>sum(account/t ! Q{urn:p0717}cd(.))"
+    "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><xsl:variable name='m' select=\"map{'n': count(current-group()), 's': sum(current-group()/@v)}\"/><xsl:if test='$m?n ne 1000'>[<xsl:value-of select='$m?n'/>]</xsl:if></xsl:for-each-group>"
+    "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><xsl:if test='sum(current-group()/@v/xs:decimal(.)) lt 0'>x</xsl:if></xsl:for-each-group>"
+    "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><xsl:variable name='s' as='xs:string'><xsl:value-of select='current-grouping-key(), count(current-group()/@v/xs:decimal(.))'/></xsl:variable><xsl:if test='$s eq \"\"'>x</xsl:if></xsl:for-each-group>"
+    "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><xsl:copy><xsl:value-of select='count(current-group()) lt 1000'/></xsl:copy></xsl:for-each-group>"
+    "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><g><xsl:fork><xsl:sequence><xsl:value-of select='count(current-group()) lt 1000'/></xsl:sequence><xsl:sequence><xsl:value-of select='exists(current-group()[2])'/></xsl:sequence></xsl:fork></g></xsl:for-each-group>"
+    "<xsl:element name='g'><xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><xsl:for-each select='current-group()'><xsl:if test=\"n = 'row 7'\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each></xsl:for-each-group></xsl:element>"
+    "<xsl:element name='o'><xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 1000'><xsl:choose><xsl:when test=\"@v = '7.07'\"><xsl:for-each select='current-group()'><xsl:value-of select='@v'/></xsl:for-each></xsl:when><xsl:otherwise><xsl:value-of select='count(current-group()) lt 1000'/></xsl:otherwise></xsl:choose></xsl:for-each-group></xsl:element>"
+    "<xsl:function name='Q{urn:p0721}avg' as='xs:decimal?'><xsl:param name='in' as='xs:decimal*'/><xsl:sequence select='avg($in)'/></xsl:function>Q{urn:p0721}avg(account/t[@v = '7.07']/@v)"
+    "<xsl:function name='Q{urn:p0721}cd' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()'/><xsl:sequence select='1 + sum($n/* ! Q{urn:p0721}cd(.))'/></xsl:function>sum(account/t ! Q{urn:p0721}cd(.))"
+    "sum(account/t ! (if (has-children(.)) then count(./*) else 0))"
+    "<xsl:function name='Q{urn:p0721}n' as='xs:integer'><xsl:param name='e'/><xsl:sequence select='count($e)'/></xsl:function>Q{urn:p0721}n(copy-of(account/t[@v = '7.07']))"
+    "<xsl:for-each select=\"account/t[@v = '7.07']\"><xsl:value-of select='count(copy-of()/n)'/></xsl:for-each>"
+    "<xsl:for-each select=\"account/t[@v = '7.07']\"><xsl:for-each select='ancestor-or-self::node()'><xsl:value-of select='position() != last()'/></xsl:for-each></xsl:for-each>"
+    "sum(account/t ! (let $p := number(@v) return $p * 2))"
+    "<xsl:for-each select=\"account/t[@v = '7.07']\"><xsl:copy-of select='current()/n'/></xsl:for-each>"
+    "<xsl:template name='Q{urn:p0721}w'><xsl:context-item use='absent'/><xsl:param name='v' as='xs:string'/><xsl:if test=\"$v = 'row 7'\">7</xsl:if></xsl:template><xsl:for-each select='account/t'><xsl:call-template name='Q{urn:p0721}w'><xsl:with-param name='v' select='n'/></xsl:call-template></xsl:for-each>"
+    "<xsl:element name='a'><xsl:sequence select='()'/><xsl:on-empty select=\"account/t[@v = '7.07']/n\"/></xsl:element>"
+    "<xsl:for-each-group select='account/t' group-adjacent='(position() - 1) idiv 100'><xsl:for-each select='current-group()!copy-of()'><xsl:if test=\"n = 'row 7'\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each></xsl:for-each-group>"
+    "<xsl:function name='Q{urn:p0721}kids' as='element()*' streamability='shallow-descent'><xsl:param name='n' as='node()'/><xsl:sequence select='$n/n'/></xsl:function>count(account/t/Q{urn:p0721}kids(.))"
+    "sum(account/t ! (if (@v = '7.07') then string-length(n) else count(tokenize(m, ' '))))"
+    "<xsl:function name='Q{urn:p0722}k' as='xs:integer'><xsl:sequence select='42'/></xsl:function>count(account/t[position() ne Q{urn:p0722}k()])"
+    "count(account/t[position() le 3 or @v = '7.07'])"
+    "count(account/t/(@v/string(), n/string()))"
+    "<xsl:for-each select='account/t'><xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='n' select='1'/><xsl:map-entry key='@v' select='2'/></xsl:map></xsl:variable><xsl:if test=\"$m('row 7')\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each>")
   "The constructs the memory gate holds bounded: the stream's floor (a
    filtered path), F1's simple map with a motionless and a consuming
    operand, and G2's folds — a sum compacted by chunks, a count, an
@@ -333,7 +364,41 @@
    HELD, as the array asks; counted here, they hold one row at a time —
    and its map constructor with two consuming entries, computed in one
    pass per item, and its validated xsl:copy-of, each node's copy
-   validated as it arrives. Each runs streamed with no degrade.")
+   validated as it arrives, and internal record plan-0717's tee: two kernels in one
+   xsl:fork, one an fn:outermost and one a map over string() that each
+   handed its items over open, walked as the copy-of map and the
+   outermost walk they equal, and internal record plan-0717's sequences kept as items: a
+   typed variable holding a map of data(.) over a descendant step, each
+   item absorbed where it may nest, and an xsl:on-empty's collected child
+   path, each item the walk's own snapshot, and its set operator beside
+   the context node, `.' one walker's self::node() branch, and its
+   absorbing stylesheet function of one expression, inlined at its call,
+   and its map constructor in a group body, each entry an operand of the
+   group's pass, and its group item kernel `./@a/f(.)' walked as the map
+   it equals, and a comma in a group body, its kernel under the comma's
+   own usage, and an xsl:copy without select in a group body, walked
+   through, and an xsl:fork there, its operands the body's own, and a
+   per-member xsl:for-each at the top of a group body writing into an
+   element, and an xsl:choose in a group body decided at its first member,
+   the untaken branch's operands not read, and internal record plan-0721's stylesheet
+   function whose parameter is atomic, its streamed argument absorbed,
+   and its recursive function called on the context node, its body run
+   with the node as focus, and its fn:has-children beside a kernel,
+   decided before the walk, and its copy passed to a stylesheet
+   function, walked, and its copy of the context node, a copy of
+   self::node(), and its fn:last() over a known size, and its let
+   over a streamed node, the binding an operand, and its fn:current()
+   at a select's outer focus, read as `.', and its with-param to an
+   atomic template parameter, absorbed, and its xsl:on-empty select
+   kept as the walk's own snapshots, and its map of copies over a
+   group's members, a copy (a group's copies held, 100 rows), and its
+   path-step function inlined, its path spliced, and its conditional
+   decided first, the chosen branch through the door, and internal record plan-0722's
+   stylesheet function call in a positional predicate, position-only,
+   and its motionless predicate that reads the position, counted, and
+   its path ending in a sequence of atomic steps, walked as its map, and
+   its xsl:map-entry keys over a streamed item, absorbed.
+   Each runs streamed with no degrade.")
 
 (defparameter *gate-claims*
   '((:claim "F2" :control-sizes (20 40)
@@ -349,8 +414,9 @@
     ;; GR1's control at 20 -> 40 MB, as F2's and the drain's (2026-12-01,
     ;; i384): internal record plan-0685 made its tree route fast enough to end before the
     ;; sampler's first full GC at 5 -> 10 MB, reading HELD 0 and 0.
-    (:claim "GR1" :door :transmission :control-sizes (20 40)
-     :degrades ("xsl:sequence of streamed nodes collected, a snapshot per item")
+    ;; internal record plan-0717 H5: each item the walk's own fn:snapshot, through the
+    ;; expression door (:KERNEL), no degrade
+    (:claim "GR1" :door :kernel :control-sizes (20 40)
      :selects (("<xsl:element name='a'><xsl:sequence select=\"account/t[@v = '0.00']/n\"/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
                 :value "row 99700")
                ("<xsl:element name='a'><xsl:on-non-empty>some: </xsl:on-non-empty><xsl:sequence select=\"account/t[@v = '0.00']/n\"/></xsl:element>"
@@ -374,9 +440,10 @@
    024, and -021's empty selection), each item snapshotted as it is
    delivered. That route COLLECTS its items, so it holds O(results); the
    cells select one row in 99,700 (@v = '0.00': 5 rows at 50 MB, 10 at
-   100 MB) or none, so HELD is O(depth). Its one allowed degrade is the
-   per-item snapshot; the whole-context snapshot it replaced (`xsl:sequence
-   of streamed nodes collected') is red. Its door is :TRANSMISSION, the walk.
+   100 MB) or none, so HELD is O(depth). Since internal record plan-0717 H5 each item's
+   snapshot is the walk's own (snapshot(select) through the expression
+   door, :KERNEL), no degrade at all; until then the per-item snapshot was
+   a counted degrade, the door :TRANSMISSION.
 
    GV: the principal source streamed and validated strictly against
    WRITE-SCHEMA's schema; the value is true only if every @v is annotated

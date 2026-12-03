@@ -329,6 +329,9 @@
     ("*stream-user-functions*"  :analysis-state "The stylesheet's function table while STREAM-CLASSIFY runs at run time.")
     ("*stream-user-function-rule-hook*" :analysis-state "§19.8.5's rule, wired from streamability.lisp at load.")
     ("*stream-kernel-head-extra*" :analysis-state "One more kernel head while a group body is planned.")
+    ("*stream-normalize-stamps*" :analysis-state "The stamps the kernel normalizer has crossed, an inlined function's argument wrapped in them again (internal record plan-0717 H7).")
+    ("*stream-inlining*"        :analysis-state "The stylesheet functions the kernel normalizer is inlining, so a recursive one is never unfolded (internal record plan-0717 H7).")
+    ("*static-default-function-prefix*" :analysis-state "fn, bound while the streamed door reads an inlined body's static type (internal record plan-0717 H7).")
     ("*stream-current-group*"   :analysis-state "§19.8.9.4's current-group posture, consulted by the door at run time.")
     ("*stream-type-declines*"   :analysis-state "Coverage declines of one STREAM-TYPE-OF, counted by the door.")
     ("*stream-under-higher-order*" :analysis-state "The higher-order-operand flag of the typing walk.")
@@ -365,6 +368,9 @@
     ("*compiled-ir-front*"      :memo "*COMPILED-IR-MEMO*'s 256-slot front, indexed by an IR's address, each (IR . CLOSURE) entry replaced whole (closures.lisp, internal record plan-0703).")
     ("*stream-group-plans*"     :memo "Group body IR → plan; a cache keyed on IR, precomputed in the compiled tier.")
     ("*stream-kernel-plans*"    :memo "IR → stream-kernel plan; likewise.")
+    ("*stream-snapshot-irs*"    :memo "A collected select's IR → its snapshot(select) IR, made once so its plan is cached (internal record plan-0717 H5).")
+    ("*stream-group-map-ctors*" :memo "A group body's map-constructor IR → its consuming entries as operands, made once so their plans are cached (internal record plan-0717 H8).")
+    ("*stream-focus-bodies*"    :memo "A stylesheet function → its focus body per parameter, made once (internal record plan-0721 H5).")
     ("*builtin-record-references*" :memo "Expanded name → the one NAMED-RECORD-TYPE of each built-in record type, made once; its identity is the type's (#20 call 1, PR #33).")
     ("*builtin-record-entries*" :memo "Every built-in record type as ((URI . LOCAL) . (:record-ref NAMED)), NIL until first asked (PR #33).")
     ("*fn-40-return-types*"     :memo "(PREFIX LOCAL) → the declared 4.0 return types over the derived signatures, built on first use; BUILTIN-RESULT-DOOR reads it (PR #33).")
@@ -542,6 +548,7 @@
     ("*foreign-origins*"        :memo "Piece copy root -> the foreign root ADMIT-NODE copied, FOREIGN-ORIGIN's way back; weak on the copy (internal record plan-0382).")
     ("*slice-entity-bases*"     :transform-state "Scaffold document -> each entity's base URI; a side table of the run's trees.")
     ("*stream-snapshots*"       :transform-state "Stream node -> the tree copy a degrade took (XSLT 3.0 §19); a side table of the run's streams.")
+    ("*stream-has-children*"    :transform-state "Stream node -> whether it has a child, kept once peeked (F&O 3.1 §13.2; internal record plan-0721 H6); a side table of the run's streams.")
     ("*suppress-indentation-case-warned*" :transform-state "The suppress-indentation values already warned about; a run's record.")
     ;; :configuration — a host switch, constant for a run
     ("*dtd-expansion-limit*"    :configuration "Characters of parameter-entity replacement one DOCTYPE may expand to.")
@@ -682,6 +689,8 @@
     ("*interned-variables-last*" :memo)
     ("*stream-group-plans*" :memo)
     ("*stream-kernel-plans*" :memo) ("*xdm-empty-scope*" :memo)
+    ("*stream-snapshot-irs*" :memo) ("*stream-group-map-ctors*" :memo)
+    ("*stream-focus-bodies*" :memo)
     ;; :object-keyed — a property filed against an object (a document, an
     ;; element, a result, a node) that outlives the call that filed it and is
     ;; read through another: only a holder of the key can read the entry
@@ -691,6 +700,7 @@
     ("*key-index-representatives*" :object-keyed) ("*namespace-nodes*" :object-keyed)
     ("*non-inheriting-elements*" :object-keyed) ("*result-output-specs*" :object-keyed)
     ("*slice-entity-bases*" :object-keyed) ("*stream-snapshots*" :object-keyed)
+    ("*stream-has-children*" :object-keyed)
     ("*xsd-validated-documents*" :object-keyed)
     ;; the foreign door's memo and its way back, keyed weakly by the caller's
     ;; root and by the copy's root: one copy per document across requests is

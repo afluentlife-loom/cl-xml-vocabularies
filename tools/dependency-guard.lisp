@@ -26,20 +26,29 @@
 
 (in-package #:cl-xml-vocabularies/dependency-guard)
 
+(defun name-of (dep)
+  "The lowercase system name of DEP, one :depends-on entry: a versioned, a
+   feature-conditional or a (:require NAME) entry is its NAME — most
+   in-project edges are written (:require ...) (the trunk rule,
+   cl-xml-vocabularies.asd) and are edges all the same."
+  (cond ((stringp dep) (string-downcase dep))
+        ((symbolp dep) (string-downcase (symbol-name dep)))
+        ((and (consp dep) (member (first dep) '(:version :require)))
+         (name-of (second dep)))
+        ((and (consp dep) (eq (first dep) :feature))
+         (name-of (third dep)))
+        (t nil)))
+
+(defun direct-names (depends-on)
+  "The names DEPENDS-ON, a system's own :depends-on list, names, in order."
+  (remove nil (mapcar #'name-of depends-on)))
+
 (defun closure (system-name)
   "Every system SYSTEM-NAME transitively depends on, as lowercase names.
    Feature-conditional and versioned dependency specs are reduced to
    their system name."
   (let ((seen (make-hash-table :test #'equal)) (out '()))
-    (labels ((name-of (dep)
-               (cond ((stringp dep) (string-downcase dep))
-                     ((symbolp dep) (string-downcase (symbol-name dep)))
-                     ((and (consp dep) (member (first dep) '(:version :require)))
-                      (name-of (second dep)))
-                     ((and (consp dep) (eq (first dep) :feature))
-                      (name-of (third dep)))
-                     (t nil)))
-             (walk (n)
+    (labels ((walk (n)
                (unless (gethash n seen)
                  (setf (gethash n seen) t)
                  (let ((sys (ignore-errors (asdf:find-system n nil))))
@@ -171,12 +180,16 @@
 (defun run ()
   "Returns (values pass fail)."
   (let ((pass 0) (fail 0))
+    ;; planted: an edge written (:require ...) is seen by :direct-must-not
+    (if (equal (direct-names '("a" (:require #:b) (:version "c" "1") (:feature :sbcl (:require "d"))))
+               '("a" "b" "c" "d"))
+        (incf pass)
+        (progn (incf fail)
+               (format t "~&  FAIL planted: a (:require ...) dependency is not read as the system it names~%")))
     (dolist (a *assertions*)
       (destructuring-bind (sys &key must must-not direct-must-not) a
         (let ((c (closure sys))
-              (direct (mapcar (lambda (d) (string-downcase (string d)))
-                              (remove-if-not (lambda (d) (or (stringp d) (symbolp d)))
-                                             (asdf:system-depends-on (asdf:find-system sys))))))
+              (direct (direct-names (asdf:system-depends-on (asdf:find-system sys)))))
           ;; DIRECT-MUST-NOT: SYS's own :depends-on, not its closure — what
           ;; a system lands on when a dependency it must name brings the
           ;; library anyway (internal record plan-0555: /xinclude and fxml via /xpath-fn).

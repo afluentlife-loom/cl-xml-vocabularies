@@ -346,8 +346,12 @@
 
 (defun norm-system-name (designator)
   "Normalize a system designator (#:foo, :foo, \"foo\", foo) to a
-   lowercase string (ASDF system-name convention)."
+   lowercase string (ASDF system-name convention); a (:require foo)
+   dependency is foo, as ASDF reads it (most in-project edges are written
+   so: the trunk rule, cl-xml-vocabularies.asd)."
   (cond
+    ((and (consp designator) (eq (first designator) :require) (second designator))
+     (norm-system-name (second designator)))
     ((stringp designator) (string-downcase designator))
     ((symbolp designator) (string-downcase (symbol-name designator)))
     (t (string-downcase (princ-to-string designator)))))

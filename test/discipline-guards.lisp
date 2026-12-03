@@ -2208,6 +2208,14 @@
     ;; G13's walked fn:copy-of read (%STREAM-COPY-OF-ARG), 0/1 -> 0/1, the
     ;; ceiling unchanged (WSL day9, 2026-10-22).
     ("src/xslt/streamed.lisp" "%stream-fn-copy-kind" 0 1)
+    ;; The same key shape for the fn: functions whose answer on a node is
+    ;; not a function of its subtree (root, path, generate-id,
+    ;; accumulator-before …): the call's RESOLVED prefix is "fn" and its
+    ;; local name is looked up in +STREAM-BEYOND-SUBTREE-FUNCTIONS+, so a
+    ;; simple map's operand is walked over fn:copy-of's copies only when it
+    ;; reads none (XSLT 3.0 §18.3). One vocabulary comparison, against the
+    ;; table's key (internal record plan-0717 H2, 2026-12-02).
+    ("src/xslt/streamed.lisp" "%stream-subtree-only-p" 0 1)
     ;; The PI TARGET comparison, split out of CHECK-ITEM-TYPE when the
     ;; arm stopped ignoring its argument (kind-test-prefix-resolution-
     ;; 2026-08). Comparing this name AS TEXT is correct and not an I2

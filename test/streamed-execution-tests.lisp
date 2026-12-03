@@ -176,12 +176,14 @@
    (list :predicate-current
          (%se-stylesheet books-href
                          "<out><xsl:for-each select=\"head(BOOKLIST/BOOKS/ITEM)\"><xsl:copy-of select=\"*[.. is current()]\"/></xsl:for-each></out>"))
-   ;; a degrade moves fn:current() to the snapshot with the context node
-   ;; (sf-current-004: `current()/PRICE' was a second read)
+   ;; a degrade moved fn:current() to the snapshot with the context node
+   ;; (sf-current-004: `current()/PRICE' was a second read); since
+   ;; internal record plan-0721 H11 `current()/PRICE' at the select's outer focus is
+   ;; ./PRICE, walked, no degrade
    (list :current-after-degrade
          (%se-stylesheet books-href
                          "<out><xsl:for-each select=\"head(BOOKLIST/BOOKS/ITEM)\"><xsl:copy-of select=\"current()/PRICE\"/></xsl:for-each></out>")
-         "<out><PRICE>4.95</PRICE></out>" :degrade t)
+         "<out><PRICE>4.95</PRICE></out>")
    ;; fn:deep-equal absorbs but wants NODES: text nodes, not their values
    ;; (sf-deep-equal-009)
    (list :deep-equal-text-nodes

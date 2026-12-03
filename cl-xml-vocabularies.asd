@@ -39,6 +39,31 @@
          :ignore-inherited-configuration))
       (pushnew :cl-xml-vocabularies-dev-records-cache *features*))))
 
+;;; THE TRUNK RULE — why most in-project dependencies below are written
+;;; (:require #:cl-xml-vocabularies/X) (internal record plan-0719, decision 1232).
+;;;
+;;; To ASDF the two spellings are ONE edge: for (:require NAME) it takes the
+;;; system of that name when there is one, as there always is here, and only
+;;; otherwise an implementation module. Order, compilation and load are the
+;;; same. To a Quicklisp-format dist they differ: the index keeps a plain
+;;; dependency and drops a (:require ...). Quicklisp's client walks the
+;;; index with no record of where it has been, so with nothing of ours
+;;; installed it walks every PATH through the plain edges: 20.3 million
+;;; calls for /impl when all of them were plain, and it never finished. One
+;;; release holds all these systems, so the walk gains nothing from them
+;;; but the third-party systems it meets on the way.
+;;;
+;;; So: of a system's in-project dependencies that reach another repository,
+;;; the few that together meet every third-party system the load needs (most
+;;; often one, the TRUNK) are plain, and the others are (:require ...), each
+;;; in its place in the list. A system that reaches no other repository
+;;; (/records, /xdm-map, /datetime) is plain anywhere. A new in-project
+;;; dependency is written (:require ...). The dependency-pins label holds
+;;; both halves (tools/dist-readiness.lisp, dist-walk and
+;;; dist-walk-externals) and names the system that breaks one. The tier
+;;; files are in no index and stay plain. Code that reads :depends-on must
+;;; read (:require X), X one of ours, as the edge to X it is.
+
 (asdf:defsystem #:cl-xml-vocabularies
   ;; The project's one-line description and its long description, as
   ;; README.md's first two paragraphs write them (standard-readme: the
@@ -227,7 +252,7 @@ classes."
   :depends-on (#:cl-xml-vocabularies/atomic-types ; atype: identity spine
                #:cl-xml-vocabularies/typing-kernel ; the item-kind table is a kernel lattice
                #:cl-xml-vocabularies/datetime      ; dt: date/time carriers
-               #:cl-xml-vocabularies/xnum          ; xn: numeric carriers
+               (:require #:cl-xml-vocabularies/xnum)          ; xn: numeric carriers
                #:cl-xml-vocabularies/reader)       ; xpath-read-value lexer
   :components ((:module "src/types"
                 ;; :SERIAL, as src/xsd and src/eval (2026-10-20): the
@@ -274,15 +299,15 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :depends-on (#:cl-xml-vocabularies         ; base namespaces / vocab packages
-               #:cl-xml-vocabularies/xnum
-               #:cl-xml-vocabularies/typed-math
-               #:cl-xml-vocabularies/reader
-               #:cl-xml-vocabularies/text
+               (:require #:cl-xml-vocabularies/xnum)
+               (:require #:cl-xml-vocabularies/typed-math)
+               (:require #:cl-xml-vocabularies/reader)
+               (:require #:cl-xml-vocabularies/text)
                #:cl-xml-vocabularies/atomic-types
                #:cl-xml-vocabularies/datetime
-               #:cl-xml-vocabularies/collation
-               #:cl-xml-vocabularies/sequences
-               #:cl-xml-vocabularies/types))
+               (:require #:cl-xml-vocabularies/collation)
+               (:require #:cl-xml-vocabularies/sequences)
+               (:require #:cl-xml-vocabularies/types)))
 
 ;;; Typed reader — standalone-loadable string→value entry point.
 ;;;
@@ -325,7 +350,7 @@ classes."
   :version "0.1.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xnum
-               #:cl-xml-vocabularies/coercion-kernel) ; ck:promote-operands — B.2 promotion by the B.1 table
+               (:require #:cl-xml-vocabularies/coercion-kernel)) ; ck:promote-operands — B.2 promotion by the B.1 table
   :components ((:module "src/typed-math"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
                 ;; orders its one module, not these files. Measured, the
@@ -370,7 +395,7 @@ classes."
   :version "0.1.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
-               #:cl-xml-vocabularies/xnum)
+               (:require #:cl-xml-vocabularies/xnum))
   :components ((:module "src/reader"
                 :serial t
                 :components
@@ -428,14 +453,14 @@ classes."
                ;; a JNode's jvalue may be a lazy range or sequence, read as
                ;; its items by %JVALUE-ITEMS (jnode.lisp, internal record plan-0197);
                ;; sequences depends on xnum alone
-               #:cl-xml-vocabularies/sequences
+               (:require #:cl-xml-vocabularies/sequences)
                ;; map protocol (jnode.lisp); xdm-map has no dependencies
                #:cl-xml-vocabularies/xdm-map
                ;; TEXT:COMPOSING-CHARACTER-P, the judgment behind
                ;; normalization-form="fully-normalized" (piece-xml's
                ;; %REFUSE-COMPOSING-START; internal record plan-0063). text depends only on
                ;; the umbrella, so this adds no cycle and no XML library.
-               #:cl-xml-vocabularies/text
+               (:require #:cl-xml-vocabularies/text)
                ;; the stream source's bounded mailbox (stream-source.lisp)
                #+sbcl (:require #:sb-concurrency))
   :components ((:module "src/dom"
@@ -589,9 +614,9 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
+  :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/issues ; ic:with-issue-collector — collect-type-violations harvests all facet failures
-               #:cl-xml-vocabularies/dom
+               (:require #:cl-xml-vocabularies/dom)
                ;; Leaf module (deps: cl-ppcre only) — added 2026-08-27 so
                ;; the instance validator can use the REAL temporal parsers
                ;; instead of accepting anything (:no-lexical-parser).
@@ -611,8 +636,8 @@ classes."
                ;; along, the missing piece was the dependency.
                ;; /types depends on atomic-types, datetime, xnum and
                ;; reader -- all leaves, none of which depends on /xsd.
-               #:cl-xml-vocabularies/types
-               #:cl-xml-vocabularies/xnum  ; facet-compiler uses parse-xnum / nan-p / infinite-p for numeric facets
+               (:require #:cl-xml-vocabularies/types)
+               (:require #:cl-xml-vocabularies/xnum)  ; facet-compiler uses parse-xnum / nan-p / infinite-p for numeric facets
                #:cl-xml-vocabularies/regex ; xs:pattern compilation via the
                                            ; pluggable backend with XSD/XPath
                                            ; → PCRE2 translation layer (handles
@@ -772,14 +797,14 @@ classes."
   :version "0.1.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies         ; base QName / vocabulary packages
-               #:cl-xml-vocabularies/xnum    ; xn: numeric literals
-               #:cl-xml-vocabularies/types   ; xt: type-name AST nodes
+               (:require #:cl-xml-vocabularies/xnum)    ; xn: numeric literals
+               (:require #:cl-xml-vocabularies/types)   ; xt: type-name AST nodes
                ;; ck:*language-version* — the grammar's XPath 4.0
                ;; productions are refused, XPST0003, unless the
                ;; generation in force is :4.0 (2026-10-12, Y2). The
                ;; kernel is XML-free and sits on types and xnum, which
                ;; this system already needs.
-               #:cl-xml-vocabularies/coercion-kernel
+               (:require #:cl-xml-vocabularies/coercion-kernel)
                ;; heddle: the lexer's rule table compiles to its lexer
                ;; door (C8, 2026-09-15). cl-ppcre left the parser with
                ;; it — the dialect's own parser reads the rules.
@@ -807,7 +832,7 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies         ; base vocabulary namespaces
+  :depends-on ((:require #:cl-xml-vocabularies)         ; base vocabulary namespaces
                ;; PARSE-DECLARED-TYPE (src/fn/signatures.lisp:189) calls
                ;; cl-xml-vocabularies/parser:parse-xpath fully qualified, so the
                ;; package must exist at READ time. Undeclared until 2026-08-30:
@@ -815,19 +840,19 @@ classes."
                ;; was always already there and nothing noticed. Found by
                ;; cold-compile-guard's isolation check on its first run — the
                ;; second instance of the class that arc was opened for.
-               #:cl-xml-vocabularies/xpath-syntax
-               #:cl-xml-vocabularies/xnum
-               #:cl-xml-vocabularies/typed-math
-               #:cl-xml-vocabularies/sequences
-               #:cl-xml-vocabularies/types
-               #:cl-xml-vocabularies/coercion-kernel ; ck:promote-operands — the eq-family, min/max, sum/avg, fn:sort
+               (:require #:cl-xml-vocabularies/xpath-syntax)
+               (:require #:cl-xml-vocabularies/xnum)
+               (:require #:cl-xml-vocabularies/typed-math)
+               (:require #:cl-xml-vocabularies/sequences)
+               (:require #:cl-xml-vocabularies/types)
+               (:require #:cl-xml-vocabularies/coercion-kernel) ; ck:promote-operands — the eq-family, min/max, sum/avg, fn:sort
                #:cl-xml-vocabularies/xdm-map ; xm: what an XDM map is (the map protocol)
                #:cl-xml-vocabularies/regex   ; rx: fn:matches/replace/tokenize
-               #:cl-xml-vocabularies/text
-               #:cl-xml-vocabularies/collation
+               (:require #:cl-xml-vocabularies/text)
+               (:require #:cl-xml-vocabularies/collation)
                #:cl-xml-vocabularies/datetime
-               #:cl-xml-vocabularies/dom     ; nav: + direct cxml/dom (leak logged §13)
-               #:cl-xml-vocabularies/dom-fxml ; backend: fxml trees still reach a few functions; STP no longer (2026-08-19)
+               (:require #:cl-xml-vocabularies/dom)     ; nav: + direct cxml/dom (leak logged §13)
+               (:require #:cl-xml-vocabularies/dom-fxml) ; backend: fxml trees still reach a few functions; STP no longer (2026-08-19)
                #:alexandria
                #:babel
                #:cl-ppcre
@@ -952,17 +977,17 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
-               #:cl-xml-vocabularies/xnum
-               #:cl-xml-vocabularies/typed-math
-               #:cl-xml-vocabularies/sequences
-               #:cl-xml-vocabularies/types
+  :depends-on ((:require #:cl-xml-vocabularies)
+               (:require #:cl-xml-vocabularies/xnum)
+               (:require #:cl-xml-vocabularies/typed-math)
+               (:require #:cl-xml-vocabularies/sequences)
+               (:require #:cl-xml-vocabularies/types)
                #:cl-xml-vocabularies/typing-kernel ; static-type: occurrence algebra, seq join/concat, rule tables
-               #:cl-xml-vocabularies/coercion-kernel ; ck:promotable-p — THE B.1 table, shared with the XSLT as= floor
+               (:require #:cl-xml-vocabularies/coercion-kernel) ; ck:promotable-p — THE B.1 table, shared with the XSLT as= floor
                #:cl-xml-vocabularies/datetime
-               #:cl-xml-vocabularies/dom
-               #:cl-xml-vocabularies/xsd      ; instance-of / cast-as facet checks
-               #:cl-xml-vocabularies/xpath-syntax ; parse: dynamic parse + AST contract
+               (:require #:cl-xml-vocabularies/dom)
+               (:require #:cl-xml-vocabularies/xsd)      ; instance-of / cast-as facet checks
+               (:require #:cl-xml-vocabularies/xpath-syntax) ; parse: dynamic parse + AST contract
                #:cl-xml-vocabularies/xpath-fn     ; fn: function library + *function-invoke-hook*
                ;; corpus-cache: where the pinned tzdata (src/eval/tz.lisp) is cached
                #:cl-xml-vocabularies/corpora)
@@ -1057,9 +1082,9 @@ classes."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :version "0.1.0"
-  :depends-on (#:cl-xml-vocabularies/xpath-syntax
-               #:cl-xml-vocabularies/xpath-fn
-               #:cl-xml-vocabularies/xpath-eval
+  :depends-on ((:require #:cl-xml-vocabularies/xpath-syntax)
+               (:require #:cl-xml-vocabularies/xpath-fn)
+               (:require #:cl-xml-vocabularies/xpath-eval)
                ;; F&O 4.0 §17.3's HTML functions and their parser, by
                ;; default since 2026-10-14 (David: `we should be fluent in
                ;; html5 and xhtml5 so bring it in by default'). HERE, in the
@@ -1081,7 +1106,7 @@ classes."
   :version "0.1.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xpath   ; parser IR + static side of the hybrid
-               #:cl-xml-vocabularies/dom     ; tree adapter + island materialization
+               (:require #:cl-xml-vocabularies/dom)     ; tree adapter + island materialization
                ;; typed-delivery uses the lexical classifier AND the
                ;; lexical-pattern table + tagged-alternation stepper
                ;; (stage C, 2026-08-20) directly. /regex and /datetime
@@ -1089,8 +1114,8 @@ classes."
                ;; respectively, but this file's own comments record
                ;; what transitive deps cost when they later move — so
                ;; each is declared where it is used.
-               #:cl-xml-vocabularies/xsd
-               #:cl-xml-vocabularies/regex
+               (:require #:cl-xml-vocabularies/xsd)
+               (:require #:cl-xml-vocabularies/regex)
                #:cl-xml-vocabularies/datetime)
   :components ((:module "src/xpath-stream"
                 :serial t
@@ -1125,7 +1150,7 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies/types  ; xt: the atomic type spine, itself XML-free
+  :depends-on ((:require #:cl-xml-vocabularies/types)  ; xt: the atomic type spine, itself XML-free
                #:cl-xml-vocabularies/xnum   ; xn: the decimal struct PROMOTE-TO unwraps
                #:cl-xml-vocabularies/xdm-map) ; map(*): what an XDM map is
   :components ((:module "src/coercion-kernel"
@@ -1145,15 +1170,15 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies         ; xsl: instruction vocabulary
+  :depends-on ((:require #:cl-xml-vocabularies)         ; xsl: instruction vocabulary
                #:cl-xml-vocabularies/xpath   ; eval + fn + parser + substrate
-               #:cl-xml-vocabularies/dom     ; nav: result-tree construction
+               (:require #:cl-xml-vocabularies/dom)     ; nav: result-tree construction
                ;; No dom-stp, no cxml-stp, no fxml — since 2026-08-19. The result
                ;; tree is a piece document; the serialiser is PIECE-TO-XML-OCTETS;
                ;; the STP sink AND the fxml proxy serialiser are the optional
                ;; xslt-stp system below. tools/dependency-guard.lisp asserts it.
-               #:cl-xml-vocabularies/xsd     ; xsl:import-schema (schema-aware)
-               #:cl-xml-vocabularies/coercion-kernel ; ck: the function conversion rules
+               (:require #:cl-xml-vocabularies/xsd)     ; xsl:import-schema (schema-aware)
+               (:require #:cl-xml-vocabularies/coercion-kernel) ; ck: the function conversion rules
                #:alexandria
                #:babel
                #:cl-ppcre
@@ -1206,7 +1231,7 @@ classes."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "An OPTIONAL http: / https: scheme handler for the shared resolver, through the system curl. Loading registers nothing; (cl-xml-vocabularies/http:install) does. Loaded by nothing in the default graph, so no gate run touches the network."
-  :depends-on (#:cl-xml-vocabularies/xpath-fn #:cl-xml-vocabularies/dom #:uiop)
+  :depends-on (#:cl-xml-vocabularies/xpath-fn (:require #:cl-xml-vocabularies/dom) #:uiop)
   :components ((:module "src/http"
                 :components ((:file "http-scheme")))))
 
@@ -1223,7 +1248,7 @@ classes."
   :license "MIT"
   :description "OPTIONAL, BEHIND TRUST: EXPath File 1.0 (http://expath.org/ns/file) — loading it registers the module's 35 functions in the static context, but each refuses (FODC0016) until cl-xml-vocabularies/dom:*trust-expath-file* is T or a sandbox directory; not loaded, a call is XPST0017 naming this system. Loaded by nothing in the default graph (docs/backlog/expath-extensions.xhtml)."
   :depends-on (#:cl-xml-vocabularies/xpath
-               #:cl-xml-vocabularies/xslt   ; the serializer file:write / file:append use
+               (:require #:cl-xml-vocabularies/xslt)   ; the serializer file:write / file:append use
                #:uiop #:babel)
   :components ((:module "src/expath"
                 :components ((:file "file")))))
@@ -1232,7 +1257,7 @@ classes."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "The cxml-stp result SINK for XSLT and its fxml sax-proxy SERIALISER — an stp:document built under nav:*sink*, serialised through the proxy chain. Optional: loaded by nothing in the default graph. `:result-sink :tree` asks for it and refuses if it is absent."
-  :depends-on (#:cl-xml-vocabularies/xslt #:cl-xml-vocabularies/dom-stp #:cxml-stp #:fxml)
+  :depends-on (#:cl-xml-vocabularies/xslt (:require #:cl-xml-vocabularies/dom-stp) #:cxml-stp #:fxml)
   :components ((:module "src/xslt"
                 :serial t
                 :components
@@ -1253,10 +1278,10 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
+  :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpath   ; eval + fn + substrate
-               #:cl-xml-vocabularies/xslt    ; xslt/builder constructor primitives
-               #:cl-xml-vocabularies/dom)
+               (:require #:cl-xml-vocabularies/xslt)    ; xslt/builder constructor primitives
+               (:require #:cl-xml-vocabularies/dom))
                ;; ▶ No cxml-stp since 2026-10-02. It was declared here, the
                ;; last engine system to have it, while the constructors built
                ;; STP nodes (a piece port was reverted on 2026-08-18: a piece
@@ -1375,9 +1400,9 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
+  :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpath   ; xpointer() scheme on the eval core
-               #:cl-xml-vocabularies/dom)
+               (:require #:cl-xml-vocabularies/dom))
   :components ((:module "src/xpointer"
                 :serial t
                 :components
@@ -1395,13 +1420,13 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
+  :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpointer
-               #:cl-xml-vocabularies/dom
+               (:require #:cl-xml-vocabularies/dom)
                ;; the SHARED resolver (2026-09-27): a remote href, and
                ;; parse="text"'s decoding, go through fn:'s
                ;; RETRIEVE-RESOURCE / UNPARSED-TEXT-DECODE
-               #:cl-xml-vocabularies/xpath-fn
+               (:require #:cl-xml-vocabularies/xpath-fn)
                ;; NO fxml, and no /dom-fxml (internal record plan-0541, decision 893): the
                ;; core reads with the engine's scaffold reader, builds the
                ;; result with its piece builder and serialises with its
@@ -1443,8 +1468,8 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
-               #:cl-xml-vocabularies/dom
+  :depends-on ((:require #:cl-xml-vocabularies)
+               (:require #:cl-xml-vocabularies/dom)
                ;; the engine's URI machinery, reused rather than written
                ;; twice (internal record plan-0059): the scheme test behind §5.5's "must
                ;; not be relative", fn:base-uri / fn:resolve-uri for §5.4's
@@ -1471,8 +1496,8 @@ classes."
   :version "0.1.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
-               #:cl-xml-vocabularies/dom     ; nav: navigator-delegation
-               #:cl-xml-vocabularies/dom-fxml ; backend: fxml.dom parts
+               (:require #:cl-xml-vocabularies/dom)     ; nav: navigator-delegation
+               (:require #:cl-xml-vocabularies/dom-fxml) ; backend: fxml.dom parts
                #:fxml                        ; fxml.dom
                #:zip
                #:babel
@@ -1508,8 +1533,8 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies
-               #:cl-xml-vocabularies/dom     ; nav:
+  :depends-on ((:require #:cl-xml-vocabularies)
+               (:require #:cl-xml-vocabularies/dom)     ; nav:
                #:cl-xml-vocabularies/xpath   ; xeval: code-query runs XPath over the code DOM
                #:cl-xml-vocabularies/source-parse) ; the builder reads source lexically, not with READ
   :components ((:module "src/code-dom"
@@ -1573,13 +1598,13 @@ classes."
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies         ; com.afluentlife.fn namespace pkg
-               #:cl-xml-vocabularies/rdf
+  :depends-on ((:require #:cl-xml-vocabularies)         ; com.afluentlife.fn namespace pkg
+               (:require #:cl-xml-vocabularies/rdf)
                #:cl-xml-vocabularies/xpath   ; eval + parser (FILTER/BIND) + fn impls
-               #:cl-xml-vocabularies/typed-math
-               #:cl-xml-vocabularies/types
+               (:require #:cl-xml-vocabularies/typed-math)
+               (:require #:cl-xml-vocabularies/types)
                #:cl-xml-vocabularies/datetime
-               #:cl-xml-vocabularies/xnum
+               (:require #:cl-xml-vocabularies/xnum)
                #:babel
                #:ironclad                    ; SPARQL 1.1 hash builtins (SHA1/256, MD5)
                #:fxml)
@@ -1627,17 +1652,17 @@ classes."
                ;; Language layer extracted 2026-07 (§14); /impl stays the
                ;; umbrella so existing consumers keep loading the whole
                ;; engine by depending on /impl.
-               #:cl-xml-vocabularies/xslt
-               #:cl-xml-vocabularies/xquery
-               #:cl-xml-vocabularies/xpointer
-               #:cl-xml-vocabularies/xinclude
-               #:cl-xml-vocabularies/xlink ; element-type classification + constraints (xlink-11-rules-extraction-2026-09)
-               #:cl-xml-vocabularies/ooxml ; docx/archive (engine-independent); kept under the umbrella so form-schema/web still load it via /impl
-               #:cl-xml-vocabularies/code-dom ; CL Code DOM consumer; kept under the umbrella (loads via /impl as before §16)
-               #:cl-xml-vocabularies/rdf ; graph branch (§17); code-tools reaches rdf/sparql via /impl
-               #:cl-xml-vocabularies/sparql
-               #:cl-xml-vocabularies/xsd ; XPath ↔ XSD facet integration
-               #:cl-xml-vocabularies/regex ; pluggable regex backends
+               (:require #:cl-xml-vocabularies/xslt)
+               (:require #:cl-xml-vocabularies/xquery)
+               (:require #:cl-xml-vocabularies/xpointer)
+               (:require #:cl-xml-vocabularies/xinclude)
+               (:require #:cl-xml-vocabularies/xlink) ; element-type classification + constraints (xlink-11-rules-extraction-2026-09)
+               (:require #:cl-xml-vocabularies/ooxml) ; docx/archive (engine-independent); kept under the umbrella so form-schema/web still load it via /impl
+               (:require #:cl-xml-vocabularies/code-dom) ; CL Code DOM consumer; kept under the umbrella (loads via /impl as before §16)
+               (:require #:cl-xml-vocabularies/rdf) ; graph branch (§17); code-tools reaches rdf/sparql via /impl
+               (:require #:cl-xml-vocabularies/sparql)
+               (:require #:cl-xml-vocabularies/xsd) ; XPath ↔ XSD facet integration
+               (:require #:cl-xml-vocabularies/regex) ; pluggable regex backends
                #:cl-ppcre
                #:cl-ppcre-unicode
                #:named-readtables
@@ -1689,7 +1714,7 @@ classes."
    Clark's algorithm); datatypes from the built-in library and, for XSD,
    this engine's own XPath. Tested by test/relaxng/driver.lisp against
    James Clark's spectest.xml."
-  :depends-on (#:cl-xml-vocabularies/dom #:cl-xml-vocabularies/xpath)
+  :depends-on ((:require #:cl-xml-vocabularies/dom) #:cl-xml-vocabularies/xpath)
   :components ((:module "src/relaxng"
                 :serial t
                 :components ((:file "package")
@@ -1759,7 +1784,7 @@ classes."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :description "fn:parse-html and fn:html-doc over the HTML-parser seam. Part of the XPath facade."
-  :depends-on (#:cl-xml-vocabularies/xpath-fn #:cl-xml-vocabularies/xpath-eval
+  :depends-on (#:cl-xml-vocabularies/xpath-fn (:require #:cl-xml-vocabularies/xpath-eval)
                #:cl-xml-vocabularies/dom-html5)
   :components ((:module "src/fn"
                 :components ((:file "fn40-html")))))

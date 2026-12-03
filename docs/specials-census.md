@@ -17,13 +17,13 @@ With them, the 16 specials defined in other directories that those directories m
 
 | class | count |
 |---|---|
-| eval-time | 380 |
-| compile-time | 58 |
+| eval-time | 387 |
+| compile-time | 57 |
 | analysis | 26 |
 | memo | 44 |
-| declared-constant | 256 |
+| declared-constant | 258 |
 | unmentioned | 1 |
-| **total** | **765** |
+| **total** | **773** |
 
 Classification lists: analysis files `streamability`, `stream-type`, `static-type`, `stream-usages-derived`; compile-time files `compiler`, `vocabulary`, `attribute-models`, `static-exclusion`, `validate`, `sort-notes`, `ir`, `ir-manifest`, `fn-signatures-derived`, `b2-arith-derived`.
 
@@ -32,28 +32,28 @@ Classification lists: analysis files `streamability`, `stream-type`, `static-typ
 | role | count | specials |
 |---|---|---|
 | context-field | 100 | `*adaptive-omit-declaration*`, `*as-conversion-code*`, `*bc-v1-by-declared-type*`, `*boundary-space-preserve*`, `*builtin-with-params*`, `*cdata-text*`, `*cl-qualified-names*`, `*clear-group-at-entry*`, `*construction-mode*`, `*construction-strips-annotations*`, `*copy-element-default-text*`, `*copy-namespaces*`, `*copy-namespaces-mode*`, `*copy-strips-annotations*`, `*current-component*`, `*current-instruction*`, `*current-output-uri*`, `*current-template*`, `*deep-equal-collation-strength*`, `*deep-equal-options*`, `*deep-equal-pending*`, `*default-collation*`, `*default-element-namespace*`, `*default-function-namespace*`, `*default-order-empty*`, `*df-internal-frame*`, `*df-standalone*`, `*disable-output-escaping*`, `*displaced-current-value*`, `*document-content*`, `*dtd-model*`, `*dtd-validation-sink*`, `*element-namespace-fixed*`, `*element-value-constraint-hook*`, `*enclosing-namespace-declarations*`, `*environment*`, `*final-output-sink*`, `*for-expression-name*`, `*furthest*`, `*furthest-expecting*`, `*generate-prefix*`, `*grammar*`, `*html5-whatwg-corrections*`, `*implicit-namespace-bindings*`, `*in-engine-scope*`, `*in-static-expression*`, `*item-separator*`, `*item-separator-sink*`, `*json-canonical*`, `*json-character-map*`, `*json-duplicates*`, `*json-escape-mode*`, `*json-escape-solidus*`, `*json-fallback-fn*`, `*json-normalization*`, `*json-null*`, `*json-number-format*`, `*json-repertoire*`, `*json-to-xml-duplicates*`, `*language-version*`, `*lazy-function-locals*`, `*ledger*`, `*length*`, `*lexical*`, `*matching-item*`, `*message-namespace-role*`, `*meter*`, `*module-namespaces*`, `*output-xml-version*`, `*pattern-productions*`, `*pending-update-list*`, `*reader-namespaces*`, `*reading-library-file*`, `*record-type-origin*`, `*revalidation-mode*`, `*scan-standalone*`, `*scan-xml-version*`, `*schema-role-scope*`, `*sink*`, `*source*`, `*static-namespace-bindings*`, `*stream-precomputed*`, `*stream-tap-event*`, `*stream-tap-pending*`, `*stream-usage*`, `*streamed-trust*`, `*supplied-value-type-error*`, `*template-call-depth*`, `*template-rule-supplied-params*`, `*temporary-output-state*`, `*undeclared-entities-resolved*`, `*unicode-version*`, `*update-attribute-names*`, `*user-functions*`, `*xpath-1.0-compat*`, `*xpath-runtime*`, `*xqxuf-declared*`, `*xsl-function-depth*`, `*xslt-current-context*`, `*xslt-functions-visible*` |
-| transform-state | 47 | `*annotating-vocabularies*`, `*base-output-uri*`, `*constructed-document-p*`, `*current-datetime-pin*`, `*cycle-exempt-globals*`, `*decimal-formats-registry*`, `*defer-global-errors*`, `*dispatch-frames*`, `*document-base-uris*`, `*document-creation-counter*`, `*document-unparsed-entities*`, `*document-uris*`, `*documents-by-uri*`, `*fxml-tree-creation-orders*`, `*generate-id-documents*`, `*global-evaluation-errors*`, `*globals-in-progress*`, `*host-guard*`, `*in-scope-schema-vocabularies*`, `*initial-selection-accumulators*`, `*installed-record-types*`, `*keys-in-flight*`, `*merge-document-accumulators*`, `*module-context-decls*`, `*module-force-queue*`, `*module-instances*`, `*mounted-documents*`, `*non-inheriting-elements*`, `*packages-evaluating-globals*`, `*pending-atomic*`, `*principal-output-spec-override*`, `*principal-uri-claim*`, `*read-borrows*`, `*result-output-specs*`, `*retrieved-documents*`, `*revalidation-marks*`, `*slice-entity-bases*`, `*snapshot-origins*`, `*source-document-preprocess*`, `*source-document-scope*`, `*stream-snapshots*`, `*suppress-indentation-case-warned*`, `*synthesised-ns-counter*`, `*top-level-item-seen*`, `*vocabulary-scope*`, `*written-result-uris*`, `*xslt-global-vars*` |
+| transform-state | 48 | `*annotating-vocabularies*`, `*base-output-uri*`, `*constructed-document-p*`, `*current-datetime-pin*`, `*cycle-exempt-globals*`, `*decimal-formats-registry*`, `*defer-global-errors*`, `*dispatch-frames*`, `*document-base-uris*`, `*document-creation-counter*`, `*document-unparsed-entities*`, `*document-uris*`, `*documents-by-uri*`, `*fxml-tree-creation-orders*`, `*generate-id-documents*`, `*global-evaluation-errors*`, `*globals-in-progress*`, `*host-guard*`, `*in-scope-schema-vocabularies*`, `*initial-selection-accumulators*`, `*installed-record-types*`, `*keys-in-flight*`, `*merge-document-accumulators*`, `*module-context-decls*`, `*module-force-queue*`, `*module-instances*`, `*mounted-documents*`, `*non-inheriting-elements*`, `*packages-evaluating-globals*`, `*pending-atomic*`, `*principal-output-spec-override*`, `*principal-uri-claim*`, `*read-borrows*`, `*result-output-specs*`, `*retrieved-documents*`, `*revalidation-marks*`, `*slice-entity-bases*`, `*snapshot-origins*`, `*source-document-preprocess*`, `*source-document-scope*`, `*stream-has-children*`, `*stream-snapshots*`, `*suppress-indentation-case-warned*`, `*synthesised-ns-counter*`, `*top-level-item-seen*`, `*vocabulary-scope*`, `*written-result-uris*`, `*xslt-global-vars*` |
 | configuration | 54 | `*arithmetic-strict-mode*`, `*available-collections*`, `*compile-xpath-ir*`, `*configured-schemas*`, `*default-implicit-timezone-minutes*`, `*default-language*`, `*default-output-version*`, `*document-empty-base-resolves-nothing*`, `*document-failures-ignored*`, `*dtd-expansion-limit*`, `*dynamic-evaluation-enabled*`, `*element-only-paths*`, `*engine-refusal-door*`, `*environment-variables*`, `*evaluation-quota*`, `*extension-elements-withheld*`, `*external-trust-door*`, `*fixed-current-datetime*`, `*fixed-current-value-p*`, `*function-available-xslt10-set*`, `*host-hard-line*`, `*host-language-id-rule*`, `*host-refuse-line*`, `*html-uri-escape-space*`, `*internal-size-contract-policy*`, `*interpreter*`, `*materialize-limit*`, `*module-locations*`, `*octet-input-enabled*`, `*recursion-stack-reserve*`, `*safety*`, `*static-error-policy*`, `*stream-execution*`, `*stream-extensions*`, `*stream-producer-timeout*`, `*stream-queue-capacity*`, `*stream-window-octets*`, `*strict-readings*`, `*string-value-arguments-enabled*`, `*template-call-max-depth*`, `*timezone-database-override*`, `*trust-environment*`, `*trust-expath-file*`, `*trust-external*`, `*trust-local-files*`, `*tz-localtime-file*`, `*undeclared-entities*`, `*uri-resource-overrides*`, `*warn-on-non-xsd-typed-operand*`, `*xml-character-version*`, `*xsl-assertions-enabled*`, `*xsl-function-max-depth*`, `*xslt-processor-version*`, `*xslt10-host-forwards-compatible*` |
 | extension-seam | 54 | `*accumulator-hook*`, `*analyze-string-result-annotator*`, `*annotation-content-variety-hook*`, `*annotation-id-kind-hook*`, `*annotation-value-parser*`, `*assertion-test-fn*`, `*attribute-id-kind-fn*`, `*civil-timezone-resolver*`, `*declaration-annotation-readers*`, `*declared-function-providers*`, `*default-attribute-materializer*`, `*document-validation-hook*`, `*dtd-mark-hook*`, `*ebv-node-predicate*`, `*ebv-sequence-view*`, `*extension-elements*`, `*extension-function-providers*`, `*external-variable-value*`, `*function-invoke-hook*`, `*function-item-scope*`, `*function-libraries*`, `*function-lookup-hook*`, `*grammar-extensions*`, `*html-parser*`, `*inline-function-static-context*`, `*ir-extension-forms*`, `*json-to-xml-validator*`, `*kind-test-annotation-derives-from-p*`, `*literal-predicates*`, `*loaded-extensions*`, `*map-key-test*`, `*module-default-settings*`, `*prolog-declaration-readers*`, `*query-extensions*`, `*relative-collation-base*`, `*result-delivery-schemes*`, `*schema-declaration-type-fn*`, `*schema-type-labeller*`, `*serialize-hook*`, `*setter-emitters*`, `*setter-readers*`, `*sourced-document-validator*`, `*stream-source-resolver*`, `*substitution-group-heads-fn*`, `*text-fragment-interpreters*`, `*type-alternative-test-fn*`, `*uri-scheme-handlers*`, `*xinclude-hook*`, `*xsd-validation-hook*`, `*xsl-dynamic-function-filter*`, `*xsl-message-sink*`, `*xsl-original-resolver*`, `*xsl-warning-sink*`, `*xslt-40-function-use-hook*` |
 | debug-hook | 10 | `*discharge-log*`, `*document-order-index-builds*`, `*focus-breakpoint*`, `*focus-capture*`, `*focus-observer*`, `*result-provenance*`, `*stream-degrades*`, `*stream-door-counts*`, `*text-run-writes*`, `*text-spans*` |
-| analysis-state | 9 | `*dynamic-function-reference*`, `*static-argument-check-suppressed*`, `*stream-current-group*`, `*stream-kernel-head-extra*`, `*stream-type-declines*`, `*stream-under-higher-order*`, `*stream-user-function-rule*`, `*stream-user-function-rule-hook*`, `*stream-user-functions*` |
+| analysis-state | 12 | `*dynamic-function-reference*`, `*static-argument-check-suppressed*`, `*static-default-function-prefix*`, `*stream-current-group*`, `*stream-inlining*`, `*stream-kernel-head-extra*`, `*stream-normalize-stamps*`, `*stream-type-declines*`, `*stream-under-higher-order*`, `*stream-user-function-rule*`, `*stream-user-function-rule-hook*`, `*stream-user-functions*` |
 | compile-time-only | 4 | `*abbreviated-document-node-axis*`, `*compile-element*`, `*pattern-irs*`, `*static-stylesheet-document*` |
 | declared-table | 83 | `*actions*`, `*adopted-40-productions*`, `*adopted-xpath-40-productions*`, `*anchor-graph*`, `*array-arg-conventions*`, `*binary-operator-levels*`, `*builtin-allocations*`, `*builtin-item-signatures*`, `*builtin-registry*`, `*charclasses*`, `*clauses*`, `*constructor-emitters*`, `*core-flwor-emitter*`, `*default-decimal-format*`, `*derived-fn-options-40*`, `*derived-fn-records-40*`, `*derived-fn-signatures*`, `*derived-fn-signatures-40*`, `*derived-table-prefixes*`, `*emitters*`, `*engine-fn-arg-conventions*`, `*engine-scope-specials*`, `*findings*`, `*fn-40-only-symbols*`, `*fn-40-only-table*`, `*fn-arg-conventions*`, `*fn-signature-index*`, `*fn-signature-index-40*`, `*fn-signatures*`, `*fn-variadic-signatures*`, `*function-optional-defaults*`, `*globals-in-own-scope*`, `*grammar-notes*`, `*grammar-prose*`, `*grammar-xpath-31*`, `*grammar-xpath-40*`, `*html-boolean-attributes*`, `*html-boolean-global-attributes*`, `*html-empty-content-model-names*`, `*html-formatted-element-names*`, `*html-inline-element-names*`, `*html-raw-text-element-names*`, `*html-uri-attribute-names*`, `*html-void-element-names*`, `*iri-to-uri-safe-punctuation*`, `*map-arg-conventions*`, `*math-arg-conventions*`, `*no-namespace-package*`, `*note-implementations*`, `*number-format-zero-pairings*`, `*number-symbols*`, `*octet-input-functions*`, `*operator-preceding-tokens*`, `*overrides*`, `*pd-empty-cards*`, `*pd-empty-eq-table*`, `*pd-empty-eql-table*`, `*pd-empty-equal-table*`, `*pd-empty-type-names*`, `*placeholder-hole*`, `*plural-rules*`, `*printers*`, `*production-order*`, `*productions*`, `*productions-40*`, `*productions-xpath-31*`, `*productions-xpath-40*`, `*prose-order*`, `*rbnf-locales*`, `*rbnf-rule-set-order*`, `*reserved-function-names*`, `*reserved-function-names-40*`, `*spec-rules*`, `*terminal-classes*`, `*terminal-classes-40*`, `*unreserved-name-keywords-40*`, `*xmlns-package*`, `*xpath-axis-keywords*`, `*xsd-type-predicates*`, `*xslt-coercion-host*`, `*xslt-element-names*`, `*xslt-fn-signatures*`, `*xslt-instruction-names*` |
-| memo | 19 | `*admitted-documents*`, `*builtin-record-entries*`, `*builtin-record-references*`, `*compiled-ir-front*`, `*document-order-index*`, `*document-variants*`, `*dtd-valid-documents*`, `*empty-binds-default-positions*`, `*fn-40-return-types*`, `*foreign-origins*`, `*interned-variables-last*`, `*key-index-representatives*`, `*namespace-nodes*`, `*sequence-vector-last*`, `*stream-group-plans*`, `*stream-kernel-plans*`, `*xdm-empty-scope*`, `*xsd-validated-documents*`, `*xslt-40-declared-versions*` |
+| memo | 22 | `*admitted-documents*`, `*builtin-record-entries*`, `*builtin-record-references*`, `*compiled-ir-front*`, `*document-order-index*`, `*document-variants*`, `*dtd-valid-documents*`, `*empty-binds-default-positions*`, `*fn-40-return-types*`, `*foreign-origins*`, `*interned-variables-last*`, `*key-index-representatives*`, `*namespace-nodes*`, `*sequence-vector-last*`, `*stream-focus-bodies*`, `*stream-group-map-ctors*`, `*stream-group-plans*`, `*stream-kernel-plans*`, `*stream-snapshot-irs*`, `*xdm-empty-scope*`, `*xsd-validated-documents*`, `*xslt-40-declared-versions*` |
 | **unroled** | **0** |  |
 
 The `context-field` row is the implicit context a compiled stylesheet must pass explicitly, beside the 16 slots of `xpath-runtime`.
 
 ## The engine scope (`with-engine-scope`)
 
-The 95 eval-time specials a run writes to their GLOBAL value — nothing binds them anywhere, and a definition sets them (`setf-global`) or writes into their value (`mutated-global`) — and the judgment `*engine-scope*` in `tools/specials-census.lisp` makes of each (internal record plan-0384): `fresh`, bound to a fresh value at the outermost engine entry by `with-engine-scope` (`src/dom/engine-scope.lisp`), or SHARED for the reason named — `registration` (written at load, read by every request), `memo` (contents a function of the key), `object-keyed` (a property of an object that outlives the call), `compile-to-run` (filed by a compile, read by a later transform), `caller-owned` (bound by the caller, read after the call), `identity-allocator` (the creation counter tree order comes from). The suite holds the list closed and the `fresh` rows equal to the macro's table.
+The 99 eval-time specials a run writes to their GLOBAL value — nothing binds them anywhere, and a definition sets them (`setf-global`) or writes into their value (`mutated-global`) — and the judgment `*engine-scope*` in `tools/specials-census.lisp` makes of each (internal record plan-0384): `fresh`, bound to a fresh value at the outermost engine entry by `with-engine-scope` (`src/dom/engine-scope.lisp`), or SHARED for the reason named — `registration` (written at load, read by every request), `memo` (contents a function of the key), `object-keyed` (a property of an object that outlives the call), `compile-to-run` (filed by a compile, read by a later transform), `caller-owned` (bound by the caller, read after the call), `identity-allocator` (the creation counter tree order comes from). The suite holds the list closed and the `fresh` rows equal to the macro's table.
 
 | judgment | count |
 |---|---|
 | fresh | 5 |
 | registration | 43 |
-| memo | 19 |
-| object-keyed | 16 |
+| memo | 22 |
+| object-keyed | 17 |
 | compile-to-run | 3 |
 | caller-owned | 8 |
 | identity-allocator | 1 |
@@ -138,8 +138,12 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*spec-rules*` | mutated-global | registration |
 | `*stream-degrades*` | mutated-global | caller-owned |
 | `*stream-door-counts*` | mutated-global | caller-owned |
+| `*stream-focus-bodies*` | mutated-global | memo |
+| `*stream-group-map-ctors*` | mutated-global | memo |
 | `*stream-group-plans*` | mutated-global | memo |
+| `*stream-has-children*` | mutated-global | object-keyed |
 | `*stream-kernel-plans*` | mutated-global | memo |
+| `*stream-snapshot-irs*` | mutated-global | memo |
 | `*stream-snapshots*` | mutated-global | object-keyed |
 | `*suppress-indentation-case-warned*` | mutated-global | fresh |
 | `*terminal-classes*` | mutated-global | registration |
@@ -156,7 +160,7 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*xsl-warning-sink*` | mutated-global | caller-owned |
 | `*xslt-40-declared-versions*` | mutated-global | compile-to-run |
 
-## eval-time (380)
+## eval-time (387)
 
 | special | role | defined in | mentioned from (file: forms) | doc |
 |---|---|---|---|---|
@@ -451,27 +455,34 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*sourced-document-validator*` | extension-seam | runtime | runtime: 1, xslt: 1 | When bound (a function of one document node), every document |
 | `*spec-rules*` | declared-table | spec-rules | spec-rules: 1 | ID -> SPEC-RULE. Began as a one-rule pilot; now carries five shapes |
 | `*static-argument-check-suppressed*` | analysis-state | static-type | compiler: 1, fn-transform: 1, static-type: 1 | True while the expressions being analysed are ones the argument check |
+| `*static-default-function-prefix*` | analysis-state | static-type | compiler: 1, static-type: 2, streamed: 1 | The prefix whose namespace an UNPREFIXED function call resolves in, |
 | `*static-error-policy*` | configuration | package | package: 1, xslt: 1 | How static errors are reported. :FIRST — the first one detected |
-| `*static-namespace-bindings*` | context-field | navigator | closures: 1, compiler: 1, context: 1, environment: 1, eval: 24, fn40-element-map: 1, instructions: 3, navigator: 1, patterns: 2, static: 2, static-exclusion: 1, static-type: 1, stream-type: 2, streamability: 1, streamed: 2, xslt: 1 | Prefix→URI alist forming the static context's in-scope namespaces. |
+| `*static-namespace-bindings*` | context-field | navigator | closures: 1, compiler: 1, context: 1, environment: 1, eval: 24, fn40-element-map: 1, instructions: 3, navigator: 1, patterns: 2, static: 2, static-exclusion: 1, static-type: 1, stream-type: 2, streamability: 1, streamed: 4, xslt: 1 | Prefix→URI alist forming the static context's in-scope namespaces. |
 | `*static-stylesheet-document*` | compile-time-only | context | compiler: 1, context: 1 | The stylesheet's own parsed document DURING the XSLT static pass. |
-| `*stream-current-group*` | analysis-state | stream-type | stream-type: 5, streamability: 1, streamed: 2 | XSLT 3.0 §19.8.9.4: while the body of an xsl:for-each-group F is |
+| `*stream-current-group*` | analysis-state | stream-type | stream-type: 5, streamability: 1, streamed: 5 | XSLT 3.0 §19.8.9.4: while the body of an xsl:for-each-group F is |
 | `*stream-degrades*` | debug-hook | streamed | streamed: 3 | Reason string -> count of consuming operands evaluated on a subtree |
 | `*stream-door-counts*` | debug-hook | streamed | streamed: 3 | Door keyword -> count of consuming operands that streamed. |
-| `*stream-execution*` | configuration | instructions | accumulators: 1, instructions: 2, streamed: 2, xslt: 2 | When true, an xsl:source-document declared streamable="yes" is READ |
+| `*stream-execution*` | configuration | instructions | accumulators: 1, instructions: 3, streamed: 2, xslt: 2 | When true, an xsl:source-document declared streamable="yes" is READ |
 | `*stream-extensions*` | configuration | stream-type | stream-type: 4, streamability: 1, streamed: 3 | T when XSLT 3.0 §19.10's `processor extensions to the streamability |
+| `*stream-focus-bodies*` | memo | streamed | streamed: 1 | A stylesheet function -> an alist (INDEX . BODY), its focus body for its |
+| `*stream-group-map-ctors*` | memo | streamed | streamed: 2 | A group body's map-constructor operand IR → (PART-OPS PARTS), its |
 | `*stream-group-plans*` | memo | streamed | streamed: 1 | A group body's operand IR → (PLAN . GROUP-ROOTED-P), see |
+| `*stream-has-children*` | transform-state | stream-source | stream-source: 1 | Stream node → whether it has a child, as STREAM-HAS-CHILDREN-P answered |
+| `*stream-inlining*` | analysis-state | streamed | streamed: 2 | The stylesheet functions whose bodies %STREAM-INLINED-CALL is inlining, |
 | `*stream-kernel-head-extra*` | analysis-state | streamed | streamed: 2 | NIL, or a predicate on IR naming one more kernel head for FIND-STREAM- |
 | `*stream-kernel-plans*` | memo | streamed | streamed: 1 | IR object -> its STREAM-KERNEL-PLAN. A property of the IR. |
+| `*stream-normalize-stamps*` | analysis-state | streamed | streamed: 3 | The static-context stamps %STREAM-NORMALIZE-FOCUS-CALLS has crossed on |
 | `*stream-precomputed*` | context-field | instructions | instructions: 1, streamed: 4 | NIL, or the table (XPath IR → value, EQ) a FAN-OUT filled: xsl:fork's |
 | `*stream-producer-timeout*` | configuration | stream-source | stream-source: 1 | Seconds the consumer waits for the producer's next batch before |
 | `*stream-queue-capacity*` | configuration | stream-source | stream-source: 2 | Batches the producer may run ahead. Measured indistinguishable at 2 |
+| `*stream-snapshot-irs*` | memo | streamed | streamed: 1 | A select's IR → its snapshot(select) IR (%STREAM-SNAPSHOT-IR), one per |
 | `*stream-snapshots*` | transform-state | stream-source | stream-source: 2 | Stream node → the tree copy a DEGRADE took of its subtree (XSLT |
 | `*stream-source-resolver*` | extension-seam | instructions | streamed: 1 | A function of an xsl:source-document href returning the PATHNAME to |
 | `*stream-tap-event*` | context-field | stream-source | stream-source: 2 | (PHASE . NODE) of the event %SS-FIRE is firing, NIL between events. |
 | `*stream-tap-pending*` | context-field | stream-source | stream-source: 2 | The taps not yet run for the event %SS-FIRE is firing. |
 | `*stream-type-declines*` | analysis-state | stream-type | stream-type: 3, streamability: 2, streamed: 3 | Coverage declines recorded during one STREAM-TYPE-OF: each is a |
 | `*stream-under-higher-order*` | analysis-state | stream-type | stream-type: 3, streamability: 2, streamed: 1 | True while assessing a HIGHER-ORDER operand (XSLT 3.0 §19.8.1) or a |
-| `*stream-usage*` | context-field | instructions | instructions: 11, streamed: 2 | The usage a caller of EVAL-XPATH-IN-CONTEXT has for a consuming |
+| `*stream-usage*` | context-field | instructions | instructions: 14, streamed: 3 | The usage a caller of EVAL-XPATH-IN-CONTEXT has for a consuming |
 | `*stream-user-function-rule*` | analysis-state | stream-type | stream-type: 1, streamability: 1, streamed: 2 | XSLT 3.0 §19.8.5: a function of one argument, the call IR, answering |
 | `*stream-user-function-rule-hook*` | analysis-state | streamed | streamability: 1, streamed: 2 | XSLT 3.0 §19.8.5's rule for a call on a stylesheet function, as |
 | `*stream-user-functions*` | analysis-state | streamed | streamability: 1, streamed: 1, xslt: 1 | The running stylesheet's user-function table while the door classifies |
@@ -517,7 +528,7 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*xmlns-package*` | declared-table | navigator | navigator: 1 | The reserved prefix package — see its own :documentation. |
 | `*xpath-1.0-compat*` | context-field | eval | closures: 1, eval: 20, static-type: 1 | True while evaluating an expression compiled from XSLT |
 | `*xpath-axis-keywords*` | declared-table | eval | eval: 1 | Keywords that head a traditional (axis test &rest predicates) |
-| `*xpath-runtime*` | context-field | runtime | accumulators: 1, context: 15, datetime: 1, eval: 6, fn-transform: 1, format-number: 1, instructions: 8, patterns: 1, runtime: 6, streamed: 3, uri-schemes: 3, xslt: 5 | The currently-active evaluator environment. Every fn: function and |
+| `*xpath-runtime*` | context-field | runtime | accumulators: 1, context: 15, datetime: 1, eval: 6, fn-transform: 1, format-number: 1, instructions: 8, patterns: 1, runtime: 6, streamed: 4, uri-schemes: 3, xslt: 5 | The currently-active evaluator environment. Every fn: function and |
 | `*xqxuf-declared*` | context-field | xqueryx | xqueryx: 1 | True while an element being written is inside one that declares the |
 | `*xsd-type-predicates*` | declared-table | eval | eval: 2 | Registry mapping XSD-TYPE keywords to validation quadruples |
 | `*xsd-validated-documents*` | memo | fn40-xsd-validator | fn40-xsd-validator: 1 | A parsed document -> ((KEY . COPY) …), the validated copies |
@@ -541,7 +552,7 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*xslt-processor-version*` | configuration | environment | compiler: 3, environment: 1, fn-transform: 2 | The XSLT processor's language level — :3.0, the default, or :4.0 — an |
 | `*xslt10-host-forwards-compatible*` | configuration | compiler | compiler: 1, xslt: 1 | Whether a stylesheet region whose effective version is above 1.0 and |
 
-## compile-time (58)
+## compile-time (57)
 
 | special | defined in | mentioned from (file: forms) | doc |
 |---|---|---|---|
@@ -587,7 +598,6 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*static-bindings-record*` | compiler | compiler: 2 | Within one COMPILE-STYLESHEET, a module ROOT → (xsl:include/xsl:import |
 | `*static-context-item-type*` | static-type | compiler: 1 | The context item's declared ITEM TYPE for the expression under |
 | `*static-declarations*` | static-exclusion | static-exclusion: 2 | Every static declaration the current tree-order walk has met, newest |
-| `*static-default-function-prefix*` | static-type | compiler: 1, static-type: 2 | The prefix whose namespace an UNPREFIXED function call resolves in, |
 | `*static-parameter-overrides*` | compiler | compiler: 2, static-exclusion: 1 | Alist of (name-string . value) supplied by the CALLER for static |
 | `*static-precedence-group*` | static-exclusion | static-exclusion: 3 | The import precedence of the module being walked, as (PATH . (N)): |
 | `*static-variable-types*` | static-type | compiler: 1, static-type: 1 | Alist (VARIABLE-SYMBOL . TYPE) of variables whose static type the |
@@ -672,7 +682,7 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*sd-local-id-memo*` | scaffold | — | Scaffold document -> (EQUAL table: local name -> id or :none). The |
 | `*sequence-vector-memo*` | eval | eval: 1 | List object -> the same items as a simple-vector. Sequences are |
 | `*static-module-cache*` | compiler | compiler: 2, static-exclusion: 2 | Within one COMPILE-STYLESHEET, KEY (truename, with any #fragment) → |
-| `*stream-sweep-memo*` | streamed | streamed: 1 | IR object -> a plist, the context node's kind -> (POSTURE . SWEEP) |
+| `*stream-sweep-memo*` | streamed | streamed: 2 | IR object -> a plist, the context node's kind -> (POSTURE . SWEEP) |
 | `*string-return-type-memo*` | instructions | instructions: 1 | as= string -> (bindings default . boolean). STRING-RETURN-TYPE-P's |
 | `*sub-picture-cache*` | format-number | format-number: 1 | Parsed sub-pictures, keyed on (PICTURE-STRING . DECIMAL-FORMAT) — |
 | `*sub-picture-cache-limit*` | format-number | format-number: 1 | Entries past which *SUB-PICTURE-CACHE* is cleared rather than grown. |
@@ -684,7 +694,7 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `*xsl-function-memo-front*` | eval | eval: 1 | *XSL-FUNCTION-MEMO*'s last eight answers, read before the table |
 | `*xslt-declared-element-memo*` | vocabulary | vocabulary: 1 | A symbol of the xsl vocabulary package -> which declared tables list its |
 
-## declared-constant (256)
+## declared-constant (258)
 
 | special | defined in | mentioned from (file: forms) | doc |
 |---|---|---|---|
@@ -697,10 +707,10 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `+array-function-parameter+` | eval | eval: 1 | The parameter of an array treated as a function: `function(xs:integer) |
 | `+as-memo-bound+` | instructions | instructions: 1 | Entries a content-keyed as= memo may hold before it is cleared. |
 | `+ascii-name-class+` | scaffold | scaffold: 3 | One byte per ASCII code: bit 0 NameStartChar, bit 1 NameChar. |
-| `+attribute-escape-octets+` | piece-xml | piece-xml: 1 | The bytes that may start what an attribute value escapes: text's, and |
+| `+attribute-escape-octets+` | piece-xml | piece-xml: 2 | The bytes that may start what an attribute value escapes: text's, and |
 | `+axes+` | xqueryx | xqueryx: 1, xqueryx-emit: 3 | XQueryX axis name -> IR axis keyword. |
 | `+axis-empty-from+` | static-type | static-type: 1 | AXIS -> the node kinds from which it provably selects NOTHING. |
-| `+axis-heads+` | stream-type | stream-type: 4, streamability: 1, streamed: 14 | The thirteen axes, as the IR spells them. `@x' parses to |
+| `+axis-heads+` | stream-type | stream-type: 4, streamability: 1, streamed: 20 | The thirteen axes, as the IR spells them. `@x' parses to |
 | `+axis-ir+` | actions | actions: 1, print: 3 | [113] ForwardAxis and [116] ReverseAxis, in the engine's IR spelling; |
 | `+axis-step-table+` | stream-type | stream-type: 1 | XSLT 3.0 §19.8.8.9's table `Streamability of Axis Steps Based on Context |
 | `+axis-yield+` | static-type | static-type: 1 | AXIS -> what it yields where it is not empty. Declared rather than |
@@ -850,11 +860,13 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `+static-type-category-rules+` | static-type | static-type: 1 | Default rule per manifest category. Overridden per head below. |
 | `+static-type-head-rules+` | static-type | static-type: 1 | Per-head overrides. A head absent here uses its category default. |
 | `+static-type-rules+` | static-type | static-type: 2 | The two tables above as ONE kernel rule table keyed by the |
+| `+stream-beyond-subtree-functions+` | streamed | streamed: 1 | fn: functions whose answer on a node is not a function of the node's |
+| `+stream-constant-functions+` | streamed | streamed: 1 | fn: functions a constant let binding may call (%STREAM-CONSTANT-P): each |
 | `+stream-fan-out-refused-heads+` | streamed | streamed: 1 | Instructions a fan-out branch cannot carry: they change the focus or |
 | `+stream-fan-out-usages+` | streamed | streamed: 1 | The usage an instruction gives an operand that is its whole |
 | `+stream-focus-absorbers+` | streamed | streamed: 1 | Zero-argument calls that read the context item by absorption |
 | `+stream-focus-reading-functions+` | streamed | streamed: 2 | Functions that read the focus at any arity (F&O 3.1: fn:lang($t) and |
-| `+stream-stamp-heads+` | streamed | streamed: 2 | COMPILE-XPATH's stamps: a sub-form of an instruction with one of these |
+| `+stream-stamp-heads+` | streamed | streamed: 5 | COMPILE-XPATH's stamps: a sub-form of an instruction with one of these |
 | `+stream-type-category-rules+` | stream-type | stream-type: 1 | Per-category defaults: XSLT 3.0 §19.8.8's proformas for the categories that |
 | `+stream-type-head-rules+` | stream-type | stream-type: 1 | Per-head rules citing their XSLT 3.0 §19 section; a head absent here uses |
 | `+stream-type-rules+` | stream-type | stream-type: 2 |  |
@@ -862,7 +874,7 @@ The 95 eval-time specials a run writes to their GLOBAL value — nothing binds t
 | `+sweep-lattice+` | stream-type | stream-type: 1 |  |
 | `+sweeps+` | stream-type | stream-type: 1 | XSLT 3.0 §19.6: `a free-ranging expression has wider sweep than a consuming |
 | `+system-properties-booleans+` | fn40-system-properties | fn40-system-properties: 1 | The boolean properties spec:fn-40#func-system-properties “fn:system-properties” requires, each … |
-| `+text-escape-octets+` | piece-xml | piece-xml: 1 | The bytes that may start what text content escapes (%ESCAPE-SCAN-P; |
+| `+text-escape-octets+` | piece-xml | piece-xml: 2 | The bytes that may start what text content escapes (%ESCAPE-SCAN-P; |
 | `+text-stop-octets+` | scaffold | scaffold: 3 | The octets SCAFFOLD-SCAN's character-data loop must look at: `<' ends |
 | `+two-token-keywords+` | lexer | lexer: 1 | The keywords whose grammar is two tokens, each (FIRST . SECOND): XPath |
 | `+type-determined-refinements+` | stream-type | stream-type: 1 | The built-ins whose proforma NAVIGATION on a sequence argument is |

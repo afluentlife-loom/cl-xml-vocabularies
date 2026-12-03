@@ -882,7 +882,10 @@
           do (push (piece-node-at doc c) out))
     (nreverse out)))
 
-(defmethod attributes ((n piece-node))
+(defun pn-attributes (n)
+  "The attribute nodes the piece document records for N: its ATTRIBUTES
+   method, and what the tree serializer reads of a document no schema typed
+   (%PIECE-ATTRIBUTES; internal record plan-0704 R6)."
   (let* ((doc (pn-document n)) (i (pn-live-index n))
          (count (aref (pd-attr-counts doc) i))
          (late (gethash i (pd-late-attributes doc))))
@@ -902,6 +905,8 @@
                  (loop for r in late
                        unless (= (aref kinds r) 6)
                          collect (piece-node-at doc r)))))))
+
+(defmethod attributes ((n piece-node)) (pn-attributes n))
 
 (defun %pn-insignificant-p (doc index)
   "T when INDEX is marked +INSIGNIFICANT-WHITESPACE-TYPE-ID+ (schema-

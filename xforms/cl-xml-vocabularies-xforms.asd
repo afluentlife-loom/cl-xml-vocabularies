@@ -19,7 +19,7 @@
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies/xquery
                ;; the compiler's stylesheets run on the engine's XSLT
-               #:cl-xml-vocabularies/xslt
+               (:require #:cl-xml-vocabularies/xslt)
                ;; the FormModel's digest() and hmac() (XForms 1.1 §7.8.3,
                ;; §7.8.4) and its patterns
                #:ironclad #:cl-ppcre)
@@ -63,21 +63,26 @@
   :description "The XForms suites: the separation guard and the XForms pins, run as the gate's one xforms suite."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :depends-on (#:cl-xml-vocabularies-xforms
+  :depends-on ((:require #:cl-xml-vocabularies-xforms)
                ;; the harness (CHECK, REPORT) and the reader helpers the
                ;; pins share with test/xqueryx-tests.lisp
-               #:cl-xml-vocabularies/test
+               (:require #:cl-xml-vocabularies/test)
                ;; the separation guard's instruments: the code DOM for names,
                ;; tools/source-map.lisp (sm:, over SPARQL) for components
-               #:cl-xml-vocabularies/code-dom
-               #:cl-xml-vocabularies/sparql
+               (:require #:cl-xml-vocabularies/code-dom)
+               (:require #:cl-xml-vocabularies/sparql)
                ;; the compiled-form IR's and the catalogue's grammars
                #:cl-xml-vocabularies/relaxng
                ;; the IB oracle's emitter-rules.sch over every emitted .xib (XI2)
-               #:cl-xml-vocabularies/schematron
+               (:require #:cl-xml-vocabularies/schematron)
                ;; the engine's HTML5 parser, the HTML emitter's round trip (intel-xsw X2)
-               #:cl-xml-vocabularies/dom-html5
-               #:cl-ppcre)
+               (:require #:cl-xml-vocabularies/dom-html5)
+               #:cl-ppcre
+               ;; not named by these suites: cl-xml-vocabularies/test needs
+               ;; it, and a dist's client, which that (:require ...) keeps
+               ;; from walking there, installs only what it meets (the trunk
+               ;; rule, cl-xml-vocabularies.asd)
+               #:cxml-stp)
   :components ((:module "test"
                 :serial t
                 :components

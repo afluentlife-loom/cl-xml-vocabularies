@@ -216,12 +216,13 @@
          (progn
            (sh-git dir "init" "-q")
            (put dir "demo.asd"
-                (format nil "(asdf:defsystem #:a :components ((:module \"a\" :components ((:file \"pkg\") (:file \"code\")))))~%(asdf:defsystem #:b :components ((:module \"b\" :components ((:file \"pkg\") (:file \"code\")))))~%(asdf:defsystem #:c :depends-on (#:a) :components ((:module \"c\" :components ((:file \"code\")))))~%(asdf:defsystem #:alone :components ((:file \"alone\")))~%"))
+                (format nil "(asdf:defsystem #:a :components ((:module \"a\" :components ((:file \"pkg\") (:file \"code\")))))~%(asdf:defsystem #:b :components ((:module \"b\" :components ((:file \"pkg\") (:file \"code\")))))~%(asdf:defsystem #:c :depends-on (#:a) :components ((:module \"c\" :components ((:file \"code\")))))~%(asdf:defsystem #:d :depends-on ((:require #:a)) :components ((:module \"d\" :components ((:file \"code\")))))~%(asdf:defsystem #:alone :components ((:file \"alone\")))~%"))
            (put dir "a/pkg.lisp" (format nil "(defpackage #:p (:use #:cl) (:local-nicknames (#:n #:alpha)))~%"))
            (put dir "b/pkg.lisp" (format nil "(defpackage #:p (:use #:cl) (:local-nicknames (#:n #:beta)))~%"))
            (put dir "a/code.lisp" (format nil "(in-package #:p)~%(defun n:|x| () :a)~%"))
            (put dir "b/code.lisp" (format nil "(in-package #:p)~%(defun n:|y| () :b)~%"))
            (put dir "c/code.lisp" (format nil "(in-package #:p)~%(defun n:|z| () :c)~%"))
+           (put dir "d/code.lisp" (format nil "(in-package #:p)~%(defun n:|v| () :d)~%"))
            (put dir "alone.lisp" (format nil "(in-package #:p)~%(defun n:|w| () :alone)~%"))
            (sh-git dir "add" "-A")
            (sh-git dir "commit" "-q" "-m" "c1: no table")
@@ -243,6 +244,8 @@
                              (not (finds c2 "b/code.lisp" "function(alpha::|y|)"))))
                  (check "a DEPENDENCY's packages are in scope: c depends on a, so c/code.lisp reads alpha::|z|"
                         (finds c2 "c/code.lisp" "function(alpha::|z|)"))
+                 (check "a dependency written (:require #:a) is the same edge (the trunk rule): d/code.lisp reads alpha::|v|"
+                        (finds c2 "d/code.lisp" "function(alpha::|v|)"))
                  (check "a file whose system defines no package sees none of b's: alone.lisp falls to its own scope"
                         (not (finds c2 "alone.lisp" "function(beta::|w|)")))
                  (check "scope-files: the components of the systems naming a file and their dependencies"

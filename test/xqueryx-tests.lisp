@@ -32672,6 +32672,50 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (test-xquery-reader-stc5-map-ctor-streamed)
   ;; internal record plan-0712 H9: a validated xsl:copy-of, node by node
   (test-xquery-reader-stc6-validated-copy-streamed)
+  ;; internal record plan-0717 H2: the tee — a kernel that handed its items over open, beside another
+  (test-xquery-reader-stc7-tee-streamed)
+  ;; internal record plan-0717 H5: a sequence kept as items
+  (test-xquery-reader-stc8-kept-items-streamed)
+  ;; internal record plan-0717 H6: a set operator beside the context node
+  (test-xquery-reader-stc9-self-set-streamed)
+  ;; internal record plan-0717 H7: a stylesheet function of one expression, inlined
+  (test-xquery-reader-stc10-inlined-function-streamed)
+  ;; internal record plan-0717 H8: a map constructor in a streamed group body
+  (test-xquery-reader-stc11-group-map-ctor-streamed)
+  ;; internal record plan-0717 H10: a group item kernel as the map it equals
+  (test-xquery-reader-stc12-group-item-map-streamed)
+  ;; internal record plan-0717 H15: a choice in a group body decided at its first member
+  (test-xquery-reader-stc13-group-choice-streamed)
+  ;; internal record plan-0721 H2: an atomized argument of a stylesheet function
+  (test-xquery-reader-stc14-atomic-parameter-streamed)
+  ;; internal record plan-0721 H5: a stylesheet function called on the context node
+  (test-xquery-reader-stc15-focus-call-streamed)
+  ;; internal record plan-0721 H6: fn:has-children beside a kernel, decided before the walk
+  (test-xquery-reader-stc16-has-children-streamed)
+  ;; internal record plan-0721 H7, H8: a copy passed to a function, a copy of the context node
+  (test-xquery-reader-stc17-copy-argument-streamed)
+  ;; internal record plan-0721 H9: fn:last() where the size is known
+  (test-xquery-reader-stc18-known-size-streamed)
+  ;; internal record plan-0721 H10: a let over a streamed node
+  (test-xquery-reader-stc19-let-streamed)
+  ;; internal record plan-0721 H11: fn:current() at the outer focus as .
+  (test-xquery-reader-stc20-current-streamed)
+  ;; internal record plan-0721 H12, H13: a with-param absorbed, xsl:on-empty's select kept
+  (test-xquery-reader-stc21-param-and-on-empty-streamed)
+  ;; internal record plan-0721 H14: a map of copies is a copy
+  (test-xquery-reader-stc22-copy-map-streamed)
+  ;; internal record plan-0721 H15: a path-step function inlined, its path spliced
+  (test-xquery-reader-stc23-path-step-function-streamed)
+  ;; internal record plan-0721 H16: a conditional decided first
+  (test-xquery-reader-stc24-decided-if-streamed)
+  ;; internal record plan-0722 H2: a stylesheet function call in a positional predicate
+  (test-xquery-reader-stc25-function-in-predicate-streamed)
+  ;; internal record plan-0722 H5: a motionless predicate that reads the position
+  (test-xquery-reader-stc26-motionless-positional-streamed)
+  ;; internal record plan-0722 H6: a path ending in a sequence of atomic steps
+  (test-xquery-reader-stc27-atomic-sequence-step-streamed)
+  ;; internal record plan-0722 H7: xsl:map-entry's key absorbed
+  (test-xquery-reader-stc28-map-entry-key-streamed)
   ;; internal record plan-0003 S1: built-in record types in the QT3 driver's assert-type
   (test-xquery-reader-gd1-builtin-record-assert-type)
   ;; internal record plan-0003 S2: xs:import of the fn namespace; import-schema bookings
@@ -59048,11 +59092,12 @@ forwards compatibly" help) t))
              ;; test-xquery-reader-s1-snapshot), as fn:copy-of's parentless
              ;; copy (XSLT 3.0 §18.3 fn:copy-of) is since G13 (WSL day9,
              ;; 2026-10-22): test-xquery-reader-g13-copy-of. snapshot(.)
-             ;; of the document keeps the snapshot
+             ;; of the document kept the snapshot until internal record plan-0721 H8, which
+             ;; walks it as snapshot(self::node()), the document copied whole
              (dolist (cell '(("<xsl:for-each select='snapshot(a/t[2])'><xsl:value-of select='name(..), @v'/></xsl:for-each>"
                               "a 2" nil)
                              ("<xsl:for-each select='snapshot(.)'><xsl:value-of select='name(*), count(*/t)'/></xsl:for-each>"
-                              "a 2500" "shape snapshot")))
+                              "a 2500" nil)))
                (destructuring-bind (body expected reason) cell
                  (dolist (nested '(nil t))
                    (check (format nil "G3 (3) ~:[top level~;in a function~]: ~a = ~a, ~:[streamed, no degrade~;~:*through the snapshot (~a)~]" nested body expected reason)
@@ -59102,7 +59147,9 @@ forwards compatibly" help) t))
                     ;; §18.3 fn:copy-of), test-xquery-reader-g14-path-as-map
                     ("a/t/copy-of()" (:call "copy-of" (:path (:child "a") (:child "t"))))
                     ("a/t/f:g()" (:path (:child "a") (:child "t") (:call (:qfunc "f" "g"))))
-                    (".//t/data()" (:path (:context-item) (:descendant-or-self :node) (:child "t")
+                    ;; a crawling path under data(): since internal record plan-0717 H5 the
+                    ;; map too, its items absorbed nested ones and all
+                    (".//t/data()" (:simple-map (:path (:context-item) (:descendant-or-self :node) (:child "t"))
                                     (:call "data" (:context-item))))))
       (destructuring-bind (select expected) cell
         (check (format nil "G4 (1) ~a is ~s" select expected)
@@ -59154,11 +59201,12 @@ forwards compatibly" help) t))
                       (list "row 5;row 6;" nil)
                       (guard (lambda () (g3-grounded-run doc "<xsl:for-each select=\"a/t/n/data()[. = ('row 5', 'row 6')]\"><xsl:value-of select='.'/>;</xsl:for-each>" nested)))
                       :test #'equal))
-             ;; (5) a crawling path under a consuming step keeps its
-             ;; snapshot (a consumer reading an item would hide nested matches)
+             ;; (5) a crawling path under a typed-value step: until
+             ;; internal record plan-0717 H5 its snapshot (a consumer reading an item would
+             ;; hide nested matches); now each item absorbed, nested ones too
              (dolist (nested '(nil t))
-               (check (format nil "G4 (5) ~:[top level~;in a function~]: count(.//t/n/data()) = 2500, through the snapshot" nested)
-                      (list "2500" (list (cons "a consuming expression step data" 1)))
+               (check (format nil "G4 (5) ~:[top level~;in a function~]: count(.//t/n/data()) = 2500, streamed, no degrade" nested)
+                      (list "2500" nil)
                       (guard (lambda () (g3-grounded-run doc "<xsl:value-of select='count(.//t/n/data())'/>" nested)))
                       :test #'equal)))
         (ignore-errors (delete-file doc))))))
@@ -60247,9 +60295,9 @@ forwards compatibly" help) t))
    per-item snapshot per a and no snapshot of the document; (2) an empty
    selection fires xsl:on-empty with no snapshot at all; (3) xsl:on-non-empty
    after the collected a's adds its content after their snapshots; (4) a crawling selection
-   (`.//a', nested a's) keeps the whole snapshot, nested matches included;
-   (5) a selection of text keeps it too (STREAM-SNAPSHOT copies elements
-   only)."
+   (`.//a', nested a's), nested matches included, and (5) a selection of
+   text kept the whole snapshot until internal record plan-0721 H13 made snapshot(select)
+   the walk's own wherever it takes it: no degrade."
   (format t "~%--- GR1: a collected xsl:sequence snapshots per item ---~%")
   (let ((doc (merge-pathnames (format nil "gr1-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
     (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
@@ -60283,8 +60331,9 @@ forwards compatibly" help) t))
       (unwind-protect
            (dolist (nested '(nil t))
              (let ((where (if nested "in a function" "top level"))
-                   (per-item '("xsl:sequence of streamed nodes collected, a snapshot per item"))
-                   (whole '("xsl:sequence of streamed nodes collected")))
+                   ;; each item's snapshot the walk's own since internal record plan-0717
+                   ;; H5: no degrade (until then one per item)
+                   (per-item '()))
                (dolist (cell `(("(1) xsl:on-empty collecting r/a: the tree's copies, one snapshot per a, none of the document"
                                 "<xsl:element name='e'><xsl:sequence select='r/a'/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
                                 "<out><e><a k=2>x<b>1</></><a k=1>y<a k=3>z</></></></>" ,per-item)
@@ -60297,12 +60346,15 @@ forwards compatibly" help) t))
                                ("(3) xsl:on-non-empty after the collected a's: their per-item snapshots, then its content"
                                 "<xsl:element name='e'><xsl:sequence select='r/a'/><xsl:on-non-empty><n/></xsl:on-non-empty></xsl:element>"
                                 "<out><e><a k=2>x<b>1</></><a k=1>y<a k=3>z</></><n></></></>" ,per-item)
-                               ("(4) a crawling selection keeps the whole snapshot, nested matches included"
+                               ;; (4) and (5) kept the whole snapshot until
+                               ;; internal record plan-0721 H13: snapshot(select) is now the
+                               ;; walk's own wherever it takes it
+                               ("(4) a crawling selection, the walk's own snapshot(select), nested matches included"
                                 "<xsl:element name='e'><xsl:sequence select='.//a'/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
-                                "<out><e><a k=2>x<b>1</></><a k=1>y<a k=3>z</></><a k=3>z</></></>" ,whole)
-                               ("(5) a selection of text keeps the whole snapshot (STREAM-SNAPSHOT copies elements only)"
+                                "<out><e><a k=2>x<b>1</></><a k=1>y<a k=3>z</></><a k=3>z</></></>" nil)
+                               ("(5) a selection of text, the walk's own snapshot(select)"
                                 "<xsl:element name='e'><xsl:sequence select='r/a/text()'/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
-                                "<out><e>xy</></>" ,whole)))
+                                "<out><e>xy</></>" nil)))
                  (destructuring-bind (label body expected reasons) cell
                    (check (format nil "GR1 ~a: ~a" where label)
                           (list expected reasons) (run body nested t) :test #'equal)
@@ -60920,7 +60972,11 @@ forwards compatibly" help) t))
                     ("count(copy-of(a/t))" "copy-of" "count")
                     ("sum(copy-of(a/t/@v))" "copy-of" "sum")
                     ("$g union copy-of(a/t)" "union" nil)
-                    ("f:g(copy-of(a/t))" "path" "copy-of")))
+                    ;; a stylesheet function's lone node-building argument:
+                    ;; the copy itself since internal record plan-0721 H7
+                    ("f:g(copy-of(a/t))" "copy-of" "f:g")
+                    ;; ... not beside another argument that may build nodes
+                    ("f:g(copy-of(a/t), ($v, 1))" "path" "copy-of")))
       (destructuring-bind (select kernel parent) cell
         (check (format nil "G13 (2) ~a: the kernel is the ~a, its parent ~:[none~;~:*~a~]" select kernel parent)
                (list kernel parent)
@@ -60934,7 +60990,8 @@ forwards compatibly" help) t))
                     ("copy-of(a/t) except $g" t) ("copy-of(a/t)[@v = 2]" t)
                     ;; fn:snapshot's snapshots are grounded too since S1
                     ;; (WSL day13, 2026-10-24)
-                    ("copy-of(.)" nil) ("snapshot(a/t)" t) ("a/t" nil)))
+                    ;; copy-of(.) too since internal record plan-0721 H8, as copy-of(self::node())
+                    ("copy-of(.)" t) ("snapshot(a/t)" t) ("a/t" nil)))
       (destructuring-bind (select expected) cell
         (check (format nil "G13 (3) ~a: ~:[not grounded by this door~;grounded, its items copies~]" select expected)
                expected
@@ -60977,11 +61034,18 @@ forwards compatibly" help) t))
                           (list expected nil)
                           (guard (lambda () (g13-accumulator-run doc body nested)))
                           :test #'equal))))
-             ;; (5) the controls
+             ;; (5) the controls. copy-of(.) of the document kept the
+             ;; snapshot until internal record plan-0721 H8, which walks it as
+             ;; copy-of(self::node()): the document copied whole, its
+             ;; accumulator values with it (copy-accumulators=yes)
              (dolist (nested '(nil t))
-               (check (format nil "G13 (5) ~:[top level~;in a function~]: copy-of(.) of the document keeps the snapshot" nested)
-                      (list "2500" (list (cons "shape copy-of" 1)))
+               (check (format nil "G13 (5) ~:[top level~;in a function~]: copy-of(.) of the document, walked as copy-of(self::node())" nested)
+                      (list "2500" nil)
                       (guard (lambda () (g3-grounded-run doc "<xsl:for-each select='copy-of(.)'><xsl:value-of select='count(a/t)'/></xsl:for-each>" nested)))
+                      :test #'equal)
+               (check (format nil "G13 (5) ~:[top level~;in a function~]: copy-of() of a row keeps its accumulator values" nested)
+                      (list "7" nil)
+                      (guard (lambda () (g13-accumulator-run doc "<xsl:for-each select='a/t[@v = 7]'><xsl:value-of select=\"copy-of()/accumulator-before('rows')\"/></xsl:for-each>" nested)))
                       :test #'equal)
                (check (format nil "G13 (5) ~:[top level~;in a function~]: $g union copy-of(a/t[1]) puts the variable's tree first" nested)
                       (list "g t" nil)
@@ -61736,10 +61800,11 @@ forwards compatibly" help) t))
                           (list expected nil)
                           (guard (lambda () (g13-accumulator-run doc body nested)))
                           :test #'equal))))
-             ;; (4) the control
+             ;; (4) the control: snapshot(.) of the document kept the
+             ;; snapshot until internal record plan-0721 H8 walked it as snapshot(self::node())
              (dolist (nested '(nil t))
-               (check (format nil "S1 (4) ~:[top level~;in a function~]: snapshot(.) of the document keeps the snapshot" nested)
-                      (list "2500" (list (cons "shape snapshot" 1)))
+               (check (format nil "S1 (4) ~:[top level~;in a function~]: snapshot(.) of the document, walked as snapshot(self::node())" nested)
+                      (list "2500" nil)
                       (guard (lambda () (g3-grounded-run doc "<xsl:for-each select='snapshot(.)'><xsl:value-of select='count(a/t)'/></xsl:for-each>" nested)))
                       :test #'equal)))
         (ignore-errors (delete-file doc))))))
@@ -61872,12 +61937,14 @@ forwards compatibly" help) t))
                           (list expected nil)
                           (guard (lambda () (g3-grounded-run doc (format nil "<xsl:value-of select=\"~a\"/>" select) nested)))
                           :test #'equal))))
-             ;; (3) the control: a predicate reading the position AND the
-             ;; item (re-stated at P3: until then a later predicate, which
-             ;; P3 walks; the nested-context shape is a static XTSE3430)
+             ;; (3) a predicate reading the position AND the item (re-stated
+             ;; at P3: until then a later predicate, which P3 walks; the
+             ;; nested-context shape is a static XTSE3430). The control of
+             ;; the snapshot until internal record plan-0722 H5, which walks a motionless
+             ;; predicate reading the position: the value unchanged
              (dolist (nested '(nil t))
-               (check (format nil "P2 (3) ~:[top level~;in a function~]: count(a/t[position() le 2 and @v = 2]) = 1, through one snapshot" nested)
-                      (list "1" 1)
+               (check (format nil "P2 (3) ~:[top level~;in a function~]: count(a/t[position() le 2 and @v = 2]) = 1, streamed, no degrade" nested)
+                      (list "1" 0)
                       (guard (lambda () (let ((r (g3-grounded-run doc "<xsl:value-of select=\"count(a/t[position() le 2 and @v = 2])\"/>" nested)))
                                           (list (first r) (length (second r))))))
                       :test #'equal)))
@@ -62045,7 +62112,11 @@ forwards compatibly" help) t))
                     ("data(a/t)" t)
                     ("data($g)" nil)
                     ("data(.)" nil)
-                    ("data(a/t[position() le 2 and @v = 2]/@v)" nil)))
+                    ;; a motionless predicate reading the position: walked
+                    ;; since internal record plan-0722 H5, so its map is taken; one reading
+                    ;; fn:last (the size unknown) is not
+                    ("data(a/t[position() le 2 and @v = 2]/@v)" t)
+                    ("data(a/t[position() = last() and @v = 2]/@v)" nil)))
       (destructuring-bind (select expected) cell
         (check (format nil "D1 (1) ~a as a kernel operand: ~:[the call kept~;the map K ! data(.)~]" select expected)
                expected
@@ -62096,10 +62167,12 @@ forwards compatibly" help) t))
                           (list expected nil)
                           (guard (lambda () (g3-grounded-run doc body nested)))
                           :test #'equal))))
-             ;; (3) the control: the map not taken, the call kept
+             ;; (3) the control until internal record plan-0722 H5 (the map not taken, the
+             ;; call kept): a predicate reading the position and the item,
+             ;; walked since, its value unchanged
              (dolist (nested '(nil t))
-               (check (format nil "D1 (3) ~:[top level~;in a function~]: sum(data(a/t[position() le 2 and @v = 2]/@v)) = 2, through one snapshot" nested)
-                      (list "2" 1)
+               (check (format nil "D1 (3) ~:[top level~;in a function~]: sum(data(a/t[position() le 2 and @v = 2]/@v)) = 2, streamed, no degrade" nested)
+                      (list "2" 0)
                       (guard (lambda () (let ((r (g3-grounded-run doc "<xsl:value-of select='sum(data(a/t[position() le 2 and @v = 2]/@v))'/>" nested)))
                                           (list (first r) (length (second r))))))
                       :test #'equal)))
@@ -62405,10 +62478,12 @@ forwards compatibly" help) t))
                           (list expected nil)
                           (guard (lambda () (g25-run doc body nested)))
                           :test #'equal))))
-             ;; (2) the boundary: an absorbing call, one item snapshot per row
+             ;; (2) the boundary: an absorbing call, one item snapshot per
+             ;; row until internal record plan-0717 H7 inlined a function of one
+             ;; expression at its call — now no degrade at all
              (dolist (nested '(nil t))
-               (check (format nil "G25 (2) ~:[top level~;in a function~]: sum(a/t ! g:len(.)) = 12598, a snapshot of each item" nested)
-                      '("12598" (("usage navigation of a kernel under g:len" . 2500)))
+               (check (format nil "G25 (2) ~:[top level~;in a function~]: sum(a/t ! g:len(.)) = 12598, its body inlined, no degrade" nested)
+                      '("12598" nil)
                       (guard (lambda () (g25-run doc "<xsl:value-of select='sum(a/t ! g:len(.))'/>" nested)))
                       :test #'equal)))
         (ignore-errors (delete-file doc))))))
@@ -67637,9 +67712,36 @@ y
       ;; selection over a square array (174); 155 at its H8, map
       ;; constructors in one pass (170); 149 at its H9, validated copies
       ;; node by node (150), the 14 spec-held si-copy-of copies now the
-      ;; walk's (the :WHOLE-COPY column), 1 spec-held degrade left
-      (check "m3 the booked census: not done, 3 of 4 (census work 149, 1 spec-held)"
-             '(nil 3 nil 149 1 t nil t)
+      ;; walk's (the :WHOLE-COPY column), 1 spec-held degrade left; 140
+      ;; at internal record plan-0717 H2, the fan-out's tee (141); 127 at its H5, a
+      ;; sequence kept as items (128); 119 at its H6, a set operator
+      ;; beside the context node (120); 107 at its H7, stylesheet
+      ;; functions of one expression inlined (108); 103 at its H8, a map
+      ;; constructor in a streamed group body (104); 98 at its H10, a
+      ;; group item kernel as the map it equals (99); 96 at its H11, a
+      ;; comma in a streamed group body (97); 95 at its H12, an xsl:copy
+      ;; without select in a group body (96); 94 at its H13, an xsl:fork in
+      ;; a group body (95); 88 at its H15, a choice in a group body decided
+      ;; at its first member (89); 86 at its H16, attribute templates and
+      ;; current-group() except . in a group body (87); 80 at internal record plan-0721
+      ;; H2, an atomized argument of a stylesheet function (81); 77 at its
+      ;; H5, a function called on the context node (78); 76 at its H6,
+      ;; fn:has-children before the walk (77); 71 at its H7 and H8, a copy
+      ;; passed to a function and a copy of the context node (71), the
+      ;; spec-held snapshot(.) of the document now the walk's own; 68 at
+      ;; its H9, fn:last() over a known size (68); 66 at its H10, a let
+      ;; over a streamed node (66); 64 at its H11, fn:current() at the
+      ;; outer focus as . (64); 61 at its H12 and H13, a with-param
+      ;; absorbed and xsl:on-empty's select kept (61); 59 at its H14, a
+      ;; map of copies a copy (59); 57 at its H15, a path-step function
+      ;; inlined (57); 56 at its H16, a conditional decided first (56);
+      ;; 55 at internal record plan-0722 H2, a stylesheet function call in a positional
+      ;; predicate (55); 54 at its H5, a motionless predicate that reads
+      ;; the position (54); 53 at its H6, a path ending in a sequence of
+      ;; atomic steps (53); 52 at its H7, xsl:map-entry's key absorbed
+      ;; (52)
+      (check "m3 the booked census: not done, 3 of 4 (census work 52, 0 spec-held)"
+             '(nil 3 nil 52 0 t nil t)
              (list (getf d :done) (getf d :holding) (holds d :census)
                    (getf (getf d :census) :work) (getf (getf d :census) :spec-held)
                    (holds d :memory) (getf (getf d :memory) :missing) (holds d :feature))
@@ -68645,10 +68747,12 @@ y
     ("<xsl:for-each-group select='a/t' group-adjacent='(@v - 1) idiv 1000'><q:g xmlns:q='urn:q'><xsl:for-each select='current-group()[1]'><xsl:value-of select='@v'/></xsl:for-each></q:g></xsl:for-each-group>"
      "110012001" nil)
     ;; two readers of each member, one per xsl:choose branch (si-group-009
-    ;; -047's shape): each member read from a snapshot of itself
+    ;; -047's shape): until internal record plan-0717 H15 each member read from a snapshot
+    ;; of itself; now the choice is decided at the group's first member
+    ;; (its test reads the grouping key) and one reader runs, no snapshot
     ("<xsl:for-each-group select='a/t' group-adjacent='(@v - 1) idiv 1000'><g><xsl:choose><xsl:when test='current-grouping-key() = 1'><xsl:for-each select='current-group()[1]'>A<xsl:value-of select='@v'/></xsl:for-each></xsl:when><xsl:otherwise><xsl:for-each select='current-group()[1]'>B<xsl:value-of select='n'/></xsl:for-each></xsl:otherwise></xsl:choose></g></xsl:for-each-group>"
      "Brow 1A1001Brow 2001"
-     (("a group member read by more than one consumer, a snapshot per member" . 2500)))
+     nil)
     ;; a GROUNDED population (si-group-036 -048 -050 -203's shape): the
     ;; body unplanned, fn:last() over the members' copies
     ("<xsl:for-each-group select='a/t/copy-of()' group-adjacent='(@v - 1) idiv 1000'><xsl:for-each select='current-group()[last()]'><xsl:value-of select='n'/></xsl:for-each></xsl:for-each-group>"
@@ -68947,6 +69051,899 @@ y
            (loop for (body expected) in +stc6-validated-copy-cells+
                  do (dolist (nested '(nil t))
                       (check (format nil "STC6 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc7-tee-cells+
+  '(;; fn:outermost absorbed beside a map over string(): each t's text
+    ;; once, its n below it not a second result (si-fork-007's shape)
+    ("<xsl:fork><xsl:sequence><xsl:value-of select='string-length(string-join(outermost(a/descendant::*)))'/>;</xsl:sequence><xsl:sequence><xsl:value-of select='count(a/t/n/string())'/></xsl:sequence></xsl:fork>"
+     "18893;2500")
+    ;; a branch's xsl:try catches its own operand's error, raised where
+    ;; the branch reads it, not in the pass (si-fork-007)
+    ("<xsl:fork><xsl:sequence><xsl:value-of select='count(a/t/n/string())'/>;</xsl:sequence><xsl:sequence><xsl:try><xsl:value-of select='string(outermost(a/descendant::t))'/><xsl:catch errors='*:XPTY0004'>caught</xsl:catch></xsl:try></xsl:sequence></xsl:fork>"
+     "2500;caught")
+    ;; S ! copy-of() beside a map over string(), in an xsl:map (si-fork-816,
+    ;; si-map-002's shapes)
+    ("<xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='1' select='a/t[position() le 2]!copy-of()'/><xsl:map-entry key='2' select='a/t/n/string()'/></xsl:map></xsl:variable><xsl:value-of select='count($m(1)), $m(1)[2]/n, count($m(2))'/>"
+     "2 row 2 2500"))
+  "internal record plan-0717 H2: (BODY EXPECTED) — two kernels sharing one pass where one
+   handed its items over open (the tee), each now walked as an equal
+   kernel that does not, no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc7-tee-streamed ()
+  "internal record plan-0717 H2 (2026-12-02; internal record plan-0717).
+   Among two or more kernels sharing one pass (STREAM-PRECOMPUTE: xsl:fork,
+   xsl:map, a map constructor), one that handed each item OPEN to its own
+   consumer — `P/string()', `P!copy-of()', fn:outermost absorbed — took
+   the counted whole-document snapshot: `a kernel consuming its items
+   beside another kernel'. Such a kernel is now walked as an equal one
+   that does not transmit (XSLT::%STREAM-TEE-KERNEL): copy-of(S) ! E for
+   E reading its item only downward (XSLT 3.0 §18.3 fn:copy-of; XPath 3.1
+   §3.15 Simple map operator), and fn:outermost's path walked with a
+   match below the walker's own open match not a result (F&O 3.1 §13.9
+   fn:outermost). An operand's dynamic error is raised where its branch
+   reads it (XSLT 3.0 §8.3 Try/Catch). Each cell over 2,500 rows, top
+   level and in a function, no degrade."
+  (format t "~%--- internal record plan-0717 H2: the tee — a kernel that handed its items over open, beside another ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc7-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc7-tee-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC7 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc8-kept-items-cells+
+  '(;; a typed variable keeping data(.) over a descendant step whose items
+    ;; nest: each t and each n inside it absorbed (stream-107's shape)
+    ("<xsl:variable name='v' as='xs:untypedAtomic*'><xsl:sequence select='a/descendant::*/data(.)'/></xsl:variable><xsl:value-of select='count($v), $v[2], $v[4999]'/>"
+     "5000 row 1 row 2500")
+    ;; number(.) over the same, in a collecting sink (stream-109's shape)
+    ("<xsl:variable name='v' as='xs:double*'><xsl:sequence select='a/descendant::*/number(.)'/></xsl:variable><xsl:value-of select='count($v)'/>"
+     "5000")
+    ;; an xsl:element's xsl:on-empty collecting a child path: each item
+    ;; the walk's snapshot (si-on-empty-022's shape)
+    ("<xsl:variable name='e'><xsl:element name='o'><xsl:sequence select='a/t'/><xsl:on-empty>none</xsl:on-empty></xsl:element></xsl:variable><xsl:value-of select='count($e/o/t), $e/o/t[2]/n'/>"
+     "2500 row 2"))
+  "internal record plan-0717 H5: (BODY EXPECTED) — an xsl:sequence whose items are KEPT
+   (a collecting sink, an xsl:on-empty's content), no degrade, top level
+   and nested.")
+
+(defun test-xquery-reader-stc8-kept-items-streamed ()
+  "internal record plan-0717 H5 (2026-12-02; internal record plan-0717).
+   An xsl:sequence whose items are kept rather than written into a tree
+   took a counted snapshot where the walk has the value: into a collecting
+   sink, a select the typing kernel classes grounded (XSLT 3.0 §19.7) —
+   now the expression door's value — and a map of a typed-value function
+   over a descendant step (`//PRICE/data(.)'), now walked absorbing each
+   item, nested ones too (XSLT::%STREAM-ABSORBED-MAP-P); and under
+   xsl:on-empty, each collected item's snapshot, now the walk's own
+   fn:snapshot (XSLT 3.0 §18.4). Each cell over 2,500 rows, top level and
+   in a function, no degrade."
+  (format t "~%--- internal record plan-0717 H5: a sequence kept as items ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc8-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc8-kept-items-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC8 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc9-self-set-cells+
+  '(;; the context node and its children, in document order (sx-union-138)
+    ("<xsl:for-each select='a/t[2]'><xsl:value-of select='(. | *) ! local-name()'/></xsl:for-each>" "t n")
+    ;; the other order, and descendant-or-self, one node once (sx-union-129)
+    ("<xsl:for-each select='a/t[2]'><xsl:value-of select='(descendant-or-self::* | .) ! local-name()'/></xsl:for-each>" "t n")
+    ;; except and intersect (sx-except-141, sx-intersect-140)
+    ("<xsl:for-each select='a/t[2]'><xsl:value-of select='(descendant-or-self::* except .) ! local-name()'/></xsl:for-each>" "n")
+    ("<xsl:for-each select='a/t[2]'><xsl:value-of select='(. intersect descendant-or-self::*) ! local-name()'/></xsl:for-each>" "t")
+    ("<xsl:for-each select='a/t[2]'><xsl:value-of select='count(. except *)'/></xsl:for-each>" "1"))
+  "internal record plan-0717 H6: (BODY EXPECTED) — a set operator between `.' and a branch
+   the walker takes, `.' walked as self::node(), no degrade, top level and
+   nested.")
+
+(defun test-xquery-reader-stc9-self-set-streamed ()
+  "internal record plan-0717 H6 (2026-12-02; internal record plan-0717).
+   A union, intersect or except of `.' and a path the walker takes was
+   `usage navigation of a kernel under union' (and its kin), a snapshot
+   of the context's subtree: `.' alone is no branch of one walker (G20).
+   The normalizer now writes it self::node() — XPath 3.1 §3.3.2.1 Axes:
+   `the self axis contains just the context node itself'
+   (XSLT::%STREAM-SELF-SET). Each cell over 2,500 rows, top level and in a
+   function, no degrade."
+  (format t "~%--- internal record plan-0717 H6: a set operator beside the context node ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc9-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc9-self-set-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC9 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc10-inlined-function-cells+
+  '(;; an absorbing function over `.' in a map (su-absorbing-001's shape)
+    ("<xsl:value-of select='sum(a/t ! f:cd(.))'/>" "2500")
+    ;; the same over a kernel argument, read once (su-absorbing-002)
+    ("<xsl:value-of select='f:cd(a/t)'/>" "2500")
+    ;; `.' read three times, a string result (su-absorbing-007)
+    ("<xsl:value-of select='(a/t[position() le 2]) ! f:desc(.)'/>" "t?true t?true")
+    ;; one inlined function calling another (su-absorbing-015)
+    ("<xsl:value-of select='sum(f:lens(a/t/n))'/>" "18893"))
+  "internal record plan-0717 H7: (BODY EXPECTED) — calls on stylesheet functions of one
+   expression, inlined, no degrade, top level and nested. The functions are
+   +STC10-FUNCTIONS+.")
+
+(defparameter +stc10-functions+
+  "<xsl:function name='f:cd' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()*'/><xsl:sequence select='count($n/descendant::*)'/></xsl:function>
+  <xsl:function name='f:desc' as='xs:string' streamability='absorbing'><xsl:param name='n' as='node()'/><xsl:sequence select=\"local-name($n) || '?' || exists($n/*)\"/></xsl:function>
+  <xsl:function name='f:len' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()'/><xsl:sequence select='string-length($n)'/></xsl:function>
+  <xsl:function name='f:lens' as='xs:integer*' streamability='absorbing'><xsl:param name='n' as='node()*'/><xsl:sequence select='$n ! f:len(.)'/></xsl:function>"
+  "internal record plan-0717 H7: the absorbing stylesheet functions +STC10-INLINED-FUNCTION-CELLS+ call.")
+
+(defun test-xquery-reader-stc10-inlined-function-streamed ()
+  "internal record plan-0717 H7 (2026-12-02; internal record plan-0717).
+   A call on a declared-streamable stylesheet function with a streamed
+   argument had the call as its kernel's parent, under navigation: the
+   snapshot. A function whose body is one xsl:sequence select=E is now
+   inlined at its call (XSLT::%STREAM-INLINED-CALL): E with its parameters
+   replaced by the arguments — XPath 3.1 §3.1.5.1 Evaluating Static and
+   Dynamic Function Calls — when E reads no focus but through its
+   parameters and no conversion is needed. Each cell over 2,500 rows, top
+   level and in a function, no degrade."
+  (format t "~%--- internal record plan-0717 H7: a stylesheet function of one expression, inlined ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc10-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc10-inlined-function-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC10 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc10-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc11-group-map-ctor-cells+
+  '(;; two consuming entries over the members (si-fork-814's shape)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:variable name='m' select=\"map{'n': count(current-group()), 's': sum(current-group()/@v)}\"/><xsl:value-of select='$m?n, $m?s' separator=':'/>;</xsl:for-each-group>"
+     "2:3;2:7;")
+    ;; the first member's copy and the rest's (sx-MapExpr-101's shape)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-starting-with='t[@v mod 2 = 1]'><xsl:variable name='m' select='map{1: copy-of(.), 2: copy-of(current-group()[position() gt 1])}'/><xsl:value-of select='$m(1)/n, count($m(2))' separator=':'/>;</xsl:for-each-group>"
+     "row 1:1;row 3:1;"))
+  "internal record plan-0717 H8: (BODY EXPECTED) — a map constructor with several consuming
+   entries in a streamed group body, each entry an operand of the group's
+   pass, no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc11-group-map-ctor-streamed ()
+  "internal record plan-0717 H8 (2026-12-02; internal record plan-0717).
+   A map constructor with several consuming entries in a streamed
+   xsl:for-each-group body had `no single consuming kernel under map-ctor
+   in a group body'. Its consuming keys and values are now operands of the
+   group's one pass over its members, and the constructor is evaluated
+   from their values when the group closes
+   (XSLT::%STREAM-GROUP-MAP-CTOR-EXPANSION; XSLT 3.0 §19.8.4.23). Each cell
+   over 2,500 rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0717 H8: a map constructor in a streamed group body ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc11-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc11-group-map-ctor-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC11 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc12-group-item-map-cells+
+  '(;; an attribute's typed-value step after current-group() (si-group-061)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:value-of select='sum(current-group()/@v/xs:decimal(.))'/>;</xsl:for-each-group>"
+     "3;7;")
+    ;; current-group() over attributes, string(.) of each (si-group-A11)
+    ("<xsl:for-each-group select='a/t[position() le 3]/@v' group-adjacent='position()'><xsl:value-of select='current-group()/string(.)'/>;</xsl:for-each-group>"
+     "1;2;3;")
+    ;; internal record plan-0717 H11: beside the grouping key in a comma (si-group-061)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:value-of select='current-grouping-key(), current-group()/@v/xs:decimal(.)' separator=','/>;</xsl:for-each-group>"
+     "0,1,2;1,3,4;")
+    ;; internal record plan-0717 H12: an xsl:copy without select around the members' read
+    ;; (si-group-035)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:copy><xsl:value-of select='current-group()/@v' separator=','/></xsl:copy>;</xsl:for-each-group>"
+     "1,2;3,4;")
+    ;; internal record plan-0717 H13: an xsl:fork in the body, its operands the body's own
+    ;; (si-fork-804)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><g><xsl:fork><xsl:sequence><xsl:value-of select='current-group()/@v' separator=','/></xsl:sequence><xsl:sequence>:<xsl:value-of select='exists(current-group()[2])'/></xsl:sequence></xsl:fork></g>;</xsl:for-each-group>"
+     "1,2:true;3,4:true;")
+    ;; internal record plan-0717 H14: a per-member xsl:for-each at the top of a group body
+    ;; writing into an element
+    ("<xsl:element name='o'><xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:for-each select='current-group()'><xsl:value-of select='@v'/>,</xsl:for-each>;</xsl:for-each-group></xsl:element>"
+     "1,2,;3,4,;"))
+  "internal record plan-0717 H10: (BODY EXPECTED) — a group operand `current-group()/@a/f(.)'
+   whose item kernel is walked as the map it equals, no degrade, top level
+   and nested.")
+
+(defun test-xquery-reader-stc12-group-item-map-streamed ()
+  "internal record plan-0717 H10 (2026-12-02; internal record plan-0717).
+   A group operand rooted at current-group() is walked from each member as
+   its item kernel (XSLT::%STREAM-GROUP-ITEM-KERNEL); `./@pop/xs:double(.)'
+   was refused, `steps after an attribute step'. It is the map it equals,
+   `./@pop ! xs:double(.)' (XPath 3.1 §3.3.1.1, XPath 3.1 §3.15), which the
+   walk takes. Each cell over 2,500 rows, top level and in a function, no
+   degrade."
+  (format t "~%--- internal record plan-0717 H10: a group item kernel as the map it equals ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc12-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc12-group-item-map-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC12 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc13-group-choice-cells+
+  '(;; two per-member instructions in two branches (si-group-057's shape)
+    ("<xsl:element name='o'><xsl:for-each-group select='a/t[position() le 6]' group-starting-with='t[@v mod 3 = 1]'><xsl:choose><xsl:when test='@v = 1'><xsl:for-each select='current-group()'>a<xsl:value-of select='@v'/></xsl:for-each></xsl:when><xsl:otherwise><xsl:for-each select='current-group()'>b<xsl:value-of select='@v'/></xsl:for-each></xsl:otherwise></xsl:choose>;</xsl:for-each-group></xsl:element>"
+     "a1a2a3;b4b5b6;")
+    ;; a per-member instruction and a kernel copying the members in two
+    ;; branches (si-group-009's shape)
+    ("<xsl:element name='o'><xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:choose><xsl:when test='@v = 1'><xsl:for-each select='current-group()'><xsl:value-of select='@v'/></xsl:for-each></xsl:when><xsl:otherwise><xsl:copy-of select='current-group()/n'/></xsl:otherwise></xsl:choose>;</xsl:for-each-group></xsl:element>"
+     "12;row 3row 4;")
+    ;; internal record plan-0717 H16: an xsl:copy of the first member with its attribute's
+    ;; templates applied, beside the members' read (si-group-054 -056)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:copy><xsl:apply-templates select='@v' mode='m'/>:<xsl:value-of select='count(current-group())'/></xsl:copy>;</xsl:for-each-group>"
+     "1:2;3:2;"))
+  "internal record plan-0717 H15: (BODY EXPECTED) — an xsl:choose in a streamed group body
+   decided at the group's first member, the untaken branch's operands not
+   read, no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc13-group-choice-streamed ()
+  "internal record plan-0717 H15 (2026-12-02; internal record plan-0717).
+   Two readers of each member in the two branches of an xsl:choose in a
+   streamed group body took `a group member read by more than one consumer,
+   a snapshot per member'. Only one branch is evaluated (XSLT 3.0 §8.2):
+   a test that reads the group's first member where it stands is decided
+   when that member arrives, and the untaken branch's operands read
+   nothing (XSLT::%STREAM-GROUP-SKIPS). Each cell over 2,500 rows, top
+   level and in a function, no degrade."
+  (format t "~%--- internal record plan-0717 H15: a choice in a group body decided at its first member ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc13-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc13-group-choice-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC13 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc14-atomic-parameter-cells+
+  '(;; an unclassified function of xs:decimal* (su-unclassified-002)
+    ("<xsl:value-of select='f:avg(a/t/@v)'/>" "1250.5")
+    ;; the atomic parameter second, a literal first (su-unclassified-006)
+    ("<xsl:value-of select='f:plus(2, a/t[position() le 3]/@v)'/>" "8")
+    ;; recursive over its atomized argument (su-unclassified-003)
+    ("<xsl:value-of select='f:count-rec(a/t[position() le 10]/n)'/>" "10"))
+  "internal record plan-0721 H2: (BODY EXPECTED) — calls on stylesheet functions whose
+   parameter takes a streamed selection and is declared atomic, the
+   selection absorbed, no degrade, top level and nested. The functions are
+   +STC14-FUNCTIONS+.")
+
+(defparameter +stc14-functions+
+  "<xsl:function name='f:avg' as='xs:decimal?'><xsl:param name='in' as='xs:decimal*'/><xsl:sequence select='avg($in)'/></xsl:function>
+  <xsl:function name='f:plus' as='xs:decimal'><xsl:param name='two' as='xs:decimal'/><xsl:param name='in' as='xs:decimal*'/><xsl:sequence select='sum($in) + $two'/></xsl:function>
+  <xsl:function name='f:count-rec' as='xs:integer'><xsl:param name='in' as='xs:string*'/><xsl:sequence select='if (empty($in)) then 0 else 1 + f:count-rec(tail($in))'/></xsl:function>"
+  "internal record plan-0721 H2: the stylesheet functions +STC14-ATOMIC-PARAMETER-CELLS+ call.")
+
+(defun test-xquery-reader-stc14-atomic-parameter-streamed ()
+  "internal record plan-0721 H2 (2026-12-02; internal record plan-0721).
+   A streamed selection passed to a stylesheet function whose parameter is
+   declared atomic had the call as its kernel's parent, read as navigation:
+   the snapshot. Its usage is the type-determined usage of the parameter's
+   type, absorption (XSLT 3.0 §19.8.5.1; XSLT::%STREAM-USER-FUNCTION-USAGE),
+   and the atomized values are what the function conversion rules give the
+   call (XPath 3.1 §3.1.5.2). Each cell over 2,500 rows, top level and in a
+   function, no degrade."
+  (format t "~%--- internal record plan-0721 H2: an atomized argument of a stylesheet function ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc14-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc14-atomic-parameter-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC14 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc14-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc15-focus-call-cells+
+  '(;; a recursive absorbing function over `.' in a map (su-absorbing-005)
+    ("<xsl:value-of select='sum(a/t ! f:cdos(.))'/>" "5000")
+    ;; the call beside a motionless operand, `1 + f(.)' (su-absorbing-009)
+    ("<xsl:value-of select='sum(a/t ! f:cd(.))'/>" "2500")
+    ;; an ancestor path, a result needing conversion (su-absorbing-902)
+    ("<xsl:value-of select='a/t[position() le 3]/n ! f:inh(., \"v\")'/>" "1 2 3"))
+  "internal record plan-0721 H5: (BODY EXPECTED) — calls f(.) on stylesheet functions of one
+   expression, run with the node as their body's focus, no degrade, top
+   level and nested. The functions are +STC15-FUNCTIONS+.")
+
+(defparameter +stc15-functions+
+  "<xsl:function name='f:cdos' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()'/><xsl:sequence select='1 + sum($n/* ! f:cdos(.))'/></xsl:function>
+  <xsl:function name='f:cd' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()'/><xsl:sequence select='sum($n/* ! (1 + f:cd(.)))'/></xsl:function>
+  <xsl:function name='f:inh' as='xs:string?' streamability='absorbing'><xsl:param name='e' as='node()*'/><xsl:param name='name' as='xs:string'/><xsl:sequence select='$e/ancestor-or-self::*/@*[local-name() = $name]'/></xsl:function>"
+  "internal record plan-0721 H5: the stylesheet functions +STC15-FOCUS-CALL-CELLS+ call.")
+
+(defun test-xquery-reader-stc15-focus-call-streamed ()
+  "internal record plan-0721 H5 (2026-12-02; internal record plan-0721).
+   A call f(.) on a stylesheet function over an open streamed node had `.'
+   as its kernel under the call, navigation: a snapshot of the node's
+   subtree per call — the inliner (internal record plan-0717 H7) refusing a recursive body
+   or a result needing conversion. The call is now evaluated as itself
+   over the node, its body — the parameter written `.' — run with the node
+   as its focus, so through the streamed door
+   (XSLT::STREAM-FUNCTION-FOCUS; XPath 3.1 §3.1.5.1). Each cell over 2,500
+   rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H5: a stylesheet function called on the context node ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc15-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc15-focus-call-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC15 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc15-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc16-has-children-cells+
+  '(;; fn:has-children(.) beside a kernel, no stylesheet function
+    ("<xsl:value-of select='sum(a/t ! (if (has-children(.)) then count(./*) else 0))'/>" "2500")
+    ;; in a recursive function's body (su-absorbing-010)
+    ("<xsl:value-of select='sum(a/t ! f:cd10(.))'/>" "2500"))
+  "internal record plan-0721 H6: (BODY EXPECTED) — fn:has-children of the context node
+   beside a kernel, decided before the walk, no degrade, top level and
+   nested. The function is +STC16-FUNCTIONS+.")
+
+(defparameter +stc16-functions+
+  "<xsl:function name='f:cd10' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()?'/><xsl:sequence select='if (has-children($n)) then sum($n/* ! (1 + f:cd10(.))) else 0'/></xsl:function>"
+  "internal record plan-0721 H6: the stylesheet function +STC16-HAS-CHILDREN-CELLS+ calls.")
+
+(defun test-xquery-reader-stc16-has-children-streamed ()
+  "internal record plan-0721 H6 (2026-12-02; internal record plan-0721).
+   fn:has-children(.) beside a kernel was evaluated by the expression
+   door's splice after the walk had read the node's children, and the
+   stream refused it (`has-children asked of a streamed element node whose
+   subtree is done'). It is a property of the node (F&O 3.1 §13.2): the
+   door now asks it before the walk and the node keeps the answer
+   (DOM::*STREAM-HAS-CHILDREN*). Each cell over 2,500 rows, top level and
+   in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H6: fn:has-children beside a kernel, decided before the walk ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc16-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc16-has-children-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC16 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc16-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc17-copy-argument-cells+
+  '(;; a copy, the one argument (su-shallow-descent-003's shape)
+    ("<xsl:value-of select='f:n(copy-of(a/t[@v = (2, 7)]))'/>" "2")
+    ;; beside a literal argument
+    ("<xsl:value-of select='f:plus-v(copy-of(a/t[@v = (2, 7)]), 1)'/>" "10")
+    ;; ... under xsl:copy-of, the transmission door, where the select's
+    ;; kernel was a path under fn:copy-of (su-shallow-descent-003's door;
+    ;; the cell S3 found the two above do not discriminate)
+    ("<xsl:copy-of select='f:pick(copy-of(a/t[@v = (2, 7)]))'/>" "row 2row 7")
+    ;; internal record plan-0721 H8 under xsl:apply-templates (si-copy-200's door)
+    ("<xsl:for-each select='a/t[@v = (2, 7)]'><xsl:apply-templates select='copy-of()' mode='m'/></xsl:for-each>" "27")
+    ;; internal record plan-0721 H8: a copy of the context node (function-5001's shape)
+    ("<xsl:for-each select='a/t[@v = (2, 7)]'><xsl:value-of select='count(copy-of()/n)'/></xsl:for-each>" "11")
+    ;; ... and a snapshot of it, its ancestors kept (sf-unparsed-entity-03)
+    ("<xsl:for-each select='a/t[@v = (2, 7)]'><xsl:value-of select='name(snapshot(.)/..)'/></xsl:for-each>" "aa"))
+  "internal record plan-0721 H7, H8: (BODY EXPECTED) — fn:copy-of or fn:snapshot passed to
+   a stylesheet function, and over the context node, walked as a copy, no
+   degrade, top level and nested. The functions are +STC17-FUNCTIONS+.")
+
+(defparameter +stc17-functions+
+  "<xsl:function name='f:n' as='xs:integer'><xsl:param name='e'/><xsl:sequence select='count($e)'/></xsl:function>
+  <xsl:function name='f:pick'><xsl:param name='e'/><xsl:variable name='k' select='$e/n'/><xsl:sequence select='$k'/></xsl:function>
+  <xsl:function name='f:plus-v' as='xs:double'><xsl:param name='e'/><xsl:param name='k' as='xs:decimal'/><xsl:sequence select='sum($e/@v) + $k'/></xsl:function>"
+  "internal record plan-0721 H7: the stylesheet functions +STC17-COPY-ARGUMENT-CELLS+ call.")
+
+(defun test-xquery-reader-stc17-copy-argument-streamed ()
+  "internal record plan-0721 H7, H8 (2026-12-03; internal record plan-0721).
+   (H7) fn:copy-of over a kernel passed to a stylesheet function whose
+   other arguments build no node is the kernel (G13), the function given
+   the walk's copies (XSLT::%STREAM-LONE-FUNCTION-ARGUMENT-P); (H8)
+   fn:copy-of(.) and fn:snapshot(.) of the door's context node are copies
+   of self::node(), which the walk takes (XSLT::%STREAM-SELF-COPIES; XPath
+   3.1 §3.3.2.1). Until then each took the select's snapshot. Each cell
+   over 2,500 rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H7, H8: a copy passed to a function, a copy of the context node ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc17-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc17-copy-argument-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC17 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc17-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc18-known-size-cells+
+  '(;; position() != last() over the ancestors (streamable-137's shape)
+    ("<xsl:for-each select='a/t[@v = (2, 7)]'><xsl:for-each select='ancestor-or-self::node()'><xsl:value-of select='name()'/><xsl:if test='position() != last()'>/</xsl:if></xsl:for-each>;</xsl:for-each>"
+     "/a/t;/a/t;"))
+  "internal record plan-0721 H9: (BODY EXPECTED) — fn:last() where the context size is
+   known, no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc18-known-size-streamed ()
+  "internal record plan-0721 H9 (2026-12-03; internal record plan-0721).
+   `position() != last()' in an xsl:for-each over ancestor-or-self::node()
+   was free-ranging under the door's striding context, and the whole-
+   document snapshot was taken. The instruction iterates a list it holds,
+   so the size is known and fn:last() reads nothing of the node (F&O 3.1
+   §16.1.2; XSLT::STREAM-FOCUS-SWEEP). Each cell over 2,500 rows, top level
+   and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H9: fn:last() where the size is known ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc18-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc18-known-size-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC18 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc19-let-cells+
+  '(;; a consuming binding read twice (sx-arithmetic-008's shape)
+    ("<xsl:value-of select='sum(a/t[position() le 3] ! (let $p := string-length(n) return $p + $p))'/>" "30")
+    ;; a constant binding read in a predicate (si-for-each-013's shape)
+    ("<xsl:for-each select='a/t[@v = 2]'><xsl:copy-of select='let $y := concat(\"x\", \"y\") return n[local-name() != $y]'/></xsl:for-each>" "row 2"))
+  "internal record plan-0721 H10: (BODY EXPECTED) — a let over a streamed node, no degrade,
+   top level and nested.")
+
+(defun test-xquery-reader-stc19-let-streamed ()
+  "internal record plan-0721 H10 (2026-12-03; internal record plan-0721).
+   (a) A let's binding expression is an operand the kernel finder searches
+   (XSLT 3.0 §19.8.8's operand roles, `let $var := N return T'): its
+   kernel spliced, the return expression over its value; (b) a let over a
+   constant binding is its return expression with the binding written in
+   (XSLT::%STREAM-CONSTANT-LET; XPath 3.1 §3.10). Each cell over 2,500
+   rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H10: a let over a streamed node ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc19-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc19-let-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC19 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc20-current-cells+
+  '(;; the current item copied (sf-current-003)
+    ("<xsl:for-each select='a/t[@v = (2, 7)]'><xsl:copy-of select='current()'/></xsl:for-each>" "row 2row 7")
+    ;; a path from it (sf-current-004)
+    ("<xsl:for-each select='a/t[@v = (2, 7)]'><xsl:copy-of select='current()/n'/></xsl:for-each>" "row 2row 7"))
+  "internal record plan-0721 H11: (BODY EXPECTED) — fn:current() at an instruction's
+   select's outer focus, read as `.', no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc20-current-streamed ()
+  "internal record plan-0721 H11 (2026-12-03; internal record plan-0721).
+   fn:current() in an instruction's select had no kernel the walk takes
+   (`shape current'), the snapshot. At the select's outer focus it is the
+   context item (XSLT 3.0 §20.4.1), written `.' when the runtime's current
+   item is the context node (XSLT::%STREAM-CURRENT-AS-DOT). Each cell over
+   2,500 rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H11: fn:current() at the outer focus as . ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc20-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc20-current-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC20 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc21-param-and-on-empty-cells+
+  '(;; internal record plan-0721 H12: a with-param to an xs:string template parameter
+    ;; (si-call-template-002)
+    ("<xsl:for-each select='a/t[position() le 3]'><xsl:call-template name='f:w'><xsl:with-param name='v' select='n'/></xsl:call-template></xsl:for-each>"
+     "row 1row 2row 3")
+    ;; internal record plan-0721 H13: xsl:on-empty's select, head() of a path (si-lre-253)
+    ("<xsl:element name='e'><xsl:sequence select='()'/><xsl:on-empty select='head(a/t/n)'/></xsl:element>" "row 1")
+    ;; ... a path with a predicate (internal record plan-0717 R2)
+    ("<xsl:element name='e'><xsl:sequence select='()'/><xsl:on-empty select='a/t[@v = 2]/n'/></xsl:element>" "row 2"))
+  "internal record plan-0721 H12, H13: (BODY EXPECTED) — a streamed with-param absorbed by
+   its atomic template parameter, and xsl:on-empty's select kept as
+   xsl:sequence's, no degrade, top level and nested. The template is
+   +STC21-TEMPLATES+.")
+
+(defparameter +stc21-templates+
+  "<xsl:template name='f:w'><xsl:context-item use='absent'/><xsl:param name='v' as='xs:string'/><xsl:value-of select='$v'/></xsl:template>"
+  "internal record plan-0721 H12: the named template +STC21-PARAM-AND-ON-EMPTY-CELLS+ calls.")
+
+(defun test-xquery-reader-stc21-param-and-on-empty-streamed ()
+  "internal record plan-0721 H12, H13 (2026-12-03; internal record plan-0721).
+   (H12) xsl:call-template's with-param to an atomic xsl:param is
+   evaluated under absorption (XSLT 3.0 §19.8.4.9; XSLT::%WITH-PARAM-
+   STREAM-USAGE); (H13) xsl:on-empty's select is xsl:sequence's kept value
+   (XSLT::%COLLECTED-SEQUENCE-VALUE), its last resort the walk's own
+   snapshot(select). Until then each had no usage, the snapshot. Each cell
+   over 2,500 rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H12, H13: a with-param absorbed, xsl:on-empty's select kept ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc21-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc21-param-and-on-empty-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC21 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc21-templates+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc22-copy-map-cells+
+  '(;; current-group()!copy-of() under an xsl:for-each reading last()
+    ;; (si-group-065's shape)
+    ("<xsl:for-each-group select='a/t[position() le 4]' group-adjacent='(position() - 1) idiv 2'><xsl:for-each select='current-group()!copy-of()'><xsl:value-of select='@v, last()' separator=':'/>,</xsl:for-each>;</xsl:for-each-group>"
+     "1:2,2:2,;3:2,4:2,;")
+    ;; a path's items mapped to copies, counted
+    ("<xsl:value-of select='count(a/t ! copy-of())'/>" "2500"))
+  "internal record plan-0721 H14: (BODY EXPECTED) — S ! copy-of(.) walked as copy-of(S),
+   no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc22-copy-map-streamed ()
+  "internal record plan-0721 H14 (2026-12-03; internal record plan-0721).
+   `current-group()!copy-of()' had two consuming operands under the map,
+   the population's snapshot. S ! copy-of(.) is copy-of(S) (XSLT 3.0 §18.3:
+   `copy-of($input) is equivalent to $input ! internal:copy-item(.)';
+   XSLT::%STREAM-COPY-MAP), which the walk and the group door take. Each
+   cell over 2,500 rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H14: a map of copies is a copy ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc22-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc22-copy-map-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC22 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc23-path-step-function-cells+
+  '(;; a shallow-descent function as a path step (function-5015's shape)
+    ("<xsl:value-of select='count(a/t/f:kids(.))'/>" "2500")
+    ;; a deep-descent one, its result copied (function-5016's shape)
+    ("<xsl:copy-of select='a/t[@v = 2]/f:deep(.)'/>" "row 2"))
+  "internal record plan-0721 H15: (BODY EXPECTED) — a one-expression function returning
+   element()* inlined as a path step, its path spliced, no degrade, top
+   level and nested. The functions are +STC23-FUNCTIONS+.")
+
+(defparameter +stc23-functions+
+  "<xsl:function name='f:kids' as='element()*' streamability='shallow-descent'><xsl:param name='n' as='node()'/><xsl:sequence select='$n/n'/></xsl:function>
+  <xsl:function name='f:deep' as='element()*' streamability='deep-descent'><xsl:param name='n' as='node()'/><xsl:sequence select='$n//n'/></xsl:function>"
+  "internal record plan-0721 H15: the stylesheet functions +STC23-PATH-STEP-FUNCTION-CELLS+ call.")
+
+(defun test-xquery-reader-stc23-path-step-function-streamed ()
+  "internal record plan-0721 H15 (2026-12-03; internal record plan-0721).
+   A one-expression function returning element()* called as a path step
+   on `.' was not inlined (its result type unproven, the path from `.'
+   typed :UNKNOWN): `step sf:shallow-descent', the snapshot. A path ending
+   in a name test is element()* (XPath 3.1 §3.3.2.2;
+   XSLT::%STREAM-NAME-TEST-PATH-KIND), and the inlined path is spliced
+   into the path holding it (XSLT::%STREAM-SPLICED-DOT-PATHS). Each cell
+   over 2,500 rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H15: a path-step function inlined, its path spliced ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc23-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc23-path-step-function-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC23 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc23-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc24-decided-if-cells+
+  '(;; both branches consuming and grounded, a motionless test (sx-if-103)
+    ("<xsl:value-of select='sum(a/t[position() le 3] ! (if (@v = 2) then string-length(n) else count(tokenize(n, &quot; &quot;))))'/>" "9"))
+  "internal record plan-0721 H16: (BODY EXPECTED) — a conditional whose test is motionless,
+   decided first, its chosen branch through the door, no degrade, top
+   level and nested.")
+
+(defun test-xquery-reader-stc24-decided-if-streamed ()
+  "internal record plan-0721 H16 (2026-12-03; internal record plan-0721).
+   A conditional with a motionless test and two consuming, grounded
+   branches had no single consuming kernel, a snapshot per item. Its test
+   is decided first and only the chosen branch evaluated, through the door
+   (XPath 3.1 §3.12; XSLT::%STREAM-DECIDED-IF-P). Each cell over 2,500
+   rows, top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0721 H16: a conditional decided first ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc24-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc24-decided-if-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC24 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc25-function-in-predicate-cells+
+  '(;; a zero-argument stylesheet function beside position() (su-unclassified-001)
+    ("<xsl:value-of select='count(a/t[position() ne f:k()])'/>" "2499")
+    ;; one whose argument is focus-free
+    ("<xsl:value-of select='count(a/t[position() le f:twice(2)])'/>" "4"))
+  "internal record plan-0722 H2: (BODY EXPECTED) — a call on a stylesheet function in a
+   walked step's positional predicate, no degrade, top level and nested.")
+
+(defparameter +stc25-functions+
+  "<xsl:function name='f:k' as='xs:integer'><xsl:sequence select='42'/></xsl:function>
+  <xsl:function name='f:twice' as='xs:integer'><xsl:param name='i' as='xs:integer'/><xsl:sequence select='$i * 2'/></xsl:function>"
+  "internal record plan-0722 H2: the stylesheet functions +STC25-FUNCTION-IN-PREDICATE-CELLS+ call.")
+
+(defun test-xquery-reader-stc25-function-in-predicate-streamed ()
+  "internal record plan-0722 H2 (2026-12-03; internal record plan-0722).
+   A call on a stylesheet function in a positional predicate of a walked
+   step was refused as reading the focus (a zero-argument call, where a
+   built-in's implicit `.' hides): `positional predicate', the
+   whole-document snapshot. A stylesheet function's body has no focus
+   (XSLT 3.0 §10.3.3 Function Result), so the call reads the caller's only
+   through its arguments (XSLT::%STREAM-STYLESHEET-FUNCTION-CALL-P) and the
+   predicate is position-only. Each cell over 2,500 rows, top level and in
+   a function, no degrade."
+  (format t "~%--- internal record plan-0722 H2: a stylesheet function call in a positional predicate ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc25-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc25-function-in-predicate-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC25 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc25-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc26-motionless-positional-cells+
+  '(;; position beside an inspection function of the candidate (function-5013)
+    ("<xsl:value-of select='count(a/t[position() le 3 and f:doc(.) = false()])'/>" "3")
+    ;; position beside an attribute; the count is per predicate
+    ("<xsl:value-of select='count(a/t[position() le 2 or @v = 7])'/>" "3")
+    ("<xsl:value-of select='a/t[@v >= 5][position() = 1 and @v != 0]/n'/>" "row 5")
+    ;; a later step's stamped predicate, inlined from a function
+    ("<xsl:value-of select='count(a/t[position() = 1 and @v = 1]/n[f:doc(.) = false()])'/>" "1"))
+  "internal record plan-0722 H5: (BODY EXPECTED) — a motionless predicate that reads the
+   position, decided on the open candidate with the walker's count, no
+   degrade, top level and nested.")
+
+(defparameter +stc26-functions+
+  "<xsl:function name='f:doc' as='xs:boolean' streamability='inspection'><xsl:param name='n' as='node()'/><xsl:sequence select='$n instance of document-node()'/></xsl:function>"
+  "internal record plan-0722 H5: the inspection function +STC26-MOTIONLESS-POSITIONAL-CELLS+ call.")
+
+(defun test-xquery-reader-stc26-motionless-positional-streamed ()
+  "internal record plan-0722 H5 (2026-12-03; internal record plan-0722).
+   A step predicate reading the position and, motionlessly, the candidate
+   (`section[position() = 1 and sf:inspection(.) = false()]',
+   function-5013) was `positional predicate', the whole-document snapshot:
+   only a position-only predicate was admitted. XSLT 3.0 §19.8.8.9 asks a
+   motionless predicate; the walker decides it on the open candidate with
+   its counter as the position (XSLT::%STREAM-MOTIONLESS-POSITIONAL-
+   PREDICATE-P, the step given its counters by XSLT::%STREAM-STEP-
+   POSITIONAL-P). And the latent defect it met: XEVAL:NON-POSITIONAL-
+   PREDICATE-P raised a type error on an inlined body's namespace stamp
+   (its alist's dotted pairs). Each cell over 2,500 rows, top level and in
+   a function, no degrade."
+  (format t "~%--- internal record plan-0722 H5: a motionless predicate that reads the position ---~%")
+  (check "STC26 a stamped predicate is non-positional, no type error" t
+         (handler-case (xeval:non-positional-predicate-p
+                        '(:= (:in-scope-namespaces (("xs" . "http://www.w3.org/2001/XMLSchema"))
+                              (:instance-of (:context-item) (:seq-type (:kind-test :document))))
+                          (:call "false")))
+           (error (e) (list :raised (princ-to-string e)))))
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc26-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc26-motionless-positional-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC26 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested +stc26-functions+)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc27-atomic-sequence-step-cells+
+  '(;; a path ending in a comma of atomic steps (streamable-031)
+    ("<xsl:value-of select='count(a/t/(@v/string(), n/string()))'/>" "5000")
+    ("<xsl:value-of select='a/t[@v = 7]/(@v/string(), n/string())'/>" "7 row 7")
+    ("<xsl:value-of select='sum(a/t[position() le 3]/(xs:integer(@v), string-length(n)))'/>" "21"))
+  "internal record plan-0722 H6: (BODY EXPECTED) — a path whose last step is a comma of
+   atomic steps, walked as the simple map it equals, no degrade, top level
+   and nested.")
+
+(defun test-xquery-reader-stc27-atomic-sequence-step-streamed ()
+  "internal record plan-0722 H6 (2026-12-03; internal record plan-0722).
+   A path whose last step is a comma of atomic steps (`chapter/(@nr/string(),
+   chtitle/string())', streamable-031) stayed a path, `a consuming
+   expression step sequence', the snapshot. Its value is the simple map's
+   (XPath 3.1 §3.3.1.1, XPath 3.1 §3.4.1): XSLT::%STREAM-ATOMIC-STEP-P
+   admits a comma, a path and a simple map ending in atomic steps, and
+   internal record plan-0717 G4's rewrite takes it. Each cell over 2,500 rows, top level
+   and in a function, no degrade."
+  (format t "~%--- internal record plan-0722 H6: a path ending in a sequence of atomic steps ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc27-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc27-atomic-sequence-step-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC27 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc28-map-entry-key-cells+
+  '(;; an xsl:map's entries keyed by child paths, in an xsl:for-each (si-map-006)
+    ("<xsl:for-each select='a/t'><xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='n' select='1'/><xsl:map-entry key='@v' select='2'/></xsl:map></xsl:variable><xsl:if test='$m(&quot;row 7&quot;)'><xsl:value-of select='@v'/></xsl:if></xsl:for-each>"
+     "7")
+    ;; two consuming keys in one pass
+    ("<xsl:for-each select='a/t'><xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='n' select='1'/><xsl:map-entry key='concat(n, &quot;!&quot;)' select='2'/></xsl:map></xsl:variable><xsl:if test='$m(&quot;row 7!&quot;) = 2'><xsl:value-of select='@v'/></xsl:if></xsl:for-each>"
+     "7"))
+  "internal record plan-0722 H7: (BODY EXPECTED) — xsl:map-entry keys over a streamed item,
+   absorbed in the xsl:map's one pass, no degrade, top level and nested.")
+
+(defun test-xquery-reader-stc28-map-entry-key-streamed ()
+  "internal record plan-0722 H7 (2026-12-03; internal record plan-0722).
+   An xsl:map-entry's key over a streamed item was given the fan-out's
+   navigation usage, a snapshot of the item (si-map-006). XSLT 3.0
+   §19.8.4.24 gives the key absorption (XSLT::%STREAM-BRANCH-OPERAND-
+   USAGE); the key is converted to xs:anyAtomicType anyway (XSLT 3.0
+   §21.3). Each cell over 2,500 rows, top level and in a function, no
+   degrade."
+  (format t "~%--- internal record plan-0722 H7: xsl:map-entry's key absorbed ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc28-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc28-map-entry-key-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC28 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
                                      nested body expected)
                              (list expected nil)
                              (guard (lambda () (g3-grounded-run doc body nested)))

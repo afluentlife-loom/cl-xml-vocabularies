@@ -18868,6 +18868,220 @@ line two	tabbed")
           (check "internal record plan-0703 the XSLT answers compiled, as interpreted"
                  (under nil #'transform) (under :hot #'transform) :test #'equal))))))
 
+(defun %p704-piece (xml)
+  "XML parsed and copied into a piece document: its document node."
+  (let ((b (nav:make-piece-builder)))
+    (let ((nav:*sink* b)) (nav:sink-copy (nav:scaffold-parse xml)))
+    (nav:piece-builder-root b)))
+
+(defun %p704-serialise (node &rest spec)
+  "NODE serialised under an output definition of SPEC's slots, no
+   declaration, or the error's message."
+  (handler-case (xslt:serialize-result node (apply #'xslt::make-xslt-output-spec :omit-xml-declaration t spec))
+    (error (c) (princ-to-string c))))
+
+(defun %p704-calls (fn thunk)
+  "The calls of FN, a function's name, during THUNK; NIL when FN is not
+   defined."
+  (when (fboundp fn)
+    (let ((n 0))
+      (sb-ext:without-package-locks
+        (sb-int:encapsulate fn 'plan-0704-count (lambda (f &rest args) (incf n) (apply f args))))
+      (unwind-protect (funcall thunk)
+        (sb-ext:without-package-locks (sb-int:unencapsulate fn 'plan-0704-count)))
+      n)))
+
+(defun %p704-random-text (n)
+  "N characters, most of them plain, the rest the ones an escape is decided
+   on: markup, white space, controls, NEL, LINE SEPARATOR, and characters
+   whose UTF-8 begins as theirs does."
+  (let ((marked (map 'vector #'code-char
+                     '(38 60 62 34 9 10 13 1 8 11 31 127 128 133 159 160 191 #xA9 #x2027 #x2028 #x2029 #x20AC #x1F600)))
+        (odds (1+ (random 40))))
+    (coerce (loop repeat n
+                  collect (if (zerop (random odds))
+                              (aref marked (random (length marked)))
+                              (code-char (+ 32 (random 95)))))
+            'string)))
+
+(defun test-gap-serialize-stage ()
+  "internal record plan-0704 (decision 1204): the serialize stage of a piece result, each
+   repair's mechanism and its answers. R1 the octet buffer is written by
+   runs: a result of 200 elements calls VECTOR-PUSH-EXTEND as often as one
+   of 100. R2 a result holding characters past ASCII is decoded by the
+   scaffold's %UTF8-SLICE-STRING; octets that are not well-formed still have
+   SB-EXT:OCTETS-TO-STRING's answer, or its error. R3 an escape scan of a long slice goes by words
+   (%ESCAPE-POSITION), its answer the one an octet at a time gives (the
+   scans' own loop over a buffer that is no octet vector), and a slice with
+   something to escape is written as its characters one by one are. R4 an
+   html attribute whose value is not its own name is not looked up among the
+   boolean attributes (Serialization 3.1 §7.2, the html method's attributes).
+   R5 the html method decodes no text or attribute value for SERE0014
+   unless a version below 5 was asked (Serialization 3.1 §7.3), and raises
+   SERE0014 and SERE0015 as before. R6 the walk reads a node's kind and
+   children off its record: no more calls of NAV:NODE-TYPE or
+   NAV:CHILD-NODES for 200 elements than for 100. R7 an element named as an
+   earlier one under the same output scope, which had nothing to declare,
+   asks the scope nothing; the declarations are as before. R8 under the html
+   and xhtml methods a name's classes (inline, formatted, void, raw text, URI
+   attribute) are looked up once a name, not once an element: the lists are
+   searched as often for 200 elements as for 100, and the classes are as
+   before."
+  (format t "~&--- the serialize stage (internal record plan-0704) ---~%")
+  (let ((*random-state* (sb-ext:seed-random-state 704)))
+    (flet ((doc (n body) (%p704-piece (format nil "<r>~{~a~}</r>" (make-list n :initial-element body))))
+           (calls (fn node &rest spec)
+             (%p704-calls fn (lambda () (apply #'%p704-serialise node spec))))
+           (octets (string) (sb-ext:string-to-octets string :external-format :utf-8)))
+      ;; R1
+      (flet ((pushes (n) (calls 'vector-push-extend (doc n "<e a='v'>text</e><f/>"))))
+        (check "R1 a result of 200 elements calls VECTOR-PUSH-EXTEND as often as one of 100"
+               t (= (pushes 100) (pushes 200))))
+      (let* ((name (make-string 300 :initial-element #\n))
+             (text (make-string 9000 :initial-element #\t))
+             (xml (format nil "<~a a=\"~a\">~a<e/><!--~a--><?p ~a?>~a</~a>" name text "x" text text text name)))
+        (check "R1 names, values and text longer than the buffer are written whole" t
+               (string= xml (%p704-serialise (%p704-piece xml)))))
+      ;; R2
+      (check "R2 a result with characters past ASCII is decoded by %UTF8-SLICE-STRING, once" 1
+             (calls 'nav::%utf8-slice-string (%p704-piece (format nil "<r>a~cb</r>" (code-char #x20AC)))))
+      (check "R2 the decode of every character, and of octets that are not well-formed, is OCTETS-TO-STRING's" '()
+             (let ((differing '()))
+               (flet ((try (v)
+                        (let ((out (make-array (length v) :element-type '(unsigned-byte 8) :adjustable t
+                                                          :fill-pointer t :initial-contents v)))
+                          ;; a string, or the kind of error
+                          (unless (equal (handler-case (xslt::%octets-to-utf8-string out)
+                                           (error (c) (type-of c)))
+                                         (handler-case (sb-ext:octets-to-string
+                                                        (coerce v '(simple-array (unsigned-byte 8) (*)))
+                                                        :external-format :utf-8)
+                                           (error (c) (type-of c))))
+                            (when (< (length differing) 5) (push (coerce v 'list) differing))))))
+                 (loop for from from 0 below #x110000 by 4096
+                       do (try (octets (coerce (loop for c from from below (+ from 4096)
+                                                     unless (<= #xD800 c #xDFFF) collect (code-char c))
+                                               'string))))
+                 (dolist (bad '((#x80) (#xC2) (#xC0 #x80) (97 #xE2 #x80) (#xED #xA0 #x80) (#xF5 #x80 #x80 #x80)
+                                (#xF0 #x80 #x80 #x80) (#xE0 #x80 #x80 98) (#xFF 97) (#xF4 #x90 #x80 #x80)))
+                   (try (coerce bad 'vector)))
+                 (dotimes (i 2000)
+                   (try (let ((v (octets (%p704-random-text 30))))
+                          (dotimes (k 2 v) (setf (aref v (random (length v))) (random 256)))))))
+               differing)
+             :test #'equal)
+      ;; R3
+      (check "R3 each long text and attribute value is scanned by words" t
+             (let ((n (calls 'nav::%escape-position
+                             (doc 50 (format nil "<e a='~a'>~:*~a</e>" (make-string 100 :initial-element #\x))))))
+               (and n (>= n 100))))
+      (let ((differing '()))
+        (dotimes (i 4000)
+          (let* ((v (octets (%p704-random-text (random 90))))
+                 (at (random (1+ (length v))))
+                 (len (random (1+ (- (length v) at))))
+                 (untyped (coerce v 'simple-vector)))
+            (unless (and (eq (nav::%text-dirty-p v at len) (nav::%text-dirty-p untyped at len))
+                         (eq (nav::%attr-dirty-p v at len) (nav::%attr-dirty-p untyped at len)))
+              (push (list v at len) differing))))
+        (check "R3 each scan of 4,000 seeded slices answers as the loop an octet at a time does" '()
+               (subseq differing 0 (min 3 (length differing))) :test #'equalp))
+      (let ((differing '()))
+        (flet ((written (string attributep)
+                 (let ((out (nav::%xml-out)) (v (octets string))
+                       ;; 1.1, where a C0 control has its reference
+                       (nav::*output-xml-version* "1.1"))
+                   (nav::%put-slice out v 0 (length v) t attributep)
+                   (coerce out 'list))))
+          (dotimes (i 1000)
+            (let ((text (%p704-random-text (random 90))))
+              (dolist (attributep '(nil t))
+                (unless (equal (written text attributep)
+                               (loop for c across text append (written (string c) attributep)))
+                  (push text differing))))))
+        (check "R3 a slice is escaped as its characters are one by one, over 1,000 seeded strings" '()
+               (subseq differing 0 (min 3 (length differing))) :test #'equalp))
+      ;; R4
+      (check "R4 no attribute whose value is not its name is looked up among the boolean attributes" 0
+             (calls 'nav::%html-boolean-attribute-p (doc 100 "<td class='c' id='i' width='10'>t</td>") :method :html))
+      (check "R4 the minimised attributes as before, html and xhtml"
+             '("<r><option selected>o</option><OPTION SELECTED>o</OPTION><input disabled class=\"class\" checked=\"yes\"><p hidden></p><td selected=\"selected\"></td></r>"
+               "<r><option selected=\"selected\">o</option></r>")
+             (list (%p704-serialise (%p704-piece "<r><option selected='selected'>o</option><OPTION SELECTED='selected'>o</OPTION><input disabled='DISABLED' class='class' checked='yes'/><p hidden='hidden'/><td selected='selected'/></r>")
+                                    :method :html)
+                   (%p704-serialise (%p704-piece "<r><option selected='selected'>o</option></r>") :method :xhtml))
+             :test #'equal)
+      ;; R5
+      (check "R5 the html method decodes no text or attribute value when no version below 5 is asked" '(0 0)
+             (list (calls 'nav::pn-content (doc 100 "<td class='c'>t</td>") :method :html)
+                   (calls 'nav::pn-content (doc 100 "<td class='c'>t</td>") :method :html :html-version "5.0"))
+             :test #'equal)
+      (let ((text (%p704-piece (format nil "<r><p>a~cb</p></r>" (code-char 150))))
+            (attribute (%p704-piece (format nil "<r><p a='~c'/></r>" (code-char 150))))
+            (instruction (%p704-piece "<r><p/><?t a>b?></r>")))
+        (check "R5 SERE0014 below 5 over text and an attribute, SERE0015 at any version, neither otherwise"
+               '("SERE0014" "SERE0014" "SERE0015" "SERE0015" "SERE0015"
+                 "<r><p>a&#150;b</p></r>" "<r><p a=\"&#150;\"></p></r>")
+               (flet ((code (s) (let ((k (search "SERE" s))) (if k (subseq s k (+ k 8)) s))))
+                 (mapcar #'code
+                         (list (%p704-serialise text :method :html :html-version "4.01")
+                               (%p704-serialise attribute :method :html :version "4.0")
+                               (%p704-serialise instruction :method :html)
+                               (%p704-serialise instruction :method :html :html-version "4.01")
+                               (%p704-serialise instruction :method :html :html-version "5.0")
+                               (%p704-serialise text :method :html)
+                               (%p704-serialise attribute :method :html :html-version "5.0"))))
+               :test #'equal))
+      ;; R6
+      (flet ((asks (n) (let ((node (doc n "<e a='v'>text<!--c--><g/></e>")))
+                         (list (calls 'nav:node-type node) (calls 'nav:child-nodes node)))))
+        (check "R6 a result of 200 elements calls NAV:NODE-TYPE and NAV:CHILD-NODES as often as one of 100"
+               t (equal (asks 100) (asks 200))))
+      (check "R6 every kind of node is written as before, plain and indented"
+             (list "<r a=\"1\">t<!--c--><?p d?><e><f/></e></r>"
+                   (format nil "<r>~%  <!--c-->~%  <?p d?>~%  <e>~%    <f/>~%  </e>~%  <g>t<h/></g>~%</r>"))
+             (list (%p704-serialise (%p704-piece "<r a='1'>t<!--c--><?p d?><e><f/></e></r>"))
+                   (%p704-serialise (%p704-piece "<r><!--c--><?p d?><e><f/></e><g>t<h/></g></r>") :indent t))
+             :test #'equal)
+      ;; R7
+      (flet ((asks (n) (calls 'nav::%tree-bindings-unwritten (doc n "<e a='v'>text</e><f/>"))))
+        (check "R7 200 elements of two names under one scope ask the tree's bindings as often as 100"
+               t (= (asks 100) (asks 200))))
+      (let ((xml (concatenate 'string
+                              "<r xmlns=\"urn:d\" xmlns:p=\"urn:p\"><e/><e/><e p:a=\"1\"/><e/><p:e/><p:e/>"
+                              "<e xmlns=\"\"><e/><e/><p:e/></e><e/>"
+                              "<e xmlns:q=\"urn:q\"><e/><q:e/><e q:a=\"2\"/></e><e xmlns:q=\"urn:q\"/><e/>"
+                              "<e xmlns=\"urn:other\"><e/><e xmlns=\"urn:d\"><e/></e></e><e/></r>")))
+        (check "R7 the same name under other scopes, with its own declarations and with prefixed attributes: the source's declarations"
+               xml (%p704-serialise (%p704-piece xml)) :test #'equal))
+      (check "R7 under undeclare-prefixes, and beside no-namespace siblings, as before"
+             '("<r xmlns:p=\"urn:p\"><e xmlns:p=\"\"><f/></e><e xmlns:p=\"\"><f/></e></r>"
+               "<o xmlns=\"urn:o\"><n xmlns=\"\"/><o/><n xmlns=\"\"/><o/></o>")
+             (flet ((run (sheet)
+                      (let ((compiled (xslt::compile-stylesheet (nav:parse-xml sheet))))
+                        (xslt:serialize-result
+                         (xslt:transform-prepared compiled (nav:scaffold-parse "<x/>") :result-sink :pieces :finish :raw)
+                         (xslt::xslt-stylesheet-output-spec compiled) compiled))))
+               (list (run "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output omit-xml-declaration='yes' version='1.1' undeclare-prefixes='yes'/><xsl:template match='/'><r xmlns:p='urn:p' xsl:inherit-namespaces='no'><xsl:for-each select='1 to 2'><xsl:element name='e'><xsl:element name='f'/></xsl:element></xsl:for-each></r></xsl:template></xsl:stylesheet>")
+                     (run "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output omit-xml-declaration='yes'/><xsl:template match='/'><o xmlns='urn:o'><xsl:for-each select='1 to 2'><xsl:element name='n' namespace=''/><o/></xsl:for-each></o></xsl:template></xsl:stylesheet>")))
+             :test #'equal)
+      ;; R8
+      ;; xhtml: the html method's boolean attributes (R4) search the lists too
+      (flet ((asks (n) (calls 'nav::%member-downcased (doc n "<p class='c' href='u'>t<b>b</b><br/></p>")
+                              :method :xhtml :escape-uri-attributes t)))
+        (check "R8 200 elements of three names search the html name lists as often as 100"
+               t (= (asks 100) (asks 200))))
+      (let ((body "<r><pre href='a b'> <b/></pre><PRE/><br/><BR/><isindex/><wbr/><p><script href='é'>a&lt;b<i x='&lt;'>&lt;</i></script>&lt;<script/></p><h:br xmlns:h='http://www.w3.org/1999/xhtml'/><h:br xmlns:h='urn:h'/><br href='é'/><href href='é'/></r>"))
+        (check "R8 the classes of one local name in three namespaces, inside and outside a script, as before: html, html 4.01, xhtml, xhtml 5.0"
+               '("<r><pre href=\"a b\"> <b></b></pre><PRE></PRE><br><BR><isindex></isindex><wbr><p><script href=\"%C3%A9\">a<b<i x=\"<\"><</i></script>&lt;<script></script></p><h:br xmlns:h=\"http://www.w3.org/1999/xhtml\"><h:br xmlns:h=\"urn:h\"/><br href=\"%C3%A9\"><href href=\"%C3%A9\"></href></r>"
+                 "<r><pre href=\"a b\"> <b></b></pre><PRE></PRE><br><BR><isindex><wbr></wbr><p><script href=\"%C3%A9\">a<b<i x=\"<\"><</i></script>&lt;<script></script></p><h:br xmlns:h=\"http://www.w3.org/1999/xhtml\"/><h:br xmlns:h=\"urn:h\"/><br href=\"%C3%A9\"><href href=\"%C3%A9\"></href></r>"
+                 "<r><pre href=\"a b\"> <b></b></pre><PRE></PRE><br></br><BR></BR><isindex></isindex><wbr></wbr><p><script href=\"%C3%A9\">a&lt;b<i x=\"&lt;\">&lt;</i></script>&lt;<script></script></p><h:br xmlns:h=\"http://www.w3.org/1999/xhtml\" /><h:br xmlns:h=\"urn:h\"></h:br><br href=\"%C3%A9\"></br><href href=\"%C3%A9\"></href></r>"
+                 "<r><pre href=\"a b\"> <b></b></pre><PRE></PRE><br /><BR /><isindex></isindex><wbr /><p><script href=\"%C3%A9\">a&lt;b<i x=\"&lt;\">&lt;</i></script>&lt;<script></script></p><br xmlns=\"http://www.w3.org/1999/xhtml\" /><h:br xmlns:h=\"urn:h\"></h:br><br href=\"%C3%A9\" /><href href=\"%C3%A9\"></href></r>")
+               (loop for spec in '((:method :html) (:method :html :html-version "4.01")
+                                   (:method :xhtml) (:method :xhtml :html-version "5.0"))
+                     collect (apply #'%p704-serialise (%p704-piece body) :escape-uri-attributes t spec))
+               :test #'equal)))))
+
 (defun test-gap-prefix-table-by-registry ()
   "internal record plan-0395 (decision 652; internal record plan-0383 R2): the environment's prefix table,
    and SPARQL's copy of it, hold a function namespace's URI, and
@@ -22539,6 +22753,7 @@ line two	tabbed")
     (test-gap-transform-round-four)
     (test-gap-transform-round-five)
     (test-gap-xpath-ir-closures)
+    (test-gap-serialize-stage)
     (test-gap-prefix-table-by-registry)
     (test-gap-compiled-unit-pins-home)
     (test-gap-assert-parse-uri)

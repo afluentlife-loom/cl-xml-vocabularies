@@ -1053,35 +1053,54 @@
 (defun (setf stream-snapshot-of) (copy node)
   (setf (gethash node *stream-snapshots*) copy))
 
+(defvar *stream-has-children*
+  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  "Stream node → whether it has a child, as STREAM-HAS-CHILDREN-P answered
+   it while the node was open. F&O 3.1 §13.2 fn:has-children is a property
+   of the node, fixed before its children are read; kept, it is answered
+   again after a door has read them — the expression door asks it before
+   walking a kernel beside it, and the rest of the expression asks it after
+   (internal record plan-0721 H6). Weak on the key, as *STREAM-SNAPSHOTS*.")
+
 (defun stream-has-children-p (node)
   "Does NODE have a child? Answered by PEEKING at the next event of an
    open element or document node whose children are unread: its end
    means none; whitespace-only text the strip decision drops is looked
    past (consumed — it would never have been a child). fn:has-children
    is inspection in XSLT 3.0 §19.8.9, so the node stays :open and a door
-   still reads the children once. A leaf has none; any other state is a
-   second read, refused."
+   still reads the children once. A leaf has none. The answer is kept
+   (*STREAM-HAS-CHILDREN*), and a node whose subtree is done answers from
+   it (internal record plan-0721 H6); any other state is a second read, refused."
   (cond
     ((not (member (stn-kind node) '(:element :document))) nil)
+    ((and (not (eq (stn-state node) :open))
+          (nth-value 1 (gethash node *stream-has-children*)))
+     (values (gethash node *stream-has-children*)))
     (t
      (%stn-require-open node 'has-children)
-     (let ((src (stn-source node)))
-       (loop
-         (let ((ev (ss-peek src)))
-           (when (null ev) (return nil))
-           (case (sev-kind ev)
-             ((:end :end-document) (return nil))
-             (:start-document (ss-next src))
-             (:text
-              ;; a probe node, no ordinal and no child count: the real
-              ;; child is made by the door that reads it
-              (let ((probe (make-stream-node :source src :kind :text :parent node
-                                             :value (sev-text ev) :state :done)))
-                (if (%stn-strip-text-p node probe)
-                    (ss-next src)
-                    (return t))))
-             (:error (error (sev-text ev)))
-             (t (return t)))))))))
+     (setf (gethash node *stream-has-children*) (%stn-peek-child-p node)))))
+
+(defun %stn-peek-child-p (node)
+  "Does NODE, an open element or document node whose children are unread,
+   have a child? STREAM-HAS-CHILDREN-P's peek: the next event, whitespace
+   the strip decision drops looked past."
+  (let ((src (stn-source node)))
+    (loop
+      (let ((ev (ss-peek src)))
+        (when (null ev) (return nil))
+        (case (sev-kind ev)
+          ((:end :end-document) (return nil))
+          (:start-document (ss-next src))
+          (:text
+           ;; a probe node, no ordinal and no child count: the real
+           ;; child is made by the door that reads it
+           (let ((probe (make-stream-node :source src :kind :text :parent node
+                                          :value (sev-text ev) :state :done)))
+             (if (%stn-strip-text-p node probe)
+                 (ss-next src)
+                 (return t))))
+          (:error (error (sev-text ev)))
+          (t (return t)))))))
 
 (defun %stn-require-open (n operation)
   (unless (and (member (stn-kind n) '(:element :document))

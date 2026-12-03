@@ -3,8 +3,11 @@
 What a Quicklisp-format dist built from these seven repositories offers, how
 a user installs from it, and the checklist for listing them. Measured by
 internal record plan-0711 (decision 1213, 2026-12-02; its record is
-`internal record plan-0711`). The gate's
-dependency-pins label holds the index part (`tools/dist-readiness.lisp`).
+`internal record plan-0711`), and the one-step
+install by internal record plan-0719 (decision 1232,
+`internal record plan-0719`). The gate's
+dependency-pins label holds the index and the client's walk of it
+(`tools/dist-readiness.lisp`).
 
 ## How a dist reads a repository
 
@@ -80,29 +83,54 @@ load by name once `cl-xml-vocabularies` is installed.
 
 ```lisp
 (ql-dist:install-dist "http://dist.ultralisp.org/" :prompt nil)
-(ql:quickload :cl-xml-vocabularies)
 (ql:quickload :cl-xml-vocabularies/impl)
 ```
 
-**Two steps, `cl-xml-vocabularies` first.** Quicklisp's client
-(`compute-load-strategy` in its `setup.lisp`) walks a system's dependencies
-through the dist's index with no record of where it has been, stopping only
-at systems ASDF already finds. The engine is divided into fine systems that
-each name several others, so the walk multiplies: with nothing of this
-project installed, asked for `cl-xml-vocabularies/impl` it makes about
-20,300,000 steps (`/xpath` 2,300,000; `cl-xml-vocabularies` itself 10,752,
-nearly all of them in fxml's and serapeum's dependencies), each a lookup in
-every installed dist — a run interrupted after 20 minutes had not finished.
-Installed first, `cl-xml-vocabularies` makes every system of the release
-visible to ASDF, and the second step walks nothing. Removing the redundant
-in-project edges (an edge A→C when another dependency of A reaches C; 134
-of them) would leave `/impl` at about 576,000 steps: not a cure, and not
-done.
+**One step, for each of the 61 systems the index shows.** With nothing of
+this project installed, `cl-xml-vocabularies/impl` resolves in 4 seconds and
+the whole cold install (download from a local server, compile, load) took 66
+on a 24-core x86-64 Linux host; each of the 61 was installed and loaded so,
+one image each (internal record plan-0719 S2).
+
+**Why that needed work.** Quicklisp's client (`compute-load-strategy` in its
+`setup.lisp`) walks a system's dependencies through the dist's index with no
+record of where it has been, stopping only at systems ASDF already finds: it
+makes one call for every *path*. The engine is divided into fine systems
+that each name several others, and `cl-xml-vocabularies` alone is 10,752
+calls (fxml's and serapeum's dependencies), so until internal record plan-0719 `/impl` was
+20,341,526 calls, some 38 minutes, and an install had to take
+`cl-xml-vocabularies` first. Removing redundant edges is not enough: the
+edges no graph with the same loads can do without leave `/impl` at 575,645.
+
+**The trunk rule** (the comment at the head of `cl-xml-vocabularies.asd`).
+An index keeps a plain dependency and drops a `(:require NAME)` one; ASDF
+reads both as the same edge, to the system `NAME`. Each system keeps plain
+the few in-project dependencies that together meet every third-party library
+its load needs (most often one, its trunk), and writes the others
+`(:require ...)`. What ASDF loads, and its order, did not change for any
+system. The greatest walk is now `cl-xml-vocabularies/all`, 53,761 calls (6
+seconds); `/impl` is 34,376.
+
+| | calls before | calls now |
+|---|---|---|
+| `cl-xml-vocabularies-scxml/test` | 41,585,895 | 29,057 |
+| `cl-xml-vocabularies/impl` | 20,341,526 | 34,376 |
+| `cl-xml-vocabularies/xslt` | 2,509,961 | 27,987 |
+| `cl-xml-vocabularies/xpath` | 2,327,090 | 27,954 |
+| `cl-xml-vocabularies/all` | 53,761 | 53,761 |
+
+**What the gate holds** (dependency-pins): each indexed system walks in under
+100,000 calls (`dist-walk`), meets only names a dist has (`dist-walk-known`)
+and meets every third-party system its load needs, so that the client
+installs it (`dist-walk-externals`). The third-party part of the index is
+`data/dist-walk.sexp`, the dists of 2026-12-02; a new library, or a library
+whose own dependencies have grown, needs it made again: `make-walk-data` in
+`tools/dist-readiness.lisp`, from the dists' `systems.txt` files.
 
 The tier systems (`cl-xml-vocabularies/test`, `/web`, `/clos-navigator`, …)
 are not in the index: asked for first, the client says the system is not
-found; after the first step they load by name. The W3C test corpora are in
-no release (`docs/testing.md`).
+found. Once any system of the release is installed they load by name. The
+W3C test corpora are in no release (`docs/testing.md`).
 
 ## SBCL
 
@@ -138,7 +166,10 @@ This plan ran on SBCL 2.6.9 only.
    to its README.
 4. **This repository's README**, once listed:
    `internal record plan-0711 (patches/cl-xml-vocabularies-README.patch)`
-   adds the two-step install above to the Install section.
+   is superseded by
+   `internal record plan-0719 (patches/cl-xml-vocabularies-README.patch)`,
+   which adds the one-step install above to the Install section. The
+   snapshot the dist is built from must carry internal record plan-0719 first.
 5. **A Quicklisp request, drafted, not posted.** An issue on
    quicklisp-projects (no pull request), one per repository or one naming
    all seven in order:

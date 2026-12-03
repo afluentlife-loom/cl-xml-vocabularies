@@ -44,17 +44,84 @@
   (make-array capacity :element-type '(unsigned-byte 8)
                        :adjustable t :fill-pointer 0))
 
+(deftype growing-vector ()
+  "An array with a header of its own: %XML-OUT's buffer, adjustable with a
+   fill pointer, and a piece document's growing columns and buffers."
+  '(and vector (not simple-array)))
+
+(declaim (inline %octet-data %out-room %copy-octets))
+
 (declaim (inline %put))
+
+(defun %octet-data (buffer)
+  "The octet vector behind BUFFER, its element K BUFFER's element K, or NIL
+   when there is none: a buffer of another element type, or a displaced one.
+   Two type tests where SB-KERNEL:WITH-ARRAY-DATA on a vector of unknown type
+   is a call; every buffer a piece document holds (a scaffold's source, the
+   growing buffers) has one (internal record plan-0704)."
+  (cond ((typep buffer 'octets) buffer)
+        ((and (typep buffer 'growing-vector)
+              (not (sb-kernel:%array-displaced-p buffer))
+              (typep (sb-kernel:%array-data buffer) 'octets))
+         (the octets (sb-kernel:%array-data buffer)))))
+
+(defun %grow-out (out end)
+  "OUT, %XML-OUT's buffer, with room for END octets: at least twice what it
+   had."
+  (declare (type growing-vector out) (type fixnum end))
+  (adjust-array out (max (* 2 (array-dimension out 0)) end)))
+
+(defun %out-room (out n)
+  "(values DATA AT): N more octets of OUT, %XML-OUT's buffer, to be stored in
+   its simple data vector DATA from AT on; OUT's fill pointer is past them
+   already. THE ONE WAY INTO THE BUFFER: every writer below asks once for a
+   run and stores it, where each octet was a VECTOR-PUSH-EXTEND, 12% to 18% of
+   a markup-heavy result's serialisation (internal record plan-0704 R1)."
+  (declare (type growing-vector out) (type (and fixnum unsigned-byte) n))
+  (let* ((at (fill-pointer out)) (end (+ at n)))
+    (declare (type (and fixnum unsigned-byte) at end))
+    (when (< (array-dimension out 0) end) (%grow-out out end))
+    (setf (fill-pointer out) end)
+    (values (the octets (sb-kernel:%array-data out)) at)))
+
+(defun %copy-octets (from start to at n)
+  "FROM's N octets from START on, stored in TO from AT on: a loop for a run
+   as short as most names and values are, REPLACE for a longer one."
+  (declare (type octets from to) (type (and fixnum unsigned-byte) start at n))
+  (if (< n 24)
+      (dotimes (k n) (setf (aref to (+ at k)) (aref from (+ start k))))
+      (replace to from :start1 at :start2 start :end2 (+ start n))))
+
+(defun %blit (out buffer off len)
+  "Append BUFFER's LEN octets from OFF on to OUT, as they are."
+  (declare (type (and fixnum unsigned-byte) off len))
+  (let ((from (%octet-data buffer)))
+    (multiple-value-bind (data at) (%out-room out len)
+      (if from
+          (%copy-octets from off data at len)
+          (replace data buffer :start1 at :start2 off :end2 (+ off len))))))
+
 (defun %put (out byte)
-  (vector-push-extend byte out))
+  (multiple-value-bind (data at) (%out-room out 1)
+    (setf (aref data at) byte)))
 
 (defun %put-octets (out octets)
-  (loop for b across octets do (vector-push-extend b out)))
+  (%blit out octets 0 (length (the vector octets))))
 
 (defun %put-latin (out string)
   "Push STRING, which must be ASCII — used only for markup we emit
    ourselves (`<`, `xmlns:`, the character references)."
-  (loop for c across string do (vector-push-extend (char-code c) out)))
+  (declare (type string string))
+  (let ((n (length string)))
+    (multiple-value-bind (data at) (%out-room out n)
+      (declare (type (and fixnum unsigned-byte) at))
+      (macrolet ((store ()
+                   '(dotimes (k n) (setf (aref data (+ at k)) (char-code (char string k))))))
+        ;; one loop compiled for each string a literal or a FORMAT makes
+        (typecase string
+          ((simple-array character (*)) (store))
+          (simple-base-string (store))
+          (t (store)))))))
 
 (defun %put-utf8 (out string)
   (%put-octets out (sb-ext:string-to-octets string :external-format :utf-8)))
@@ -189,6 +256,12 @@
   (or (<= #x7F code #x9F)
       (and (< code #x20) (/= code 9) (/= code 10) (/= code 13))))
 
+(defun %piece-holds-pi-p (node)
+  "Does NODE's piece document hold a processing instruction, anywhere in it:
+   one pass over the kinds column, no node made. XSLT's %CHECK-HTML-CONTENT
+   asks before it walks a tree for SERE0015 (internal record plan-0704 R5)."
+  (and (find +kind-pi+ (pd-kinds (pn-document node))) t))
+
 (declaim (inline %ls-triple-p))
 (defun %ls-triple-p (buffer k end)
   "Do BUFFER[K..K+2] (K+2 < END) encode U+2028 LINE SEPARATOR (E2 80 A8)?"
@@ -217,31 +290,86 @@
   "The bytes that may start what an attribute value escapes: text's, and
    \" TAB LF (%ESCAPE-SCAN-P). internal record plan-0676 R10.")
 
+(declaim (inline %unclean-word-p))
+
+(defun %unclean-word-p (w)
+  "Might one of the eight octets of the word W be marked in an escape table?
+   NIL only when none of them is, in either table: none is past ASCII, below
+   space, #x7F, & or \" (one octet apart, by bit 2), or < or > (by bit 1).
+   True of some words that hold none, a TAB's or a LF's in text: the caller
+   then asks the table. The tests are the word-at-a-time ones: an octet of X
+   is zero, or below N, when the subtraction borrows into its high bit."
+  (declare (type (unsigned-byte 64) w))
+  (flet ((zero-octet (x)
+           (declare (type (unsigned-byte 64) x))
+           (logand (ldb (byte 64 0) (- x #x0101010101010101)) (lognot x))))
+    (declare (inline zero-octet))
+    (logtest #x8080808080808080
+             (logior w
+                     (ldb (byte 64 0) (+ (logand w #x7F7F7F7F7F7F7F7F) #x0101010101010101))
+                     (logand (ldb (byte 64 0) (- w #x2020202020202020)) (lognot w))
+                     (zero-octet (logxor (logior w #x0404040404040404) #x2626262626262626))
+                     (zero-octet (logxor (logior w #x0202020202020202) #x3E3E3E3E3E3E3E3E))))))
+
+(defun %escape-position (v s e table)
+  "The first index in [S, E) of the octets V where TABLE's escape context
+   must escape something, or NIL: a word of eight octets at a time past those
+   that hold nothing to ask about (%UNCLEAN-WORD-P), an octet at a time off
+   TABLE through the others and through the ends that are not whole words,
+   #xC2 and #xE2 decided by %C1-PAIR-P and %LS-TRIPLE-P. Words are read at
+   their own alignment in V, so no read leaves it."
+  (declare (type octets v) (type (and fixnum unsigned-byte) s e) (type simple-bit-vector table)
+           (optimize speed))
+  (let ((k s))
+    (declare (type (and fixnum unsigned-byte) k))
+    (loop
+      (when (and (zerop (logand k 7)) (<= (+ k 8) e))
+        (let ((w (ash k -3)) (last (ash e -3)))
+          (declare (type (and fixnum unsigned-byte) w last))
+          (loop while (and (< w last) (not (%unclean-word-p (sb-kernel:%vector-raw-bits v w))))
+                do (incf w))
+          (setf k (ash w 3))))
+      (when (>= k e) (return nil))
+      ;; to the next word, or to E
+      (loop with stop of-type fixnum = (min e (+ 8 (logandc2 k 7)))
+            while (< k stop)
+            do (let ((b (aref v k)))
+                 (when (and (= 1 (sbit table b))
+                            (case b
+                              (#xC2 (%c1-pair-p v k e))
+                              (#xE2 (%ls-triple-p v k e))
+                              (t t)))
+                   (return-from %escape-position k)))
+               (incf k)))))
+
 (defun %escape-scan-p (buffer off len table)
   "Does BUFFER[OFF, OFF+LEN) hold anything TABLE's escape context must
-   escape — T or NIL — or :GENERIC when BUFFER's data is not an octet
-   vector, for the caller's own loop. One bit read a byte, on the typed
+   escape — T or NIL — or :GENERIC when BUFFER has no octet vector behind it
+   (%OCTET-DATA), for the caller's own loop. One bit read a byte, on the typed
    data vector: a byte TABLE marks is the answer, but for #xC2 and #xE2,
    which only lead the C1 and LINE SEPARATOR sequences %C1-PAIR-P and
    %LS-TRIPLE-P decide. The scans asked every byte seven to ten compares
    and two helpers on an untyped buffer (7a9f51ec5 added the control
    test): 30% to 80% of a serialise (internal record plan-0676 R10; escaping by a table a
-   context, as internal record plan-0653's functional description, section 8, has it)."
-  (declare (type simple-bit-vector table) (type fixnum off len))
-  (sb-kernel:with-array-data ((v buffer) (vstart) (vend))
-    (declare (ignore vend) (type fixnum vstart))
-    (if (typep v '(simple-array (unsigned-byte 8) (*)))
-        (let* ((s (+ vstart off))
-               (e (+ s len)))
-          (declare (type (simple-array (unsigned-byte 8) (*)) v) (type fixnum s e))
-          (loop for k of-type fixnum from s below e
-                for b of-type (unsigned-byte 8) = (aref v k)
-                thereis (and (= 1 (sbit table b))
-                             (case b
-                               (#xC2 (%c1-pair-p v k e))
-                               (#xE2 (%ls-triple-p v k e))
-                               (t t)))))
-        :generic)))
+   context, as internal record plan-0653's functional description, section 8, has it).
+   A slice of 24 octets or more goes by words (%ESCAPE-POSITION): the scan
+   was still 21% of serialising a result that is mostly text (internal record plan-0704 R3).
+   A shorter one, most of them, costs less read here."
+  (declare (type simple-bit-vector table) (type (and fixnum unsigned-byte) off len))
+  (let ((v (%octet-data buffer)) (e (+ off len)))
+    (declare (type (and fixnum unsigned-byte) e))
+    ;; a slice past the vector's end is the caller's loop's to refuse, so the
+    ;; one below reads without asking again
+    (cond ((or (null v) (> e (length v)) (/= 256 (length table))) :generic)
+          ((< len 24)
+           (loop for k of-type (and fixnum unsigned-byte) from off below e
+                 for b of-type (unsigned-byte 8) = (locally (declare (optimize speed (safety 0))) (aref v k))
+                 thereis (and (= 1 (locally (declare (optimize speed (safety 0))) (sbit table b)))
+                              (case b
+                                (#xC2 (%c1-pair-p v k e))
+                                (#xE2 (%ls-triple-p v k e))
+                                (t t)))))
+          (t (and (%escape-position v off e table) t)))))
 
 (defun %text-dirty-p (buffer off len)
   "Does this slice contain anything text content must escape? CR and LINE
@@ -297,19 +425,26 @@
                  ((= b +byte-cr+) (%put-latin out "&#xD;"))
                  (t (%put out b)))))
 
+(defun %plain-run-end (buffer k end attributep)
+  "Where the run of BUFFER's octets from K on that need no escape ends: END,
+   or the next octet to escape in an attribute value (ATTRIBUTEP) or in text.
+   The octet at K is not one. K + 1 for a buffer with no octet vector behind
+   it, which is then written an octet at a time."
+  (declare (type (and fixnum unsigned-byte) k end))
+  (let ((v (%octet-data buffer)))
+    (if v
+        (or (%escape-position v (1+ k) end (if attributep +attribute-escape-octets+ +text-escape-octets+))
+            end)
+        (1+ k))))
+
 (defun %put-slice (out buffer off len dirty-p attributep)
   "Append the slice, escaping only if it needs it.
 
-   The clean path is a single REPLACE — no per-byte dispatch, no
+   The clean path is a single copy (%BLIT) — no per-byte dispatch, no
    string, no decode. That is the whole point of the file."
   (cond
     ((zerop len))
-    ((not dirty-p)
-     (let ((at (fill-pointer out)))
-       (when (< (array-dimension out 0) (+ at len))
-         (adjust-array out (max (* 2 (array-dimension out 0)) (+ at len))))
-       (setf (fill-pointer out) (+ at len))
-       (replace out buffer :start1 at :start2 off :end2 (+ off len))))
+    ((not dirty-p) (%blit out buffer off len))
     (t
      (loop with end = (+ off len)
            with k of-type fixnum = off
@@ -337,7 +472,10 @@
                        (incf k 2))
                       ((%control-code-p b)
                        (%put-latin out (%control-reference-text b *output-xml-version*)))
-                      (t (%put out b))))
+                      ;; nothing to escape here: the run it begins, whole
+                      (t (let ((run-end (%plain-run-end buffer k end attributep)))
+                           (%blit out buffer k (- run-end k))
+                           (setf k (1- run-end))))))
               (incf k)))))
 
 (defun %pi-data-dirty-p (buffer off len)
@@ -358,12 +496,7 @@
    %PI-DATA-DIRTY-P) says whether this slice has one."
   (cond
     ((zerop len))
-    ((not dirty-p)
-     (let ((at (fill-pointer out)))
-       (when (< (array-dimension out 0) (+ at len))
-         (adjust-array out (max (* 2 (array-dimension out 0)) (+ at len))))
-       (setf (fill-pointer out) (+ at len))
-       (replace out buffer :start1 at :start2 off :end2 (+ off len))))
+    ((not dirty-p) (%blit out buffer off len))
     (t
      (loop for k of-type fixnum from off below (+ off len)
            for b = (aref buffer k)
@@ -505,6 +638,41 @@
                                                    :start off :end (+ off len))
                table nil opts nil))
 
+(defun %piece-kind (node)
+  "What NAV:NODE-TYPE answers for the piece node NODE, read off its record:
+   the writers hold nothing but piece nodes, and asked the generic function
+   three or four times a node (internal record plan-0704 R6)."
+  (svref #(:document :element :attribute :text :comment :processing-instruction)
+         (aref (the octets (%octet-data (pd-kinds (pn-document node)))) (pn-live-index node))))
+
+(defun %piece-children (node)
+  "What NAV:CHILD-NODES answers for the piece node NODE, its two link columns
+   read through their simple data vectors: a light document's are simple
+   (PD-MAKE-LIGHT), a growing one's have a header (internal record plan-0704 R6)."
+  (flet ((data (column)
+           (if (typep column 'i32simple)
+               column
+               (the i32simple (sb-kernel:%array-data (the growing-vector column))))))
+    (declare (inline data))
+    (let* ((doc (pn-document node))
+           (next (data (pd-next-siblings doc)))
+           (out '()))
+      (loop for c = (aref (data (pd-first-children doc)) (pn-live-index node)) then (aref next c)
+            while (/= c -1)
+            do (push (piece-node-at doc c) out))
+      (nreverse out))))
+
+(defun %piece-attributes (node)
+  "What NAV:ATTRIBUTES answers for the piece node NODE, an element. A
+   document that holds no type annotation (no column, no tree-wide element
+   type) has every element xs:untyped, and *DEFAULT-ATTRIBUTE-MATERIALIZER*
+   adds nothing to one; any other goes through the generic function and its
+   :AROUND method (internal record plan-0704 R6)."
+  (let ((doc (pn-document node)))
+    (if (or (pd-type-ids doc) (pd-element-type doc))
+        (attributes node)
+        (pn-attributes node))))
+
 (defun %record-slice (pd index)
   "(values buffer off len) for a record's content."
   (let ((b (aref (pd-content-buffers pd) index)))
@@ -613,13 +781,13 @@
   (%put-latin out "\""))
 
 (defun %element-binding (prefix uri opts)
-  "The (prefix . uri) an element written with PREFIX in URI must have
+  "(values PREFIX URI), the binding an element written with PREFIX in URI must have
    in scope: under prefix normalization (Serialization 3.1 §6) an
    element of the three namespaces is written unprefixed and needs the
    DEFAULT namespace bound to its URI."
   (if (and (so-prefix-normalization opts) (%html5-normalized-uri-p uri))
-      (cons "" uri)
-      (cons prefix uri)))
+      (values "" uri)
+      (values prefix uri)))
 
 (defun %normalized-declaration-p (binding opts)
   "Is BINDING, a recorded (prefix . uri) declaration, one prefix
@@ -659,6 +827,19 @@
    with no sort and no copy."
   (dolist (binding (sort-declarations-by-prefix (if (cdr pending) (reverse pending) pending)))
     (%emit-binding out (car binding) (cdr binding))))
+
+(defun %settled-bindings-key (pd index attribute-nodes opts)
+  "The key under which %EMIT-BINDINGS-UNLESS-SETTLED notes, in the serialisation's cache,
+   the output scope in which the element at INDEX had nothing to declare; or
+   NIL when that depends on more than its name and the scope. The name
+   decides it alone when the element has no recorded declaration, no prefixed
+   attribute, and is not under undeclare-prefixes, which compares the scope
+   with each element's own bindings. The key is the name's id above every key
+   %QNAME-OCTETS and %ELEMENT-NAME-OCTETS use (internal record plan-0704 R7)."
+  (and (not (so-undeclare-prefixes opts))
+       (null (gethash index (pd-ns-declarations pd)))
+       (loop for a in attribute-nodes never (plusp (length (%qname-parts pd (pn-index a)))))
+       (+ (ash 1 40) (aref (pd-name-ids pd) index))))
 
 (defun %emit-bindings (out pd index attribute-nodes scope cache &optional (opts (make-ser-opts)))
   "Emit the namespace declarations this element needs, and return the
@@ -711,8 +892,8 @@
         ;; Prefix normalization (Serialization 3.1 §6 @prefix-normalization, html-version 5.0):
         ;; an XHTML / SVG / MathML element is written unprefixed, so the
         ;; binding it needs is the DEFAULT namespace, not its prefix.
-        (let ((own (%element-binding prefix uri opts)))
-          (need (or (car own) "") (or (cdr own) ""))))
+        (multiple-value-bind (prefix uri) (%element-binding prefix uri opts)
+          (need prefix uri)))
       ;; The recorded declarations, with a memo keyed by IDENTITY. A
       ;; copy from a scaffold records ONE shared list object on every
       ;; element under a declaring ancestor (PB-DECLARE-NAMESPACES),
@@ -744,6 +925,22 @@
     (if (so-undeclare-prefixes opts)
         (%emit-undeclarations out pd index extended)
         extended)))
+
+(defun %emit-bindings-unless-settled (out pd index attribute-nodes scope cache opts)
+  "%EMIT-BINDINGS, not asked again for an element whose name an earlier one
+   had UNDER THIS VERY SCOPE with nothing to declare: nor has this one
+   (%SETTLED-BINDINGS-KEY says when the name and the scope decide it). Scopes
+   are persistent, so identity is equality here, as for %EMIT-BINDINGS' memo
+   of the recorded declarations. Not noted where the scope holds the default
+   namespace undeclared: there the TREE may give an element a default its name
+   does not say (%TREE-BINDINGS-UNWRITTEN). internal record plan-0704 R7."
+  (let ((settled (%settled-bindings-key pd index attribute-nodes opts)))
+    (if (and settled (eq scope (gethash settled cache)))
+        scope
+        (let ((extended (%emit-bindings out pd index attribute-nodes scope cache opts)))
+          (when (and settled (eq extended scope) (not (%scope-default-undeclared-p scope)))
+            (setf (gethash settled cache) scope))
+          extended))))
 
 (defun %attribute-bindings (pd attribute-nodes)
   "The (prefix . uri) binding each PREFIXED attribute of ATTRIBUTE-NODES
@@ -825,14 +1022,18 @@
       (multiple-value-bind (buffer off len) (%record-slice pd i)
         (let* ((attr-local (and (not canonical)
                                 (nth-value 1 (%qname-parts pd i))))
+               ;; The value first: almost none is its attribute's own name,
+               ;; and the name's look-up among the boolean attributes was an
+               ;; eighth of prettyprint's serialisation (internal record plan-0704 R4).
                (minimise (and attr-local
-                              (%html-boolean-attribute-p element-local
-                                                         attr-local method)
+                              (eq method :html)
                               (%slice-equals-ascii-ci buffer off len
-                                                      attr-local)))
+                                                      attr-local)
+                              (%html-boolean-attribute-p element-local
+                                                         attr-local method)))
                (uri-attr (and (so-escape-uri-attributes opts)
                               (member method '(:html :xhtml))
-                              (%html-uri-attribute-p attr-local))))
+                              (%html-name-class-p :uri-attribute pd i cache opts))))
           ;; The minimised form is the WHOLE attribute: no `=`, no
           ;; quotes, nothing to escape.
           (unless minimise
@@ -1519,14 +1720,45 @@
              for c = (char-code (char-downcase (char string k)))
              always (= (if (<= 65 b 90) (+ b 32) b) c))))
 
-(defun %html-raw-text-p (local method &optional opts)
+(defun %html-raw-text-p (local method)
   "Is the text content of an element named LOCAL written unescaped under
-   METHOD — a script or style element's, or any element's inside one
-   (SO-INSIDE-RAW of OPTS)?"
-  (or (and opts (so-inside-raw opts))
-      (and (eq method :html)
-           local
-           (%member-downcased local *html-raw-text-element-names*))))
+   METHOD — a script or style element's? (Any element's inside one is too:
+   SO-INSIDE-RAW, the octet sink's %O-INSIDE-RAW-P.)"
+  (and (eq method :html)
+       local
+       (%member-downcased local *html-raw-text-element-names*)))
+
+(defun %html-name-class-p (class pd index cache opts)
+  "Is the name of the record INDEX, an element's or an attribute's, of CLASS
+   under the html or xhtml method of OPTS: :INLINE, :FORMATTED, :VOID
+   (%EXPECTED-EMPTY-P), :RAW-TEXT (a script or style element; not SO-INSIDE-RAW,
+   which is the place's) or :URI-ATTRIBUTE? Each class is decided by the name
+   and by options that hold for the whole serialisation, so all five are
+   looked up once a name and kept in its CACHE as bits, under the name's id
+   above %SETTLED-BINDINGS-KEY's. Searching the lists at every element and
+   attribute was 16% of prettyprint's serialisation (internal record plan-0704 R8)."
+  (let* ((key (+ (ash 2 40) (aref (pd-name-ids pd) index)))
+         (classes (or (gethash key cache)
+                      (setf (gethash key cache)
+                            (multiple-value-bind (prefix local uri) (%qname-parts pd index)
+                              (declare (ignore prefix))
+                              (let ((method (so-method opts)))
+                                (logior (if (%html-inline-name-p local) 1 0)
+                                        (if (%html-formatted-name-p local) 2 0)
+                                        (if (%expected-empty-p method local uri (so-prefix-normalization opts)
+                                                               (so-html4 opts))
+                                            4 0)
+                                        (if (%html-raw-text-p local method) 8 0)
+                                        (if (%html-uri-attribute-p local) 16 0))))))))
+    (declare (type fixnum classes))
+    (logtest classes (ecase class (:inline 1) (:formatted 2) (:void 4) (:raw-text 8) (:uri-attribute 16)))))
+
+(defun %raw-text-content-p (htmlish pd index cache opts)
+  "Is the text content of the element at INDEX written unescaped: anywhere
+   inside a script or style element (SO-INSIDE-RAW), or, under the html
+   families (HTMLISH), in one by its name?"
+  (or (so-inside-raw opts)
+      (and htmlish (%html-name-class-p :raw-text pd index cache opts))))
 
 (defun %ascii-equal (a b)
   (and a b (string-equal a b)))
@@ -1866,7 +2098,7 @@
    written as CDATA? Every text child is, except one whose escaping is
    disabled (PD-RAW-TEXT; XSLT 3.0 §26.2)."
   (and cdata
-       (eq (node-type child) :text)
+       (eq (%piece-kind child) :text)
        (not (gethash (pn-index child) (pd-raw-text pd)))))
 
 (defun %cdata-text-p (pd index opts)
@@ -1886,7 +2118,7 @@
    node changes the data — the one rule that makes `indent` safe, and
    the reason this is a property of the children rather than a flag."
   (and children
-       (notany (lambda (c) (eq (node-type c) :text)) children)))
+       (notany (lambda (c) (eq (%piece-kind c) :text)) children)))
 
 (defun %put-newline-indent (out depth &optional opts)
   "A newline and DEPTH levels of indentation: OPTS's indent-unit per level
@@ -2000,12 +2232,11 @@
       (when (and cdata-run (not (%cdata-run-child-p pd child cdata)))
         (%put-cdata-run out pd (nreverse cdata-run) opts)
         (setf cdata-run '()))
-      (let* ((element-p (eq (node-type child) :element))
+      (let* ((element-p (eq (%piece-kind child) :element))
              (child-inline
                (and htmlish
                     element-p
-                    (%html-inline-name-p
-                     (nth-value 1 (%qname-parts pd (pn-index child)))))))
+                    (%html-name-class-p :inline pd (pn-index child) cache opts))))
         (when (and indent-here (not child-inline) (not previous-inline)
                    (%beside-element-p htmlish element-p previous-element))
           (%put-newline-indent out (1+ (so-depth opts)) opts))
@@ -2024,7 +2255,7 @@
         ;; Same shape as the CDATA case above and for the same reason:
         ;; whether a text node is escaped is its PARENT's business, so
         ;; the parent answers it and the :text branch stays ignorant.
-        ((and raw-text (eq (node-type child) :text))
+        ((and raw-text (eq (%piece-kind child) :text))
          (multiple-value-bind (buffer off len)
              (%record-slice pd (pn-index child))
            (%put-slice out buffer off len nil nil)))
@@ -2051,11 +2282,11 @@
    with comments). QT4 serialize-xml-canonical-1, X40a-5 (2026-10-16)."
   (let ((after-element nil))
     (dolist (child children)
-      (case (node-type child)
+      (case (%piece-kind child)
         (:element (%emit-record out pd child cache scope opts)
                   (setf after-element t))
         ((:processing-instruction :comment)
-         (when (or (eq (node-type child) :processing-instruction) (so-with-comments opts))
+         (when (or (eq (%piece-kind child) :processing-instruction) (so-with-comments opts))
            (when after-element (%put out +byte-lf+))
            (%emit-record out pd child cache scope opts)
            (unless after-element (%put out +byte-lf+))))
@@ -2066,9 +2297,9 @@
 (defun %emit-record (out pd node cache scope opts)
   (let ((i (pn-index node))
         (canonical (so-canonical opts)))
-    (ecase (node-type node)
+    (ecase (%piece-kind node)
       (:document
-       (let ((children (child-nodes node)))
+       (let ((children (%piece-children node)))
          (when canonical
            (return-from %emit-record (%emit-document-c14n out pd children cache scope opts)))
          (loop for child in children
@@ -2076,13 +2307,13 @@
                do (when (and (so-indent opts) (not first))
                     (%put out +byte-lf+))
                   (when (and (so-pending-doctype opts)
-                             (eq (node-type child) :element))
+                             (eq (%piece-kind child) :element))
                     (%put-pending-doctype out opts))
                   (%emit-record out pd child cache scope opts))))
       (:element
        (let* ((name (%element-name-octets pd i cache opts))
-              (children (child-nodes node))
-              (attribute-nodes (let ((a (attributes node)))
+              (children (%piece-children node))
+              (attribute-nodes (let ((a (%piece-attributes node)))
                                  (if canonical (%sort-attributes pd a) a)))
               (cdata (%cdata-element-p pd i opts))
               (method (so-method opts))
@@ -2105,7 +2336,7 @@
               ;; which switches indent off for its subtree the
               ;; same way.
               ;; …or one under xml:space="preserve" (%XML-SPACE-PRESERVE-P).
-              (formatted (or (and htmlish (%html-formatted-name-p local))
+              (formatted (or (and htmlish (%html-name-class-p :formatted pd i cache opts))
                              (%suppressed-indentation-p pd i opts)
                              (%xml-space-preserve-p attribute-nodes)))
               (indent-here (and (so-indent opts)
@@ -2113,10 +2344,10 @@
                                 (not cdata)
                                 (not formatted)
                                 (%indentable-p children)))
-              (void (and htmlish (%expected-empty-p method local uri html5-p (so-html4 opts))))
+              (void (and htmlish (%html-name-class-p :void pd i cache opts)))
               ;; Raw text is a property of this element's CONTENT, not
               ;; of the element — its own attributes escape normally.
-              (raw-text (and (not canonical) (%html-raw-text-p local method opts)))
+              (raw-text (and (not canonical) (%raw-text-content-p htmlish pd i cache opts)))
               ;; Serialization 3.1 §6.1.14 / §7.4.13: inject into `head` as
               ;; the first child; an author's Content-Type meta among the
               ;; children is then DISCARDED (%EMIT-ELEMENT-CHILDREN skips
@@ -2136,7 +2367,7 @@
          (%put-octets out name)
          (let ((inner (if canonical
                           (%emit-bindings-c14n out pd i attribute-nodes scope)
-                          (%emit-bindings out pd i attribute-nodes scope cache opts))))
+                          (%emit-bindings-unless-settled out pd i attribute-nodes scope cache opts))))
            (%emit-attributes out pd attribute-nodes cache canonical local method opts)
            (cond
              ;; C14N 1.0 has no empty-element syntax: every element is
@@ -2277,9 +2508,9 @@
    attribute/text emission does, via %MAP-MIGHT-APPLY-P — the common
    case (no character-map, or one that doesn't cover this slice's
    bytes) keeps the zero-copy %PUT-SLICE path."
-  (ecase (node-type node)
+  (ecase (%piece-kind node)
     ((:document :element)
-     (dolist (child (child-nodes node))
+     (dolist (child (%piece-children node))
        (%emit-text-method out pd child character-map map-lead-bytes opts)))
     (:text
      (multiple-value-bind (buffer off len) (%record-slice pd (pn-index node))

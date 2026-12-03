@@ -20352,7 +20352,10 @@
              (and (consp x)
                   (or (and (call-ir-p x) (stringp (call-name x))
                            (member (call-name x) '("position" "last") :test #'string=))
-                      (some #'mentions-focus-position-p x)))))
+                      ;; by its conses: a namespace stamp's alist holds
+                      ;; dotted pairs, which SOME refused as improper
+                      ;; lists (internal record plan-0722 H5, function-5013)
+                      (loop for tail on x thereis (mentions-focus-position-p (car tail)))))))
     (and (consp ir)
          (not (mentions-focus-position-p ir))
          (or (axis-step-p ir)

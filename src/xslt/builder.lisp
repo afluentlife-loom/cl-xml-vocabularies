@@ -266,23 +266,16 @@
    :serialization-40 (eq ck:*language-version* :4.0)))
 
 (defun %octets-to-utf8-string (octets)
-  "OCTETS, the serialiser's UTF-8 output, decoded to a string. An output
-   of ASCII octets alone (none above #x7F: each octet is one character, its
-   code the octet) is copied into the string directly, one typed loop;
-   any other goes through SBCL's UTF-8 decoder, as it always did. 23% of
-   xsltmark-identity's serialisation was that decoder, about 145
-   instructions an octet, on an output that is all ASCII (internal record plan-0651 R7, the
-   serialiser's profile). The same string either way: UTF-8 encodes U+0000
-   to U+007F as the one octet of the same value (RFC 3629 §3)."
-  (sb-kernel:with-array-data ((data octets) (start 0) (end (length octets)))
-    (declare (type (simple-array (unsigned-byte 8) (*)) data) (type fixnum start end))
-    (if (loop for i of-type fixnum from start below end always (< (aref data i) #x80))
-        (let ((s (make-string (- end start))))
-          (loop for i of-type fixnum from start below end
-                for j of-type fixnum from 0
-                do (setf (schar s j) (code-char (aref data i))))
-          s)
-        (sb-ext:octets-to-string data :start start :end end :external-format :utf-8))))
+  "OCTETS, the serialiser's UTF-8 output, decoded to a CHARACTER string by
+   the scaffold's %UTF8-SLICE-STRING: the characters counted a word at a
+   time, one string made and filled. ASCII alone has had a loop of its own
+   since internal record plan-0651 R7; one octet past ASCII sent the whole result through
+   SBCL's decoder, which grows an adjustable string by VECTOR-PUSH-EXTEND and
+   copies it, 20% to 32% of the serialisation of a result that has one
+   (internal record plan-0704 R2). Octets that are not well-formed UTF-8 (the slice decoder's
+   NIL) are SB-EXT:OCTETS-TO-STRING's to judge, as they were."
+  (or (cl-xml-vocabularies/dom::%utf8-slice-string octets 0 (length octets))
+      (sb-ext:octets-to-string octets :external-format :utf-8)))
 
 (defun serialize-piece-result (piece-node output-spec &optional stylesheet)
   "Serialize a PIECE result through the dependency-free path, honouring
@@ -2110,26 +2103,38 @@ says. Read into fn:serialize's keyword plist."
    (XSLT30TS output-0195, output-0196). VERSION is the requested version
    as a rational (%DECIMAL-VERSION), WRITTEN as written — the one the
    SERE0014 message names, `4.01' and not 401/100 (internal record plan-0492, decision
-   799)."
-  (labels ((bad-char-p (c)
-             ;; the one set, which the octet sink asks too (internal record plan-0205)
-             (cl-xml-vocabularies/dom::%html4-forbidden-code-p (char-code c)))
-           (check-text (text)
-             (when (and version (< version 5) (find-if #'bad-char-p text))
-               (xslt-error "SERE0014 — the html output method (version ~a) cannot write the control character ~
-                            #x~x"
-                           written (char-code (find-if #'bad-char-p text)))))
-           (walk (n)
-             (case (nav:node-type n)
-               (:text (check-text (nav:string-value n)))
-               (:processing-instruction
-                (when (find #\> (nav:string-value n))
-                  (xslt-error "SERE0015 — the html output method cannot write `>' inside a processing instruction")))
-               ((:element :document)
-                (when (eq (nav:node-type n) :element)
-                  (dolist (a (nav:attributes n)) (check-text (nav:string-value a))))
-                (mapc #'walk (nav:child-nodes n))))))
-    (walk node)))
+   799).
+
+   Nothing to refuse, no walk: at 5.0, or with no version asked, only a
+   processing instruction can be, and a piece document knows whether it
+   holds one (DOM::%PIECE-HOLDS-PI-P). Until internal record plan-0704 R5 the walk decoded
+   every text and attribute value for a SERE0014 it could not raise, an
+   eighth of prettyprint's serialisation."
+  (let ((controls-refused-p (and version (< version 5))))
+    (labels ((bad-char-p (c)
+               ;; the one set, which the octet sink asks too (internal record plan-0205)
+               (cl-xml-vocabularies/dom::%html4-forbidden-code-p (char-code c)))
+             (check-text (n)
+               (when controls-refused-p
+                 (let ((bad (find-if #'bad-char-p (nav:string-value n))))
+                   (when bad
+                     (xslt-error "SERE0014 — the html output method (version ~a) cannot write the control character ~
+                                  #x~x"
+                                 written (char-code bad))))))
+             (walk (n)
+               (case (nav:node-type n)
+                 (:text (check-text n))
+                 (:processing-instruction
+                  (when (find #\> (nav:string-value n))
+                    (xslt-error "SERE0015 — the html output method cannot write `>' inside a processing instruction")))
+                 ((:element :document)
+                  (when (eq (nav:node-type n) :element)
+                    (mapc #'check-text (nav:attributes n)))
+                  (mapc #'walk (nav:child-nodes n))))))
+      (when (or controls-refused-p
+                (not (nav:piece-node-p node))
+                (cl-xml-vocabularies/dom::%piece-holds-pi-p node))
+        (walk node)))))
 
 (defun %check-xml-parameters (spec result-doc)
   "CHECK-SERIALIZATION-PARAMETERS for the xml and xhtml methods: the XML

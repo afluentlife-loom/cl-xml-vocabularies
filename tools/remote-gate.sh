@@ -170,7 +170,7 @@ closure() {
                       (when s (push s roots))))))))
           (labels ((dep (d) (cond ((stringp d) d) ((symbolp d) (string-downcase d))
                                   ((and (consp d) (eq (car d) :feature)) (dep (third d)))
-                                  ((and (consp d) (eq (car d) :version)) (dep (second d)))))
+                                  ((and (consp d) (member (car d) (quote (:version :require)))) (dep (second d)))))
                    (walk (n) (unless (or (null n) (gethash n seen))
                                (setf (gethash n seen) t)
                                (let ((s (ignore-errors (asdf:find-system n nil))))

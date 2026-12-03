@@ -511,9 +511,10 @@
                                      "| plan-2 |" '("plan-3"))))
          (list "a record naming the functional description and not disclosed is caught" (equal p '("plan-1")) p))
        ;; not given any: internal record plan-0653 wrote it; internal record plan-0656 says none was released
-       ;; to it; internal record plan-0713 is this disclosure
+       ;; to it; internal record plan-0713 is this disclosure; internal record plan-0704 says none was read,
+       ;; and none was given to it
        (let ((p (undisclosed-records records (slurp (path "docs/techniques/README.md"))
-                                     '("plan-0653" "plan-0656" "plan-0713"))))
+                                     '("plan-0653" "plan-0656" "plan-0704" "plan-0713"))))
          (list "docs/techniques/README.md names every record given sections of the functional description" (null p) p))))))
 
 (defun check ()

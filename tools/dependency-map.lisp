@@ -127,12 +127,16 @@
 
 (defun %dep-name (spec)
   "A dependency spec as a system name, or (:REQUIRE MODULE), or NIL for a
-   :FEATURE spec whose feature is absent."
+   :FEATURE spec whose feature is absent. (:REQUIRE NAME) is the system NAME
+   when it is one of ours: most in-project edges are written so (the trunk
+   rule, cl-xml-vocabularies.asd)."
   (cond ((or (stringp spec) (symbolp spec)) (asdf:coerce-name spec))
         ((and (consp spec) (eq (first spec) :version)) (%dep-name (second spec)))
         ((and (consp spec) (eq (first spec) :feature))
          (when (uiop:featurep (second spec)) (%dep-name (third spec))))
-        ((and (consp spec) (eq (first spec) :require)) (list :require (string-downcase (string (second spec)))))
+        ((and (consp spec) (eq (first spec) :require))
+         (let ((name (asdf:coerce-name (second spec))))
+           (if (eql 0 (search "cl-xml-vocabularies" name)) name (list :require name))))
         (t (princ-to-string spec))))
 
 (defun direct-deps (name)
