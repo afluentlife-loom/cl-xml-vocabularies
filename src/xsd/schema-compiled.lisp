@@ -566,7 +566,8 @@
    (name-map :initarg :name-map :reader sc-run-name-map
              :documentation "Simple vector: the document's local-name id -> ((URI-ID . NAME-ID) ...), the
               program's name id of each pair asked (-1: no such name); a piece document's name id ->
-              ((0 . NAME-ID)).")
+              ((0 . NAME-ID)). Why not a perfect hash of the schema's names, measured:
+              spec:doc-validation#perfect-hash (cites) “Not adopted: a perfect hash of the schema's names”.")
    (annotations :initform '() :accessor sc-run-annotations
                 :documentation "(RECORD . TYPE), newest first: the annotations to write if the document is valid.")
    (marks :initform '() :accessor sc-run-marks
@@ -911,7 +912,9 @@
    (an import closure, as VALIDATE-INSTANCE's frames take it), strict. (values :VALID NIL) when NODE is
    valid — and then ANNOTATE (node uri local) and MARK (node) have been called exactly as the general
    frames call them, and a scaffold's part (c) typed values kept; else (values :FALLBACK CAUSE), CAUSE
-   one of +SC-FALLBACK-CAUSES+ (:VIOLATION for an invalid document), nothing written. Counted."
+   one of +SC-FALLBACK-CAUSES+ (:VIOLATION for an invalid document), nothing written. Counted.
+   The technique, its prior art and its measurement:
+   spec:doc-validation#schema-compiled (implements) “A simple schema is checked over the parsed columns”."
   (let ((piece (and (nav:piece-node-p node) (%sc-part-p :pieces))))
     (cond
       ((not (and (or (nav:slice-node-p node) piece)

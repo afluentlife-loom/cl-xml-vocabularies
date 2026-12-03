@@ -12,8 +12,14 @@
 ;;;;             A row whose copy this tree lacks skips by copy name
 ;;;;             (SPEC-COPIES, internal record plan-0683); a row with :CLASS (no key could be
 ;;;;             made) is reported, never passed.
-;;;;   FRESH     the table is the population's: every verified quote has its
-;;;;             row, every row a quote still cited, with the same sites.
+;;;;   FRESH     the table is the population's: every quote has its row,
+;;;;             every row a quote still cited, with the same sites, and a
+;;;;             classed row the citation's own verdict (the population is
+;;;;             src/'s and, since internal record plan-0714, the living text of tools/,
+;;;;             test/ and docs/).
+;;;;   RENDER    each docs/techniques/ page's XML form (data/doc-copies/,
+;;;;             the copy its doc-PAGE rows are keyed against) is the page's
+;;;;             rendering (tools/doc-copies.lisp; internal record plan-0714).
 ;;;;   PINS      a planted drift (a quoted sentence edited in a scratch copy)
 ;;;;             fails its row naming the citing files; a withheld copy skips
 ;;;;             its row by name.
@@ -57,32 +63,41 @@
 
 (defun fresh-problems (rows population)
   "How ROWS and POPULATION (SPEC-LINKS:POPULATION) differ, over the copies
-   this tree holds: a verified quote with no row, a row whose quote is no
-   longer cited, a row whose sites are not the citing files — each a string
+   this tree holds: a quote with no row, a row whose quote is no longer
+   cited, a row whose sites are not the citing files, a row whose class is
+   not the citation's verdict (a classed row for a quote that now resolves,
+   a keyed row for one that no longer does; internal record plan-0714) — each a string
    naming the quote and its files."
   (let ((cited (make-hash-table :test 'equal)) (problems '()))
     (flet ((ident (key fragment text) (list key fragment (sl:squeeze text))))
       (dolist (p population)
-        (destructuring-bind (key fragment title sites) p
+        (destructuring-bind (key fragment title sites &optional class) p
           (when (copy-present-p key)
-            (setf (gethash (ident key fragment title) cited) sites))))
+            (setf (gethash (ident key fragment title) cited) (cons sites class)))))
       (dolist (r rows)
         (when (copy-present-p (getf r :key))
           (let* ((id (ident (getf r :key) (getf r :fragment) (or (getf r :quote) (getf r :title))))
-                 (sites (gethash id cited :none)))
-            (cond ((eq sites :none)
+                 (entry (gethash id cited :none)))
+            (cond ((eq entry :none)
                    (push (format nil "~A~@[#~A~] ~S is cited nowhere now (the table names ~{~A~^, ~})"
                                  (getf r :key) (getf r :fragment) (or (getf r :quote) (getf r :title))
                                  (getf r :sites))
                          problems))
-                  ((not (equal sites (getf r :sites)))
+                  ((not (equal (car entry) (getf r :sites)))
                    (push (format nil "~A~@[#~A~]: cited by ~{~A~^, ~}, the table says ~{~A~^, ~}"
-                                 (getf r :key) (getf r :fragment) sites (getf r :sites))
+                                 (getf r :key) (getf r :fragment) (car entry) (getf r :sites))
+                         problems))
+                  ((if (cdr entry)
+                       (not (eq (cdr entry) (getf r :class)))
+                       (not (member (getf r :class) '(nil :no-fragment :not-in-raw))))
+                   (push (format nil "~A~@[#~A~] ~S: the citation is ~(~A~), the table's row ~(~A~)"
+                                 (getf r :key) (getf r :fragment) (or (getf r :quote) (getf r :title))
+                                 (or (cdr entry) "verified") (or (getf r :class) "keyed"))
                          problems)))
             (remhash id cited))))
-      (maphash (lambda (id sites)
+      (maphash (lambda (id entry)
                  (push (format nil "~A~@[#~A~] (squeezed ~S) has no row — cited by ~{~A~^, ~}"
-                               (first id) (second id) (third id) sites)
+                               (first id) (second id) (third id) (car entry))
                        problems))
                cited))
     (nreverse problems)))
@@ -127,6 +142,11 @@
                  (problems (fresh-problems rows population)))
             (note (null problems) "FRESH: the table is the population's (~D verified quotes)~@[ — ~{~A~^; ~}~]"
                   (length population) (and problems (subseq problems 0 (min 20 (length problems))))))
+          ;; RENDER (internal record plan-0714): each docs/techniques/ page's XML form, the
+          ;; copy its doc-PAGE rows are keyed against, is the page's rendering
+          (let ((stale (funcall (find-symbol "STALE-COPIES" "DOC-COPIES"))))
+            (note (null stale) "RENDER: data/doc-copies/ holds each docs/techniques/ page's rendering (~D pages)~@[ — ~{~{~A: ~A~}~^; ~}~]"
+                  (length (funcall (find-symbol "PAGES" "DOC-COPIES"))) stale))
           ;; PINS
           (multiple-value-bind (row text) (drift-row rows)
             (if (null row)
@@ -151,7 +171,12 @@
                                  (every (lambda (site) (search site message)) (getf row :sites)))
                             "PIN drift: ~A's quote edited in a scratch copy fails its row naming its sites (~S: ~A)"
                             (getf row :key) verdict message))))))
-          (let ((row (find-if (lambda (r) (and (getf r :xpath) (copy-present-p (getf r :key)))) rows)))
+          ;; a specification's row: a docs/techniques/ page's copy is ours,
+          ;; always present, never a withheld spec copy (internal record plan-0714)
+          (let ((row (find-if (lambda (r) (and (getf r :xpath) (copy-present-p (getf r :key))
+                                               (not (funcall (find-symbol "DOC-KEY-P" "DOC-COPIES")
+                                                             (getf r :key)))))
+                              rows)))
             (when row
               (let ((file (file-namestring (sl:copy-path (getf row :key)))))
                 (multiple-value-bind (verdict message)

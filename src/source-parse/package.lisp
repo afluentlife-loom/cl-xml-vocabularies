@@ -12,4 +12,4 @@ character span; comments are nodes at every depth.")
            #:node-children #:node-name #:node-package #:node-internal-p
            #:node-text #:node-incomplete-p
            #:node-source-text #:position-line #:node-line #:node-end-line
-           #:map-nodes #:definitions #:check-spans))
+           #:map-nodes #:definitions #:check-spans #:check-reading))

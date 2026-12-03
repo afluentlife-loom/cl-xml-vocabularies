@@ -415,3 +415,33 @@ nothing between them but whitespace. Returns a list of violations, each
           (gap (node-end (car (last forms))) (length text) :top))
         (siblings forms 0 (length text) :top)))
     (nreverse violations)))
+
+(defun check-reading (source)
+  "Whether SOURCE reads to its end, for a caller that refuses what does not:
+the pre-commit hook (tools/read-check.lisp) and the gate's coverage. Returns
+a list of violations in text order, each (description position) as
+CHECK-SPANS gives them; NIL when every form closes. A form that holds an
+incomplete node is one violation, at the form's start, which also says where
+a string or a comment in it was left open; an :ERROR node (a close
+parenthesis too many, a # before a terminator) is complete and has its span,
+so it is one of its own, at the node. A recovered SOURCE always holds an
+incomplete node: the recovery pass marks the list it closes."
+  (let ((violations (check-spans source)))
+    (dolist (form (source-forms source))
+      (let ((incomplete '()))
+        (map-nodes (lambda (n)
+                     (when (node-incomplete-p n) (push n incomplete))
+                     (when (eq (node-kind n) :error)
+                       (push (list (node-text n) (node-start n)) violations)))
+                   (list form))
+        (when incomplete
+          (let ((open (find-if (lambda (n) (member (node-kind n) '(:string :block-comment)))
+                               incomplete)))
+            (push (list (format nil "the form that starts here never closes~@[ (~A)~]"
+                                (and open
+                                     (format nil "a ~:[block comment~;string~] opened at line ~D runs to the end"
+                                             (eq (node-kind open) :string)
+                                             (node-line source open))))
+                        (node-start form))
+                  violations)))))
+    (sort violations #'< :key #'second)))

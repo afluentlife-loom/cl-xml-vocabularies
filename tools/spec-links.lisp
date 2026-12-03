@@ -14,7 +14,12 @@
 ;;;; citation with a curly-quoted title that citation-targets' JUDGE-FRAGMENT
 ;;;; finds :RESOLVED over spec-cohesion's index, and each declared spec
 ;;;; rule's quote (src/eval/spec-rules.lisp), which spec-rule-conformance
-;;;; finds in its document. A citation's title is matched to its target with
+;;;; finds in its document. WIDENED (internal record plan-0714, decision 1220b) from src/
+;;;; to the living text of tools/, test/ and docs/ (WIDENED-EDGES), each
+;;;; citation judged first by the same JUDGE-FRAGMENT; one that does not
+;;;; resolve is a classed row with its verdict. The project's own
+;;;; docs/techniques/ pages are keys too, doc-PAGE (tools/doc-copies.lisp),
+;;;; read through their tracked XHTML form. A citation's title is matched to its target with
 ;;;; every whitespace removed (citation-targets' SQUEEZE); the quote held
 ;;;; here is the copy's own spelling of that span, so SQUEEZE of the quote is
 ;;;; SQUEEZE of the title, and that is how a citation finds its row.
@@ -37,7 +42,7 @@
   (:export #:generate #:write-table #:read-table #:table-path #:population
            #:make-row #:row-problems #:text-directive #:decode-directive
            #:quote-hash #:copy-digest #:squeeze #:collapse #:ensure-tools
-           #:*copy-overrides* #:copy-path))
+           #:*copy-overrides* #:copy-path #:public-link #:turtle #:widened-edges))
 
 (in-package #:spec-links)
 
@@ -63,7 +68,8 @@
       (load-without-reload:load-without-reload (cdr pair))))
   (unless (find-package "CL-XML-VOCABULARIES/SPEC-COHESION")
     (load-without-reload:load-without-reload "cl-xml-vocabularies/spec-cohesion"))
-  (dolist (pair '(("SPEC-QUERIES" . "tools/spec-queries.lisp")
+  (dolist (pair '(("DOC-COPIES" . "tools/doc-copies.lisp")
+                  ("SPEC-QUERIES" . "tools/spec-queries.lisp")
                   ("CITATION-TARGETS" . "tools/citation-target-check.lisp")))
     (unless (find-package (car pair))
       (load (merge-pathnames (cdr pair) (root))))))
@@ -422,19 +428,34 @@
 
 (defvar *spec-cache* nil "data/spec-cache.sexp's rows, read once.")
 
+(defun doc-page (key)
+  "The docs/techniques/ page KEY (doc-PAGE, a held revision's base) names, or
+   NIL — tools/doc-copies.lisp loaded first when absent, so a reader that
+   loads this file alone (ontology-freshness's terms census) asks it too."
+  (unless (find-package "DOC-COPIES")
+    (load (merge-pathnames "tools/doc-copies.lisp" (root))))
+  (call "KEY-PAGE" "DOC-COPIES" (subseq key 0 (position #\@ key))))
+
 (defun spec-url (key)
   "KEY's canonical URL: data/spec-cache.sexp's :URL for the file its
    CURRENT copy is (a held revision KEY@REV links the canonical page too —
-   a moving draft's URL is undated, which the row's :NOTE says)."
-  (let* ((rows (or *spec-cache*
-                   (setf *spec-cache*
-                         (with-open-file (in (merge-pathnames "data/spec-cache.sexp" (root))
-                                             :external-format :utf-8)
-                           (with-standard-io-syntax
-                             (let ((*read-eval* nil)) (read in)))))))
-         (base (subseq key 0 (position #\@ key)))
-         (file (file-namestring (call "DOCUMENT-PATH" "SPEC-QUERIES" base))))
-    (getf (find file rows :key (lambda (r) (getf r :file)) :test #'string=) :url)))
+   a moving draft's URL is undated, which the row's :NOTE says). A project
+   page's key (doc-PAGE, tools/doc-copies.lisp) answers its path in the
+   published tree, docs/techniques/PAGE.md, relative: PUBLIC-LINK resolves
+   it against the tree's address at its release tag when a link is written
+   out, so no table holds the host (tools/home-url-scan.sh)."
+  (let ((page (doc-page key)))
+    (if page
+        (call "PUBLISHED-PATH" "DOC-COPIES" page)
+        (let* ((rows (or *spec-cache*
+                         (setf *spec-cache*
+                               (with-open-file (in (merge-pathnames "data/spec-cache.sexp" (root))
+                                                   :external-format :utf-8)
+                                 (with-standard-io-syntax
+                                   (let ((*read-eval* nil)) (read in)))))))
+               (base (subseq key 0 (position #\@ key)))
+               (file (file-namestring (call "DOCUMENT-PATH" "SPEC-QUERIES" base))))
+          (getf (find file rows :key (lambda (r) (getf r :file)) :test #'string=) :url)))))
 
 (defun make-row (key fragment title sites)
   "The row for one verified quote: TITLE as cited at FRAGMENT (an id of
@@ -481,45 +502,92 @@
                             :link link :sites sites)
                       (and note (list :note note))))))))))
 
+(defparameter +widened-trees+ '("tools" "test" "docs")
+  "The trees whose titled fragment citations join src/'s (internal record plan-0714,
+   decision 1220b; internal record plan-0708 R6), read by spec-cohesion's line extractor
+   from every tracked text file (+TEXT-TYPES+) — citation-targets' living
+   documents: internal record docs/investigations/ is left out, its records' citations
+   being measurements of their day (citation-targets'
+   LIVING-XML-NAMES-11-FILES rule), not claims kept true.")
+
+(defparameter +text-types+
+  '("lisp" "sexp" "md" "xhtml" "xml" "xsl" "sh" "rnc" "sch" "txt" "html" "rq" "ttl" "asd")
+  "The file types read for citations in +WIDENED-TREES+: the tree's text.")
+
+(defun widened-edges ()
+  "The :SPEC-FRAGMENT edges, with a title, of the tracked text files under
+   +WIDENED-TREES+ (internal record docs/investigations/ left out), by EXTRACT-FROM-FILE —
+   the extractor BUILD-INDEX runs over src/."
+  (let* ((sc "CL-XML-VOCABULARIES/SPEC-COHESION")
+         (listing (uiop:run-program (list* "git" "-C" (namestring (root)) "ls-files" +widened-trees+)
+                                    :output :lines)))
+    (loop for rel in listing
+          for path = (merge-pathnames rel (root))
+          when (and (not (eql 0 (search "docs/investigations/" rel)))
+                    (member (pathname-type path) +text-types+ :test #'equal)
+                    (probe-file path))
+            nconc (remove-if-not (lambda (e)
+                                   (and (eq (call "EDGE-KIND" sc e) :spec-fragment)
+                                        (call "EDGE-TITLE" sc e)
+                                        (plusp (length (squeeze (call "EDGE-TITLE" sc e))))))
+                                 ;; a file that is not UTF-8 text (a mirrored
+                                 ;; page in its own encoding) holds no citation
+                                 ;; the extractor can read
+                                 (handler-case (call "EXTRACT-FROM-FILE" sc path rel)
+                                   (sb-int:stream-decoding-error () nil))))))
+
 (defun population ()
-  "The verified quotes, as a list of (KEY FRAGMENT TITLE SITES), one per
-   (KEY FRAGMENT SQUEEZE-of-TITLE), SITES the citing files sorted: every
-   fragment citation with a title that JUDGE-FRAGMENT finds :RESOLVED over
-   spec-cohesion's index (KEY the document it was judged against — KEY@DATE
-   for a held revision), and every declared spec rule's quote (FRAGMENT its
+  "The quotes, as a list of (KEY FRAGMENT TITLE SITES CLASS), one per (KEY
+   FRAGMENT SQUEEZE-of-TITLE), SITES the citing files sorted: every fragment
+   citation with a title in spec-cohesion's index (src/) and in the living
+   text of +WIDENED-TREES+ (WIDENED-EDGES; internal record plan-0714), judged by
+   JUDGE-FRAGMENT (KEY the document it was judged against — KEY@DATE for a
+   held revision), and every declared spec rule's quote (FRAGMENT its
    fragment for a (FRAGMENT TEXT) pair, else NIL), sited at
-   src/eval/spec-rules.lisp."
+   src/eval/spec-rules.lisp. CLASS is NIL for a VERIFIED quote (judged
+   :RESOLVED, or a spec rule's) and otherwise the verdict that keeps it
+   from being one (:GHOST, :MISMATCH, :UNKNOWN-REVISION, :UNDATED-REVISION)
+   — a row of its own, classed, never dropped. A citation this image cannot
+   judge (:ABSTAIN, no engine; :ABSENT, a copy this tree lacks) is not a
+   property of the citation and gets no entry: the second value lists
+   them, so a table is never written from a host that could not judge it."
   (ensure-tools)
-  (let ((seen (make-hash-table :test 'equal)) (order '())
+  (let ((seen (make-hash-table :test 'equal)) (order '()) (unjudged '())
         (sc "CL-XML-VOCABULARIES/SPEC-COHESION"))
-    (flet ((add (key fragment title site)
+    (flet ((add (key fragment title site class)
              (let* ((k (list key fragment (squeeze title)))
                     (e (gethash k seen)))
                (if e
                    (pushnew site (fourth e) :test #'string=)
-                   (progn (setf (gethash k seen) (list key fragment title (list site)))
+                   (progn (setf (gethash k seen) (list key fragment title (list site) class))
                           (push k order)))))
            (key-name (key)
              (string-downcase
               (if (find #\@ (string key)) (string key) (call "CANONICAL-KEY" "SPEC-QUERIES" key)))))
-      (dolist (e (call "BUILD-INDEX" sc))
+      (dolist (e (append (remove-if-not (lambda (e) (eql 0 (search "src/" (call "EDGE-FILE" sc e))))
+                                        (call "BUILD-INDEX" sc))
+                         (widened-edges)))
         (let ((title (call "EDGE-TITLE" sc e)))
           (when (and (eq (call "EDGE-KIND" sc e) :spec-fragment) title (plusp (length (squeeze title))))
             (multiple-value-bind (verdict key fragment) (call "JUDGE-FRAGMENT" "CITATION-TARGETS" e)
-              (when (eq verdict :resolved)
-                (add (key-name key) fragment title (call "EDGE-FILE" sc e)))))))
+              (case verdict
+                (:resolved (add (key-name key) fragment title (call "EDGE-FILE" sc e) nil))
+                ((:abstain :absent)
+                 (push (list verdict (call "EDGE-FILE" sc e) (call "EDGE-LINE" sc e) key fragment) unjudged))
+                (t (add (key-name key) fragment title (call "EDGE-FILE" sc e) verdict)))))))
       (let ((rules (symbol-value (sym "*SPEC-RULES*" "CL-XML-VOCABULARIES/EVAL"))))
         (maphash (lambda (id rule)
                    (declare (ignore id))
                    (let ((key (key-name (call "SPEC-RULE-SPEC" "CL-XML-VOCABULARIES/EVAL" rule))))
                      (dolist (q (call "SPEC-RULE-QUOTES" "CL-XML-VOCABULARIES/EVAL" rule))
                        (if (consp q)
-                           (add key (first q) (second q) "src/eval/spec-rules.lisp")
-                           (add key nil q "src/eval/spec-rules.lisp")))))
+                           (add key (first q) (second q) "src/eval/spec-rules.lisp" nil)
+                           (add key nil q "src/eval/spec-rules.lisp" nil)))))
                  rules))
-      (loop for k in (nreverse order)
-            for (key fragment title sites) = (gethash k seen)
-            collect (list key fragment title (sort (copy-list sites) #'string<))))))
+      (values (loop for k in (nreverse order)
+                    for (key fragment title sites class) = (gethash k seen)
+                    collect (list key fragment title (sort (copy-list sites) #'string<) class))
+              (nreverse unjudged)))))
 
 (defun row-order (a b)
   "Rows by key, fragment, then quote (or title)."
@@ -534,15 +602,18 @@
 
 (defun generate (&key (population (population)) verbose)
   "The rows for POPULATION, sorted (ROW-ORDER), each copy parsed once and
-   let go after its rows."
+   let go after its rows. An entry with a CLASS (POPULATION's verdict) is
+   a classed row as it stands; a verified one is MAKE-ROW's."
   (let ((by-key (make-hash-table :test 'equal)) (rows '()))
     (dolist (p population) (push p (gethash (first p) by-key)))
     (loop for key in (sort (loop for k being the hash-keys of by-key collect k) #'string<)
           do (forget)
              (when verbose (format t "~&;; spec-links: ~A, ~D quote(s)~%" key (length (gethash key by-key))))
              (dolist (p (gethash key by-key))
-               (push (destructuring-bind (key fragment title sites) p
-                       (make-row key fragment title sites))
+               (push (destructuring-bind (key fragment title sites &optional class) p
+                       (if class
+                           (list :key key :fragment fragment :title title :class class :sites sites)
+                           (make-row key fragment title sites)))
                      rows)))
     (forget)
     (sort rows #'row-order)))
@@ -551,8 +622,12 @@
 
 (defparameter +table-header+
   ";;;; data/spec-links.sexp — the layered spec link (internal record plan-0708, decision 1207):
-;;;; a row per verified quote — a fragment citation whose curly-quoted title
+;;;; a row per verified quote — a fragment citation in src/, or in the living
+;;;; text of tools/, test/ and docs/ (internal record plan-0714), whose curly-quoted title
 ;;;; citation-targets finds at its anchor, or a declared spec rule's quote.
+;;;; A doc-PAGE key is a docs/techniques/ page (tools/doc-copies.lisp): its
+;;;; :LINK is relative to the published tree, resolved at the release tag
+;;;; by SPEC-LINKS:PUBLIC-LINK.
 ;;;; THE DURABLE KEY, held here: :KEY (spec-queries' key; KEY@DATE a held
 ;;;; revision), :DIGEST (the copy's SHA-256, first 16 hex digits), :XPATH
 ;;;; (selects, in the tracked copy, the smallest element holding the quote;
@@ -564,7 +639,9 @@
 ;;;; Written by SPEC-LINKS:WRITE-TABLE (tools/spec-links.lisp); re-run it
 ;;;; when a citation or a copy moves. test/spec-links-tests.lisp (label
 ;;;; spec-links) holds every row against the copies and the citations. A row
-;;;; with :CLASS is a quote no key could be made for, and why.
+;;;; with :CLASS is a quote no key could be made for, and why: the citation's
+;;;; verdict (:ghost, :mismatch, a revision refused) or the copy's (:no-fragment,
+;;;; :not-in-raw).
 ")
 
 (defun write-table (&key (rows (generate)) (path (table-path)))
@@ -584,6 +661,36 @@
     (with-open-file (in path :external-format :utf-8)
       (with-standard-io-syntax
         (let ((*read-eval* nil)) (read in))))))
+
+(defun public-link (row)
+  "ROW's public link as a stranger follows it: its :LINK, or — for a
+   project page's row, whose :LINK is relative to the published tree — the
+   tree's address at its published commit (DOC-COPIES:PUBLIC-BASE,
+   data/published-engine.txt) and the link."
+  (let ((link (getf row :link)))
+    (if (and link (not (search "://" link)) (doc-page (getf row :key)))
+        (concatenate 'string (call "PUBLIC-BASE" "DOC-COPIES") link)
+        link)))
+
+(defun turtle (&key (rows (read-table)))
+  "The keyed ROWS as Turtle, in the ontology's terms (spec-cohesion's
+   *LINK-VOCABULARY*, defined in docs/ontology/specs.ttl): a :Quote per row
+   — its text, hash, document key, copy digest, XPath and public link — and
+   each citing file :quotes it. The `quotes' link kind internal record plan-0708 found named
+   and unused, used (internal record plan-0714); a classed row has no key to give and is
+   left out."
+  (let ((esc (lambda (s) (call "ESCAPE-TTL-STRING" "CL-XML-VOCABULARIES/SPEC-COHESION" s))))
+    (with-output-to-string (s)
+      (format s "@prefix : <https://afluentlife.com/cl-xml-vocabularies/ontology/> .~%~%")
+      (dolist (r rows)
+        (when (getf r :xpath)
+          (let ((quote (format nil ":Quote-~A-~A" (getf r :hash) (getf r :digest))))
+            (format s "~A a :Quote ;~%    :quoteText \"~A\" ;~%    :quoteHash \"~A\" ;~%    :quotedIn \"~A\" ;~%    :copyDigest \"~A\" ;~%    :quoteXPath \"~A\" ;~%    :publicLink <~A> .~%"
+                    quote (funcall esc (getf r :quote)) (getf r :hash) (getf r :key) (getf r :digest)
+                    (funcall esc (getf r :xpath)) (public-link r))
+            (dolist (site (getf r :sites))
+              (format s "<~A> :quotes ~A .~%" (call "FILE-IRI" "CL-XML-VOCABULARIES/IRI" site) quote))
+            (terpri s)))))))
 
 (defun row-problems (row)
   "What makes keyed ROW's durable key and public link disagree with its

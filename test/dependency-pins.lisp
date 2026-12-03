@@ -78,7 +78,8 @@
    cl-xmlns-svg (the vocabulary family, renamed together from cl-xlink,
    cl-xhtml5, cl-mathml and cl-svg: decision 1154, internal record plan-0673) for
    cl-xml-vocabularies/all, and the third-party lwcells for the contrib
-   systems /clos-navigator and /transforms. LIVE-VERDICTS judges each as it
+   systems cl-xml-vocabularies-contrib/clos-navigator and /transforms.
+   LIVE-VERDICTS judges each as it
    judges REQUIRED-SYSTEMS, but one ASDF cannot find is a named SKIP, not a
    failure: a tree may be used without /all or the contrib systems."
   '("cl-xmlns-xlink" "cl-xmlns-xhtml5" "cl-xmlns-mathml" "cl-xmlns-svg" "lwcells"))
@@ -605,8 +606,9 @@
 ;;; cl-xml-vocabularies-contrib.asd may need it, so that the engine and every
 ;;; other system stay free of it. The walk reads the .asd definitions only
 ;;; (FIND-SYSTEM, nothing loaded); the contrib systems are the ones whose
-;;; DEFSYSTEM is in that file's text, because ASDF names
-;;; cl-xml-vocabularies.asd, which loads it, as their source file.
+;;; DEFSYSTEM is in that file's text (until internal record plan-0723 ASDF named
+;;; cl-xml-vocabularies.asd, which loaded it, as their source file; named
+;;; cl-xml-vocabularies-contrib/X now, they are that file's own).
 
 (defun systems-reaching (target roots depends-on)
   "Each of ROOTS whose closure under DEPENDS-ON (a function of a system

@@ -92,7 +92,7 @@
   "RESULT, what the fallback function returned, converted to the option's
    declared result type by the function conversion rules, as the option
    conventions require in both versions:
-   spec:fn-31#options (implements) “converted to this required type using the function conversion rules” — and `A type error also occurs if this conversion delivers a coerced function whose invocation fails with a type error';
+   spec:fn-31#options (implements) “converted to this required type using the function conversion rules XP31” — and `A type error also occurs if this conversion delivers a coerced function whose invocation fails with a type error';
    spec:fn-31#func-parse-json (implements) “Type: function(xs:string) as xs:string” — 3.1's type, which fn:json-to-xml's fallback has too;
    spec:fn-40#func-parse-json (implements) “Type: (fn($escape as xs:string) as xs:anyAtomicType)?” — 4.0 widens the result type to any atomic value; the cardinality is unchanged.
    So in EVERY version RESULT is atomized (a node to its typed value, an

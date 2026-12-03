@@ -152,6 +152,10 @@ closure() {
   # engine leads), so a remote gate holds the dependents it smokes. The
   # table is a local, untracked file since decision 722 (internal record plan-0449):
   # absent, no dependent is a root, and this says so.
+  # internal record plan-0723 named the contrib systems cl-xml-vocabularies-contrib/X in a
+  # file of their own, which nothing above loads: it is asked for by name
+  # and its systems are roots too, or lwcells, clack and the rest fall out
+  # of the mirror's registry (i401's gate: clos-navigator, cold-compile-guard).
   [ -f "$PRIMARY/data/local/dependents-smoke.sexp" ] ||
     echo "remote-gate: no data/local/dependents-smoke.sexp (a local, untracked file): the dependents are not in the closure" >&2
   DEPENDENTS_TABLE="$PRIMARY/data/local/dependents-smoke.sexp" \
@@ -159,8 +163,11 @@ closure() {
     --eval "(assert (string= (namestring (truename (asdf:system-source-directory \"cl-xml-vocabularies\"))) \"$PRIMARY/\"))" \
     --eval '(let ((seen (make-hash-table :test (quote equal))) (roots nil) (dirs nil)
               (self (namestring (truename (asdf:system-source-directory "cl-xml-vocabularies")))))
+          (asdf:find-system "cl-xml-vocabularies-contrib" nil)
           (asdf:map-systems (lambda (s) (let ((n (asdf:component-name s)))
-                                          (when (eql 0 (search "cl-xml-vocabularies/" n)) (push n roots)))))
+                                          (when (or (eql 0 (search "cl-xml-vocabularies/" n))
+                                                    (eql 0 (search "cl-xml-vocabularies-contrib" n)))
+                                            (push n roots)))))
           (let ((f (probe-file (uiop:getenv "DEPENDENTS_TABLE"))))
             (when f
               (with-open-file (in f)

@@ -181,6 +181,16 @@
     ("an unbound prefix in an xpointer() body is an error"
      "xpointer(//h:b)" ,+xhtml-doc+
      (:error "XPOINTER-SYNTAX-ERROR"))
+    ;; "ALL pointer parts to the right": past an xpointer() part that
+    ;; identified nothing too. Found by internal record plan-0709's differential against the
+    ;; Rust port: RESOLVE-SCHEME-BASED handed the part (NREVERSE BINDINGS),
+    ;; and NREVERSE left BINDINGS holding only its last cell, so every
+    ;; binding but the latest was gone for the parts after — here `a', and
+    ;; the second part failed as a syntax error (XPST0081).
+    ("xmlns() bindings survive a part that identifies nothing"
+     "xmlns(a=urn:a)xmlns(b=urn:b)xpointer(//a:none)xpointer(//a:x)"
+     "<r xmlns:a=\"urn:a\"><a:x/></r>"
+     (:node "x"))
 
     ;; ── Syntax errors stay syntax errors ──
     ;;

@@ -6,7 +6,10 @@
 ;;;;
 ;;;; THE TIERS (proposal, branch play/afl-tiers; docs/dependency-map.md).
 ;;;; cl-xml-vocabularies.asd is the user surface; this file and
-;;;; cl-xml-vocabularies-contrib.asd hold the rest, every system NAME unchanged.
+;;;; cl-xml-vocabularies-contrib.asd hold the rest, every system NAME here
+;;;; unchanged (the contrib's are cl-xml-vocabularies-contrib/X since
+;;;; internal record plan-0723, found through their own file, and this paragraph is this
+;;;; file's alone).
 ;;;; ASDF finds cl-xml-vocabularies/X by loading cl-xml-vocabularies.asd, which
 ;;;; reads this file the first time a name not yet registered is asked for (its
 ;;;; search function, internal record plan-0711: a dist's index, which reads each .asd alone,
@@ -195,7 +198,7 @@
    a digest-pinned cache (data/spec-cache.sexp); a feedback note on every
    page (data/literate-feedback.xml). Serves 127.0.0.1 over the /web
    system's Clack."
-  :depends-on (#:cl-xml-vocabularies/web #:cl-xml-vocabularies/citation-document
+  :depends-on (#:cl-xml-vocabularies-contrib/web #:cl-xml-vocabularies/citation-document
                #:cl-xml-vocabularies/xlink
                ;; the projection's identities and segments: the literate weave's scan
                #:cl-xml-vocabularies/literate

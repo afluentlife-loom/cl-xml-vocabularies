@@ -226,34 +226,15 @@ repeat needed a slug, for the committed TTL's per-mention identity."
             (nreverse order))))
 
 ;;; ── the graph ──────────────────────────────────────────────────────
-
-(defparameter +tbox+
-  "@prefix : <https://afluentlife.com/cl-xml-vocabularies/ontology/> .
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-:inSite a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"The definition holding the citation, by its revision-URI pointer.\" .
-:carrier a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"docstring, comment, comment-above or string.\" .
-:placement a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"For a citation outside every definition: header or detached.\" .
-:attribution a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"Why its spec is believed: declared, document, path or none.\" .
-:scope a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"What the citation is about: one definition, a section (a ;;; heading and the forms under it) or the file (a ;;;; comment).\" .
-:mentions a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"How many times the citing prose mentions this anchor — one edge, its mentions counted.\" .
-:about a rdf:Property ; rdfs:domain :Citation ;
-    rdfs:comment \"For a section citation: each definition under the heading, by its revision-URI pointer.\" .
-")
-
 (defun turtle (&optional (edges (edges)))
   "The graph as Turtle: the specs and their sections, the citations — one
-edge per anchor a definition cites (GRAPH-EDGES), its mentions counted."
+edge per anchor a definition cites (GRAPH-EDGES), its mentions counted.
+Every term it uses is defined by the first part, specs.ttl's TBox (spec-cohesion's
+*LINK-VOCABULARY*); until internal record plan-0714 this file carried a TBox of its own for the
+placement terms, beside the ontology rather than in it."
   (with-output-to-string (s)
     (sc::emit-specs-ttl s)
-    (sc::emit-cohesion-ttl s (graph-edges edges))
-    (write-string +tbox+ s)))
+    (sc::emit-cohesion-ttl s (graph-edges edges))))
 
 (defun graph (&optional (edges (edges)))
   (rdf:read-turtle-from-string (turtle edges)))
@@ -319,7 +300,13 @@ the pathnames written."
                (funcall fn s))
              path)))
     (list (out "cohesion.ttl" (lambda (s) (sc::emit-cohesion-ttl s (graph-edges edges))
-                                (write-string +tbox+ s)))
+                                ;; the placement terms a document's edges add, from the
+                                ;; one vocabulary (internal record plan-0714): its :Citation rows the
+                                ;; line scan's view does not carry
+                                (sc::emit-link-vocabulary
+                                 s (remove-if-not (lambda (row) (and (equal (fourth row) ":Citation")
+                                                                     (not (member :cohesion (seventh row)))))
+                                                  sc::*link-vocabulary*))))
           (out "citation-linkbase.xml" (lambda (s) (sc::emit-linkbase-xml s (graph-edges edges))))
           (out "spec-coverage.md" (lambda (s) (sc::emit-coverage-stream s edges)))
           (out "audit-report.md"

@@ -12,7 +12,8 @@
 ;;;;
 ;;;; Separately defsystem'd so the main impl doesn't drag Clack in
 ;;;; by default. Load with:
-;;;;   (asdf:load-system :cl-xml-vocabularies/web)
+;;;;   (asdf:load-system :cl-xml-vocabularies-contrib/web)
+;;;; (the system's name since internal record plan-0723; the package keeps its name)
 
 (defpackage #:cl-xml-vocabularies/web
   (:use #:cl)

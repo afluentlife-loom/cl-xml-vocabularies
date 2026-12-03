@@ -170,6 +170,10 @@ scenario can use either ${xml}/${xsl}/${out} or ${xmlu}/${xslu}/${outu}.
   ?name=EXPR    stylesheet parameter, supplied as the value of the
                 XPath expression EXPR
 
+  --no-notices          no conformance notices: the lines on stderr that say
+                        the run met something known to be answered wrongly
+  --strict-conformance  such a notice is an error, and there is no result
+
   -q            suppress the banner on error (message only)
   --help        this text
   --version     engine version, and the 4.0 drafts it follows
@@ -243,6 +247,9 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
 (defstruct (invocation (:conc-name inv-))
   stylesheet source output initial-template initial-mode
   (parameters '()) (quiet nil) (stdin-source nil)
+  ;; a conformance notice: :SAID on stderr, :SILENT, or :STRICT, an error
+  ;; (internal record plan-0727)
+  (notices :said)
   ;; -xsltversion:V, the processor's XSLT level (X42 item 0)
   (processor-version :3.0))
 
@@ -257,6 +264,10 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
           ((or (string= a "--version") (string= a "-version"))
            (return-from parse-args :version))
           ((string= a "-q") (setf (inv-quiet inv) t))
+          ((member a '("--no-notices" "--strict-conformance") :test #'string=)
+           (unless (eq (inv-notices inv) :said)
+             (error 'usage-error :text "give one of --no-notices and --strict-conformance"))
+           (setf (inv-notices inv) (if (string= a "--no-notices") :silent :strict)))
           ((string= a "-") (setf (inv-stdin-source inv) t))
           ((setf v (flag-value a "xsl")) (setf (inv-stylesheet inv) v))
           ((setf v (flag-value a "s"))   (setf (inv-source inv) v))
@@ -322,6 +333,23 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
     (error (e)
       (error "~A: ~A" what e))))
 
+(defun call-with-notices (inv thunk)
+  "THUNK's value, a result, with its conformance notices (internal record plan-0727) done with
+   as INV says: each a line on stderr, dropped, or an error in the result's
+   place. Standard output and the exit status are as without them, but under
+   --strict-conformance."
+  (let ((dom (find-package "CL-XML-VOCABULARIES/DOM")))
+    (if (eq (inv-notices inv) :silent)
+        (funcall thunk)
+        (destructuring-bind (notices result &rest more)
+            (multiple-value-list
+             (funcall (find-symbol "CALL-COLLECTING-CONFORMANCE-NOTICES" dom) thunk
+                      :location (inv-stylesheet inv)
+                      :strict (eq (inv-notices inv) :strict)))
+          (declare (ignore more))
+          (dolist (notice notices result)
+            (format *error-output* "cl-xslt: ~A~%" notice))))))
+
 (defun run (inv)
   (let* ((dom (find-package "CL-XML-VOCABULARIES/DOM"))
          (xslt (find-package "CL-XML-VOCABULARIES/XSLT"))
@@ -337,13 +365,16 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
          ;; the one seam the switch is (X42 item 0)
          (level (find-symbol "*XSLT-PROCESSOR-VERSION*" "CL-XML-VOCABULARIES/EVAL"))
          (result (progv (list level) (list (inv-processor-version inv))
-                   (apply transform stylesheet source
-                          :parameters (resolve-parameters (inv-parameters inv))
-                          (append
-                           (when (inv-initial-template inv)
-                             (list :initial-template (inv-initial-template inv)))
-                           (when (inv-initial-mode inv)
-                             (list :initial-mode (inv-initial-mode inv))))))))
+                   (call-with-notices
+                    inv
+                    (lambda ()
+                      (apply transform stylesheet source
+                             :parameters (resolve-parameters (inv-parameters inv))
+                             (append
+                              (when (inv-initial-template inv)
+                                (list :initial-template (inv-initial-template inv)))
+                              (when (inv-initial-mode inv)
+                                (list :initial-mode (inv-initial-mode inv))))))))))
     (if (inv-output inv)
         (with-open-file (o (as-path (inv-output inv)) :direction :output
                            :if-exists :supersede :if-does-not-exist :create

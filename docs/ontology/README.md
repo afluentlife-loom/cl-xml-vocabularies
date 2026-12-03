@@ -8,7 +8,7 @@ the codebase's own SPARQL evaluator.
 | File | Source | Content |
 |---|---|---|
 | `patterns.ttl` | Hand-written | TBox (Pattern / ArchitecturalPattern / MethodologyPattern classes + properties) + ABox (instances of each pattern: EqualityDispatcher, EbvDispatcher, etc.) |
-| `specs.ttl` | **Generated** by `spec-cohesion:emit-ontology-ttl` | TBox for Spec / SpecSection + ABox populated from `src/spec-cohesion/corpus.lisp` |
+| `specs.ttl` | **Generated** by `spec-cohesion:emit-ontology-ttl` | TBox: every term the project's emitters write, each defined once with its emitter (`spec-cohesion:*link-vocabulary*`) + ABox: Spec / SpecSection populated from `src/spec-cohesion/corpus.lisp` |
 | `queries.rq` | Hand-written | Example SPARQL queries — patterns, arcs |
 
 **The citation graph is not a file here.** Every spec citation in the
@@ -146,6 +146,31 @@ Citation — properties (built on demand, tools/citation-graph.lisp):
   :citationKind     → :spec-section / :doc-section / :spec-fragment /
                       :grammar-anchor / :test-id
 ```
+
+## Every term an emitter writes is defined here
+
+The terms the project writes into a graph or a linkbase — the citation
+graph's properties, the citation roles (`cites`, `implements`, `confirms`,
+`sharpens`, `gap`, `artefact`) as arcroles, the reltable's and the literate
+server's roles and arcroles, the changesets' arcroles, the test-outcome
+graph's terms, and `:quotes`, the relation each row of
+`data/spec-links.sexp` holds — are each defined ONCE, in `specs.ttl`'s TBox
+(or, for the anchor graph's own five, in `anchors.ttl`): a kind, a label
+where it helps, its domain and range where they apply, `:emittedBy` naming
+the file and function that writes it, and a definition. The table they are
+rendered from is `spec-cohesion:*link-vocabulary*`; the citation graph's
+own view renders the same rows rather than a second copy.
+
+`tools/ontology-terms.lisp` holds it: it reads what each emitter writes
+(rendering the ones a gate image can render, reading the XLink emitters'
+declared vocabularies — `reltable:+terms+`, the literate server's
+`+arcroles+` — and the rest from their text) and the `ontology-freshness`
+suite's `terms-defined` cell fails on a term no file here defines, one
+defined twice, or one without its definition or emitter (internal record plan-0714).
+
+The link kind `tests` is the test-outcome graph's `:testsSpecAnchor` (a
+catalogue's test set to the anchor it tests); the literate server's
+`exercised-by` relates code to the cases that run it.
 
 ## Regeneration
 

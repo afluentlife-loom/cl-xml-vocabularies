@@ -200,6 +200,21 @@
         when (spec-copies:copy-present-p file)
           collect key))
 
+(defun doc-page (key)
+  "The docs/techniques/ page a `doc-PAGE' KEY names (tools/doc-copies.lisp,
+   loaded on first use), or NIL for any other key. Such a page is a keyed
+   source like a specification (internal record plan-0714; internal record plan-0708 R3, internal record plan-0710's
+   design): its document is the page's tracked XHTML form,
+   data/doc-copies/PAGE.xhtml, a section per id the page carries — ours,
+   always present, already sectioned, so neither SPEC-COPIES' question nor
+   the semantic transform applies to it."
+  (let ((name (string key)))
+    (when (and (> (length name) 4) (string-equal "doc-" name :end2 4) (not (find #\@ name)))
+      (unless (find-package "DOC-COPIES")
+        (load (merge-pathnames "tools/doc-copies.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (funcall (find-symbol "KEY-PAGE" "DOC-COPIES") name))))
+
 (defun document-path (key)
   "KEY's document as (values PATHNAME IDENTITY). KEY is a key of
    *SPEC-FILES* (or an alias), naming the CURRENT revision, or KEY@REV —
@@ -211,7 +226,13 @@
    key, so it is parsed once; any other has the identity KEY@DATE however
    it was named."
   (let* ((name (string key))
-         (at (position #\@ name)))
+         (at (position #\@ name))
+         (page (doc-page key)))
+    ;; a docs/techniques/ page's key (DOC-PAGE): its tracked XHTML form
+    (when page
+      (return-from document-path
+        (values (funcall (find-symbol "COPY-PATH" "DOC-COPIES") page)
+                (intern (string-upcase name) :keyword))))
     (if (null at)
         (let* ((k (canonical-key (if (keywordp key) key (intern (string-upcase name) :keyword))))
                (file (or (cdr (assoc k *spec-files*))
@@ -279,7 +300,7 @@
           (setf (gethash cache-key *documents*)
                 (let ((parse (sym "SCAFFOLD-PARSE" "CL-XML-VOCABULARIES/DOM")))
                   (unless parse (error "spec-queries: the engine is not loaded"))
-                  (ecase form
+                  (ecase (if (doc-page key) :raw form) ; a page's form is sectioned already
                     (:raw (funcall parse path))
                     (:semantic
                      (let ((transform (sym "TRANSFORM-TO-STRING" "CL-XML-VOCABULARIES/XSLT")))

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- docs/techniques/joins.md as XML, for the citation layer: spec:doc-joins#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record plan-0714); re-render it when the page changes, as the spec-links cell compares the two. -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Joins</title></head>
+<body>
+<h1>Joins</h1>
+<p>In <code>//person[@id = $sales/buyer/@person]</code>, each person is compared with each
+buyer. Written plainly that is one loop inside another. A database would call
+it a join and would not run it that way, and neither does the engine when it
+can tell that the answer, and any error, will be the same.</p>
+<section id="hoisting">
+<h2>One side is evaluated once</h2>
+<p>A comparison in a predicate often has a side that does not read the current
+item. It is evaluated once for the step and turned into atomic values once.
+The second half is what mattered: the side was already evaluated once, but as
+nodes, and their values were read again for every candidate.</p>
+<h3>Prior art</h3>
+<p>Loop-invariant code motion, a standard compiler optimisation: Alfred V. Aho,
+Monica S. Lam, Ravi Sethi and Jeffrey D. Ullman, <em>Compilers: Principles,
+Techniques, and Tools</em>, 2nd edition, 2006, chapter 9.</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/eval/eval.lisp</code>: <code>hoist-invariant-subexpressions</code>, <code>hoist-step-predicates</code>, <code>%hoisted-operand-atoms</code></li>
+</ul>
+<h3>Measured</h3>
+<p>With one repair to how an unvalidated attribute's value is read, this took 62%
+of the instructions off XMark's q8 and q9 before any join was built
+(internal record plan-0651).</p>
+</section>
+<section id="hash-join">
+<h2>Equality: a hash join</h2>
+<p>For <code>=</code> on strings, the candidates' key values are put in a hash table, each
+with the positions of the candidates that have it, and the other side's values
+are looked up. The table is built when a filter is evaluated for the second
+time over the same candidates, and is kept with the document.</p>
+<p>The table is used only when all of these hold, and otherwise the pairs are
+compared one by one:</p>
+<ul>
+<li>the comparison is the step's first predicate, and the key is a plain path
+from the candidate: child, attribute and self steps with no predicate;</li>
+<li>every value on both sides is a string or untyped, and the default collation
+compares by code point;</li>
+<li>there are at least 16 candidates, in a document that was parsed and so
+cannot change; and</li>
+<li>no quota is counting the evaluation's steps.</li>
+</ul>
+<p>No index raises an error. If building one meets an error, the index is given
+up and the loop raises the error where it always did.</p>
+<h3>Prior art</h3>
+<p>David J. DeWitt, Randy H. Katz, Frank Olken, Leonard D. Shapiro, Michael
+Stonebraker and David Wood, &quot;Implementation techniques for main memory
+database systems&quot;, SIGMOD 1984, <a href="https://doi.org/10.1145/602259.602261">https://doi.org/10.1145/602259.602261</a>; the
+survey is Goetz Graefe, &quot;Query evaluation techniques for large databases&quot;, ACM
+Computing Surveys 25(2), 1993, <a href="https://doi.org/10.1145/152610.152611">https://doi.org/10.1145/152610.152611</a>.</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/eval/eval.lisp</code>: <code>%join-build</code>, <code>%join-selection</code>, <code>%hash-join-probe</code>, <code>%join-equality-plan</code>, <code>*join-index-memo*</code></li>
+</ul>
+<h3>Measured</h3>
+<p>Transform instructions over a 4 MB source, with the whole of this page in
+force (internal record plan-0651): XMark q8 98.9% fewer, q9 98.4% fewer. No output changed.</p>
+</section>
+<section id="sorted-join">
+<h2>Order: a sorted side</h2>
+<p>For <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> on numbers, each candidate is represented by its
+least or greatest key. The candidates are sorted by it, and each value of the
+other side is placed by binary search: every candidate on one side of that
+point matches. All the numbers must be integers, or all doubles, and a NaN is
+never chosen.</p>
+<h3>Prior art</h3>
+<p>Mike W. Blasgen and Kapali P. Eswaran, &quot;Storage and access in relational data
+bases&quot;, IBM Systems Journal 16(4), 1977, <a href="https://doi.org/10.1147/sj.164.0363">https://doi.org/10.1147/sj.164.0363</a>.</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/eval/eval.lisp</code>: <code>%range-join-build</code>, <code>%range-join-selection</code>, <code>%range-join-plan</code>, <code>%range-join-bound</code></li>
+</ul>
+<h3>Measured</h3>
+<p>As above: XMark q11 91.6% fewer instructions, q12 92.4% fewer (internal record plan-0651).</p>
+</section>
+</body>
+</html>

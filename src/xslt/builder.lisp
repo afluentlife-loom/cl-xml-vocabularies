@@ -790,6 +790,9 @@
    among them, which is not an xs:double."
   (let ((primitive (%adaptive-primitive x))
         (u (xt:unwrap x)))
+    (when (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
+               (eq (xt:xpath-type-of x) :datetimestamp))
+      (cl-xml-vocabularies/dom:note-conformance :adaptive-datetimestamp))
     (flet ((lexical () (cl-xml-vocabularies/fn::to-xpath-string x))
            (constructor (value)
              (format out "xs:~a(~a)" (cl-xml-vocabularies/atomic-types:atype-name primitive)

@@ -1305,7 +1305,9 @@
 
    A WINDOW with :INDEX-P true is refused, SCAFFOLD-WINDOW-INDEXED, before
    anything is read: a windowed scan keeps only its last window, so its
-   index would be that window's tree (internal record plan-0307, decision 474)."
+   index would be that window's tree (internal record plan-0307, decision 474). The
+   technique, its prior art and its measurement:
+   spec:doc-source-tree#columns (implements) “A document is columns over its octets”."
   (when (and window index-p)
     (error 'scaffold-window-indexed :source location))
   (let ((sink *dtd-validation-sink*))
@@ -7115,7 +7117,8 @@
    buffer (xml:, or any declaration bearing an entity) collapse to one
    id and therefore one string. An entry stores the LOGICAL offset so
    SD-STRING decodes from SD-DECODED unchanged; DEC-START is added only
-   for hashing and comparison."
+   for hashing and comparison. The technique, its prior art and its
+   measurement: spec:doc-source-tree#octet-names (implements) “A name test compares without making strings”."
   (sb-kernel:with-array-data ((dec (sd-decoded doc)) (dec-start) (dec-end))
     (declare (ignore dec-end) (type octets dec) (type fixnum dec-start))
     (let* ((ne (%make-name-entries (sd-source doc) dec dec-start))

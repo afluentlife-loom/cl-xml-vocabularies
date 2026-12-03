@@ -8,6 +8,9 @@
   ("babel" "trivial-features" "alexandria")
   ("bordeaux-threads" "alexandria" "global-vars" "trivial-features"
    "trivial-garbage")
+  ("cffi" "alexandria" "asdf" "babel" "trivial-features")
+  ("cffi-grovel" "alexandria" "asdf" "cffi" "cffi-toolchain" "uiop")
+  ("cffi-toolchain" "asdf" "cffi")
   ("cl-fad" "bordeaux-threads" "alexandria")
   ("cl-html5-parser" "asdf" "cl-ppcre" "flexi-streams" "string-case")
   ("cl-ppcre")
@@ -21,6 +24,8 @@
   ("cl-xmlns-svg" "cl-xml-xmlns" "cl-xmlns-xlink")
   ("cl-xmlns-xhtml5" "cl-xml-xmlns")
   ("cl-xmlns-xlink" "cl-xml-xmlns")
+  ("clack" "lack" "lack-middleware-backtrace" "lack-util" "bordeaux-threads"
+   "usocket" "alexandria" "uiop")
   ("closer-mop")
   ("closure-common" "trivial-gray-streams" "babel")
   ("cxml" "cxml/dom" "cxml/klacks")
@@ -28,6 +33,7 @@
   ("cxml/dom" "cxml/xml")
   ("cxml/klacks" "cxml/xml")
   ("cxml/xml" "closure-common" "puri" "trivial-gray-streams")
+  ("damn-fast-stable-priority-queue" "alexandria" "asdf")
   ("flexi-streams" "trivial-gray-streams")
   ("fxml" "fxml/dom" "fxml/klacks")
   ("fxml/dom" "fxml/xml")
@@ -43,6 +49,22 @@
   ("heddle/xpath" "cl-unicode" "heddle")
   ("idna" "split-sequence")
   ("introspect-environment")
+  ("iolib" "iolib.asdf" "iolib.conf" "iolib.base" "iolib/multiplex"
+   "iolib/streams" "iolib/sockets")
+  ("iolib.asdf" "alexandria")
+  ("iolib.base" "iolib.asdf" "iolib.conf" "iolib.common-lisp" "alexandria"
+   "split-sequence")
+  ("iolib.common-lisp" "iolib.asdf" "iolib.conf" "alexandria")
+  ("iolib.conf" "iolib.asdf")
+  ("iolib/multiplex" "iolib.asdf" "iolib.conf" "iolib.base" "iolib/syscalls"
+   "cffi")
+  ("iolib/sockets" "iolib.asdf" "iolib.conf" "cffi-grovel" "iolib.base"
+   "iolib/syscalls" "iolib/streams" "babel" "cffi" "bordeaux-threads" "idna"
+   "swap-bytes")
+  ("iolib/streams" "iolib.asdf" "iolib.conf" "iolib.base" "iolib/multiplex"
+   "cffi")
+  ("iolib/syscalls" "iolib.asdf" "iolib.conf" "cffi-grovel" "trivial-features"
+   "cffi" "iolib.base")
   ("ironclad" "ironclad/core" "ironclad/ciphers" "ironclad/digests"
    "ironclad/macs" "ironclad/prngs" "ironclad/aeads" "ironclad/kdfs"
    "ironclad/public-keys")
@@ -170,8 +192,15 @@
    "ironclad/public-key/secp256k1" "ironclad/public-key/secp256r1"
    "ironclad/public-key/secp384r1" "ironclad/public-key/secp521r1")
   ("iterate" "asdf")
+  ("lack" "lack-component" "lack-util")
+  ("lack-component")
+  ("lack-middleware-backtrace" "uiop")
+  ("lack-util" "ironclad/core")
   ("lisp-namespace" "alexandria")
+  ("lwcells" "alexandria" "named-closure" "damn-fast-stable-priority-queue")
   ("mgl-pax-bootstrap")
+  ("named-closure" "closer-mop" "alexandria" "serapeum" "iterate"
+   "trivial-cltl2")
   ("named-readtables" "mgl-pax-bootstrap")
   ("parse-declarations-1.0")
   ("parse-number")
@@ -205,6 +234,7 @@
   ("serapeum/types" "serapeum/portability" "serapeum/macro-tools")
   ("split-sequence")
   ("string-case")
+  ("swap-bytes" "trivial-features")
   ("trivia" "trivia.balland2006")
   ("trivia.balland2006" "trivia.trivial" "type-i" "iterate" "alexandria")
   ("trivia.level0" "alexandria")
@@ -221,6 +251,7 @@
   ("trivial-package-local-nicknames" "asdf")
   ("type-i" "introspect-environment" "alexandria" "trivia.trivial"
    "lisp-namespace")
+  ("usocket" "split-sequence" "babel" "iolib")
   ("xpath" "cxml" "parse-number" "cl-ppcre" "yacc")
   ("yacc")
   ("zip" "salza2" "trivial-gray-streams" "babel" "cl-fad")))

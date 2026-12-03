@@ -594,6 +594,16 @@
                 collect f)
         #'string<))
 
+(defparameter +arcroles+ '("cites" "implements" "implemented-by" "exercised-by")
+  "Every arcrole LINKBASE writes (under urn:cl-xml-vocabularies:literate-server:),
+   and the only ones: each is defined in docs/ontology/specs.ttl (spec-cohesion's
+   *LINK-VOCABULARY*), which tools/ontology-terms.lisp holds by reading this
+   list (internal record plan-0714). A new kind of arc is a row here and a definition there.")
+
+(defparameter +roles+ '("spec-citations")
+  "The role of the extended link LINKBASE writes (the first), declared and
+   defined as +ARCROLES+ are.")
+
 (defun link-graph (root files)
   "The links of FILES as a plist: :CODES (address -> (label path pointer name)),
    :ANCHORS ((key . anchor) -> (label url title spec-title)), :CASES (case row
@@ -668,7 +678,7 @@
       (format o "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<linkbase xmlns=\"urn:cl-xml-vocabularies:literate-server\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" files=\"~d\">~%"
               (length files))
       (write-coverage o g)
-      (format o "<links xlink:type=\"extended\" xlink:role=\"~aspec-citations\">~%" ns)
+      (format o "<links xlink:type=\"extended\" xlink:role=\"~a~a\">~%" ns (first +roles+))
       (maphash (lambda (address v)
                  (destructuring-bind (label path pointer name) v
                    (format o "<code xlink:type=\"locator\" xlink:label=\"~a\" xlink:href=\"~a\" path=\"~a\" pointer=\"~a\" name=\"~a\"/>~%"
@@ -685,6 +695,9 @@
                            (first v) (esc suite) (esc corpus) (esc set) (esc name) (esc outcome) (esc code))))
                (getf g :cases))
       (maphash (lambda (k role)
+                 ;; only the declared, defined arcroles (+ARCROLES+, internal record plan-0714)
+                 (unless (member role +arcroles+ :test #'string=)
+                   (error "literate-server: arcrole ~s is not one of +ARCROLES+, so docs/ontology/ does not define it" role))
                  (format o "<arc xlink:type=\"arc\" xlink:from=\"~a\" xlink:to=\"~a\" xlink:arcrole=\"~a~a\"/>~%"
                          (car k) (cdr k) ns role))
                (getf g :arcs))

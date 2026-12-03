@@ -3015,6 +3015,15 @@
           (t (error "err:FORG0002 — fn:resolve-uri: the base ~s has a fragment identifier"
                     base-s)))))
 
+(defun %note-opaque-base (rel base)
+  "Note a relative reference REL resolved against BASE, a base URI that is not
+   hierarchical (`urn:doi:1'), against which nothing resolves (internal record plan-0727)."
+  (let ((scheme (and base (plusp (length rel)) (not (parse-uri-scheme rel))
+                     (parse-uri-scheme base))))
+    (when (and scheme (< (1+ (length scheme)) (length base))
+               (char/= #\/ (char base (1+ (length scheme)))))
+      (cl-xml-vocabularies/dom:note-conformance :opaque-base-uri))))
+
 (defun fn:|resolve-uri| (relative &optional base)
   "fn:resolve-uri($relative as xs:string?, $base as xs:string?) =>
    xs:anyURI? — RFC 3986 §5.2 resolution (%RFC3986-RESOLVE). Empty $relative =>
@@ -3031,6 +3040,7 @@
            (base-s (if base
                        (to-xpath-string base)
                        (static-base-uri-string))))
+      (%note-opaque-base rel base-s)
       ;; An archive-part form (`zip:file:/a.zip!/w/d.xml' and kin) is no
       ;; URI to PURI (`!' — "illegal URI"), so it is decided BEFORE PURI
       ;; sees either string: an absolute one stands, a relative one

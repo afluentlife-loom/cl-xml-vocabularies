@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- docs/techniques/validation.md as XML, for the citation layer: spec:doc-validation#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record plan-0714); re-render it when the page changes, as the spec-links cell compares the two. -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Validation</title></head>
+<body>
+<h1>Validation</h1>
+<section id="particle-automaton">
+<h2>A content model is an automaton that can stop and go on</h2>
+<p>A schema says which children an element may have with an expression of
+sequences, choices and repetitions. The validator compiles each one once, and
+matching it is a <em>state</em>: the stack of open particles with a counter for each.
+A state is data. Validation can stop between two children and go on later,
+which a recursive matcher cannot, and which validating a stream needs.</p>
+<p><code>maxOccurs=&quot;1000&quot;</code> is a counter that goes to a thousand, not a thousand copies
+of the particle.</p>
+<h3>Prior art</h3>
+<ul>
+<li>V. M. Glushkov, &quot;The abstract theory of automata&quot;, Russian Mathematical
+Surveys 16(5), 1961, <a href="https://doi.org/10.1070/RM1961v016n05ABEH004112">https://doi.org/10.1070/RM1961v016n05ABEH004112</a>.</li>
+<li>Anne Brüggemann-Klein and Derick Wood, &quot;One-Unambiguous Regular Languages&quot;,
+Information and Computation 142(2), 1998,
+<a href="https://doi.org/10.1006/inco.1997.2695">https://doi.org/10.1006/inco.1997.2695</a>: why the rule that XML Schema calls
+Unique Particle Attribution makes the next child decide the next state.</li>
+</ul>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xsd/content-automaton.lisp</code>: <code>cm-program</code>, <code>cm-step</code></li>
+</ul>
+<h3>Measured</h3>
+<p>By its verdicts: the recursive matcher it replaced is kept, and a check
+compares the two (<code>src/xsd/instance-validator-reference.lisp</code>).</p>
+</section>
+<section id="schema-compiled">
+<h2>A simple schema is checked over the parsed columns</h2>
+<p>A document with a schema has a vocabulary that is known before it is read. For
+a schema that stays inside a closed set of features, each content model is
+compiled to a deterministic table (the state and the child's name give the
+next state) and the document is checked by one walk over the
+<a href="source-tree.md#columns">source tree</a>'s columns, with no node objects. Simple
+values are read from the octets once, and the typed value is kept for whoever
+asks for it.</p>
+<p>The pass answers only when the document is valid. At a violation, or at a
+feature outside the set, it gives up without a trace and the general validator
+runs, so there is one author of error messages. Each reason for giving up has
+a name and is counted.</p>
+<h3>Prior art</h3>
+<ul>
+<li>Margaret G. Kostoulas, Morris Matsa, Noah Mendelsohn, Eric Perkins, Abraham
+Heifets and Martha Mercaldi, &quot;XML Screamer: an integrated approach to high
+performance XML parsing, validation and deserialization&quot;, WWW 2006,
+<a href="https://doi.org/10.1145/1135777.1135796">https://doi.org/10.1145/1135777.1135796</a>.</li>
+<li><em>Efficient XML Interchange (EXI) Format 1.0</em>, 2nd edition, W3C 2014, §8.5
+&quot;Schema-informed Grammars&quot;, <a href="https://www.w3.org/TR/exi/">https://www.w3.org/TR/exi/</a>.</li>
+</ul>
+<p>Both build the schema into the parser. Here it is a second pass over what the
+ordinary parser left.</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xsd/schema-compiled.lisp</code>: <code>schema-compiled-validate</code>, <code>sc-program</code>, <code>sc-type</code>, <code>%sc-glushkov</code>, <code>+sc-fallback-causes+</code></li>
+</ul>
+<h3>Measured</h3>
+<p>Validating a music library of one repetitive vocabulary: 19,638 million
+instructions before, 11,661 million after a repair to the general validator,
+and 5,453 million with this pass (internal record plan-0682). It helps little where its
+features stop: over the W3C's XML Schema tests the saving was 2.6%
+(internal record plan-0672).</p>
+</section>
+<section id="perfect-hash">
+<h2>Not adopted: a perfect hash of the schema's names</h2>
+<p>Since a schema gives the names in advance, a hash function with no collisions
+could be generated for them, and a name recognised from its octets with one
+probe. It was built and measured, and it cost 2% <strong>more</strong> than the string
+lookup it replaced. The parser's small cache already answers for a name seen
+before in a few instructions, so a schema can only save the first sight of
+each name. The engine keeps the parser's own interning.</p>
+<h3>Prior art</h3>
+<p>Michael L. Fredman, János Komlós and Endre Szemerédi, &quot;Storing a Sparse Table
+with O(1) Worst Case Access Time&quot;, Journal of the ACM 31(3), 1984,
+<a href="https://doi.org/10.1145/828.1884">https://doi.org/10.1145/828.1884</a>.</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xsd/schema-compiled.lisp</code>: <code>sc-run-name-map</code></li>
+</ul>
+<h3>Measured</h3>
+<p>internal record plan-0672. Interning names was 10.2% of the parse of the music library and
+13.9% of that of a file of transactions, and that is all a better name table
+could have saved.</p>
+</section>
+</body>
+</html>

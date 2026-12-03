@@ -597,6 +597,28 @@
                  (verdict :mismatch))
                 (t (verdict :resolved))))))))
 
+(defun judge-section (edge)
+  "One :spec-section EDGE judged, as (values VERDICT KEY SECTION): VERDICT
+   :undeclared (neither the citation nor its place names a document),
+   :untabled (its document has no derived section table, so nothing here can
+   say), :ghost (the document has no such section) or :resolved; KEY is
+   EDGE-SPEC-KEY's, SECTION the number as cited.
+
+   Factored out of GHOST-COUNTS (internal record plan-0716, decision 1226) as JUDGE-FRAGMENT
+   was, so that the corpus and the ports' sources (tools/port-citations.lisp)
+   are judged by one function."
+  (let* ((key (funcall (sym "EDGE-SPEC-KEY" "CL-XML-VOCABULARIES/SPEC-COHESION") edge))
+         (section (funcall (sym "EDGE-SPEC-ID" "CL-XML-VOCABULARIES/SPEC-COHESION") edge))
+         (derived (symbol-value (sym "*DERIVED-SECTION-TITLES*" "CL-XML-VOCABULARIES/SPEC-COHESION"))))
+    (values (cond ((null key) :undeclared)
+                  ((null (cdr (assoc key derived))) :untabled)
+                  ;; an APPENDIX number (read since internal record plan-0176) is judged
+                  ;; like any other: the derived table has had appendix
+                  ;; rows since internal record plan-0179
+                  ((funcall (sym "SECTION-ENTRY" "CL-XML-VOCABULARIES/SPEC-COHESION") section key) :resolved)
+                  (t :ghost))
+            key section)))
+
 (defun ghost-counts ()
   "Current (SPEC-KEY . SECTION-ID) -> site count, plus the abstentions.
 
@@ -644,8 +666,7 @@
         (derived-sym (sym "*DERIVED-SECTION-TITLES*" "CL-XML-VOCABULARIES/SPEC-COHESION")))
     (unless (and build kind skey sid entry derived-sym (boundp derived-sym))
       (return-from ghost-counts nil))
-    (let ((derived (symbol-value derived-sym))
-          (ghosts (make-hash-table :test 'equal))
+    (let ((ghosts (make-hash-table :test 'equal))
           (abstain (make-hash-table :test 'eq))
           (absent (make-hash-table :test 'eq))
           (mismatches '())
@@ -655,17 +676,12 @@
       (dolist (e (funcall build))
         (case (funcall kind e)
           (:spec-section
-           (let* ((key (funcall skey e))
-                  (rows (and key (cdr (assoc key derived)))))
-             (cond ((null key))                       ; no document at all
-                   ((null rows) (incf (gethash key abstain 0)))
-                   ;; an APPENDIX number (read since internal record plan-0176) is judged
-                   ;; like any other: the derived table has had appendix
-                   ;; rows since internal record plan-0179
-                   (t (incf checked)
-                      (if (funcall entry (funcall sid e) key)
-                          (incf resolved)
-                          (incf (gethash (cons key (funcall sid e)) ghosts 0)))))))
+           (multiple-value-bind (verdict key section) (judge-section e)
+             (ecase verdict
+               (:undeclared)            ; no document at all
+               (:untabled (incf (gethash key abstain 0)))
+               (:resolved (incf checked) (incf resolved))
+               (:ghost (incf checked) (incf (gethash (cons key section) ghosts 0))))))
           (:spec-fragment
            ;; JUDGE-FRAGMENT: a revisioned citation (spec:KEY@REV#…) is
            ;; judged against THAT revision's file, and its ghost and its

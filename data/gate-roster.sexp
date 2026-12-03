@@ -109,6 +109,7 @@
  "pg-collation-oracle"
  "piece-differential"
  "piece-output-spec"
+ "port-citations"   ; internal record plan-0716, 2026-12-03: a port's citations by the engine's judge, over a planted port
  ("qt3-applicability-pins" :when :include-qt3)
  ("qt3-assert-ledger" :when :include-qt3)
  ("qt3-assert-type-ledger" :when :include-qt3)

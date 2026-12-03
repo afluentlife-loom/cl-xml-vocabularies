@@ -22,6 +22,7 @@
 
 :SpecTarget a rdfs:Class ;
     rdfs:label "Spec Target" ;
+    :emittedBy "tools/spec-anchor-graph-ttl.xsl" ;
     rdfs:comment "Anything in a spec document that a cross-reference can point at." .
 
 :SpecSection rdfs:subClassOf :SpecTarget .
@@ -29,17 +30,22 @@
 :SpecAnchor a rdfs:Class ;
     rdfs:subClassOf :SpecTarget ;
     rdfs:label "Spec Anchor" ;
+    :emittedBy "tools/spec-anchor-graph-ttl.xsl" ;
     rdfs:comment "An addressable point in a spec document that is not a numbered section — a definition, a grammar production, a function anchor." .
 
 :anchorId a rdf:Property ;
     rdfs:domain :SpecAnchor ; rdfs:range xsd:string ;
+    :emittedBy "tools/spec-anchor-graph-ttl.xsl" ;
     rdfs:comment "The @id as written in the document, i.e. the URL fragment." .
 
 :inSpec a rdf:Property ;
-    rdfs:domain :SpecAnchor ; rdfs:range :Spec .
+    rdfs:domain :SpecAnchor ; rdfs:range :Spec ;
+    :emittedBy "tools/spec-anchor-graph-ttl.xsl" ;
+    rdfs:comment "The specification whose document carries the anchor." .
 
 :crossReferences a rdf:Property ;
     rdfs:domain :SpecTarget ; rdfs:range :SpecTarget ;
+    :emittedBy "tools/spec-anchor-graph-ttl.xsl" ;
     rdfs:comment "S links to T within the specification. The REC carries only this direction; the inbound set — which is what a reading list needs — is the inverse, and a triple store answers it without a second projection being emitted." .
 
 ###############################################################################

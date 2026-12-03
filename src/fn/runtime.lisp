@@ -162,7 +162,7 @@
    fn:current in the Editor's Draft of 15 September 2026 (tracked until
    06cfdbfe; held in specs/drafts/):
    spec:fn-40@2026-09-15#func-current (cites) “In XPath and XQuery, the current value is the context value with which evaluation of the expression or query was initiated”, and
-   spec:fn-40@2026-09-15#func-current (cites) “A type error is raised [err:XPDY0002]” if the current value is absent.
+   spec:fn-40@2026-09-15#func-current (cites) “A type error is raised [err:XPDY0002] XP” if the current value is absent.
    Bound T by the two non-XSLT entry points
    (EVAL::EVAL-IR-WITH-ENVIRONMENT for XPath alone, XQUERY:EVAL-S-XQUERY),
    which put the initial context value in the runtime's XSLT-CURRENT-NODE;

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- docs/techniques/streaming.md as XML, for the citation layer: spec:doc-streaming#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record plan-0714); re-render it when the page changes, as the spec-links cell compares the two. -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Streaming</title></head>
+<body>
+<h1>Streaming</h1>
+<section id="set-state">
+<h2>One pass, with a set of live states for each open element</h2>
+<p>To answer a path while a document goes by, the engine keeps, for each element
+that is open, the set of places in the path that could still go on from there.
+The set is a bit mask. A start tag computes the child's set from its parent's,
+and an end tag drops it. Memory is bounded by the document's depth times the
+path's length, however long the document is; text is kept only inside an
+element that the path has selected.</p>
+<h3>Prior art</h3>
+<ul>
+<li>Yanlei Diao, Mehmet Altinel, Michael J. Franklin, Hao Zhang and Peter
+Fischer, &quot;Path sharing and predicate evaluation for high-performance XML
+filtering&quot;, ACM Transactions on Database Systems 28(4), 2003,
+<a href="https://doi.org/10.1145/958942.958947">https://doi.org/10.1145/958942.958947</a> (YFilter): a stack of sets of states
+of a nondeterministic automaton.</li>
+<li>Todd J. Green, Ashish Gupta, Gerome Miklau, Makoto Onizuka and Dan Suciu,
+&quot;Processing XML streams with deterministic automata and stream indexes&quot;, ACM
+Transactions on Database Systems 29(4), 2004,
+<a href="https://doi.org/10.1145/1042046.1042051">https://doi.org/10.1145/1042046.1042051</a>: the deterministic alternative,
+built lazily. The engine does not do this for paths.</li>
+</ul>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xpath-stream/xpath-stream.lisp</code>: <code>compile-stream-query</code>, <code>run-stream-query</code>, <code>stream-query</code>, <code>explain-query</code></li>
+</ul>
+<h3>Measured</h3>
+<p>Reading a number straight from the octets that go by, where the consumer asked
+for one, instead of making a string first: 2.9 ms and 0.28 MB a pass against
+9.3 ms and 20.38 MB, over the corpora's 81,629 numeric texts
+(<code>src/xpath-stream/typed-delivery.lisp</code>, which also says when it costs more).</p>
+</section>
+<section id="posture-and-sweep">
+<h2>Streamability is a type system</h2>
+<p>XSLT 3.0 §19 decides from the text of a stylesheet whether an expression can
+be evaluated in one pass. It gives each expression a <em>posture</em>, where the
+nodes it returns lie relative to the reading position, and a <em>sweep</em>, how far
+evaluating it moves that position. Both are small ordered sets, and an
+expression's values follow from its operands'. That makes it type inference,
+and the engine runs it on the machinery it uses for static types.</p>
+<h3>Prior art</h3>
+<ul>
+<li>XSLT 3.0 §19, <a href="https://www.w3.org/TR/xslt-30/#streamability">https://www.w3.org/TR/xslt-30/#streamability</a>.</li>
+<li>Types that also say what evaluation does: David K. Gifford and John M.
+Lucassen, &quot;Integrating functional and imperative programming&quot;, LFP 1986,
+<a href="https://doi.org/10.1145/319838.319848">https://doi.org/10.1145/319838.319848</a>.</li>
+</ul>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/eval/stream-type.lisp</code>: <code>stream-type-of</code>, <code>posture-join</code>, <code>sweep-max</code></li>
+<li><code>src/xslt/streamability.lisp</code></li>
+</ul>
+<h3>Measured</h3>
+<p>By its verdicts. The W3C's suite holds 66,643 expressions with the posture and
+the sweep each must have, and <code>test/stream-type-driver.lisp</code> scores every one.</p>
+</section>
+<section id="doors">
+<h2>What cannot stream keeps one subtree</h2>
+<p>While a stylesheet runs over a stream, an operand that consumes the input is
+evaluated by one of three routes: node by node, looking at names and
+attributes only, or as text. An expression that none of them handles yet is
+evaluated on a copy of the subtree it is asked about. The answer is right, and
+the memory is that subtree's. Each such case is counted under its reason.</p>
+<h3>Prior art</h3>
+<p>The routes are XSLT 3.0 §19.3's operand usages
+(<a href="https://www.w3.org/TR/xslt-30/#operand-roles">https://www.w3.org/TR/xslt-30/#operand-roles</a>).</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xslt/streamed.lisp</code>: <code>stream-classify</code>, <code>note-stream-degrade</code></li>
+</ul>
+<h3>Measured</h3>
+<p>Of the 2,900 streaming cases of the XSLT 3.0 suite, 2,609 take the streamed
+route and 194 still read the whole document
+(<a href="../status.md">status.md</a>, 2026-12-02). The gate lets the second number fall
+and never rise. Until it is zero, <code>xsl:supports-streaming</code> answers &quot;no&quot;.</p>
+</section>
+</body>
+</html>

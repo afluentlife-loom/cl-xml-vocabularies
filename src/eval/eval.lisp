@@ -5376,6 +5376,13 @@
       ;; Unknown type — trust apply-xs-constructor's decision.
       (t t))))
 
+(defun %note-jnode-cast (val)
+  "Note an operand VAL of a cast to a map, array or record type that holds a
+   JNode: it is to be taken by its content (spec:xpath-40#id-castable
+   “Castable”), and is not (internal record plan-0727)."
+  (when (%jnode-coercion-due-p val)
+    (cl-xml-vocabularies/dom:note-conformance :cast-of-jnode)))
+
 (defun castable-expression-p (val single-type-ir)
   "XPath `expr castable as type` — true iff apply-cast-expression
    would succeed.
@@ -5406,9 +5413,10 @@
   ;; castable-record-906), where `cast as' already judged the name first.
   (when (eq (car (second single-type-ir)) :atomic-type)
     (extract-single-type single-type-ir))
-  (unless (or (member (car (second single-type-ir)) '(:array-test :map-test))
-              (record-type-p (second single-type-ir)))
-    (setf val (cast-operand-atoms val)))
+  (if (or (member (car (second single-type-ir)) '(:array-test :map-test))
+          (record-type-p (second single-type-ir)))
+      (%note-jnode-cast val)
+      (setf val (cast-operand-atoms val)))
   (handler-case
       (progn (apply-cast-expression val single-type-ir) t)
     ;; BY CLASS. This was a list of codes, and the list was extended
@@ -20881,7 +20889,8 @@
    atomized as XPATH-GENERAL-COMPARE atomizes an operand — every atom
    (existential: a candidate may have several keys) of the string class.
    :UNUSABLE for any other atom, or any error (the scan then meets it where
-   it always did)."
+   it always did). The technique, its prior art and its measurement:
+   spec:doc-joins#hash-join (implements) “Equality: a hash join”."
   (let ((table (make-hash-table :test 'equal))
         (size (length selected)))
     (handler-case
@@ -21057,7 +21066,8 @@
    as APPLY-PREDICATE's scan focuses it, atomized, and its representative
    taken by %RANGE-CANDIDATE-KEY; a candidate of NaNs or of no atom is left
    out (a NaN compares false). :UNUSABLE when an atom is of no numeric kind,
-   when two kinds meet, or on any error."
+   when two kinds meet, or on any error. The technique, its prior art and
+   its measurement: spec:doc-joins#sorted-join (implements) “Order: a sorted side”."
   (let ((pairs '()) (kind nil) (size (length selected)) (bc *xpath-1.0-compat*))
     (handler-case
         (progn
@@ -21879,7 +21889,8 @@
 
    `initial[current()/profile/@income > 5000 * .]` — XT-Speedo xmark-
    q11 — walked current()/profile/@income once per candidate initial,
-   ~4.8M times over the run (2026-08-18)."
+   ~4.8M times over the run (2026-08-18). The technique, its prior art and
+   its measurement: spec:doc-joins#hoisting (implements) “One side is evaluated once”."
   (let ((changed nil))
     (labels ((value-of (sub)
                (if (eq (predicate-invariance sub) :free)

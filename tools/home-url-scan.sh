@@ -46,11 +46,17 @@ ALLOW=${2:-$HERE/home-url-allowlist.txt}
 DIR=$(cd "$DIR" && pwd -P)
 
 # The declared place: the top-level NAME.asd that defines the system NAME.
+# When several do (cl internal record plan-0723 gave cl-xml-vocabularies-contrib.asd a
+# primary system of its own, for Quicklisp's release install), the SHORTEST
+# name is the repository's: the others extend it, and `-' sorting before
+# `.' had made the contrib file the first found.
 REPO=""
 for f in "$DIR"/*.asd; do
   [ -f "$f" ] || continue
   n=$(basename "$f" .asd)
-  if grep -q -i -E "defsystem[[:space:]]+(#?:|\")$n([[:space:]\"]|\$)" "$f"; then REPO=$n; break; fi
+  if grep -q -i -E "defsystem[[:space:]]+(#?:|\")$n([[:space:]\"]|\$)" "$f"; then
+    if [ -z "$REPO" ] || [ ${#n} -lt ${#REPO} ]; then REPO=$n; fi
+  fi
 done
 [ -n "$REPO" ] || { echo "home-url-scan: no primary .asd (NAME.asd defining NAME) in $DIR"; exit 2; }
 DECLARED="$REPO.asd"

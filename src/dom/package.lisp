@@ -142,6 +142,10 @@
    #:size-contract-mismatch #:size-mismatch-convention #:size-mismatch-quantity
    #:size-mismatch-declared #:size-mismatch-actual #:size-mismatch-boundary
    #:size-mismatch-direction #:size-mismatch-offered
+   #:conformance-notice #:conformance-notice-cause #:conformance-notice-spec
+   #:conformance-notice-location #:conformance-notice-what
+   #:nonconforming-result #:nonconforming-result-notice
+   #:note-conformance #:call-collecting-conformance-notices
    #:size-contract-warning #:size-contract-warning-mismatch
    #:size-contract-aborted #:size-contract-aborted-mismatch
    #:continue-with-actual #:re-read-without-claim

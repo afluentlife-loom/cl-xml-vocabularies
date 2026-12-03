@@ -46,7 +46,20 @@
 (defparameter +namespace+ "urn:cl-xml-vocabularies:reltable")
 (defparameter +xlink+ "http://www.w3.org/1999/xlink")
 
-(defun %term (s) (format nil "~a:~a" +namespace+ s))
+(defparameter +terms+
+  '("system" "source-file" "static-file" "external-system" "require-module"
+    "package-definition" "specification" "conformance-evidence" "backlog-item"
+    "has-component" "has-static-file" "depends-on" "loads-after" "read-in"
+    "implementation-of" "evidences" "plans" "considers" "declines" "assesses")
+  "Every role and arcrole the table writes (under +NAMESPACE+), and the only
+   ones %TERM writes: each is defined in docs/ontology/specs.ttl (spec-cohesion's
+   *LINK-VOCABULARY*), which tools/ontology-terms.lisp holds (internal record plan-0714). A
+   new kind of link is a row here and a definition there.")
+
+(defun %term (s)
+  (unless (member s +terms+ :test #'string=)
+    (error "reltable: ~s is not one of +TERMS+, so docs/ontology/ does not define it" s))
+  (format nil "~a:~a" +namespace+ s))
 
 ;;; ---------------------------------------------------------------------------
 ;;; Reading sources: a READER takes paths and returns (TEXT-or-NIL …)

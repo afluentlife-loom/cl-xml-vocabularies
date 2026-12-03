@@ -127,7 +127,7 @@
     ;; line dropped, web ported off STP) — narrative/stp-out-of-core-2026-10.
     ("cl-xml-vocabularies/xquery"   :must-not ("cxml-stp"))
     ("cl-xml-vocabularies/impl"     :must-not ("cxml-stp"))
-    ("cl-xml-vocabularies/web"      :must-not ("cxml-stp"))
+    ("cl-xml-vocabularies-contrib/web" :must-not ("cxml-stp")) ; named so since internal record plan-0723
     ;; ▶ fxml is NOT asserted for /xslt, and the guard's first run with
     ;; it on said why: /xslt names no fxml in code (the serialiser went
     ;; to xslt-stp), but the BASE vocabulary system cl-xml-vocabularies

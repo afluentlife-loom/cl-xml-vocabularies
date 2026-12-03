@@ -13643,6 +13643,22 @@
       (xslt-error "XTSE0020 — xsl:inherit-namespaces=~s is not yes or no" raw))
     (xsl-boolean-attr raw t)))
 
+(defun %note-undeclared-default (elem)
+  "Note the literal result element ELEM when it is prefixed and its
+   xmlns=\"\" undeclares the default namespace of the literal result element
+   around it: the undeclaration is kept, where XSLT 3.0 §11.1.3 (Namespace
+   Nodes for Literal Result Elements) has the parent's namespace nodes
+   copied to it (internal record plan-0727; the cause `inherited-default-over-undeclaration'
+   of test/cause-classes.lisp)."
+  (let ((parent (nav:parent-node elem)))
+    (flet ((default-of (e) (or (nav:namespace-uri-for-prefix e "") "")))
+      (when (and parent (eq (nav:node-type parent) :element)
+                 (find #\: (nav:qualified-name elem))
+                 (not (xsl-element-p parent))
+                 (plusp (length (default-of parent)))
+                 (zerop (length (default-of elem))))
+        (cl-xml-vocabularies/dom:note-conformance :undeclared-default)))))
+
 (defun compile-literal-result-element (elem)
   "Compile ELEM as a literal result element. Per XSLT 2.0 §11.1, ALL
    attributes in the xsl: namespace are excluded from the output —
@@ -13673,6 +13689,7 @@
          ;; LRE-attached spelling of the same seam xsl:element/
          ;; attribute/copy/copy-of take as plain `type`/`validation`.
          (v (validation-attributes elem :literal-result-element)))
+    (%note-undeclared-default elem)
     (list :literal-result-element ns local attrs children use-sets
           ;; The element's OWN prefix. Without it `<b:b xmlns:b="uri:b"/>`
           ;; came out as `<b xmlns="uri:b"/>`: same expanded name,

@@ -122,25 +122,28 @@
    or it does not; there is nothing left to remember to add.")
 
 (defun project-systems ()
-  "Every system defined in the project's own .asd, sorted.
+  "Every system defined in the project's own root .asd files, sorted.
 
-   Read from ASDF's registry rather than by parsing the file: loading a
+   Read from ASDF's registry rather than by parsing the files: loading a
    .asd evaluates all of its DEFSYSTEM forms, so every system in it is
    registered, and SYSTEM-SOURCE-FILE is what says which ones came from
-   ours rather than from a dependency. The tier files (-tools.asd,
-   -contrib.asd) are read only when one of their systems is first asked for
-   (internal record plan-0711), so one is asked for here before the registry is read."
+   ours rather than from a dependency. The tools tier (-tools.asd) is read
+   only when one of its systems is first asked for (internal record plan-0711), and names
+   cl-xml-vocabularies.asd as its source file; the contrib systems are
+   cl-xml-vocabularies-contrib/X since internal record plan-0723, found through their own
+   file, cl-xml-vocabularies-contrib.asd, which is their source file. So one
+   system of each is asked for here before the registry is read."
   (asdf:find-system "cl-xml-vocabularies/test" nil)
-  (let ((asd (ignore-errors
-              (truename (merge-pathnames
-                         "cl-xml-vocabularies.asd"
-                         (asdf:system-source-directory "cl-xml-vocabularies"))))))
-    (and asd
+  (asdf:find-system "cl-xml-vocabularies-contrib" nil)
+  (let* ((root (asdf:system-source-directory "cl-xml-vocabularies"))
+         (asds (remove nil (mapcar (lambda (f) (ignore-errors (truename (merge-pathnames f root))))
+                                   '("cl-xml-vocabularies.asd" "cl-xml-vocabularies-contrib.asd")))))
+    (and asds
          (sort (loop for name in (asdf:registered-systems)
                      for sys = (ignore-errors (asdf:find-system name nil))
                      when (and sys
-                               (equal (ignore-errors (asdf:system-source-file sys))
-                                      asd))
+                               (member (ignore-errors (asdf:system-source-file sys))
+                                       asds :test #'equal))
                        collect name)
                #'string<))))
 

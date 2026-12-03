@@ -6,9 +6,9 @@
  ("cl-xml-vocabularies" "cl-xml-xmlns" "cl-xmlns-xhtml5" "cl-xmlns-mathml" "cl-xmlns-xlink"
   "heddle" "cl-xmlns-svg")
  :failed nil :systems
- ((:system "cl-xml-vocabularies/clos-navigator" :repo "cl-xml-vocabularies" :asd
+ ((:system "cl-xml-vocabularies-contrib/clos-navigator" :repo "cl-xml-vocabularies" :asd
    "cl-xml-vocabularies-contrib.asd" :license "MIT" :description
-   "Cursor-based navigator over schema-derived CLOS instances; lwcells-driven map projections."
+   "Cursor-based navigator over schema-derived CLOS instances; lwcells-driven map projections. It depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
    :direct-project ("cl-xml-vocabularies" "cl-xml-vocabularies/dom" "cl-xml-vocabularies/xsd")
    :direct-repos nil :direct-external ("kchanqvq-lwcells" "pcostanza-closer-mop") :closure-project
    ("cl-xml-vocabularies" "cl-xml-vocabularies/dom" "cl-xml-vocabularies/records"
@@ -30,12 +30,12 @@
     "kchanqvq-lwcells" "kchanqvq-named-closure" "damn-fast-priority-queue")
    :closure-implementation ("sb-cltl2" "sb-posix" "uiop" "sb-concurrency") :own-seconds 0.05d0
    :closure-seconds 18.2d0 :own-fasl-bytes 97924 :closure-fasl-bytes 26184446)
-  (:system "cl-xml-vocabularies/transforms" :repo "cl-xml-vocabularies" :asd
+  (:system "cl-xml-vocabularies-contrib/transforms" :repo "cl-xml-vocabularies" :asd
    "cl-xml-vocabularies-contrib.asd" :license "MIT" :description
-   "Domain-readable document-transformation DSL atop the CLOS navigator." :direct-project
-   ("cl-xml-vocabularies/clos-navigator") :direct-repos nil :direct-external ("edicl-cl-ppcre")
-   :closure-project
-   ("cl-xml-vocabularies/clos-navigator" "cl-xml-vocabularies" "cl-xml-vocabularies/dom"
+   "Domain-readable document-transformation DSL atop the CLOS navigator. Through cl-xml-vocabularies-contrib/clos-navigator it depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
+   :direct-project ("cl-xml-vocabularies-contrib/clos-navigator") :direct-repos nil
+   :direct-external ("edicl-cl-ppcre") :closure-project
+   ("cl-xml-vocabularies-contrib/clos-navigator" "cl-xml-vocabularies" "cl-xml-vocabularies/dom"
     "cl-xml-vocabularies/records" "cl-xml-vocabularies/sequences" "cl-xml-vocabularies/xnum"
     "cl-xml-vocabularies/xdm-map" "cl-xml-vocabularies/text" "cl-xml-vocabularies/xsd"
     "cl-xml-vocabularies/issues" "cl-xml-vocabularies/datetime" "cl-xml-vocabularies/types"
@@ -55,9 +55,9 @@
     "kchanqvq-lwcells" "kchanqvq-named-closure" "damn-fast-priority-queue")
    :closure-implementation ("sb-cltl2" "sb-posix" "uiop" "sb-concurrency") :own-seconds 0.16d0
    :closure-seconds 18.36d0 :own-fasl-bytes 244258 :closure-fasl-bytes 26428704)
-  (:system "cl-xml-vocabularies/form-schema" :repo "cl-xml-vocabularies" :asd
+  (:system "cl-xml-vocabularies-contrib/form-schema" :repo "cl-xml-vocabularies" :asd
    "cl-xml-vocabularies-contrib.asd" :license "MIT" :description
-   "Form schema: typed, validated field definitions with multi-target emission awareness."
+   "Form schema: typed, validated field definitions with multi-target emission awareness. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
    :direct-project ("cl-xml-vocabularies/impl") :direct-repos nil :direct-external
    ("edicl-cl-ppcre" "alexandria") :closure-project
    ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xpath" "cl-xml-vocabularies/xpath-syntax"
@@ -89,10 +89,11 @@
    :closure-implementation
    ("sb-introspect" "sb-cltl2" "sb-posix" "uiop" "sb-concurrency" "sb-posix" "sb-rotate-byte")
    :own-seconds 0.02d0 :closure-seconds 40.57d0 :own-fasl-bytes 52616 :closure-fasl-bytes 47834720)
-  (:system "cl-xml-vocabularies/web" :repo "cl-xml-vocabularies" :asd
+  (:system "cl-xml-vocabularies-contrib/web" :repo "cl-xml-vocabularies" :asd
    "cl-xml-vocabularies-contrib.asd" :license "MIT" :description
-   "XPointer-aware HTTP fragment endpoint over Clack." :direct-project ("cl-xml-vocabularies/impl")
-   :direct-repos nil :direct-external ("fukamachi-clack" "cl-babel-babel") :closure-project
+   "XPointer-aware HTTP fragment endpoint over Clack. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
+   :direct-project ("cl-xml-vocabularies/impl") :direct-repos nil :direct-external
+   ("fukamachi-clack" "cl-babel-babel") :closure-project
    ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xpath" "cl-xml-vocabularies/xpath-syntax"
     "cl-xml-vocabularies" "cl-xml-vocabularies/xnum" "cl-xml-vocabularies/types"
     "cl-xml-vocabularies/atomic-types" "cl-xml-vocabularies/typing-kernel"
@@ -427,11 +428,11 @@
    page (data/literate-feedback.xml). Serves 127.0.0.1 over the /web
    system's Clack."
    :direct-project
-   ("cl-xml-vocabularies/web" "cl-xml-vocabularies/citation-document" "cl-xml-vocabularies/xlink"
-    "cl-xml-vocabularies/literate")
+   ("cl-xml-vocabularies-contrib/web" "cl-xml-vocabularies/citation-document"
+    "cl-xml-vocabularies/xlink" "cl-xml-vocabularies/literate")
    :direct-repos nil :direct-external
    ("fukamachi-quri" "sionescu-bordeaux-threads" "edicl-cl-ppcre") :closure-project
-   ("cl-xml-vocabularies/web" "cl-xml-vocabularies/impl" "cl-xml-vocabularies/xpath"
+   ("cl-xml-vocabularies-contrib/web" "cl-xml-vocabularies/impl" "cl-xml-vocabularies/xpath"
     "cl-xml-vocabularies/xpath-syntax" "cl-xml-vocabularies" "cl-xml-vocabularies/xnum"
     "cl-xml-vocabularies/types" "cl-xml-vocabularies/atomic-types"
     "cl-xml-vocabularies/typing-kernel" "cl-xml-vocabularies/datetime" "cl-xml-vocabularies/reader"

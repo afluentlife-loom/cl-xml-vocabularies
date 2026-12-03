@@ -101,7 +101,8 @@
 ;;; ------------------------------------------------------------------
 
 (defstruct (cm-program (:constructor %make-cm-program))
-  "A complex type's compiled content model."
+  "A complex type's compiled content model. The technique, its prior art
+   and its measurement: spec:doc-validation#particle-automaton (implements) “A content model is an automaton that can stop and go on”."
   (model nil)
   (target-ns "" :type string)
   ;; particle → T/NIL, and particle → its first-set (a list of element

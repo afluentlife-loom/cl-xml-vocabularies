@@ -2454,6 +2454,11 @@
    PREFIX is the converted argument (internal record plan-0132 S2): an xs:string under 3.1,
    and under 4.0 an xs:NCName or the enum('') string, its declared type
    (xs:NCName | enum(''))? read at the door — so it is unwrapped here."
+  ;; below 4.0 a prefix is an xs:string, and one with whitespace at an edge is
+  ;; no prefix in scope: it is answered as the trimmed one is, or "" (internal record plan-0727)
+  (let ((text (and prefix (xt:unwrap prefix))))
+    (when (and (stringp text) (string/= text (string-trim '(#\Space #\Tab #\Newline #\Return) text)))
+      (cl-xml-vocabularies/dom:note-conformance :prefix-with-whitespace)))
   (let ((uri (%in-scope-namespace-uri (and prefix (xt:unwrap prefix)) element)))
     (and uri (xt:make-typed-value :type :anyuri :value uri))))
 

@@ -1911,8 +1911,8 @@
 (define-spec-rule :xslt30-known-documents-collections
   :spec :xslt30
   :section "5.3.1 Initializing the Static Context — statically known documents and collections (appendix F entry 7)"
-  :quotes ("The set of statically known documents"
-           "The set of statically known collections")
+  :quotes ("The set of statically known documents XP30 is implementation-defined"
+           "The set of statically known collections XP30 is implementation-defined")
   :options (:preloaded-set :empty-unless-configured)
   :ours :empty-unless-configured
   :entails ((:evaluates "fn:doc-available('nonesuch.xml')" "false")
@@ -2469,7 +2469,7 @@
 (define-spec-rule :xslt30-collection-context
   :spec :xslt30
   :section "5.3 The Static and Dynamic Context — collections in the XPath context (appendix F entry 8)"
-  :quotes ("The statically known default collection type")
+  :quotes ("The statically known default collection type XP30 is implementation-defined")
   :options (:declared-type :node-star)
   :ours :node-star
   ;; No default collection is configured, and an ABSENT default is

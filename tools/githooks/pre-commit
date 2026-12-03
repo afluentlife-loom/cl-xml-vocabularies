@@ -19,6 +19,12 @@
 # It reads the working tree's tracked files, so a violation not yet staged
 # refuses too: fix it or move it out of the tree.
 #
+# Then THE READ CHECK (tools/read-check.lisp; plan-0728, decision 1251),
+# when a .lisp or .asd is staged: each, read from the index, must read to its
+# end, or the commit is REFUSED, naming the file and the line where the form
+# that never closes starts. A bare SBCL of its own (under a second), so it
+# judges when the other jobs cannot load.
+#
 # Enabled per clone with
 #   git config core.hooksPath tools/githooks
 # Skipped in shell, before any Lisp starts, when nothing either job reads
@@ -52,6 +58,29 @@ if [ -n "$lisp" ]; then citations=t; else citations=nil; fi
 
 SBCL="${SBCL:-/opt/homebrew/bin/sbcl}"
 [ -x "$SBCL" ] || SBCL=$(command -v sbcl) || { echo "pre-commit: sbcl not found — checks skipped" >&2; exit 0; }
+
+# read_check DIR: the staged files read by DIR's copy of the check. Exit 0:
+# they read; 10: refused; anything else: that copy did not run.
+read_check() {
+  "$SBCL" --dynamic-space-size 3072 --noinform --no-sysinit --no-userinit --non-interactive \
+    --load "$1/tools/read-check.lisp" --eval '(read-check:main)' 2>/dev/null >&3
+}
+if [ -n "$lisp$asd" ]; then
+  exec 3>&2
+  read_check "$root"; rc=$?
+  if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
+    # the working tree's parser or check is itself broken: HEAD's copy judges
+    head=$(mktemp -d) && git archive HEAD tools/read-check.lisp src/source-parse 2>/dev/null | tar -xf - -C "$head" 2>/dev/null
+    read_check "$head"; rc=$?
+    rm -rf "$head"
+  fi
+  exec 3>&-
+  case "$rc" in
+    0) ;;
+    10) exit 1 ;;
+    *) echo "pre-commit: WARNING — the read check did not run (tools/read-check.lisp); the gate's source-parse suite checks it" >&2 ;;
+  esac
+fi
 
 exec "$SBCL" --dynamic-space-size 3072 --noinform --no-sysinit --no-userinit --non-interactive \
   --load "$HOME/quicklisp/setup.lisp" \

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- docs/techniques/template-rules.md as XML, for the citation layer: spec:doc-template-rules#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record plan-0714); re-render it when the page changes, as the spec-links cell compares the two. -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Choosing a template rule</title></head>
+<body>
+<h1>Choosing a template rule</h1>
+<section id="rule-index">
+<h2>Rules are filed by what they can match</h2>
+<p>A pattern is matched from the node upwards, its last step first. So a rule
+whose last step is a name can match only nodes of that name. When a
+stylesheet's rules are first used, each is filed by its last step: by kind and
+local name where the step names one, and otherwise by the kinds of node it can
+match. A node is offered only the rules filed under its name and its kind, and
+XSLT's rules of preference choose among those.</p>
+<h3>Prior art</h3>
+<ul>
+<li>Philip Wadler, &quot;A formal semantics of patterns in XSLT&quot;, Markup Technologies
+1999, <a href="https://homepages.inf.ed.ac.uk/wadler/papers/xsl-semantics/xsl-semantics.pdf">https://homepages.inf.ed.ac.uk/wadler/papers/xsl-semantics/xsl-semantics.pdf</a>:
+matching and selecting as two readings of one pattern.</li>
+<li>Charles L. Forgy, &quot;Rete: A fast algorithm for the many pattern/many object
+pattern match problem&quot;, Artificial Intelligence 19(1), 1982,
+<a href="https://doi.org/10.1016/0004-3702(82)90020-0">https://doi.org/10.1016/0004-3702(82)90020-0</a>: rules indexed by what their
+conditions test. This index is one level of such a network and keeps no
+state between nodes.</li>
+</ul>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xslt/templates.lisp</code>: <code>template-table</code>, <code>pattern-dispatch-keys</code>, <code>template-candidates</code></li>
+<li><code>src/xslt/patterns.lisp</code>: <code>pattern</code></li>
+</ul>
+<h3>Measured</h3>
+<p>Filing the rules that have no plain name by kind of node, as well as the named
+ones by name, took xsltmark's <code>dbonerow</code> to 0.709 times its instructions and
+the musicxml cases to between 0.727 and 0.745 (internal record plan-0656; the figures include
+that plan's other repairs). No output changed.</p>
+</section>
+<section id="value-index">
+<h2>A value in a pattern gets an index</h2>
+<p><code>match=&quot;row[id='0432']&quot;</code> is asked of every row of a table, and almost always
+answers no. The answer depends on the node alone, so it can be prepared. At
+the sixteenth question in one document, the engine finds all the rows whose
+<code>id</code> is one of the pattern's literals, and keeps one bit for each record of
+the document. From then on the predicate is a bit test.</p>
+<p>It applies to a child or attribute step with a plain name and exactly one
+predicate, which must compare a child, an attribute or the node itself with
+string literals by <code>=</code>, possibly joined by <code>or</code>. The table behind it is the
+<a href="joins.md#hash-join">hash join</a>'s, with that join's conditions.</p>
+<h3>Prior art</h3>
+<p>Patrick Valduriez, &quot;Join Indices&quot;, ACM Transactions on Database Systems 12(2),
+1987, <a href="https://doi.org/10.1145/22952.22955">https://doi.org/10.1145/22952.22955</a>, and, for the bits, Patrick O'Neil
+and Goetz Graefe, &quot;Multi-Table Joins Through Bitmapped Join Indices&quot;, SIGMOD
+Record 24(3), 1995, <a href="https://doi.org/10.1145/211990.212001">https://doi.org/10.1145/211990.212001</a>.</p>
+<h3>Where it is</h3>
+<ul>
+<li><code>src/xslt/patterns.lisp</code>: <code>value-index-plan</code>, <code>%value-index-predicate-plan</code>, <code>%value-index-build</code>, <code>%value-indexed-match</code></li>
+</ul>
+<h3>Measured</h3>
+<p>xsltmark's <code>dbonerow</code>, with the index and without it in one image: 37.80 ms
+against 44.19 ms, the median of eleven interleaved runs (x86-64 Linux,
+internal record plan-0695).</p>
+</section>
+</body>
+</html>

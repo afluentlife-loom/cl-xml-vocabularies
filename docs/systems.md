@@ -26,7 +26,7 @@ packages; it does **not** include the engine.
 | `cl-xml-vocabularies/collation`, `/datetime`, `/xnum`, `/regex`, … | the value substrate the above share (UCA collation, date/time, XPath numerics, the regex dialect) |
 | `cl-xml-vocabularies/test` | the test suites |
 | `cl-xml-vocabularies-xforms` (in `xforms/`) | an XForms compiler's extension functions |
-| `cl-xml-vocabularies/clos-navigator`, `/transforms` (in `cl-xml-vocabularies-contrib.asd`) | contrib systems; they need the GPLv3+ library lwcells ([README.md](../README.md#dependencies)) |
+| `cl-xml-vocabularies-contrib/clos-navigator`, `/transforms`, `/form-schema`, `/web` (in `cl-xml-vocabularies-contrib.asd`) | contrib systems; the first two need the GPLv3+ library lwcells ([README.md](../README.md#dependencies)) |
 
 `cl-xml-vocabularies.asd` defines about fifty systems; the rest are layers
 of the above, project tooling (citation graphs, revision URIs, the

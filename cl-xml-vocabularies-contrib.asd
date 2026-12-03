@@ -1,11 +1,21 @@
 ;;;; cl-xml-vocabularies-contrib.asd — OPTIONAL user-facing systems whose
 ;;;; external dependencies the user surface does not carry: the Clack endpoint
 ;;;; (clack, lack, usocket, swank) and the CLOS navigator and its transform DSL
-;;;; (lwcells — GPLv3+, not in the Quicklisp dist — named-closure,
-;;;; damn-fast-priority-queue), and the form schema. Read, as definitions
-;;;; only, by cl-xml-vocabularies.asd the first time one of its systems is
-;;;; asked for (internal record plan-0711); see cl-xml-vocabularies-tools.asd's
-;;;; header for why each system names that file as its :SOURCE-FILE.
+;;;; (lwcells — Qiantan Hong's, GPLv3+, in Ultralisp and in no Quicklisp dist
+;;;; — named-closure, damn-fast-priority-queue), and the form schema.
+;;;;
+;;;; NAMED cl-xml-vocabularies-contrib/X (internal record plan-0723, decision 1238): a dist's
+;;;; index attributes to an .asd the systems whose primary name is its file
+;;;; name (quickdist's GET-SYSTEMS; tools/dist-readiness.lisp), so under this
+;;;; name the four are indexed and a one-step quickload finds them; named
+;;;; cl-xml-vocabularies/X, as they were until internal record plan-0723, the index dropped
+;;;; them. The file also defines the system cl-xml-vocabularies-contrib, which
+;;;; loads nothing: Quicklisp's client needs a system named as each .asd a
+;;;; release lists. ASDF finds them through this file by the same primary name, so
+;;;; none names another :SOURCE-FILE and cl-xml-vocabularies.asd does not
+;;;; read this file. Each :description says whether the system depends on
+;;;; lwcells; this repository's MIT licence does not cover lwcells, and what
+;;;; is distributed with it is under GPLv3+.
 
 ;;; CLOS-instance navigator for schema-derived complex-type instances.
 ;;;
@@ -24,9 +34,21 @@
 ;;; Depends on /dom (navigator protocol), /xsd (xsd-complex-class
 ;;; metaclass + content-model walking), and lwcells (reactive
 ;;; substrate).
-(asdf:defsystem #:cl-xml-vocabularies/clos-navigator
-  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
-  :description "Cursor-based navigator over schema-derived CLOS instances; lwcells-driven map projections."
+
+;;; The file's own name (internal record plan-0723 S2). Quicklisp's client installs a
+;;; release by finding, for each .asd the release lists, the system named as
+;;; the file (INSTALL of a RELEASE, the client's dist.lisp, 2021-02-13), and a
+;;; dist lists every .asd that contributed a system: without this system the
+;;; install of the whole cl-xml-vocabularies release failed (measured,
+;;; internal record plan-0723 (s2-onestep.txt)). It loads nothing.
+(asdf:defsystem #:cl-xml-vocabularies-contrib
+  :description "The name of the contrib file, cl-xml-vocabularies-contrib.asd, which Quicklisp's client asks of each .asd a release lists; it loads nothing. The contrib systems are cl-xml-vocabularies-contrib/clos-navigator, /transforms, /form-schema and /web. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which /clos-navigator and /transforms do."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.1.0")
+
+(asdf:defsystem #:cl-xml-vocabularies-contrib/clos-navigator
+  :description "Cursor-based navigator over schema-derived CLOS instances; lwcells-driven map projections. It depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :version "0.1.0"
@@ -61,14 +83,13 @@
 ;;; while the implementation stays literate-to-programmers.
 ;;;
 ;;; See memory/design_clos_navigator.md.
-(asdf:defsystem #:cl-xml-vocabularies/transforms
-  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
-  :description "Domain-readable document-transformation DSL atop the CLOS navigator."
+(asdf:defsystem #:cl-xml-vocabularies-contrib/transforms
+  :description "Domain-readable document-transformation DSL atop the CLOS navigator. Through cl-xml-vocabularies-contrib/clos-navigator it depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :version "0.1.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies/clos-navigator
+  :depends-on (#:cl-xml-vocabularies-contrib/clos-navigator
                #:cl-ppcre)
   :components ((:module "src/transforms"
                 :serial t
@@ -86,9 +107,9 @@
 ;;; forms, Core Data/Room models — follow-ups). See
 ;;; design_form_schema.md. Depends on /impl for archive + docx +
 ;;; substitute-placeholders.
-(asdf:defsystem #:cl-xml-vocabularies/form-schema
-  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
-  :description "Form schema: typed, validated field definitions with multi-target emission awareness."
+
+(asdf:defsystem #:cl-xml-vocabularies-contrib/form-schema
+  :description "Form schema: typed, validated field definitions with multi-target emission awareness. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :version "0.1.0"
@@ -105,13 +126,13 @@
                  (:file "substitution-planner")))))
 
 ;;; Optional web layer — XPointer-aware fragment HTTP endpoint.
-;;; Loaded on demand: (asdf:load-system :cl-xml-vocabularies/web)
+;;; Loaded on demand: (asdf:load-system :cl-xml-vocabularies-contrib/web)
 ;;; Pairs with cl-xml-vocabularies/xinclude:rewrite-to-htmx to support
 ;;; async-load (htmx) composition. Kept separate so the main impl
 ;;; doesn't drag Clack in by default.
-(asdf:defsystem #:cl-xml-vocabularies/web
-  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
-  :description "XPointer-aware HTTP fragment endpoint over Clack."
+
+(asdf:defsystem #:cl-xml-vocabularies-contrib/web
+  :description "XPointer-aware HTTP fragment endpoint over Clack. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies/impl  ; provides the archive module + zip

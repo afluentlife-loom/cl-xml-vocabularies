@@ -2107,7 +2107,9 @@
    on the document). An ENTRY is #(STATE ASKS BITS SYMBOL NAMESPACE): STATE
    :COUNTING (ASKS asks answered the general way so far), :INDEX (BITS, by
    record index, marks the nodes named SYMBOL the predicate is true of,
-   built under the default element NAMESPACE) or :UNUSABLE."
+   built under the default element NAMESPACE) or :UNUSABLE. The technique,
+   its prior art and its measurement:
+   spec:doc-template-rules#value-index (implements) “A value in a pattern gets an index”."
   (axis nil)
   (key nil)
   (literals nil :type list)

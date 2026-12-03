@@ -5,7 +5,10 @@
 ;;;;             reader would refuse, or what a scanner miscounts.
 ;;;;   COVERAGE  over every tracked .lisp, the spans account for every
 ;;;;             character: siblings ordered inside their parent, nothing
-;;;;             between them but whitespace.
+;;;;             between them but whitespace; and each reads to its end
+;;;;             (CHECK-READING), the judgment the pre-commit hook asks.
+;;;;   HOOK      that hook (tools/read-check.lisp) run by git on planted
+;;;;             files, the ones that do not read first (internal record plan-0728).
 ;;;;   PARITY    where the CL reader CAN read a file (it interns, so only
 ;;;;             where every package is present), the top-level forms it
 ;;;;             reads end where ours end.
@@ -13,7 +16,7 @@
 (defpackage #:cl-xml-vocabularies/source-parse-tests
   (:use #:cl)
   (:local-nicknames (#:sp #:cl-xml-vocabularies/source-parse))
-  (:export #:run-cells #:run-coverage #:run-parity #:run-all))
+  (:export #:run-cells #:run-hook-cells #:run-coverage #:run-parity #:run-all))
 
 (in-package #:cl-xml-vocabularies/source-parse-tests)
 
@@ -123,22 +126,130 @@ failures)."
     (mapcar (lambda (rel) (merge-pathnames rel root)) out)))
 
 (defun run-coverage (root)
-  "Every tracked .lisp under ROOT: no span violation, no recovery, no
-incomplete node. Returns (values files-ok files-bad bad)."
+  "Every tracked .lisp under ROOT reads to its end, by the judgment the
+pre-commit hook asks (CHECK-READING): no span violation, no incomplete node,
+no :ERROR node. Returns (values files-ok files-bad bad)."
   (let ((ok 0) (bad '()))
     (dolist (file (tracked-lisp-files root))
       (let* ((source (sp:parse-file file))
-             (violations (sp:check-spans source))
-             (incomplete 0))
-        (sp:map-nodes (lambda (n) (when (sp:node-incomplete-p n) (incf incomplete)))
-                      source)
-        (if (or violations (sp:source-recovered-p source) (plusp incomplete))
+             (violations (sp:check-reading source)))
+        (if violations
             (push (list (enough-namestring file root) :violations (length violations)
-                        :first (first violations) :recovered (sp:source-recovered-p source)
-                        :incomplete incomplete)
+                        :first (first violations)
+                        :line (sp:position-line source (second (first violations)))
+                        :recovered (sp:source-recovered-p source))
                   bad)
             (incf ok))))
     (values ok (length bad) (nreverse bad))))
+
+(defparameter *hook-cells*
+  ;; (label refused-lines staged [working-tree-text])
+  (flet ((lines (&rest lines) (format nil "~{~A~%~}" lines)))
+    `(("an unclosed last form" (4)
+       ,(lines "(defun a (x)" "  (car x))" "" "(defun b (y)" "  (cdr y)"))
+      ("an unclosed last form with no name" (3)
+       ,(lines "(load \"a\")" "" "(let* ((x 1))" "  (dolist (y x)" "    (print y)"))
+      ("an unclosed middle form" (1)
+       ,(lines "(defun a (x)" "  (car x)" "" "(defun b (y)" "  (cdr y))"))
+      ("a stray closer" (2)
+       ,(lines "(defun a (x)" "  (car x)))" "" "(defun b (y)" "  (cdr y))"))
+      ("an unterminated string" (2)
+       ,(lines ";; x" "(defun a (x)" "  (list x \"abc))" "" "(defun b (y)" "  (cdr y))"))
+      ("an unterminated block comment" (2)
+       ,(lines "(defun a (x) x)" "#| b" "(defun b (y) y)"))
+      ("an unknown package prefix" ()
+       ,(lines "(in-package #:no-such-package)" "(defun a (x)" "  (no-such:f (no-such::g x) 'b::|c d|))"))
+      ("a reader conditional" ()
+       ,(lines "#+(and sbcl (not nil))" "(defun a (x) x)" "#-sbcl (defun a (x) (no-such:x))"))
+      ("bad in the working tree, good in the index" ()
+       ,(lines "(defun a (x) x)") ,(lines "(defun a (x) x"))
+      ("good in the working tree, bad in the index" (1)
+       ,(lines "(defun a (x) x") ,(lines "(defun a (x) x)"))))
+  "Files staged in a planted repository, and the lines the pre-commit hook
+names when it refuses the commit; none, and the commit is made.")
+
+(defun call-with-planted-repository (root function)
+  "FUNCTION on a new git repository holding ROOT's pre-commit hook and the
+read check it runs, committed, the hook enabled — and on the (values OUTPUT
+COMMITTED-P) function of a list of git arguments. The hook's other jobs load
+the engine and are not under test: SBCL names a script that runs the read
+check and answers 0 for anything else."
+  (let* ((dir (uiop:ensure-directory-pathname
+               (string-trim '(#\Newline) (uiop:run-program '("mktemp" "-d") :output :string))))
+         (sbcl (merge-pathnames "sbcl.sh" dir))
+         (repository (merge-pathnames "repository/" dir)))
+    (flet ((git (&rest args)
+             (multiple-value-bind (out err code)
+                 (uiop:run-program
+                  (list* "env" (format nil "SBCL=~A" (namestring sbcl))
+                         "git" "-C" (namestring repository)
+                         "-c" "user.name=source-parse-tests" "-c" "user.email=test@example.invalid"
+                         "-c" "commit.gpgsign=false" "-c" "core.hooksPath=tools/githooks" args)
+                  :output :string :error-output :output :ignore-error-status t)
+               (declare (ignore err))
+               (values out (eql code 0)))))
+      (unwind-protect
+           (progn
+             (with-open-file (o sbcl :direction :output)
+               (format o "#!/bin/sh~%case \"$*\" in~%  *read-check*) exec '~A' \"$@\" ;;~%esac~%exit 0~%"
+                       sb-ext:*runtime-pathname*))
+             (uiop:run-program (list "chmod" "+x" (namestring sbcl)))
+             (dolist (rel '("tools/githooks/pre-commit" "tools/read-check.lisp"
+                            "src/source-parse/package.lisp" "src/source-parse/parse.lisp"))
+               (let ((to (merge-pathnames rel repository)))
+                 (ensure-directories-exist to)
+                 (when (probe-file (merge-pathnames rel root)) ; a base without the check
+                   (uiop:run-program (list "cp" "-p" (namestring (merge-pathnames rel root))
+                                           (namestring to))))))
+             (git "init" "-q" "-b" "main")
+             (git "add" "-A")
+             (git "commit" "-q" "--no-verify" "-m" "planted")
+             (funcall function repository #'git))
+        (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)))))
+
+(defun run-hook-cells (root)
+  "Each of *HOOK-CELLS* staged alone in a planted repository and committed
+through ROOT's pre-commit hook (internal record plan-0728): refused, naming the file and
+exactly the lines expected, or committed. Then the parser's own source,
+staged broken: the copy HEAD holds judges it. Returns (values pass fail
+failures)."
+  (let ((pass 0) (fail 0) (failures '()))
+    (call-with-planted-repository
+     root
+     (lambda (repository git)
+       (labels ((put (rel text)
+                  (let ((file (merge-pathnames rel repository)))
+                    (ensure-directories-exist file)
+                    (with-open-file (o file :direction :output :if-exists :supersede
+                                            :external-format :utf-8)
+                      (write-string text o))))
+                (named-lines (rel out)
+                  (loop with prefix = (format nil "  ~A:" rel)
+                        for line in (uiop:split-string out :separator '(#\Newline))
+                        when (eql 0 (search prefix line))
+                          collect (parse-integer line :start (length prefix) :junk-allowed t)))
+                (cell (label rel lines staged &optional (working staged))
+                  (put rel staged)
+                  (funcall git "add" rel)
+                  (put rel working)
+                  (multiple-value-bind (out committed) (funcall git "commit" "-m" label)
+                    (if (and (eq committed (null lines))
+                             (equal (named-lines rel out) lines)
+                             (or lines (search "each read to its end" out)))
+                        (incf pass)
+                        (progn (incf fail)
+                               (push (list label :expected lines :committed committed :output out)
+                                     failures))))
+                  (funcall git "reset" "-q" "--hard")))
+         (loop for (label lines staged working) in *hook-cells*
+               for n from 0
+               for rel = (format nil "docs/investigations/x/~D.lisp" n)
+               do (if working
+                      (cell label rel lines staged working)
+                      (cell label rel lines staged)))
+         (cell "the parser's own source, its last form unclosed" "src/source-parse/parse.lisp" '(3)
+               (format nil "(in-package #:cl-xml-vocabularies/source-parse)~2%(defun parse-source (text)~%")))))
+    (values pass fail (nreverse failures))))
 
 (defun reader-form-ends (file)
   "The end position of each top-level form the CL reader reads from FILE,
@@ -206,13 +317,15 @@ disagreements)."
     (values agreed (nreverse refused) (nreverse bad))))
 
 (defun run-all (&optional (root (asdf:system-source-directory :cl-xml-vocabularies)))
-  "The gate's suite: every cell, and coverage of every tracked file (one
-check per file). PARITY is not here — it READS, interning into the gate's
-image and evaluating each file's DEFPACKAGE; it runs cold, from
-tools/source-parse-parity.lisp. Returns (values pass fail)."
+  "The gate's suite: every cell, the pre-commit hook on each planted file, and
+coverage of every tracked file (one check per file). PARITY is not here — it
+READS, interning into the gate's image and evaluating each file's DEFPACKAGE;
+it runs cold, from tools/source-parse-parity.lisp. Returns (values pass fail)."
   (multiple-value-bind (cp cf failures) (run-cells)
-    (multiple-value-bind (fp ff bad) (run-coverage root)
-      (dolist (f failures) (format t "~&  FAIL cell ~S~%" f))
-      (dolist (b bad) (format t "~&  FAIL coverage ~S~%" b))
-      (when (zerop fp) (format t "~&  FAIL coverage: no tracked files found~%"))
-      (values (+ cp fp) (+ cf ff (if (zerop fp) 1 0))))))
+    (multiple-value-bind (hp hf hook-failures) (run-hook-cells root)
+      (multiple-value-bind (fp ff bad) (run-coverage root)
+        (dolist (f failures) (format t "~&  FAIL cell ~S~%" f))
+        (dolist (f hook-failures) (format t "~&  FAIL hook cell ~S~%" f))
+        (dolist (b bad) (format t "~&  FAIL coverage ~S~%" b))
+        (when (zerop fp) (format t "~&  FAIL coverage: no tracked files found~%"))
+        (values (+ cp hp fp) (+ cf hf ff (if (zerop fp) 1 0)))))))

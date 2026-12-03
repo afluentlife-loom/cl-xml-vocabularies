@@ -209,14 +209,23 @@ below start from an empty home directory.
   written in one place, the `:homepage` of
   [`cl-xml-vocabularies.asd`](cl-xml-vocabularies.asd); step 2 reads it
   from there.
-- **Not needed unless you load the contrib systems**
-  (`cl-xml-vocabularies/clos-navigator` and `/transforms`, defined in
-  `cl-xml-vocabularies-contrib.asd`): `lwcells`, another author's library
-  (Qiantan Hong's), licensed **GPLv3+**, in no Quicklisp dist and not part
-  of this repository; this repository's MIT licence does not cover it. Get
-  it from its author's repository, `https://github.com/kchanqvq/lwcells`,
-  at commit `e7446ac146a31b630e74c9bce7dab34b50cc333d`, the one the gate
-  runs against; it needs Quicklisp's `named-closure` and
+- **Not needed unless you load the contrib systems.** The four systems
+  of `cl-xml-vocabularies-contrib.asd` are
+  `cl-xml-vocabularies-contrib/clos-navigator`,
+  `cl-xml-vocabularies-contrib/transforms`,
+  `cl-xml-vocabularies-contrib/form-schema` and
+  `cl-xml-vocabularies-contrib/web`. The first two need `lwcells`, another
+  author's library (Qiantan Hong's), licensed **GPLv3+** and not part of
+  this repository; this repository's MIT licence does not cover it. The
+  other two do not need it. lwcells is in Ultralisp: with Ultralisp's dist
+  added to Quicklisp
+  (`(ql-dist:install-dist "http://dist.ultralisp.org/" :prompt nil)`),
+  `(ql:quickload "cl-xml-vocabularies-contrib/clos-navigator")` installs
+  it in the same step. It is in no Quicklisp dist: with Quicklisp alone,
+  clone it into `~/quicklisp/local-projects/` from its author's
+  repository, `https://github.com/kchanqvq/lwcells`, at commit
+  `e7446ac146a31b630e74c9bce7dab34b50cc333d`, the one the gate runs
+  against; it needs Quicklisp's `named-closure` and
   `damn-fast-stable-priority-queue`. What you distribute with lwcells in
   it is under its GPLv3+ terms.
 
@@ -348,6 +357,30 @@ case by case with the reason, in
 | QT4 (XPath and XQuery 4.0 drafts) | 50,156 | 48,246 | 324 | 1,586 |
 | XSLT 3.0 | 11,720 | 11,505 | 38 | 177 |
 | XSLT 4.0 (draft) | 13,793 | 13,339 | 243 | 211 |
+
+### When the engine knows an answer may be wrong
+
+Most known failures are errors, so you see them. In 79 of the records above
+the engine gave a result and it is known to be the wrong one. Eight causes of
+such answers are announced where a run meets them, in a **conformance
+notice**. `cl-xslt` writes each as one line on standard error:
+
+```
+cl-xslt: conformance notice undeclared-default (XSLT 3.0 §11.1.3) at book.xsl: a prefixed literal result element …
+```
+
+A notice never changes the result or the exit status, so a pipeline that reads
+standard output and the exit status is unaffected. `--no-notices` drops them;
+`--strict-conformance` makes one an error, with no result and exit status 1.
+In Lisp, `cl-xml-vocabularies/dom:call-collecting-conformance-notices` calls a
+function and returns its notices, then its values
+([`docs/usage.md`](docs/usage.md#conformance-notices)).
+
+**A run with no notice is not proved right.** The eight causes account for 16
+of the 79 records. The other 63 come with nothing, and the gate holds that
+number as a ceiling that only falls
+([`test/cause-classes.lisp`](test/cause-classes.lisp)). One passing case has a
+notice, because its result does not show what went wrong.
 
 The same page counts the other upstream suites the gate runs: the W3C XML
 Conformance Test Suite, the RDF 1.1 syntaxes, SPARQL 1.1, James Clark's

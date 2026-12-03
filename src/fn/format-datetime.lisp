@@ -624,6 +624,16 @@ engine-wide (the integration gate's ncname-production, 2026-10-03)."
                     (or (cdr (assoc minutes (cdr (assoc season +us-zone-names+))))
                         (cdr (assoc minutes (cdr (assoc :anywhere +us-zone-names+)))))))))))
 
+(defun %note-year-below-one (v picture calendar)
+  "Note a year below 1 written with an era under 4.0 in a calendar that has
+   one: XSD 1.1's year zero makes -0055 the year 56 BC, and it is written 55
+   (internal record plan-0727). The ISO calendar has no era, and writes the year it has."
+  (let ((year (getf (%dt-components v) :year)))
+    (when (and year (minusp year) (search "[E" picture)
+               (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
+               (not (equal calendar "ISO")))
+      (cl-xml-vocabularies/dom:note-conformance :year-below-one))))
+
 (defun %format-dt-entry (value picture kind &optional language calendar place)
   "F&O 3.1 §9.8.4.8: a language or calendar the processor does not
    support falls back — English, AD — and the output says so, prefixed
@@ -646,7 +656,9 @@ engine-wide (the integration gate's ncname-production, 2026-10-03)."
                           (%apply-place (xt:unwrap (if (and (consp value) (null (cdr value)))
                                                        (car value) value))
                                         kind place)
-                        (%format-datetime-picture v (to-xpath-string picture) kind lang namer)))))))
+                        (let ((picture (to-xpath-string picture)))
+                          (%note-year-below-one v picture calendar)
+                          (%format-datetime-picture v picture kind lang namer))))))))
 
 (defun fn:|format-dateTime| (value picture &optional language calendar place)
   "fn:format-dateTime($value as xs:dateTime?, $picture, $language?,

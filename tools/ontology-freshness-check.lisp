@@ -843,6 +843,46 @@
     ;; *GENERATED* now trips both — five residue docs and zero files
     ;; compared — which is the point of having two, since each is the
     ;; other's control.
+    ;; ---- every term an emitter writes is defined, once (internal record plan-0714) ----
+    ;;
+    ;; tools/ontology-terms.lisp reads what the emitters write — the
+    ;; citation graph's (its system loaded here, so a one-label run reads
+    ;; it), the spec-links rows' (tools/spec-links.lisp), the XLink
+    ;; emitters' declared vocabularies, the rest from their text — and
+    ;; fails on a term the files checked above (specs.ttl, anchors.ttl) do
+    ;; not define, define twice, or define without its comment or emitter.
+    ;; An emitter this image cannot read is a skip naming it.
+    (let ((terms (merge-pathnames "tools/ontology-terms.lisp" (repo-file ""))))
+      (handler-case
+          (progn
+            (unless (find-package "ONTOLOGY-TERMS") (load terms))
+            (unless (find-package "SPEC-LINKS") (load (repo-file "tools/spec-links.lisp")))
+            (unless (find-package "CITATION-GRAPH")
+              (funcall (find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD")
+                       "cl-xml-vocabularies/citation-graph")))
+        (error (e) (format t "~&  [ontology-freshness: terms-defined — a reader did not load: ~A]~%" e)))
+      (multiple-value-bind (problems read skipped)
+          (let ((f (and (find-package "ONTOLOGY-TERMS") (find-symbol "PROBLEMS" "ONTOLOGY-TERMS"))))
+            (if f
+                (handler-case (funcall f)
+                  (error (e) (values (list (format nil "the census failed: ~A" e)) nil nil)))
+                (values :unavailable nil nil)))
+        (cond
+          ((eq problems :unavailable)
+           (incf skip)
+           (format t "~&  [ontology-freshness: terms-defined skipped — tools/ontology-terms.lisp not loaded]~%"))
+          (t
+           (dolist (s skipped)
+             (incf skip)
+             (format t "~&  [ontology-freshness: terms-defined — ~A not read: ~A]~%" (first s) (second s)))
+           (if (null problems)
+               (progn (incf pass)
+                      (when verbose
+                        (format t "~&  pass  ontology-freshness terms-defined — every term ~D emitters write is defined once, with its definition and its emitter (~{~{~A ~D~}~^, ~})~%"
+                                (length read) read)))
+               (progn (incf fail)
+                      (format t "~&  FAIL  ontology-freshness terms-defined — ~D problem(s):~%~{        ~A~%~}"
+                              (length problems) problems)))))))
     ;; ---- the entailment ----
     (let ((counts (handler-case (%artefact-counts) (error () nil)))
           (env (handler-case (%semantic-env) (error () nil)))

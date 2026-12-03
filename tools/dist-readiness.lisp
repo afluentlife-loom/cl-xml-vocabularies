@@ -38,6 +38,18 @@
 ;;;; (dist-walk-known), and meets every third-party system its load needs, so
 ;;;; the client installs them (dist-walk-externals).
 ;;;;
+;;;; THE CONTRIB (internal record plan-0723, decision 1238). The four systems of
+;;;; cl-xml-vocabularies-contrib.asd are named cl-xml-vocabularies-contrib/X,
+;;;; so the index attributes them to their file (until then, named
+;;;; cl-xml-vocabularies/X, they were dropped). Every file's systems are now
+;;;; held indexed, the tools tier alone excepted (*UNINDEXED-FILES*); every
+;;;; file that contributes a system has one named as the file, since
+;;;; Quicklisp's client installs a release by that name for each .asd it
+;;;; lists (FILES-WITHOUT-PRIMARY; the contrib file's primary system); and
+;;;; CONTRIB-CELLS hold what each contrib :description says of lwcells
+;;;; (GPLv3+), README's naming of them, and that each is found by name
+;;;; through its own file.
+;;;;
 ;;;;   (load "tools/dist-readiness.lisp")
 ;;;;   (cl-xml-vocabularies/dist-readiness:index)   ; this tree, as Ultralisp sees it
 
@@ -45,7 +57,9 @@
   (:use #:cl)
   (:export #:index #:system-files #:get-systems #:defsystem-names
            #:walk-count #:walk-problems #:walk-cells #:make-walk-data
-           #:planted-cells #:tree-cells #:cells))
+           #:planted-cells #:tree-cells #:cells
+           #:asd-systems #:lwcells-reach #:contrib-cells #:planted-contrib-cells
+           #:files-without-primary))
 
 (in-package #:cl-xml-vocabularies/dist-readiness)
 
@@ -377,6 +391,17 @@
                                    "ASDF reads (:require NAME) as the system NAME" got))))))))
         (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)))))
 
+(defun files-without-primary (files)
+  "The paths of FILES (INDEX's) that contribute a system but none named as
+   the file. A dist lists each such .asd in the release, and Quicklisp's
+   client installs a release by finding, for each listed .asd, the system
+   named as the file (INSTALL of a RELEASE, its dist.lisp, 2021-02-13): one
+   without fails the install of the whole release (internal record plan-0723 S2)."
+  (loop for (path attributed) in files
+        when (and attributed
+                  (not (assoc (pathname-name path) attributed :test #'string-equal)))
+          collect path))
+
 (defun planted-cells ()
   "The reproduction on a planted tree, (KEY VERDICT MESSAGE) each: a tier
    file its primary .asd reads as it is read is attributed to the primary
@@ -400,6 +425,8 @@
                      ("dist-readiness-q-tier.asd"
                       . ,(format nil "(asdf:defsystem \"dist-readiness-q/x\" ~a~%  ~
                                       :source-file #.(merge-pathnames \"dist-readiness-q.asd\" *load-truename*))~%" meta))
+                     ("dist-readiness-r.asd"
+                      . ,(format nil "(asdf:defsystem \"dist-readiness-r/x\" ~a)~%" meta))
                      ("sub/dist-readiness-s.asd"
                       . ,(format nil "(asdf:defsystem \"dist-readiness-s\" ~a)~%" meta))
                      (".distignore" . ,(format nil "~%^sub/~%"))))
@@ -420,37 +447,192 @@
                            (and (equal ignored '("sub/dist-readiness-s.asd"))
                                 (null (assoc "sub/dist-readiness-s.asd" files :test #'string=)))
                            ".distignore's regex keeps a file out of the index")
+                     (cell "dist-planted-primary"
+                           (equal (files-without-primary files) '("dist-readiness-r.asd"))
+                           "a file contributing systems but none named as the file is named")
                      (cell "dist-planted-metadata"
                            (equal (second (assoc "dist-readiness-p.asd" files :test #'string=))
                                   '(("dist-readiness-p" nil) ("dist-readiness-p/x" (:author))))
                            "a system without :author is named")))))
       (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
 
-(defun by-name-cell (&optional (name "cl-xml-vocabularies/test"))
-  "NAME, a tier system, asked for by name from an empty registry (asdf and
-   uiop alone), as a fresh image or a dist's client asks: (KEY VERDICT
-   MESSAGE). It is found only if cl-xml-vocabularies.asd reads the tier files
-   when the name is asked for."
+(defun by-name-cell (&optional (name "cl-xml-vocabularies/test") (key "dist-by-name") file)
+  "NAME asked for by name from an empty registry (asdf and uiop alone), as a
+   fresh image or a dist's client asks: (KEY VERDICT MESSAGE). A tier system
+   is found only if cl-xml-vocabularies.asd reads the tier files when the
+   name is asked for. FILE, when given, is the .asd's file name NAME must be
+   defined for: a contrib system (internal record plan-0723) is found through its own file,
+   cl-xml-vocabularies-contrib.asd, and names no other as its source file."
   (let* ((outer asdf/system-registry:*registered-systems*)
          (asdf/system-registry:*registered-systems* (make-hash-table :test 'equal)))
     (dolist (k '("asdf" "uiop"))
       (setf (gethash k asdf/system-registry:*registered-systems*) (gethash k outer)))
-    (let ((found (handler-bind ((style-warning #'muffle-warning))
-                   (handler-case (asdf:find-system name nil)
-                     (error (c) (format nil "~a" c))))))
-      (list "dist-by-name"
-            (if (typep found 'asdf:system) :pass :fail)
-            (if (typep found 'asdf:system)
-                (format nil "~a is found by name from an empty registry (defined for ~a)"
-                        name (file-namestring (asdf:system-source-file found)))
-                (format nil "~a is NOT found by name from an empty registry: ~a" name found))))))
+    (let* ((found (handler-bind ((style-warning #'muffle-warning))
+                    (handler-case (asdf:find-system name nil)
+                      (error (c) (format nil "~a" c)))))
+           (source (and (typep found 'asdf:system) (file-namestring (asdf:system-source-file found))))
+           (ok (and source (or (null file) (string= source file)))))
+      (list key
+            (if ok :pass :fail)
+            (cond ((null source)
+                   (format nil "~a is NOT found by name from an empty registry: ~a" name found))
+                  (ok (format nil "~a is found by name from an empty registry (defined for ~a)" name source))
+                  (t (format nil "~a is found by name from an empty registry but defined for ~a, not ~a"
+                             name source file)))))))
+
+;;; The contrib file (internal record plan-0723, decision 1238). Its systems are indexed: they
+;;; are named cl-xml-vocabularies-contrib/X, the primary name the index
+;;; attributes to cl-xml-vocabularies-contrib.asd. The tools tier alone is
+;;; meant to stay out of the index (internal record plan-0711); a system any other .asd
+;;; defines and the index drops is a finding.
+
+(defparameter *unindexed-files* '("cl-xml-vocabularies-tools.asd")
+  "The .asd files whose systems the index is meant not to offer: the tools
+   tier, read on demand under the primary name cl-xml-vocabularies
+   (internal record plan-0711). Every other file's systems must all be attributed to it.")
+
+(defparameter *contrib-file* "cl-xml-vocabularies-contrib.asd"
+  "The file of the contrib systems, the only systems that may need lwcells
+   (GPLv3+; the GPL boundary, test/dependency-pins.lisp).")
+
+(defun asd-systems (asd)
+  "The systems ASD's own text defines, as reading ASD alone registers them
+   (the registry rebound to asdf and uiop, as GET-SYSTEMS reads it): (NAME
+   DESCRIPTION LICENSE DEPENDENCIES) each, DEPENDENCIES the names of its
+   :depends-on, either kind (EDGES)."
+  (let* ((names (defsystem-names asd))
+         (outer asdf/system-registry:*registered-systems*)
+         (asdf/system-registry:*registered-systems* (make-hash-table :test 'equal)))
+    (dolist (k '("asdf" "uiop"))
+      (setf (gethash k asdf/system-registry:*registered-systems*) (gethash k outer)))
+    (handler-bind ((asdf:system-out-of-date
+                     (lambda (c) (declare (ignore c)) (invoke-restart 'continue)))
+                   (style-warning #'muffle-warning))
+      (asdf:load-asd asd))
+    (loop for n in names
+          for s = (asdf:registered-system n)
+          collect (list n (and s (asdf:system-description s)) (and s (asdf:system-license s))
+                        (and s (mapcar #'first (edges s)))))))
+
+(defun lwcells-reach (systems &optional (target "lwcells"))
+  "The names of SYSTEMS (ASD-SYSTEMS') whose dependencies, followed within
+   SYSTEMS, reach TARGET. An edge out of the file is not followed: the GPL
+   boundary holds that no system outside the contrib file reaches lwcells."
+  (let ((memo (make-hash-table :test 'equal)))
+    (labels ((reaches (n stack)
+               (multiple-value-bind (v found) (gethash n memo)
+                 (when found (return-from reaches v)))
+               (unless (member n stack :test #'string=)
+                 (setf (gethash n memo)
+                       (loop for d in (fourth (assoc n systems :test #'string=))
+                               thereis (or (string= d target) (reaches d (cons n stack))))))))
+      (loop for (n) in systems when (reaches n '()) collect n))))
+
+(defun contrib-description-problems (name description license reaches repo-license)
+  "What contrib system NAME's DESCRIPTION and LICENSE fail to say (decision
+   1238): one that REACHES lwcells says it depends on lwcells, its licence
+   GPLv3+, that this repository's MIT licence does not cover it and that what
+   is distributed with it is under GPLv3+; one that does not says it does not
+   depend on lwcells; LICENSE is REPO-LICENSE, the repository's. A list of
+   strings, one per missing item."
+  (let ((d (or description "")) (problems '()))
+    (flet ((needs (text what)
+             (unless (search text d)
+               (push (format nil "~a's :description does not say ~a (~s)" name what text) problems))))
+      (cond (reaches
+             (needs "depends on lwcells" "that it depends on lwcells")
+             (needs "GPLv3+" "lwcells's licence")
+             (needs "MIT licence does not cover" "that this repository's MIT licence does not cover lwcells")
+             (needs "under GPLv3+" "that what is distributed with lwcells is under GPLv3+"))
+            (t (needs "does not depend on lwcells" "that it does not depend on lwcells"))))
+    (unless (equal license repo-license)
+      (push (format nil "~a's :license is ~s, not the repository's ~s" name license repo-license) problems))
+    (nreverse problems)))
+
+(defun readme-contrib-problems (text names)
+  "What README TEXT fails to say of the contrib systems NAMES (decision
+   1238): each named in backquotes, and the paragraph that first names
+   `lwcells` saying it is in Ultralisp and in no Quicklisp dist. A list of
+   strings, one per missing item."
+  (let* ((at (search "`lwcells`" text))
+         (start (and at (let ((p (search (format nil "~%~%") text :end2 at :from-end t))) (if p (+ p 2) 0))))
+         (end (and at (or (search (format nil "~%~%") text :start2 at) (length text))))
+         (paragraph (if at (subseq text start end) ""))
+         (problems '()))
+    (dolist (n names)
+      (unless (search (format nil "`~a`" n) text)
+        (push (format nil "README does not name `~a`" n) problems)))
+    (cond ((null at) (push "README does not name `lwcells`" problems))
+          (t (unless (search "Ultralisp" paragraph)
+               (push "README's lwcells paragraph does not say lwcells is in Ultralisp" problems))
+             (unless (search "no Quicklisp dist" paragraph)
+               (push "README's lwcells paragraph does not say lwcells is in no Quicklisp dist" problems))))
+    (nreverse problems)))
+
+(defun contrib-cells (&optional (root (root)))
+  "The contrib file under ROOT (internal record plan-0723), (KEY VERDICT MESSAGE) each: every
+   system it defines says in its :description whether it depends on lwcells
+   (and, if so, its licence and that this repository's MIT licence does not
+   cover it), :license the repository's; README names each and says where
+   lwcells is; each is found by name from an empty registry, defined for the
+   contrib file itself."
+  (let* ((systems (asd-systems (merge-pathnames *contrib-file* root)))
+         (reach (lwcells-reach systems))
+         (repo-license (asdf:system-license (asdf:find-system "cl-xml-vocabularies")))
+         (unsaid (loop for (n d l) in systems
+                       append (contrib-description-problems n d l (member n reach :test #'string=) repo-license)))
+         (readme (merge-pathnames "README.md" root))
+         (untold (if (probe-file readme)
+                     ;; the systems a user loads, cl-xml-vocabularies-contrib/X;
+                     ;; the file's primary loads nothing (FILES-WITHOUT-PRIMARY)
+                     (readme-contrib-problems (uiop:read-file-string readme)
+                                              (remove-if-not (lambda (n) (find #\/ n)) (mapcar #'first systems)))
+                     (list "no README.md"))))
+    (append
+     (list (list "dist-contrib-description" (if unsaid :fail :pass)
+                 (format nil "each of ~a's ~d systems says whether it depends on lwcells (~{~a~^, ~} do), :license ~s~@[ — not so: ~{~a~^; ~}~]"
+                         *contrib-file* (length systems) reach repo-license unsaid))
+           (list "dist-readme-contrib" (if untold :fail :pass)
+                 (format nil "README names the contrib systems and says lwcells is in Ultralisp and in no Quicklisp dist~@[ — not so: ~{~a~^; ~}~]"
+                         untold)))
+     (loop for (n) in systems
+           collect (by-name-cell n (format nil "dist-by-name ~a" n) *contrib-file*)))))
+
+(defun planted-contrib-cells ()
+  "The contrib cells' judges on planted data, (KEY VERDICT MESSAGE) each:
+   lwcells reached through another system of the file is found and an edge
+   out of it is not followed; a description saying all four things passes,
+   one without the licence or with another :license is named, and so is a
+   system that does not say it does not depend on lwcells; a README naming
+   the systems and lwcells' dists passes, one naming an old name is caught."
+  (let ((good "X. It depends on lwcells (A's, GPLv3+), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+.")
+        (readme (format nil "Intro.~%~%- Contrib (`c/a`, `c/b`): `lwcells`, GPLv3+, in Ultralisp, in no Quicklisp dist.~%~%Next.")))
+    (flet ((cell (key ok what got) (list key (if ok :pass :fail) (format nil "~a~:[ — got ~s~;~]" what ok got))))
+      (list (let ((got (lwcells-reach '(("c/a" nil nil ("lwcells" "x")) ("c/b" nil nil ("c/a")) ("c/c" nil nil ("main/y"))))))
+              (cell "dist-contrib-planted-reach" (equal got '("c/a" "c/b"))
+                    "lwcells reached through another system of the file is found; an edge out of it is not followed" got))
+            (let ((p (contrib-description-problems "c/a" good "MIT" t "MIT")))
+              (cell "dist-contrib-planted-good" (null p) "a description saying all four things passes" p))
+            (let ((p (contrib-description-problems "c/a" (remove #\+ good) "GPL" t "MIT")))
+              (cell "dist-contrib-planted-licence" (= 3 (length p))
+                    "a description without GPLv3+ and another :license are named" p))
+            (let ((p (contrib-description-problems "c/w" "A web endpoint." "MIT" nil "MIT")))
+              (cell "dist-contrib-planted-silent" (= 1 (length p))
+                    "a system not saying it does not depend on lwcells is named" p))
+            (let ((p (readme-contrib-problems readme '("c/a" "c/b"))))
+              (cell "dist-contrib-planted-readme" (null p) "a README naming the systems and lwcells' dists passes" p))
+            (let ((p (readme-contrib-problems readme '("c/a" "old/b"))))
+              (cell "dist-contrib-planted-readme-old" (equal p '("README does not name `old/b`"))
+                    "a README not naming a contrib system is caught" p))))))
 
 (defun tree-cells (&optional (root (root)))
   "ROOT as Ultralisp's check reads it, (KEY VERDICT MESSAGE) each: the check
    passes; each .asd is attributed exactly the systems its own text defines
-   under its own name (none read from another file); every attributed system
-   has :AUTHOR, :DESCRIPTION and :LICENSE; the client's walk of each is under
-   the bound and meets what its load needs; a tier system is found by name."
+   (none read from another file, none dropped but the tools tier's, which
+   *UNINDEXED-FILES* names: internal record plan-0723); every attributed system has
+   :AUTHOR, :DESCRIPTION and :LICENSE; the client's walk of each is under
+   the bound and meets what its load needs; a tier system is found by name;
+   the contrib cells (CONTRIB-CELLS)."
   (multiple-value-bind (files ignored error) (index root)
     (if error
         (list (list "dist-index" :fail
@@ -461,8 +643,13 @@
                              (length files) (and ignored (length ignored))
                              (reduce #'+ files :key (lambda (f) (length (second f)))))))
          (loop for (path attributed nil) in files
-               for own = (remove-if-not (lambda (n) (string-equal (asdf:primary-system-name n) (pathname-name path)))
-                                        (defsystem-names (merge-pathnames path root)))
+               ;; a file's own systems are all it defines, the tools tier's
+               ;; excepted: those under another primary name are meant out
+               for defined = (defsystem-names (merge-pathnames path root))
+               for own = (if (member (file-namestring path) *unindexed-files* :test #'string=)
+                             (remove-if-not (lambda (n) (string-equal (asdf:primary-system-name n) (pathname-name path)))
+                                            defined)
+                             defined)
                for got = (mapcar #'first attributed)
                for extra = (sort (set-difference got own :test #'string-equal) #'string<)
                for missing = (sort (set-difference own got :test #'string-equal) #'string<)
@@ -477,10 +664,15 @@
            (list (list "dist-metadata" (if lacking :fail :pass)
                        (format nil "every indexed system has :author, :description and :license~@[ — lacking: ~{~a~^; ~}~]"
                                lacking))))
+         (let ((lacking (files-without-primary files)))
+           (list (list "dist-file-primary" (if lacking :fail :pass)
+                       (format nil "every .asd that contributes a system has one named as the file, as Quicklisp's client installs a release~@[ — not so: ~{~a~^, ~}~]"
+                               lacking))))
          (walk-cells files (read-walk-data (walk-data-file root)))
-         (list (by-name-cell))))))
+         (list (by-name-cell))
+         (contrib-cells root)))))
 
 (defun cells (&optional (root (root)))
   "The dependency-pins label's dist cells, (KEY VERDICT MESSAGE) each,
    VERDICT :PASS or :FAIL: the planted cells, then ROOT's."
-  (append (planted-cells) (planted-walk-cells) (tree-cells root)))
+  (append (planted-cells) (planted-walk-cells) (planted-contrib-cells) (tree-cells root)))

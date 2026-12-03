@@ -1889,6 +1889,9 @@
   (let ((decl (or (assoc "" decls :test #'string=)
                   (and *element-namespace-fixed*
                        (assoc "" *enclosing-namespace-declarations* :test #'string=)))))
+    ;; ##any is no namespace a constructor names an element in (internal record plan-0727)
+    (when (and (null decl) (equal dom:*default-element-namespace* "##any"))
+      (dom:note-conformance :constructed-in-any))
     (if decl (cdr decl) dom:*default-element-namespace*)))
 
 (defun build-pending-element (form env &optional parent copied)

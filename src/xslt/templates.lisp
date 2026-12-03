@@ -20,7 +20,8 @@
    (wildcards, kind tests, unions with a generic branch, variables,
    anchors), and BY-KIND maps each node kind to the generic ones that can
    match a node of it (internal record plan-0656 R4) — every list of (TEMPLATE . MATCHER)
-   records. See TEMPLATE-CANDIDATES."
+   records. See TEMPLATE-CANDIDATES. The technique, its prior art and its
+   measurement: spec:doc-template-rules#rule-index (implements) “Rules are filed by what they can match”."
   (templates nil :type list)
   (by-mode   nil)
   (dispatch  nil))

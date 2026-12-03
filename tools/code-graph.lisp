@@ -24,7 +24,7 @@
 ;;;;   (load "tools/code-graph.lisp")
 ;;;;   ;; Make sure the systems you want to analyse are loaded first —
 ;;;;   ;; who-calls only sees compiled code in the image.
-;;;;   (asdf:load-system :cl-xml-vocabularies/transforms)
+;;;;   (asdf:load-system :cl-xml-vocabularies-contrib/transforms)
 ;;;;   (cg:build)                              ; harvest → *graph*
 ;;;;   (cg:impact "REPLACE-PARAGRAPH-TEXT-VIA-RUNS")  ; blast radius
 ;;;;   (cg:callers "SET-TEXT")                 ; direct callers

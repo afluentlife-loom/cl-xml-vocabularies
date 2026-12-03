@@ -10,7 +10,8 @@
 ;;;; xqueryx-tests' count fell by the five they are.
 ;;;;
 ;;;; HOW IT RUNS. RUN-ALL runs it in a CHILD SBCL (RUN-SUITE-IN-CHILD)
-;;;; whose only system is cl-xml-vocabularies/clos-navigator: under RUN-ALL
+;;;; whose only system is cl-xml-vocabularies-contrib/clos-navigator (its
+;;;; name since internal record plan-0723; the package is still cl-xml-vocabularies/clos-navigator): under RUN-ALL
 ;;;; every system loads whatever the shard, so a child is how the suite
 ;;;; loads only what it needs, and the gate image no longer loads lwcells.
 ;;;; RUN gives (values PASS FAIL). By hand, with the system loaded:

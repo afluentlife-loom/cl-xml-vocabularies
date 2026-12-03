@@ -33170,6 +33170,8 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (test-plan-0665-one-uri)
   ;; internal record plan-0640 (decision 1082): the condition class follows the code's kind
   (test-plan-0640-condition-class-follows-code)
+  ;; internal record plan-0727 (decision 1247): what is known to be answered wrongly is said
+  (test-plan-0727-conformance-notices)
   ;; internal record plan-0214 (decision 321): none of the QT4 extensions is in this image —
   ;; LAST, so a pin added above that loads one is caught (internal record plan-0584: eight
   ;; pins had come to run after it, and internal record plan-0568's loaded the update
@@ -89680,3 +89682,88 @@ y
                       (princ-to-string
                        (xq:evaluate-xquery
                         (format nil "try { ~a } catch err:~a { 'caught' }" expr code))))))))
+
+(defun test-plan-0727-conformance-notices ()
+  "internal record plan-0727 (decision 1247): what the engine is known to answer wrongly is
+   said where a run meets it. Each cause of DOM::*CONFORMANCE-CAUSES* has a
+   cell that gives its notice and no other, and beside it one that uses the
+   same construct and is right, which gives none; a cause with no cell is red.
+   Nothing is collected, and nothing signalled, where no caller asks; a
+   notice is given once, changes no value, and is dropped by MUFFLE-WARNING;
+   the strict mode's error is in the implementation's own namespace (XSLT 3.0
+   §2.14 Error Handling; XPath 3.1 §2.3.1 Kinds of Errors)."
+  (format t "~%--- internal record plan-0727: conformance notices ---~%")
+  (labels ((xq (expr) (xq:evaluate-xquery expr :language-version :4.0))
+           (sheet (body)
+             (cl-xml-vocabularies/xslt:transform-to-string
+              (cl-xml-vocabularies/dom:scaffold-parse
+               (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template match='/'>~a</xsl:template></xsl:stylesheet>" body))
+              (cl-xml-vocabularies/dom:scaffold-parse "<d/>")))
+           (met (thunk &rest options)
+             (mapcar #'cl-xml-vocabularies/dom:conformance-notice-cause
+                     (first (multiple-value-list
+                             (apply #'cl-xml-vocabularies/dom:call-collecting-conformance-notices
+                                    thunk options))))))
+    (let ((cells
+            (list (list "undeclared-default"
+                        (lambda () (sheet "<s:a xmlns:s='urn:s' xmlns='urn:t'><s:b xmlns=''/></s:a>"))
+                        (lambda () (sheet "<s:a xmlns:s='urn:s' xmlns='urn:t'><b xmlns=''/><s:c/></s:a>")))
+                  (list "type-of-record"
+                        (lambda () (xq "declare record r (h as xs:double); type-of(r(2))"))
+                        (lambda () (xq "type-of({'h': 2e0})")))
+                  (list "cast-of-jnode"
+                        (lambda () (xq "jtree({'a': ['1']})/a castable as array(xs:integer)"))
+                        (lambda () (xq "['1'] castable as array(xs:integer)")))
+                  (list "year-below-one"
+                        (lambda () (xq "format-date(xs:date('-0055-12-01'), '[Y][EN]', 'en', 'AD', ())"))
+                        (lambda () (xq "format-date(xs:date('-0055-12-01'), '[Y]', 'en', 'AD', ()) || format-date(xs:date('0055-12-01'), '[Y][EN]', 'en', 'AD', ())")))
+                  (list "opaque-base-uri"
+                        (lambda () (xq "resolve-uri('b', 'urn:doi:234567')"))
+                        (lambda () (xq "resolve-uri('b', 'http://a/c'), resolve-uri('urn:x', 'urn:doi:234567')")))
+                  (list "prefix-with-whitespace"
+                        (lambda () (xq:evaluate-xquery "namespace-uri-for-prefix('p ', <a xmlns:p='urn:p'/>)" :language-version :3.1))
+                        (lambda () (xq:evaluate-xquery "namespace-uri-for-prefix('p', <a xmlns:p='urn:p'/>)" :language-version :3.1)))
+                  (list "adaptive-datetimestamp"
+                        (lambda () (xq "serialize(xs:dateTimeStamp('2011-07-28T12:34:56-08:00'), {'method': 'adaptive'})"))
+                        (lambda () (xq "serialize(xs:dateTime('2011-07-28T12:34:56-08:00'), {'method': 'adaptive'})")))
+                  (list "constructed-in-any"
+                        (lambda () (xq "declare default element namespace \"##any\"; namespace-uri(<a/>)"))
+                        (lambda () (xq "declare default element namespace \"##any\"; count(<a xmlns=''/>/b)"))))))
+      (loop for (cause met beside) in cells
+            do (check (format nil "P727 ~a: met" cause) (list cause) (met met) :test #'equal)
+               (check (format nil "P727 ~a: beside it, none" cause) '() (met beside) :test #'equal))
+      (check "P727 every cause has its cells"
+             (sort (mapcar #'second cl-xml-vocabularies/dom::*conformance-causes*) #'string<)
+             (sort (mapcar #'first cells) #'string<) :test #'equal))
+    (let* ((expr "for $i in 1 to 50 return string(resolve-uri('b', 'urn:doi:234567'))")
+           (signalled 0)
+           (silent (handler-bind ((cl-xml-vocabularies/dom:conformance-notice
+                                    (lambda (c) (declare (ignore c)) (incf signalled))))
+                     (xq expr))))
+      (check "P727 no caller collects: nothing is signalled" 0 signalled)
+      (multiple-value-bind (notices value)
+          (handler-bind ((cl-xml-vocabularies/dom:conformance-notice
+                           (lambda (c) (declare (ignore c)) (incf signalled))))
+            (cl-xml-vocabularies/dom:call-collecting-conformance-notices
+             (lambda () (xq expr)) :location "m.xq"))
+        (check "P727 met fifty times, signalled and kept once" '(1 1)
+               (list signalled (length notices)) :test #'equal)
+        (check "P727 the value is the one it is without it" silent value :test #'equal)
+        (check "P727 a notice's line"
+               "conformance notice opaque-base-uri (spec:fn-40#func-resolve-uri) at m.xq: a reference was resolved against a base URI that is not hierarchical"
+               (princ-to-string (first notices)) :test #'equal))
+      (check "P727 muffled, it is dropped" '()
+             (handler-bind ((cl-xml-vocabularies/dom:conformance-notice #'muffle-warning))
+               (met (lambda () (xq expr))))
+             :test #'equal)
+      (check "P727 strict: an error in the value's place, its code the implementation's own"
+             "Q{urn:cl-xml-vocabularies:conformance}NONCONFORMING conformance notice opaque-base-uri"
+             (handler-case (met (lambda () (xq expr)) :strict t)
+               (cl-xml-vocabularies/dom:nonconforming-result (e)
+                 (subseq (princ-to-string e) 0 86)))
+             :test #'equal)
+      (check "P727 strict, and nothing met: the value" '(nil "1")
+             (multiple-value-list
+              (cl-xml-vocabularies/dom:call-collecting-conformance-notices
+               (lambda () (princ-to-string (xq "string(1)"))) :strict t))
+             :test #'equal))))

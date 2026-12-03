@@ -3036,7 +3036,8 @@ exec git \"$@\"
                                        (asdf:system-source-directory :cl-xml-vocabularies)))
       (push (run-suite-fn "clos-navigator"
               (lambda () (run-suite-in-child "test/clos-navigator-tests.lisp" "CLOS-NAVIGATOR-TESTS"
-                                             '("cl-xml-vocabularies/clos-navigator"))))
+                                             ;; its name since internal record plan-0723 (decision 1238)
+                                             '("cl-xml-vocabularies-contrib/clos-navigator"))))
             results))
     ;; ---- names as symbols over every navigator backend (internal record plan-0370) ----
     ;; David's decision 629, 2026-11-18: every name a backend answers is a
@@ -4544,6 +4545,10 @@ exec git \"$@\"
     ;; files, 379 citations, on the IMAGE's state. Hand cells (the hard
     ;; ones first), then every tracked file's spans cover its text. Parity
     ;; with the CL reader runs cold: tools/source-parse-parity.lisp.
+    ;; Since internal record plan-0728 (decision 1251) each file must read to its end, a
+    ;; closer too many included, and the pre-commit hook's read check
+    ;; (tools/read-check.lisp), which asks the same judgment of the index,
+    ;; is run on planted files in a throwaway repository.
     ;; Falsified by mutants: #\ dispatch removed (3 cells, 82 files red),
     ;; comment span cut short (3 cells, 571 files), the governed form of a
     ;; #+ split off (2 cells), ; not ending a token (1 cell — the only
@@ -4851,6 +4856,24 @@ exec git \"$@\"
                             (find-symbol "CHECK" "SPEC-LINKS-TESTS"))))
           (when checker
             (push (run-suite-fn "spec-links"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- port-citations: a port's citations, by the same judge ----
+    ;;
+    ;; internal record plan-0716 (decision 1226): tools/port-citations.lisp reads a Rust or
+    ;; Swift port's sources as text and judges what they cite with
+    ;; citation-targets' judge; each port runs it from its own
+    ;; tools/citations.sh, and here it is held on a planted port.
+    (let ((pc (merge-pathnames "test/port-citations-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file pc)
+        (handler-case (load pc) (error () nil))
+        (let ((checker (and (find-package "PORT-CITATIONS-TESTS")
+                            (find-symbol "CHECK" "PORT-CITATIONS-TESTS"))))
+          (when checker
+            (push (run-suite-fn "port-citations"
                     (lambda ()
                       (multiple-value-bind (p f s) (funcall checker :verbose nil)
                         (values p f s))))

@@ -1181,6 +1181,74 @@
                                          (and (eq class :gap) (equal cause (unexplained-cause corpus set))))
                                     collect (list corpus set case)))))
 
+(defparameter +answered-and-not-wrong+
+  '(;; XTRE0540, an error a processor may recover from (decision 1065)
+    "mode-0801b" "import-0502b" "import-0902b" "include-0702b"
+    "conflict-resolution-0102b" "conflict-resolution-0104b" "conflict-resolution-0108b"
+    "conflict-resolution-0110b" "conflict-resolution-1202b" "bug-4702"
+    ;; the Unicode version, the implementation's
+    "regex-syntax-xslt20-0984" "regex-syntax-xslt20-0987"
+    ;; a character reference's spelling, and `the serializer may output any
+    ;; attribute … on a separate line' (spec:ser-40#XML_INDENT-ATTRIBUTES “XML
+    ;; Output Method: indent-attributes”)
+    "serialize-xml-165" "output-0734"
+    ;; the test, or the booking, says the text does not settle it
+    "static-027" "strip-space-009" "type-functions-0503" "sf-reverse-001"
+    ;; the corpus's audit of its own catalogue
+    "catalog-001" "catalog-005")
+  "Cases the bands class :GAP whose answer is no known wrong one: the choice is
+   the implementation's, or nobody has settled it (internal record plan-0727 S1, each read
+   there: internal record plan-0727 (s1-cl-census.txt)).")
+
+(defparameter +announced-wrong-answers+
+  '(("undeclared-default" "namespace-2616")
+    ("type-of-record" "type-of-206" "type-of-207" "type-of-208" "type-of-209")
+    ("cast-of-jnode" "castable-array-012" "castable-map-008" "castable-record-007" "PathExpr-J-479")
+    ("year-below-one" "format-date-en142" "format-dateTime-en141")
+    ("opaque-base-uri" "fn-resolve-uri-50")
+    ("prefix-with-whitespace" "fn-namespace-uri-for-prefix-24")
+    ("adaptive-datetimestamp" "Serialization-adaptive-37a")
+    ("constructed-in-any" "default-namespace-40-16"))
+  "The known wrong answers that come with a conformance notice, by its cause
+   (DOM::*CONFORMANCE-CAUSES*), measured over the bands by internal record plan-0727's
+   instruments/noticed.lisp.")
+
+(defparameter +unannounced-wrong-answer-ceiling+ 63
+  "The known wrong answers that come with neither an error nor a conformance
+   notice, a record a suite and case: a ceiling that only falls (decision 1247).
+   Lower it when a case is answered rightly or announced.")
+
+(defun known-wrong-answers ()
+  "(SUITE . CASE) for each record of the case register (test/case-register.sexp)
+   that failed with no error, is classed :GAP, and is no
+   +ANSWERED-AND-NOT-WRONG+: the engine gave a result, and the wrong one."
+  (loop for (suite corpus set case outcome code)
+          in (getf (uiop:read-file-form
+                    (asdf:system-relative-pathname :cl-xml-vocabularies "test/case-register.sexp"))
+                   :rows)
+        when (and (equal outcome "fail") (null code)
+                  (member corpus '("qt3" "qt4" "xslt30" "xslt40") :test #'equal)
+                  (eq :gap (case-cause corpus set case :fail))
+                  (not (member case +answered-and-not-wrong+ :test #'string=)))
+          collect (cons suite case)))
+
+(defun report-unannounced-wrong-answers (stream)
+  "The ratchet of decision 1247: (values PASS FAIL). Red when more known wrong
+   answers come unannounced than the ceiling, when fewer do (lower it), when an
+   announced case is no known wrong answer any more, or when a cause is none of
+   the engine's."
+  (let* ((wrong (known-wrong-answers))
+         (announced (loop for (nil . cases) in +announced-wrong-answers+ append cases))
+         (silent (remove-if (lambda (w) (member (cdr w) announced :test #'string=)) wrong))
+         (stale (remove-if (lambda (c) (find c wrong :key #'cdr :test #'string=)) announced))
+         (unknown (set-difference (mapcar #'first +announced-wrong-answers+)
+                                  (mapcar #'second cl-xml-vocabularies/dom::*conformance-causes*)
+                                  :test #'string=))
+         (ok (and (= (length silent) +unannounced-wrong-answer-ceiling+) (null stale) (null unknown))))
+    (format stream "  ~:[x~;+~]  known wrong answers: ~d, unannounced ~d (ceiling ~d)~@[; announced and not wrong: ~{~a~^ ~}~]~@[; no such cause: ~{~a~^ ~}~]~%"
+            ok (length wrong) (length silent) +unannounced-wrong-answer-ceiling+ stale unknown)
+    (if ok (values 1 0) (values 0 1))))
+
 (defun run-cause-classes (&key (stream *standard-output*))
   "The gate suite: (values PASS FAIL). PASS counts the static entries
    checked and the run's classed records; FAIL every finding and every
@@ -1216,5 +1284,7 @@
                     (t "FEWER: lower +SYMPTOM-ONLY-BOOKED-CEILING+ to the count")))
       (when (> n +symptom-only-booked-ceiling+)
         (dolist (c symptom-only) (format stream "     ~{~(~a~) ~a ~a~}~%" c)))
-      (values (+ checked *classed-outcomes* (if ok 1 0))
-              (+ (length findings) (length *unclassed-outcomes*) (if ok 0 1))))))
+      ;; …and the wrong answers nothing is said about (internal record plan-0727)
+      (multiple-value-bind (said unsaid) (report-unannounced-wrong-answers stream)
+        (values (+ checked *classed-outcomes* (if ok 1 0) said)
+                (+ (length findings) (length *unclassed-outcomes*) (if ok 0 1) unsaid))))))

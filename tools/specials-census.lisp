@@ -552,6 +552,9 @@
     ("*suppress-indentation-case-warned*" :transform-state "The suppress-indentation values already warned about; a run's record.")
     ;; :configuration — a host switch, constant for a run
     ("*dtd-expansion-limit*"    :configuration "Characters of parameter-entity replacement one DOCTYPE may expand to.")
+    ("*conformance-causes*"     :declared-table "The causes of a wrong answer a run can meet, each its name, section and what is done (internal record plan-0727); read when one is first noted.")
+    ("*conformance-collector*"  :transform-state "The notices a caller is collecting, or NIL, and then a site does nothing (internal record plan-0727); bound by CALL-COLLECTING-CONFORMANCE-NOTICES.")
+    ("*conformance-location*"   :configuration "The module a conformance notice names, the caller's :location.")
     ("*internal-size-contract-policy*" :configuration "The failure dial at the engine's internal size-contract boundaries.")
     ("*stream-producer-timeout*" :configuration "Seconds a stream consumer waits for the producer.")
     ("*stream-queue-capacity*"  :configuration "Batches a stream producer may run ahead.")

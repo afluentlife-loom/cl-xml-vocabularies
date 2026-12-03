@@ -27,6 +27,386 @@
   "Base IRI for the codebase ontology. Matches what patterns.ttl
    uses for the `:` prefix.")
 
+(defparameter *link-vocabulary*
+  '(;; the specifications and their sections — specs.ttl's ABox
+    (":Spec" :class "Specification" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-SPEC-INSTANCES" nil
+     "A specification the codebase cites, one per key of spec-cohesion's *SPEC-META*: a W3C, QT4 Community Group, IETF, OASIS or WHATWG document, or a project document a citation names by section.")
+    (":SpecSection" :class "Spec Section" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-SECTION-INSTANCES" nil
+     "A numbered section within a specification: derived from its tracked copy (tools/spec-sections.sh), else curated in *SECTION-TITLES* for one with no tracked copy.")
+    (":belongsToSpec" :property nil ":SpecSection" ":Spec"
+     "src/spec-cohesion/ontology.lisp EMIT-SECTION-INSTANCES" nil
+     "The specification a section is a section of.")
+    (":sectionNumber" :property nil ":SpecSection" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-SECTION-INSTANCES" nil
+     "The section ID as cited in code (e.g. '§17.3').")
+    (":shortName" :property nil ":Spec" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-SPEC-INSTANCES" nil
+     "The specification's short name as a citation writes it before a section number ('XSLT 3.0', 'F&O 3.1'): *SPEC-META*'s :short. Written since specs.ttl was first emitted; defined 2026-12-02 (internal record plan-0714).")
+    (":emittedBy" :property nil nil "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-LINK-VOCABULARY" nil
+     "The emitter that writes a term — a file and, where one function writes it, that function — so a reader of the graph can find what puts the term there. Every term this ontology defines carries one (internal record plan-0714).")
+    ;; the citation graph — EMIT-COHESION-TTL over the line scan
+    ;; (BUILD-INDEX) or over tools/citation-graph.lisp's edges
+    (":Citation" :class "Citation Edge" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "A citation from a code site to a spec section / grammar anchor / W3C test.")
+    (":citesSpecSection" :property nil ":Citation" ":SpecSection"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The section a section-number citation names, where the corpus has that section (SECTION-ENTRY): the deep link.")
+    (":citesSectionNumber" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "A section number a citation names in a specification whose section the corpus does not hold, as written ('§17.3'): a spec section that could not be deep-linked. Written since the citation edges were first emitted; defined 2026-12-02 (internal record plan-0714).")
+    (":fromFile" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The citing file, project-relative.")
+    (":siteFragment" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "THE IDENTITY of the citing site within its file, as the fragment a locator uses: the qualified definition, and a second segment when this (file, definition, document, section) key carries more than one citation — the author's slug where one is written, an ordinal where none is. The same string docs/ontology/citation-linkbase.xml puts after the file in xlink:href, so the two artefacts name one thing. Added 2026-09-21 with the identity-keyed subject; the document joined the key 2026-10-30 (internal record plan-0062), so one anchor cited from two versions is two sites, not an ordinal pair.")
+    (":fromFunction" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The citing definition, FULLY QUALIFIED as PACKAGE::NAME so a consumer can look the symbol up without reopening the file. Until 2026-08-30 this was the bare local name: of 1532 edges, 1311 were bare and the 34 that looked qualified carried a package-local NICKNAME, which this project resolves through the FILE's in-package and never through a symbol's home package — so 1345 of 1532 could not be resolved at all from this graph. A name that already carries a prefix is left as written rather than double-qualified; :fromPackage is the reading package that resolves it.")
+    (":fromPackage" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The citing file's reading package, from its in-package form. Emitted alongside the qualified name so a consumer can call find-symbol without splitting a string, and so a nickname-prefixed name has something to resolve against.")
+    (":inFile" :property nil ":Citation" nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The citing file as its minted IRI (cl-xml-vocabularies/iri FILE-IRI), beside the :fromFile literal: the name the reltable uses, so a join with it is IRI equality. Absolute at IRI:*REVISION*. Written since 2026-10-04; defined 2026-12-02 (internal record plan-0714).")
+    (":inDefinition" :property nil ":Citation" nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The citing definition as its minted IRI (cl-xml-vocabularies/iri DEFINITION-IRI), present when the edge carries its site (an edge from a citation document): the name the reltable gives the definition. Written since 2026-10-04; defined 2026-12-02 (internal record plan-0714).")
+    (":declaresSpec" :property nil ":Citation" ":Spec"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "Present when the citation NAMES its document in the prose — \"XSLT 2.0 §20.2.6\", \"XPath F&O §3.5\". Emitted because a declaration and a directory guess are different kinds of claim and should be distinguishable in the graph: 468 of 1473 section citations declare, and 191 of those name a document their directory does not.")
+    (":citesDocumentSection" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The section of a PROJECT document — qualified by the document, because a bare section number names nothing outside a specification. Distinct from :citesSpecSection and :citesSectionNumber, both of which assert a W3C specification. Added 2026-08-30: 29 citations naming a markdown document were emitted as spec citations, 25 of them carrying a specification taken from the directory their file happens to sit in.")
+    (":inDocument" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The project document a :doc-section citation names, as written in the source.")
+    (":citesDocument" :property nil ":Citation" nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The project document a :doc-section citation names, as its file IRI (cl-xml-vocabularies/iri) — present only when the document is in the tree; a memory-dir design note has none. The reltable's doc-section target names the same file. Added 2026-10-04.")
+    (":citesDocumentAnchor" :property nil ":Citation" nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The cited section of a project document as an IRI: the document's file IRI and the slug of its heading numbered as cited (derived-tables' slug rule, the one reltable-complete's doc-section targets use), so a citation and the reltable meet by IRI equality. Absent when no numbered heading has that number. Added 2026-10-04.")
+    (":citationKind" :property nil ":Citation" nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "One of :spec-section, :doc-section, :grammar-anchor, :test-id, :spec-fragment.")
+    (":citesAnchor" :property nil ":Citation" nil
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The anchor an XLink-shaped citation (spec:KEY#FRAGMENT) dereferences in the tracked document — a :SpecSection IRI when the fragment is a numbered section, else the :Spec-anchor-id form docs/ontology/anchors.ttl mints, so a code site and the specification's own cross-references meet on one node. Added 2026-09-04.")
+    (":linkRole" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "What the citing site asserts about the anchor — confirms, sharpens, gap, artefact (the return-leg kinds), implements, or cites. The typed arc: the same value names the arcrole urn:x-cl-xml-vocabularies:role:ROLE in the citation linkbase, each defined here.")
+    (":citesRevision" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The revision of a moving (draft) document an XLink-shaped citation names after its key, KEY@REV: the draft's own date or a prefix of its retrieval SHA-256, as specs/drafts/register.xml names it. Absent: the citation is of the current revision. Its anchor and title are checked against that revision's file. Added 2026-10-31 (internal record plan-0073).")
+    (":linkTitle" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The phrase the site quotes from the anchor's text; citation-targets checks it occurs there.")
+    ;; written only for edges from a citation document (tools/citation-graph.lisp);
+    ;; the line scan's Turtle carries none of these
+    (":inSite" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
+     "The definition holding the citation, by its revision-URI pointer. Defined until 2026-12-02 in tools/citation-graph.lisp's own TBox, beside this ontology (internal record plan-0714).")
+    (":carrier" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
+     "Where in the definition the citation is written: docstring, comment, comment-above or string. One per carrier when the citing prose mentions the anchor in more than one.")
+    (":placement" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
+     "For a citation outside every definition: header or detached.")
+    (":attribution" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
+     "Why its spec is believed: declared, document, path or none.")
+    (":scope" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
+     "What the citation is about: one definition, a section (a ;;; heading and the forms under it) or the file (a ;;;; comment).")
+    (":mentions" :property nil ":Citation" "xsd:integer"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
+     "How many times the citing prose mentions this anchor — one edge, its mentions counted (citation-graph:graph-edges).")
+    (":about" :property nil ":Citation" "xsd:string"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" nil
+     "For a section citation: each definition under the heading, by its revision-URI pointer.")
+    ;; the citation roles: the arcroles of the citation linkbase
+    ;; (EMIT-LINKBASE-XML), from a code site's locator to the anchor's;
+    ;; +FRAGMENT-ROLES+ and tools/citation/citations.rnc's role choice
+    ;; enumerate the same six
+    ("<urn:x-cl-xml-vocabularies:role:cites>" :property "cites" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-LINKBASE-XML" nil
+     "The site cites the anchor: it names the passage its code answers to, and claims no more. The role of a fragment citation that names none, and of every section citation.")
+    ("<urn:x-cl-xml-vocabularies:role:implements>" :property "implements" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-LINKBASE-XML" nil
+     "The site implements the anchor: the definition is where the passage's rule is carried out.")
+    ("<urn:x-cl-xml-vocabularies:role:confirms>" :property "confirms" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-LINKBASE-XML" nil
+     "A return-leg kind: the site records that the anchor's text confirms what the code does, read from the specification after the code was written.")
+    ("<urn:x-cl-xml-vocabularies:role:sharpens>" :property "sharpens" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-LINKBASE-XML" nil
+     "A return-leg kind: the site records that the anchor's text narrows what the code had assumed.")
+    ("<urn:x-cl-xml-vocabularies:role:gap>" :property "gap" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-LINKBASE-XML" nil
+     "A return-leg kind: the site records that the code does not yet do what the anchor requires.")
+    ("<urn:x-cl-xml-vocabularies:role:artefact>" :property "artefact" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-LINKBASE-XML" nil
+     "A return-leg kind: the site records an artefact of the specification itself — an erratum, an inconsistency, a draft's defect — at the anchor.")
+    ;; the literate server's linkbase (tools/literate-server.lisp LINKBASE,
+    ;; its +ARCROLES+ and +ROLES+)
+    ("<urn:cl-xml-vocabularies:literate-server:spec-citations>" :class "spec citations" nil nil
+     "tools/literate-server.lisp LINKBASE" nil
+     "The role of the literate server's one extended link: the code's spec citations, code to anchor and back, with the corpus cases that exercise the code.")
+    ("<urn:cl-xml-vocabularies:literate-server:cites>" :property "cites" nil nil
+     "tools/literate-server.lisp LINK-GRAPH" nil
+     "From a citing or raising form's locator to a spec anchor's: the form cites the anchor. Every citation role but implements collapses to this one in the literate server's view.")
+    ("<urn:cl-xml-vocabularies:literate-server:implements>" :property "implements" nil nil
+     "tools/literate-server.lisp LINK-GRAPH" nil
+     "From a form's locator to a spec anchor's: the form's citation has the role implements.")
+    ("<urn:cl-xml-vocabularies:literate-server:implemented-by>" :property "implemented by" nil nil
+     "tools/literate-server.lisp LINK-GRAPH" nil
+     "From a spec anchor's locator back to each form that cites it: the inverse arc, so a reader at the specification reaches the code.")
+    ("<urn:cl-xml-vocabularies:literate-server:exercised-by>" :property "exercised by" nil nil
+     "tools/literate-server.lisp LINK-GRAPH" nil
+     "From a form's locator to a corpus case's resource: a test case whose recorded outcome names the form's file. The project's `tests' relation: no emitter relates a case to a spec anchor directly.")
+    ;; the reltable (tools/reltable.lisp, its +TERMS+): locator roles as
+    ;; classes, arcroles as properties between them
+    ("<urn:cl-xml-vocabularies:reltable:system>" :class "system" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "An ASDF system, located by its definition's revision-URI pointer in its .asd.")
+    ("<urn:cl-xml-vocabularies:reltable:source-file>" :class "source file" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A source file a system's :file component names, or a file read in a package.")
+    ("<urn:cl-xml-vocabularies:reltable:static-file>" :class "static file" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A file a system's :static-file component names.")
+    ("<urn:cl-xml-vocabularies:reltable:external-system>" :class "external system" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A system a system depends on that this repository does not define (a resource, named).")
+    ("<urn:cl-xml-vocabularies:reltable:require-module>" :class "require module" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A module a system's (:require …) dependency names (a resource, named).")
+    ("<urn:cl-xml-vocabularies:reltable:package-definition>" :class "package definition" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A defpackage form, by its revision-URI pointer.")
+    ("<urn:cl-xml-vocabularies:reltable:specification>" :class "specification" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A declared capability's specification version, spec:KEY — the citations' own identity for it (data/capabilities.xml).")
+    ("<urn:cl-xml-vocabularies:reltable:conformance-evidence>" :class "conformance evidence" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "A file a capability names as its conformance evidence: a test suite's results, a census.")
+    ("<urn:cl-xml-vocabularies:reltable:backlog-item>" :class "backlog item" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "The docs/backlog/ page holding a capability's reasoning.")
+    ("<urn:cl-xml-vocabularies:reltable:has-component>" :property "has component"
+     "<urn:cl-xml-vocabularies:reltable:system>" "<urn:cl-xml-vocabularies:reltable:source-file>"
+     "tools/reltable.lisp RENDER" nil
+     "A system has a source file among its components.")
+    ("<urn:cl-xml-vocabularies:reltable:has-static-file>" :property "has static file"
+     "<urn:cl-xml-vocabularies:reltable:system>" "<urn:cl-xml-vocabularies:reltable:static-file>"
+     "tools/reltable.lisp RENDER" nil
+     "A system has a static file among its components.")
+    ("<urn:cl-xml-vocabularies:reltable:depends-on>" :property "depends on"
+     "<urn:cl-xml-vocabularies:reltable:system>" nil
+     "tools/reltable.lisp RENDER" nil
+     "A system depends on another: a system of this repository, an external system or a required module.")
+    ("<urn:cl-xml-vocabularies:reltable:loads-after>" :property "loads after" nil nil
+     "tools/reltable.lisp RENDER" nil
+     "Within a system, a component file loads after another (:serial order or a component's :depends-on): one arc per edge of the load order, between source or static files.")
+    ("<urn:cl-xml-vocabularies:reltable:read-in>" :property "read in"
+     "<urn:cl-xml-vocabularies:reltable:source-file>" "<urn:cl-xml-vocabularies:reltable:package-definition>"
+     "tools/reltable.lisp RENDER" nil
+     "A file is read in a package: its in-package names the package the defpackage defines.")
+    ("<urn:cl-xml-vocabularies:reltable:implementation-of>" :property "implementation of"
+     "<urn:cl-xml-vocabularies:reltable:system>" "<urn:cl-xml-vocabularies:reltable:specification>"
+     "tools/reltable.lisp RENDER" nil
+     "A system implements a declared capability's specification.")
+    ("<urn:cl-xml-vocabularies:reltable:evidences>" :property "evidences"
+     "<urn:cl-xml-vocabularies:reltable:conformance-evidence>" "<urn:cl-xml-vocabularies:reltable:specification>"
+     "tools/reltable.lisp RENDER" nil
+     "A file is a capability's conformance evidence.")
+    ("<urn:cl-xml-vocabularies:reltable:plans>" :property "plans"
+     "<urn:cl-xml-vocabularies:reltable:backlog-item>" "<urn:cl-xml-vocabularies:reltable:specification>"
+     "tools/reltable.lisp RENDER" nil
+     "The backlog item plans the capability: its status is planned.")
+    ("<urn:cl-xml-vocabularies:reltable:considers>" :property "considers"
+     "<urn:cl-xml-vocabularies:reltable:backlog-item>" "<urn:cl-xml-vocabularies:reltable:specification>"
+     "tools/reltable.lisp RENDER" nil
+     "The backlog item considers the capability: its status is considered.")
+    ("<urn:cl-xml-vocabularies:reltable:declines>" :property "declines"
+     "<urn:cl-xml-vocabularies:reltable:backlog-item>" "<urn:cl-xml-vocabularies:reltable:specification>"
+     "tools/reltable.lisp RENDER" nil
+     "The backlog item declines the capability: its status is declined. Written when a capability is declined; none is at 2026-12-02.")
+    ("<urn:cl-xml-vocabularies:reltable:assesses>" :property "assesses"
+     "<urn:cl-xml-vocabularies:reltable:backlog-item>" "<urn:cl-xml-vocabularies:reltable:specification>"
+     "tools/reltable.lisp RENDER" nil
+     "The backlog item assesses the capability: any other status.")
+    ;; the reltable's complete view (tools/reltable-complete.xsl): the
+    ;; links derived on demand — literate blocks to definitions, citations
+    ;; to sections
+    ("<urn:cl-xml-vocabularies:reltable:literate-block>" :class "literate block" nil nil
+     "tools/reltable-complete.xsl" nil
+     "A block of a literate document (a data-for weave) that tangles to a definition.")
+    ("<urn:cl-xml-vocabularies:reltable:definition>" :class "definition" nil nil
+     "tools/reltable-complete.xsl" nil
+     "A top-level definition, by its revision-URI pointer: a citation's site, or a literate block's tangle target.")
+    ("<urn:cl-xml-vocabularies:reltable:file-section>" :class "file section" nil nil
+     "tools/reltable-complete.xsl" nil
+     "A ;;; section of a source file — a heading and the forms under it — as a citation's site.")
+    ("<urn:cl-xml-vocabularies:reltable:doc-section>" :class "document section" nil nil
+     "tools/reltable-complete.xsl" nil
+     "A section of a project document a citation names (its file and the slug of the numbered heading).")
+    ("<urn:cl-xml-vocabularies:reltable:spec-section>" :class "specification section" nil nil
+     "tools/reltable-complete.xsl" nil
+     "A section of a specification a citation names.")
+    ("<urn:cl-xml-vocabularies:reltable:tangles-to>" :property "tangles to"
+     "<urn:cl-xml-vocabularies:reltable:literate-block>" "<urn:cl-xml-vocabularies:reltable:definition>"
+     "tools/reltable-complete.xsl" nil
+     "A literate block tangles to the definition it holds the text of (docs/design-reltable.md N6).")
+    ("<urn:cl-xml-vocabularies:reltable:cites>" :property "cites" nil nil
+     "tools/reltable-complete.xsl" nil
+     "A site (a definition, a file section or a file) cites a specification section or a project document's section, its mentions counted (docs/design-reltable.md N5); the complete table's form of the citation graph's :Citation.")
+    ;; the changesets between sessions (tools/changeset.lisp RENDER):
+    ;; theirs and base locators of one changed definition
+    ("<urn:cl-xml-vocabularies:changeset:supersedes>" :property "supersedes" nil nil
+     "tools/changeset.lisp RENDER" nil
+     "Their revision of a definition supersedes the base's: the definition changed between the two commits.")
+    ("<urn:cl-xml-vocabularies:changeset:adds>" :property "adds" nil nil
+     "tools/changeset.lisp RENDER" nil
+     "Their revision adds the definition, with no definition named to follow.")
+    ("<urn:cl-xml-vocabularies:changeset:follows>" :property "follows" nil nil
+     "tools/changeset.lisp RENDER" nil
+     "Their revision adds the definition after the one the `after' locator names, so the receiver inserts it there.")
+    ("<urn:cl-xml-vocabularies:changeset:removes>" :property "removes" nil nil
+     "tools/changeset.lisp RENDER" nil
+     "Their revision removes the base's definition.")
+    ;; the test-outcome graph (tools/outcome-graph.lisp and its three
+    ;; projections, docs/backlog/test-outcome-graph.xhtml)
+    (":TestRun" :class "Test Run" nil nil
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "One gate (or complement) run's per-case outcomes, urn:cl-xml-vocabularies:test:run:COMMIT:STARTED.")
+    (":TestOutcome" :class "Test Outcome" nil nil
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "One case's outcome in one run: a blank node, written untyped (its :ofCase and :inRun say what it is).")
+    (":TestCase" :class "Test Case" nil nil
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "A corpus test case, urn:cl-xml-vocabularies:test:case:CORPUS:SET:NAME; written untyped.")
+    (":TestSet" :class "Test Set" nil nil
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "A corpus's test set, urn:cl-xml-vocabularies:test:set:CORPUS:SET; written untyped.")
+    (":TestCorpus" :class "Test Corpus" nil nil
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "A test corpus (qt3, qt4, xslt30, …), urn:cl-xml-vocabularies:test:corpus:NAME; written untyped.")
+    (":FailureCause" :class "Failure Cause" nil nil
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "A booked cause of failing cases, urn:cl-xml-vocabularies:test:cause:ID; written untyped.")
+    (":runKind" :property nil ":TestRun" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "gate or complement.")
+    (":commit" :property nil ":TestRun" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The commit the run judged.")
+    (":host" :property nil ":TestRun" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The host the run ran on.")
+    (":started" :property nil ":TestRun" "xsd:dateTime"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "When the run started.")
+    (":ofCase" :property nil ":TestOutcome" ":TestCase"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The case an outcome is of.")
+    (":inRun" :property nil ":TestOutcome" ":TestRun"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The run an outcome was recorded in.")
+    (":inSuite" :property nil ":TestOutcome" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The gate suite (a RUN-ALL label) that recorded the outcome.")
+    (":outcome" :property nil ":TestOutcome" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "pass, fail, skip or another of the results document's outcomes.")
+    (":errorCode" :property nil ":TestOutcome" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The error code the case raised, where it raised one.")
+    (":reason" :property nil ":TestOutcome" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "Why the case was skipped or failed, as the results document says.")
+    (":causeClass" :property nil nil "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The class of a failure's booked cause, on the outcome and on the cause.")
+    (":causedBy" :property nil ":TestOutcome" ":FailureCause"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The booked cause of a failing outcome.")
+    (":causeId" :property nil ":FailureCause" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The cause's identifier in its booking table.")
+    (":caseName" :property nil ":TestCase" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The case's name in its set.")
+    (":inSet" :property nil ":TestCase" ":TestSet"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The set a case belongs to (also written for a booked case by tools/outcome-graph.lisp PROJECT-BOOKINGS).")
+    (":setName" :property nil ":TestSet" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The set's name in its corpus.")
+    (":inCorpus" :property nil ":TestSet" ":TestCorpus"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The corpus a set belongs to.")
+    (":corpusName" :property nil ":TestCorpus" "xsd:string"
+     "tools/outcome-graph/results-to-ntriples.xsl" nil
+     "The corpus's name.")
+    (":testsSpecAnchor" :property "tests" ":TestSet" nil
+     "tools/outcome-graph/catalogue-to-ntriples.xsl" nil
+     "THE `tests' LINK KIND: a test set tests the specification anchor its catalogue's link names (spec:KEY#idref, offered to each key of the document's family and joining where the anchor exists, through owl:sameAs). Written since 2026-10-22; internal record plan-0708's census missed it, counting `tests' as a citation role only.")
+    (":testsSectionRef" :property nil ":TestSet" nil
+     "tools/outcome-graph/catalogue-to-ntriples.xsl" nil
+     "A test set tests a section its catalogue names by number: a blank node carrying :refSpec and :refNumber.")
+    (":refSpec" :property nil nil ":Spec"
+     "tools/outcome-graph/catalogue-to-ntriples.xsl" nil
+     "The specification of a :testsSectionRef.")
+    (":refNumber" :property nil nil "xsd:string"
+     "tools/outcome-graph/catalogue-to-ntriples.xsl" nil
+     "The section number of a :testsSectionRef, with its section sign.")
+    (":inSystem" :property nil nil "xsd:string"
+     "tools/outcome-graph/reltable-to-ntriples.xsl" nil
+     "A source file (its revision IRI, the citation graph's :inFile) is a component of the named ASDF system, read from data/reltable.xml.")
+    (":bookedIn" :property nil ":TestCase" "xsd:string"
+     "tools/outcome-graph.lisp PROJECT-BOOKINGS" nil
+     "The booking table (a ledger of the gate's expected failures or skips) a case is booked in.")
+    ;; the layered spec link's rows as triples (tools/spec-links.lisp TURTLE)
+    (":Quote" :class "Quote" nil nil
+     "tools/spec-links.lisp TURTLE" nil
+     "A verified quote: a passage of a specification the code quotes, held as data/spec-links.sexp's row — its durable key (the copy's digest, an XPath into the copy, the quote's hash) and its public link (internal record plan-0708).")
+    (":quotes" :property "quotes" nil ":Quote"
+     "tools/spec-links.lisp TURTLE" nil
+     "A citing file quotes the passage: the relation each spec-links row holds, from each file its :sites names.")
+    (":quoteText" :property nil ":Quote" "xsd:string"
+     "tools/spec-links.lisp TURTLE" nil
+     "The quote as the tracked copy spells it, whitespace collapsed.")
+    (":quoteHash" :property nil ":Quote" "xsd:string"
+     "tools/spec-links.lisp TURTLE" nil
+     "SHA-256 of the quote's UTF-8, its first 16 hex digits: the quote's identity.")
+    (":quotedIn" :property nil ":Quote" "xsd:string"
+     "tools/spec-links.lisp TURTLE" nil
+     "The spec-queries key of the document the quote is in (KEY@DATE for a held revision of a moving draft; doc-PAGE for a project page).")
+    (":copyDigest" :property nil ":Quote" "xsd:string"
+     "tools/spec-links.lisp TURTLE" nil
+     "SHA-256 of the tracked copy the key was made against, its first 16 hex digits.")
+    (":quoteXPath" :property nil ":Quote" "xsd:string"
+     "tools/spec-links.lisp TURTLE" nil
+     "An XPath selecting, in the tracked copy, the smallest element holding the quote, climbing from the nearest id the page carries.")
+    (":publicLink" :property nil ":Quote" nil
+     "tools/spec-links.lisp TURTLE" nil
+     "The link a stranger follows: the canonical page, the nearest id it carries and a URL Fragment Text Directive for the quote."))
+  "Every term the project's emitters write, DEFINED ONCE (internal record plan-0714,
+   decision 1220; internal record plan-0708 F6): (TERM KIND LABEL DOMAIN RANGE EMITTER
+   VIEWS COMMENT), TERM as Turtle writes it, KIND :CLASS or :PROPERTY,
+   EMITTER the file and function that write it. EMIT-SPECS-TTL renders
+   every row into docs/ontology/specs.ttl, the ontology ontology-freshness
+   regenerates and compares; EMIT-COHESION-TTL renders the rows whose VIEWS
+   hold :COHESION into its own view, from this one table. anchors.ttl's
+   terms are its stylesheet's (tools/spec-anchor-graph-ttl.xsl), not
+   repeated here. tools/ontology-terms.lisp's cell fails on a term an
+   emitter writes that no row (or anchors.ttl) defines.")
+
 (defun emit-ontology-ttl (&key (root-rel "src/"))
   "Generate docs/ontology/specs.ttl (tracked: the specifications and their
    sections, which change with the section tables, not with the code), and
@@ -85,20 +465,28 @@
   (format s "@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .~%~%"))
 
 (defun emit-spec-tbox (s)
+  "specs.ttl's TBox: every term the project's emitters write, from
+   *LINK-VOCABULARY* (internal record plan-0714) — the ontology's one definition of each."
   (format s "###############################################################################~%")
-  (format s "# TBox — Spec / SpecSection classes + properties~%")
+  (format s "# TBox — every term the project's emitters write, each defined once,~%")
+  (format s "# with its emitter (spec-cohesion's *LINK-VOCABULARY*)~%")
   (format s "###############################################################################~%~%")
-  (format s ":Spec a rdfs:Class ;~%")
-  (format s "    rdfs:label \"W3C Spec\" ;~%")
-  (format s "    rdfs:comment \"A W3C specification document that the codebase cites.\" .~%~%")
-  (format s ":SpecSection a rdfs:Class ;~%")
-  (format s "    rdfs:label \"Spec Section\" ;~%")
-  (format s "    rdfs:comment \"A numbered section within a W3C spec.\" .~%~%")
-  (format s ":belongsToSpec a rdf:Property ;~%")
-  (format s "    rdfs:domain :SpecSection ; rdfs:range :Spec .~%~%")
-  (format s ":sectionNumber a rdf:Property ;~%")
-  (format s "    rdfs:domain :SpecSection ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The section ID as cited in code (e.g. '§17.3').\" .~%~%"))
+  (emit-link-vocabulary s *link-vocabulary*))
+
+(defun emit-link-vocabulary (s rows)
+  "ROWS of *LINK-VOCABULARY* as Turtle definitions, one a term, each
+   beginning its line with the term: its kind, label, domain and range
+   where it has them, its emitter (:emittedBy) and its definition."
+  (dolist (row rows)
+    (destructuring-bind (term kind label domain range emitter views comment) row
+      (declare (ignore views))
+      (format s "~A a ~A ;~%" term (if (eq kind :class) "rdfs:Class" "rdf:Property"))
+      (when label
+        (format s "    rdfs:label \"~A\" ;~%" (escape-ttl-string label)))
+      (when (or domain range)
+        (format s "   ~@[ rdfs:domain ~A ;~]~@[ rdfs:range ~A ;~]~%" domain range))
+      (format s "    :emittedBy \"~A\" ;~%" (escape-ttl-string emitter))
+      (format s "    rdfs:comment \"~A\" .~%~%" (escape-ttl-string comment)))))
 
 (defun emit-spec-instances (s)
   (format s "###############################################################################~%")
@@ -177,53 +565,10 @@
   (format s "###############################################################################~%")
   (format s "# TBox — :Citation properties~%")
   (format s "###############################################################################~%~%")
-  (format s ":Citation a rdfs:Class ;~%")
-  (format s "    rdfs:label \"Citation Edge\" ;~%")
-  (format s "    rdfs:comment \"A citation from a code site to a spec section / grammar anchor / W3C test.\" .~%~%")
-  (format s ":citesSpecSection a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range :SpecSection .~%~%")
-  (format s ":fromFile a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string .~%~%")
-  ;; :fromLine removed 2026-09-30 — see EMIT-CITATION-EDGE.
-  (format s ":siteFragment a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"THE IDENTITY of the citing site within its file, as the fragment a locator uses: the qualified definition, and a second segment when this (file, definition, document, section) key carries more than one citation — the author's slug where one is written, an ordinal where none is. The same string docs/ontology/citation-linkbase.xml puts after the file in xlink:href, so the two artefacts name one thing. Added 2026-09-21 with the identity-keyed subject; the document joined the key 2026-10-30 (internal record plan-0062), so one anchor cited from two versions is two sites, not an ordinal pair.\" .~%~%")
-  (format s ":fromFunction a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The citing definition, FULLY QUALIFIED as PACKAGE::NAME so a consumer can look the symbol up without reopening the file. Until 2026-08-30 this was the bare local name: of 1532 edges, 1311 were bare and the 34 that looked qualified carried a package-local NICKNAME, which this project resolves through the FILE's in-package and never through a symbol's home package — so 1345 of 1532 could not be resolved at all from this graph. A name that already carries a prefix is left as written rather than double-qualified; :fromPackage is the reading package that resolves it.\" .~%~%")
-  (format s ":fromPackage a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The citing file's reading package, from its in-package form. Emitted alongside the qualified name so a consumer can call find-symbol without splitting a string, and so a nickname-prefixed name has something to resolve against.\" .~%~%")
-  (format s ":declaresSpec a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range :Spec ;~%")
-  (format s "    rdfs:comment \"Present when the citation NAMES its document in the prose — \\\"XSLT 2.0 §20.2.6\\\", \\\"XPath F&O §3.5\\\". Emitted because a declaration and a directory guess are different kinds of claim and should be distinguishable in the graph: 468 of 1473 section citations declare, and 191 of those name a document their directory does not.\" .~%~%")
-  (format s ":citesDocumentSection a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The section of a PROJECT document — qualified by the document, because a bare section number names nothing outside a specification. Distinct from :citesSpecSection and :citesSectionNumber, both of which assert a W3C specification. Added 2026-08-30: 29 citations naming a markdown document were emitted as spec citations, 25 of them carrying a specification taken from the directory their file happens to sit in.\" .~%~%")
-  (format s ":inDocument a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The project document a :doc-section citation names, as written in the source.\" .~%~%")
-  (format s ":citesDocument a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ;~%")
-  (format s "    rdfs:comment \"The project document a :doc-section citation names, as its file IRI (cl-xml-vocabularies/iri) — present only when the document is in the tree; a memory-dir design note has none. The reltable's doc-section target names the same file. Added 2026-10-04.\" .~%~%")
-  (format s ":citesDocumentAnchor a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ;~%")
-  (format s "    rdfs:comment \"The cited section of a project document as an IRI: the document's file IRI and the slug of its heading numbered as cited (derived-tables' slug rule, the one reltable-complete's doc-section targets use), so a citation and the reltable meet by IRI equality. Absent when no numbered heading has that number. Added 2026-10-04.\" .~%~%")
-  (format s ":citationKind a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ;~%")
-  (format s "    rdfs:comment \"One of :spec-section, :doc-section, :grammar-anchor, :test-id, :spec-fragment.\" .~%~%")
-  (format s ":citesAnchor a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ;~%")
-  (format s "    rdfs:comment \"The anchor an XLink-shaped citation (spec:KEY#FRAGMENT) dereferences in the tracked document — a :SpecSection IRI when the fragment is a numbered section, else the :Spec-anchor-id form docs/ontology/anchors.ttl mints, so a code site and the specification's own cross-references meet on one node. Added 2026-09-04.\" .~%~%")
-  (format s ":linkRole a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"What the citing site asserts about the anchor — confirms, sharpens, gap, artefact (the return-leg kinds), implements, or cites. The typed arc: the same value is the xlink:arcrole in docs/ontology/citation-linkbase.xml.\" .~%~%")
-  (format s ":citesRevision a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The revision of a moving (draft) document an XLink-shaped citation names after its key, KEY@REV: the draft's own date or a prefix of its retrieval SHA-256, as specs/drafts/register.xml names it. Absent: the citation is of the current revision. Its anchor and title are checked against that revision's file. Added 2026-10-31 (internal record plan-0073).\" .~%~%")
-  (format s ":linkTitle a rdf:Property ;~%")
-  (format s "    rdfs:domain :Citation ; rdfs:range xsd:string ;~%")
-  (format s "    rdfs:comment \"The phrase the site quotes from the anchor's text; citation-targets checks it occurs there.\" .~%~%")
+  ;; the rows of the one vocabulary this view's terms are (internal record plan-0714): the
+  ;; definitions docs/ontology/specs.ttl carries, not a second copy of them
+  (emit-link-vocabulary s (remove-if-not (lambda (row) (member :cohesion (seventh row)))
+                                         *link-vocabulary*))
   (format s "###############################################################################~%")
   (format s "# ABox — citation edges (~D total)~%" (length edges))
   (format s "###############################################################################~%~%")

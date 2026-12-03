@@ -15,7 +15,7 @@
 (let ((*standard-output* (make-broadcast-stream))
       (*error-output* (make-broadcast-stream)))
   (ql:quickload '("cl-xml-vocabularies/all" "cl-xml-vocabularies/test"
-                  "cl-xml-vocabularies/web" "cl-xml-vocabularies/source-parse")
+                  "cl-xml-vocabularies-contrib/web" "cl-xml-vocabularies/source-parse")
                 :silent t))
 (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
   (load (merge-pathnames "test/source-parse-tests.lisp" root))

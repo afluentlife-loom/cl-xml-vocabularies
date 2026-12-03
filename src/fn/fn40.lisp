@@ -1110,7 +1110,10 @@
           ;; \"jnode()\"" (the J1 queue, 2026-10-14: its draft example
           ;; became answerable when fn:jtree did)
           ((cl-xml-vocabularies/dom:gnode-p item t) "jnode()")
-          ((xm:xdm-map-p item) "map(*)")
+          ((xm:xdm-map-p item)
+           (when (typep item 'xm::xdm-record)
+             (cl-xml-vocabularies/dom:note-conformance :type-of-record))
+           "map(*)")
           ((and (vectorp item) (not (stringp item))) "array(*)")
           ((or (xpath-function-item-p item) (functionp item)) "fn(*)")
           (schema-type

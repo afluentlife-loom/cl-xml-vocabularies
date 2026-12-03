@@ -540,6 +540,9 @@ classes."
                  ;; contract, its mismatch condition beside W1's, and the
                  ;; internal boundaries at *safety* 2 (WSL day10, 2026-10-22)
                  (:file "size-contracts")
+                 ;; What the engine is known to answer wrongly, said where a
+                 ;; run meets it (internal record plan-0727, decision 1247)
+                 (:file "conformance-notices")
                  ;; The document judged against its DTD AS IT IS READ: one
                  ;; validator core, a fold tap of obligations over it, and a
                  ;; scanner handler (streamed validation step D, 2026-10-19;
@@ -1804,26 +1807,29 @@ classes."
 
 ;;; THE TIERS (proposal, branch play/afl-tiers; docs/dependency-map.md). This
 ;;; file is the USER SURFACE. The development tooling (tests, the gate's
-;;; instruments, the code and citation tools, the graph oracle harness) and
-;;; the optional CONTRIB systems (the Clack endpoint, the lwcells navigator,
-;;; the form schema) are defined in the two files below, so that every
+;;; instruments, the code and citation tools, the graph oracle harness) is
+;;; defined in cl-xml-vocabularies-tools.asd, so that every
 ;;; cl-xml-vocabularies/X name still resolves through this file.
-;;; Definitions only: nothing in them is loaded, and none of their
-;;; dependencies is needed, until one of their systems is asked for.
+;;; Definitions only: nothing in it is loaded, and none of its dependencies
+;;; is needed, until one of its systems is asked for. The optional CONTRIB
+;;; systems (the Clack endpoint, the lwcells navigator, the form schema) are
+;;; named cl-xml-vocabularies-contrib/X since internal record plan-0723 (decision 1238):
+;;; ASDF and a dist's index find them through cl-xml-vocabularies-contrib.asd
+;;; itself, and this file does not read it.
 ;;;
 ;;; READ ON DEMAND, NOT AS THIS FILE IS READ (internal record plan-0711, decision 1213). A
 ;;; dist indexes a repository by reading each .asd and keeping the systems
 ;;; registered while it is read whose primary name is the file's name
 ;;; (Ultralisp's quickdist, GET-SYSTEMS): read from here eagerly, the 35 tier
-;;; systems were offered by the dist beside the user surface. So the tier
-;;; files are read the first time ASDF is asked for a secondary
+;;; systems were offered by the dist beside the user surface. So the tools
+;;; tier is read the first time ASDF is asked for a secondary
 ;;; cl-xml-vocabularies/X it has not registered — the search function below
 ;;; (the ASDF manual, "Controlling where ASDF searches for systems") — every
 ;;; name unchanged, and (asdf:load-system "cl-xml-vocabularies/test") works
 ;;; as before. docs/dist-readiness.md says what each dist sees.
 (defparameter *cl-xml-vocabularies-tier-files*
   (mapcar (lambda (tier) (merge-pathnames tier (or *load-truename* *compile-file-truename*)))
-          '("cl-xml-vocabularies-tools.asd" "cl-xml-vocabularies-contrib.asd")))
+          '("cl-xml-vocabularies-tools.asd")))
 
 (defun cl-xml-vocabularies-tier-search (name)
   "ASDF search function: asked for a secondary cl-xml-vocabularies/X that is

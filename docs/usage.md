@@ -77,3 +77,28 @@ standard input), `-o:FILE` the output, `-it:NAME` start at a named
 template, `-im:NAME` apply templates in a named mode. `bin/cl-xslt --help`
 lists the rest, and README's [CLI](../README.md#cli) section has a run
 from an empty directory.
+
+## Conformance notices
+
+Some causes of a wrong answer are known, and are said where a run meets them.
+Nothing is collected unless you ask:
+
+```lisp
+(let ((sheet  (cl-xml-vocabularies/dom:parse-xml *sheet-string*))
+      (source (cl-xml-vocabularies/dom:parse-xml "<d><i/><i/></d>")))
+  (cl-xml-vocabularies/dom:call-collecting-conformance-notices
+   (lambda () (cl-xml-vocabularies/xslt:transform-to-string sheet source))
+   :location "book.xsl"))
+```
+
+Its first value is a list of `conformance-notice` conditions, one for each cause
+the run met, and the function's own values follow. Each has a cause, the section
+the engine departs from, the module you named and what the engine does
+(`conformance-notice-cause`, `-spec`, `-location`, `-what`). It does not name the
+instruction. A notice never changes a value.
+
+A notice is a `warning`, and it is signalled when it is met, so a handler can
+drop it with `muffle-warning`. With `:strict t` a notice is an error in place of
+the values: `nonconforming-result`, which prints the code
+`Q{urn:cl-xml-vocabularies:conformance}NONCONFORMING`. XPath and XQuery calls
+can be collected in the same way.

@@ -576,8 +576,11 @@
 
 (defparameter +child-launch-allowed+
   '(("tools/perf-ratchet.lisp" "defun %other-sbcl-cpu-percent"
-     "names sbcl only to find other SBCL processes in ps's output; starts none"))
-  "Forms %SBCL-LAUNCH-FORMS finds that start no SBCL: (FILE HEAD WHY).")
+     "names sbcl only to find other SBCL processes in ps's output; starts none")
+    ("test/source-parse-tests.lisp" "defun call-with-planted-repository"
+     "the pre-commit hook's read check (internal record plan-0728): a bare SBCL, --no-userinit and no ASDF, that LOADs two source files and writes no FASL, so there is no translation to own"))
+  "Forms %SBCL-LAUNCH-FORMS finds that start no SBCL, or one that compiles
+   nothing to a FASL: (FILE HEAD WHY).")
 
 (defun %form-spans (text)
   "(values SPANS READ-P): (START . END) of every top-level form in TEXT,

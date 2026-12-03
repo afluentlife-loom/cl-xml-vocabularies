@@ -23,6 +23,16 @@ issue can name it: `docs/techniques/joins.md#hash-join`. An id is never
 reused or renamed; a section that is replaced keeps its id and says what
 replaced it.
 
+The code cites a section the way it cites a specification: the page as a
+document key, `doc-` and the page's name, the section by its id, and the
+heading quoted after it, so `spec:doc-joins#hash-join` followed by the
+heading in curly quotes. The gate checks each such citation as it checks
+one of a W3C specification — the id is on the page and the heading is
+under it — against the page's XML form, `data/doc-copies/joins.xhtml`,
+which `tools/doc-copies.lisp` renders from the page and the gate holds to
+it. A citation's public link is the page in the published tree at its
+release tag.
+
 - **Prior art** names the source by author, year and a permanent address.
   Listing it means the technique is of that kind, not that the authors'
   design was copied.
