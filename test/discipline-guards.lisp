@@ -2159,7 +2159,8 @@
     ;; namespace is the XS namespace — the prefixed arm goes through
     ;; XSD-NAMESPACE-DESIGNATOR-P; the unprefixed one compares the
     ;; default namespace's URI. 1/0 (QT3 cbcl-cast-derived-001).
-    ("src/eval/eval.lisp" "extract-single-type" 1 0)
+    ;; extract-single-type's comparison until internal record plan-0748, which shares it
+    ("src/eval/eval.lisp" "non-constructor-target-type-p" 1 0)
     ;; W4 (2026-10-10, booked at integration): a built-in is an XSD type
     ;; object whose QName is in the XS namespace — the namespace picks
     ;; the keyword spine; the local name then goes through
@@ -4912,6 +4913,35 @@
 (defparameter +late-bound-hooks+
   '(("CL-XML-VOCABULARIES/TYPES" "*SCHEMA-TYPE-LABELLER*"
      "src/eval/eval.lisp" "src/types/registry.lisp")
+    ;; internal record plan-0747 (decision 1276): the layer hooks and load-order lookups a
+    ;; lower file made by name, each now a hook it declares and a later
+    ;; layer fills when it loads
+    ("CL-XML-VOCABULARIES/FN"    "*NODE-ATOMIZER*"
+     "src/eval/eval.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*DYNAMIC-EVALUATION-READER*"
+     "src/xslt/package.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*PROCESSOR-VERSION-READER*"
+     "src/eval/environment.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*XSLT-ONLY-FUNCTIONS*"
+     "src/eval/environment.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*XPATH-1.0-COMPAT-READER*"
+     "src/eval/eval.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*NAMED-FUNCTION-LOOKUP*"
+     "src/eval/eval.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*SCHEMA-TYPE-FINDER*"
+     "src/eval/eval.lisp" "src/fn/context.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*EVALUATOR-LOADED-P*"
+     "src/eval/eval.lisp" "src/fn/runtime.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*RECORD-FIELD-CONVERTER*"
+     "src/eval/eval.lisp" "src/fn/runtime.lisp")
+    ("CL-XML-VOCABULARIES/FN"    "*MAP-OR-ARRAY-CALLER*"
+     "src/eval/eval.lisp" "src/fn/sequences.lisp")
+    ("CL-XML-VOCABULARIES/ERROR-KIND" "*CODE-CONDITION-CLASS-FINDER*"
+     "src/eval/environment.lisp" "src/vocab/error-kind.lisp")
+    ("CL-XML-VOCABULARIES/DOM"   "*SAFETY-READER*"
+     "src/eval/eval.lisp" "src/dom/sink.lisp")
+    ("CL-XML-VOCABULARIES/TEXT"  "*PATTERN-MEMO-CLEARER*"
+     "src/fn/regex.lisp" "src/text/heddle-unicode.lisp")
     ;; The XDM map protocol's key semantics (op:same-key): the map
     ;; package installs them, since they need the fn: value types the
     ;; protocol sits below (2026-10-08).
@@ -7743,7 +7773,7 @@
     (:name "xsl:message content"
      :where "xslt/instructions.lisp — %recovered-message-content"
      :semantic t
-     :discharges "any error building the message content — the message is then the error's report, and the transformation continues (§23.1)"
+     :discharges "any error building the message content — the message is then the error's report, and the transformation continues (XSLT 3.0 §23.1 Messages); a failed xsl:assert's content the same, and the assertion then raises its own code (XSLT 3.0 §23.2 Assertions, internal record plan-0755)"
      :propagates ())
     (:name "xsl:evaluate target"
      :where "xslt/instructions.lisp — %evaluate-target"

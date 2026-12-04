@@ -2384,12 +2384,15 @@ exec git \"$@\"
   "Each label of ASKED (%ASKED-LABELS) with no entry in RESULTS — RUN-ALL's
    entries, a (LABEL :NOT-THIS-SHARD) or (LABEL :LAND-TIME) answer counting
    as one — printed on a line naming it and what escaped this file's
-   guarded loads (*SWALLOWED*, at most SHOWN entries, via %SWALLOWED-FOR).
-   Returns the entries RUN-ALL pushes: under a SHARD, (LABEL 0 1 NIL) for
-   each, a failure; in a full run none, the suite roster failing the label
-   as MISSING already (internal record plan-0425, decision 692; internal record plan-0404's R3: a shard
-   whose guarded load swallowed spec-rule-conformance's error read TOTAL
-   0 / 0, GREEN)."
+   guarded loads (*SWALLOWED*, at most SHOWN entries, via %SWALLOWED-FOR),
+   then the EXPECTED-SUITES total: how many labels were asked for, how many
+   reported, how many did not. Returns the entries RUN-ALL pushes: (LABEL 0 1
+   NIL) for each missing label, a failure of its own — under a SHARD
+   (internal record plan-0425, decision 692; internal record plan-0404's R3: a shard whose guarded load
+   swallowed spec-rule-conformance's error read TOTAL 0 / 0, GREEN) and, since
+   internal record plan-0747 (decision 1277), in a whole gate too, where until then the suite
+   roster's one MISSING failure stood for them all and a label the roster
+   lacked was asked for by nothing."
   (let ((missing (remove-if (lambda (label) (assoc label results :test #'string=)) asked))
         (swallowed (if (listp swallowed) (reverse swallowed) '())))
     (dolist (label missing)
@@ -2400,7 +2403,34 @@ exec git \"$@\"
                         ~:[no error escaped a guarded load in this run~;a guarded load swallowed: ~:*~{~a~^; ~}~]~
                         ~[~:;~:* (and ~d more)~]]~%"
                 label shard lines (- (length named) (length lines)))))
-    (and shard (mapcar (lambda (label) (list label 0 1 nil)) missing))))
+    (format stream "~&  EXPECTED-SUITES: ~d asked, ~d reported, ~d missing~%"
+            (length asked) (- (length asked) (length missing)) (length missing))
+    (mapcar (lambda (label) (list label 0 1 nil)) missing)))
+
+(defun fail-stale-loads (results &key (swallowed *swallowed*) (stream *standard-output*))
+  "RESULTS, each suite that RAN although an error escaped a guarded load of
+   its own file — the file named as its label, tools/LABEL.lisp — failed once
+   more, on a line naming the file and the error. Such a suite ran on what the
+   load left: definitions from before the error, or from an earlier load of
+   the file in this image; at the base a census whose reload failed after a
+   first load ran green on the first load's CHECK (internal record plan-0747 S1, decision
+   1277). An entry not counted in integers (:LAND-TIME, :NOT-THIS-SHARD) is
+   left as it is."
+  (let ((swallowed (if (listp swallowed) swallowed '())))
+    (mapcar (lambda (entry)
+              (let* ((label (first entry))
+                     (own (and (integerp (second entry)) (integerp (third entry))
+                               (find-if (lambda (e)
+                                          (let ((file (second e)))
+                                            (and file (string-equal (pathname-name file) label))))
+                                        swallowed))))
+                (if (null own)
+                    entry
+                    (progn
+                      (format stream "~&  [~a: ran, but the load of its own file ~a failed — ~a: it ran on what that load left]~%"
+                              label (second own) (first own))
+                      (list* label (second entry) (1+ (third entry)) (cdddr entry))))))
+            results)))
 
 (defun run-all (&key include-qt3 include-graph-differential include-swift include-rust
                      results-file shard)
@@ -4611,6 +4641,25 @@ exec git \"$@\"
                       (lambda () (multiple-value-bind (p f s) (funcall checker)
                                    (if s (values p f s) (values p f)))))
                     results))))))
+    ;; ---- live-includes: change told through XInclude (internal record plan-0734) ----
+    ;;
+    ;; Which includes an edit touches, by cells and by an oracle that
+    ;; serialises every fragment again after every change set of a seeded
+    ;; corpus; the event stream that names them, over a socket of its own.
+    ;; Loaded only where the label runs, as literate-server is: Clack.
+    (when (and (or (null *shard-labels*) (member "live-includes" *shard-labels* :test #'string=))
+               (load-suite :cl-xml-vocabularies-contrib/web)
+               (load-suite :clack-handler-hunchentoot))
+      (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
+        (when (probe-file (merge-pathnames "test/live-includes-tests.lisp" root))
+          (push (run-suite-fn "live-includes"
+                  (lambda ()
+                    (load (merge-pathnames "test/live-includes-corpus.lisp" root))
+                    (load (merge-pathnames "test/live-includes-tests.lisp" root))
+                    ;; another editor's edits of a live document (internal record plan-0741)
+                    (load (merge-pathnames "test/live-includes-editors.lisp" root))
+                    (funcall (find-symbol "RUN" "LIVE-INCLUDES-EDITORS"))))
+                results))))
     ;; ---- the citation graph, built on demand from the documents ----
     ;;
     ;; Added 2026-10-02 (narrative citation-graph-on-edit-2026-10): the
@@ -6448,6 +6497,23 @@ exec git \"$@\"
                       (%differential-verdict "partial-rejudge-differential" disagreements control))))
                 results))))
     ;; ---- the advisory cap (internal record plan-0144, review G8; +ADVISORY-CAP+) ----
+    ;; ---- Every run-time name lookup resolves (internal record plan-0747, decision 1277) ----
+    ;; tools/name-lookups.lisp: every find-symbol, intern, symbol-function …
+    ;; of src/ and of the contrib systems the gate loads, found by the code
+    ;; DOM and resolved in the image the gate has loaded by now — late, so
+    ;; it is the gate's: a file no loaded system compiles is listed, not
+    ;; resolved, and a target in an optional system is checked when that
+    ;; system is loaded. It loads no system itself: loading the gate's others
+    ;; here reloaded sixteen loaded ones (XR1, internal record plan-0747 S2). The file is
+    ;; loaded INSIDE the runner: a load that fails is this suite's failure,
+    ;; never its absence.
+    (let ((nl (merge-pathnames "tools/name-lookups.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (push (run-suite-fn "name-lookups-resolve"
+              (lambda ()
+                (load nl)
+                (funcall (find-symbol "CHECK" "NAME-LOOKUPS"))))
+            results))
     ;; The consing and skip ratchets' tighten lines, registered as they
     ;; print (NOTE-ADVISORY), counted against a cap that only falls.
     (let ((sym (and (find-package "CL-XML-VOCABULARIES/TEST")
@@ -6526,6 +6592,12 @@ exec git \"$@\"
                                  pseudo)))
       (unless roster
         (format t "~&  [unreported labels: ~a did not read — every shard label asked for]~%" gr))
+      ;; ---- A suite that ran on a failed load of its own file FAILS ----
+      ;; (internal record plan-0747, decision 1277): its CHECK was there from before the
+      ;; error or from an earlier load, so it neither failed nor went
+      ;; missing. Asked BEFORE the missing labels' rows are pushed: those
+      ;; did not run, and their row is their one failure.
+      (setf results (fail-stale-loads results))
       (dolist (entry (report-unreported asked results :shard (and *shard-labels* shard)))
         (push entry results)))
     ;; ---- A shard keeps its own suites only ----

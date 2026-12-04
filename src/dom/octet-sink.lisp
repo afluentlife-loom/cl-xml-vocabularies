@@ -127,6 +127,16 @@
   (scope-object nil)
   ;; xsl:copy / xsl:element inherit-namespaces="no" (%O-MARK-NON-INHERITING)
   (non-inheriting nil :type boolean)
+  ;; The default namespace node this element has of its OWN, for a child of a
+  ;; non-inheriting one (%O-INHERITED-DEFAULT): its URI, "" for an element in
+  ;; no namespace, or — read only when asked — the scope list it was given
+  ;; whole (%SINK-NAMESPACES); NIL when it has only what it inherits.
+  (own-default nil :type (or list string))
+  ;; The default such a child has from its ancestors, where the text's scope
+  ;; says another: ("" . URI), in force from its start tag on and written when
+  ;; that closes, unless a default of its own arrives first and takes its
+  ;; place — one tag never says xmlns twice (internal record plan-0750).
+  (inherited-default nil :type list)
   ;; THE HELD DECLARATIONS (internal record plan-0400, decision 659): the namespace
   ;; declarations ((PREFIX . URI)) this open start tag has accepted and
   ;; not yet written, newest first, written SORTED BY PREFIX — as the tree
@@ -587,6 +597,10 @@
         (funcall thunk)))
     (setf (oframe-held frame) '()))
   (unless (oframe-discard frame)
+    ;; no default of its own came: the one its ancestors give it
+    ;; (%O-HOLD-INHERITED-DEFAULT)
+    (when (oframe-inherited-default frame)
+      (push (shiftf (oframe-inherited-default frame) nil) (oframe-held-declarations frame)))
     (%o-write-held-declarations sink frame)))
 
 (defun %o-close-start-tag (sink frame)
@@ -889,17 +903,51 @@
   (let ((frame (first (osink-stack sink))))
     (when frame (setf (oframe-non-inheriting frame) t))))
 
-(defun %o-undeclare-inherited-default (sink parent prefix)
-  "Under a non-inheriting PARENT, a PREFIXED child does not see the
-   default namespace in force there, and XML can say so only by
-   undeclaring it: xmlns=\"\". An unprefixed child needs nothing here —
-   its own binding is declared or undeclared by %SINK-START-ELEMENT's
-   own-namespace rule — and a prefixed binding cannot be undeclared in
-   XML 1.0, so the default is the whole of what serialisation can carry."
-  (when (and parent (oframe-non-inheriting parent)
-             prefix (plusp (length prefix))
-             (plusp (length (or (cdr (assoc "" (osink-scope sink) :test #'string=)) ""))))
-    (%sink-namespace sink "" "")))
+(defun %o-inherited-default (frames)
+  "The default namespace an element written inside FRAMES, its open ancestors
+   innermost first, has from them, or \"\": XSLT 3.0 §5.7.1's last rule, as the
+   piece tree reads it (IN-SCOPE-NAMESPACE-BINDINGS) — the nearest one's that has
+   one of its own, or that is in no namespace, and none where that one is
+   non-inheriting."
+  (dolist (frame frames "")
+    (let ((own (oframe-own-default frame)))
+      (when (listp own) ; a scope list, or NIL
+        (setf own (cdr (find-if (lambda (b) (and (zerop (length (car b))) (plusp (length (cdr b)))))
+                                own))))
+      (when own
+        (return (if (oframe-non-inheriting frame) "" own))))))
+
+(defun %o-hold-inherited-default (sink frame parents)
+  "FRAME, a PREFIXED element just opened inside PARENTS: under a non-inheriting
+   one it has the default %O-INHERITED-DEFAULT says, which the text's scope may
+   not. The difference is put in force and held (OFRAME-INHERITED-DEFAULT) until
+   the start tag closes. An unprefixed child needs nothing here — its own
+   binding is declared or undeclared by %SINK-START-ELEMENT's own-namespace
+   rule — and a prefixed binding cannot be undeclared in XML 1.0, so the default
+   is the whole of what serialisation can carry. Until internal record plan-0750 xmlns=\"\" was
+   declared at once: with the child's own default after it, twice on one tag."
+  (when (and parents (oframe-non-inheriting (first parents)))
+    (let ((inherited (%o-inherited-default parents)))
+      (unless (string= inherited (%o-scope-default sink))
+        (let ((binding (cons "" inherited)))
+          (push binding (osink-scope sink))
+          (push binding (oframe-bindings frame))
+          (setf (oframe-inherited-default frame) binding
+                (oframe-scope-object frame) nil))))))
+
+(defun %o-own-default (sink frame uri)
+  "The open element FRAME is given the default namespace URI of its own. One it
+   was to have from its ancestors (OFRAME-INHERITED-DEFAULT) is withdrawn, and
+   the scope is again what the text around the element says."
+  (setf (oframe-own-default frame) uri)
+  (let ((held (oframe-inherited-default frame)))
+    (when held
+      (flet ((without (list) ; its tail is shared: scopes are persistent
+               (append (ldiff list (member held list :test #'eq))
+                       (rest (member held list :test #'eq)))))
+        (setf (osink-scope sink) (without (osink-scope sink))
+              (oframe-bindings frame) (without (oframe-bindings frame))
+              (oframe-inherited-default frame) nil)))))
 
 (defmethod %sink-start-element ((sink octet-sink) namespace-uri local-name prefix)
   ;; Under prefix normalization an XHTML / SVG / MathML element is
@@ -939,7 +987,9 @@
         ;; inherit the parent's whole-scope claim (see %SINK-NAMESPACES)
         (when parent (setf (oframe-scope-object frame) (oframe-scope-object parent)))
         (push frame (osink-stack sink))
-        (%o-undeclare-inherited-default sink parent prefix)
+        (if (plusp (length prefix))
+            (%o-hold-inherited-default sink frame (rest (osink-stack sink)))
+            (setf (oframe-own-default frame) (or namespace-uri "")))
         ;; The element's OWN namespace binding is declared here if it is not
         ;; already in force — a start-element in a namespace nobody has
         ;; declared is unserialisable otherwise. This is what STP's
@@ -1230,6 +1280,7 @@
         (prefix (or prefix "")) (uri (or uri "")))
     (unless frame (refuse sink :namespace))
     (when (oframe-has-content frame) (refuse sink :namespace))
+    (when (zerop (length prefix)) (%o-own-default sink frame uri))
     ;; Only what is NEW at this point — a redeclaration of the binding
     ;; already in force writes nothing, which is what keeps a copied
     ;; subtree from re-declaring its ancestors' namespaces at every
@@ -1263,12 +1314,16 @@
   (let ((frame (first (osink-stack sink))))
     (cond
       ((null bindings) t)
-      ((and frame (eq bindings (oframe-scope-object frame))) t)
+      ((and frame (eq bindings (oframe-scope-object frame)))
+       ;; an unprefixed element's name has said its own
+       (unless (stringp (oframe-own-default frame)) (setf (oframe-own-default frame) bindings))
+       t)
       (t
        (let ((own (or skip-prefix ""))
              (normalize (%o-prefix-normalization-p sink)))
          (dolist (b bindings)
            (unless (or (equal (car b) own)
+                       (undeclaration-no-node-p b)
                        ;; Serialization 3.1 §6: a declaration of one of
                        ;; the three namespaces is removed under prefix
                        ;; normalization.
@@ -1404,7 +1459,7 @@
    element needs nothing here: %SINK-START-ELEMENT's own-name rule writes its
    default either way. The copied node itself is the producer's: its
    inheritance at the insertion point is the producer's rule (XSLT 3.0
-   §11.1.3's inherit-namespaces, %O-UNDECLARE-INHERITED-DEFAULT)."
+   §11.1.3's inherit-namespaces, %O-HOLD-INHERITED-DEFAULT)."
   (let ((own (if (eq (car memo) bindings)
                  (cdr memo)
                  (setf (car memo) bindings
@@ -1414,6 +1469,25 @@
                frame (find #\: (oframe-qname frame)))
       (%sink-namespace sink "" ""))
     own))
+
+(defun %o-copy-namespaces (sink node prefix copy-namespaces parent-default memo)
+  "In %SINK-COPY's walk, the namespaces of NODE's copy, just started and named
+   with PREFIX; returns the default its children's are compared with
+   (%O-COPY-UNDECLARE-DEFAULT, whose PARENT-DEFAULT and MEMO these are), or NIL.
+
+   The whole source scope goes through the identity-keyed path — every
+   element of one scaffold scope presents the same list, and after the first
+   only EQ runs. (A per-binding dedupe here was 33×33 string compares per VOL04
+   element: 147 → 358 ms. Measured 2026-08-19.) With none copied, what fixup
+   makes is each element's own in a stylesheet's copy (PB-WALK-COPY's
+   :WITHHELD; internal record plan-0750). Out of %SINK-COPY for the complexity ratchet."
+  (cond (copy-namespaces
+         (let ((bindings (in-scope-namespace-bindings node)))
+           (%sink-namespaces sink bindings :skip-prefix prefix)
+           (%o-copy-undeclare-default sink bindings parent-default memo)))
+        (*stylesheet-namespace-nodes*
+         (%o-mark-non-inheriting sink)
+         nil)))
 
 (defun %o-blit-range (sink node &optional (copy-namespaces t))
   "The source octets of NODE's content as (values OCTETS START END) when
@@ -1461,18 +1535,8 @@
                        (prefix (if colon (subseq qn 0 colon) ""))
                        (own-default nil))
                   (%sink-start-element sink (or (namespace-uri n) "") (local-name n) prefix)
-                  ;; The whole source scope, through the identity-keyed
-                  ;; path — every element of one scaffold scope presents
-                  ;; the same list, and after the first only EQ runs.
-                  ;; (A per-binding dedupe here was 33×33 string compares
-                  ;; per VOL04 element: 147 → 358 ms. Measured 2026-08-19.)
-                  ;; Below the copied node, the default is decided against
-                  ;; the tree parent's (%O-COPY-UNDECLARE-DEFAULT; internal record plan-0650).
-                  (when copy-namespaces
-                    (let ((bindings (in-scope-namespace-bindings n)))
-                      (%sink-namespaces sink bindings :skip-prefix prefix)
-                      (setf own-default
-                            (%o-copy-undeclare-default sink bindings parent-default memo))))
+                  (setf own-default
+                        (%o-copy-namespaces sink n prefix copy-namespaces parent-default memo))
                   (dolist (a (attributes n))
                     (let* ((aq (qualified-name a))
                            (ac (and aq (position #\: aq))))
@@ -1713,6 +1777,18 @@
   (let ((frame (first (osink-stack sink))))
     (+ (osink-written sink) (osink-fill sink)
        (if frame (length (oframe-held-declarations frame)) 0))))
+
+(defun octet-sink-octets-released (sink)
+  "The octets SINK has written to its stream: what LEFT it, never taken
+   back (internal record plan-0730, decision 1253). Unlike SINK-OUTPUT-POSITION, which
+   counts what was accepted — the buffer and what a hold keeps back
+   included, and so steps back when a hold is rolled back — this only
+   grows. A collecting sink (no stream) has released nothing until the
+   caller reads it."
+  (if (osink-out sink)
+      (- (osink-written sink)
+         (loop for chunk in (osink-held sink) sum (length chunk)))
+      0))
 
 ;;; ===================================================================
 ;;; The tee

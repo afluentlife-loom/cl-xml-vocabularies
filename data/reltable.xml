@@ -177,6 +177,7 @@
     <component xlink:type="locator" xlink:href="src/dom/dtd-stream.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/dom/canonical.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/dom/mutation.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/dom/change.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/dom/dtd-partial.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/dom/jnode.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
@@ -598,6 +599,7 @@
     <component xlink:type="locator" xlink:href="src/xinclude/fn-option.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/xinclude/htmx-rewrite.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/xinclude/lazy.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/xinclude/live.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/xpointer)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/dom)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
@@ -1224,10 +1226,14 @@
     <component xlink:type="locator" xlink:href="src/web/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/web/fragment-endpoint.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/web/editor-server.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/web/change-log.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/web/change-stream.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <static-file xlink:type="locator" xlink:href="src/web/live-includes.js" xlink:label="static" xlink:role="urn:cl-xml-vocabularies:reltable:static-file"/>
     <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/impl)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="clack"/>
     <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="babel"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="static" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-static-file"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
   </system>
@@ -1372,8 +1378,9 @@
     <component xlink:type="locator" xlink:href="src/dom/dtd-stream.lisp" xlink:label="n27" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/dom/canonical.lisp" xlink:label="n28" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/dom/mutation.lisp" xlink:label="n29" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/dom/dtd-partial.lisp" xlink:label="n30" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
-    <component xlink:type="locator" xlink:href="src/dom/jnode.lisp" xlink:label="n31" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/dom/change.lisp" xlink:label="n30" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/dom/dtd-partial.lisp" xlink:label="n31" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/dom/jnode.lisp" xlink:label="n32" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
@@ -1404,6 +1411,7 @@
     <arc xlink:type="arc" xlink:from="n29" xlink:to="n28" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n30" xlink:to="n29" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n31" xlink:to="n30" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n32" xlink:to="n31" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
   </load-order>
   <load-order xlink:type="extended" system="cl-xml-vocabularies/dom-html5">
     <component xlink:type="locator" xlink:href="src/dom/html5-navigator.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -1957,11 +1965,13 @@
     <component xlink:type="locator" xlink:href="src/xinclude/fn-option.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/xinclude/htmx-rewrite.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/xinclude/lazy.lisp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/xinclude/live.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
   </load-order>
   <load-order xlink:type="extended" system="cl-xml-vocabularies/xlink">
     <component xlink:type="locator" xlink:href="src/xlink/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -2379,8 +2389,14 @@
     <component xlink:type="locator" xlink:href="src/web/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/web/fragment-endpoint.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/web/editor-server.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/web/change-log.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/web/change-stream.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <static-file xlink:type="locator" xlink:href="src/web/live-includes.js" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:static-file"/>
     <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
   </load-order>
   <package xlink:type="extended" name="abstraction-ledger">
     <definition xlink:type="locator" xlink:href="tools/abstraction-ledger.lisp#package(abstraction-ledger)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
@@ -2511,6 +2527,7 @@
     <definition xlink:type="locator" xlink:href="src/dom/package.lisp#package(cl-xml-vocabularies/dom)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
     <reader xlink:type="locator" xlink:href="src/dom/byte-scan.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/dom/canonical.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/dom/change.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/dom/conformance-notices.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/dom/declaration-units.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/dom/dtd-model.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -2883,6 +2900,8 @@
   </package>
   <package xlink:type="extended" name="cl-xml-vocabularies/web">
     <definition xlink:type="locator" xlink:href="src/web/package.lisp#package(cl-xml-vocabularies/web)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+    <reader xlink:type="locator" xlink:href="src/web/change-log.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/web/change-stream.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/web/editor-server.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/web/fragment-endpoint.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
@@ -2899,6 +2918,7 @@
     <reader xlink:type="locator" xlink:href="src/xinclude/fn-option.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/xinclude/htmx-rewrite.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/xinclude/lazy.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/xinclude/live.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <reader xlink:type="locator" xlink:href="src/xinclude/resolver.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
   </package>

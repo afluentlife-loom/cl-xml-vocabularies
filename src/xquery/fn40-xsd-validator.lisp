@@ -172,19 +172,24 @@
    validation seam uses."
   (multiple-value-bind (type violation)
       (xsd-validator-attribute-type attribute vocabularies mode type)
-    (let ((violation (or violation (and type (xsd-validator-attribute-violation attribute type))))
-          ;; a parentless attribute of the same name and value, built as
-          ;; a computed attribute constructor builds one
-          ;; (EVAL-ATTRIBUTE-CONSTRUCTOR): XSLT::DEEP-COPY-ITEM answers
-          ;; the attribute ITSELF, which annotating would then alter
-          (copy (build-detached
-                 (lambda ()
-                   (dom:sink-attribute (dom:namespace-uri attribute) (dom:local-name attribute)
-                                       (let* ((name (dom:qualified-name attribute))
-                                              (colon (position #\: name)))
-                                         (and colon (subseq name 0 colon)))
-                                       (dom:string-value attribute)))
-                 :attribute t)))
+    (let* ((violation (or violation (and type (xsd-validator-attribute-violation attribute type))))
+           ;; its [schema normalized value], when it is valid: XDM 3.1 §6.3.4
+           ;; Construction from a PSVI (internal record plan-0753)
+           (value (if (and type (null violation))
+                      (cl-xml-vocabularies/xsd:schema-normalized-value (dom:string-value attribute) type)
+                      (dom:string-value attribute)))
+           ;; a parentless attribute of the same name and that value, built as
+           ;; a computed attribute constructor builds one
+           ;; (EVAL-ATTRIBUTE-CONSTRUCTOR): XSLT::DEEP-COPY-ITEM answers
+           ;; the attribute ITSELF, which annotating would then alter
+           (copy (build-detached
+                  (lambda ()
+                    (dom:sink-attribute (dom:namespace-uri attribute) (dom:local-name attribute)
+                                        (let* ((name (dom:qualified-name attribute))
+                                               (colon (position #\: name)))
+                                          (and colon (subseq name 0 colon)))
+                                        value))
+                  :attribute t)))
       (when (and type (null violation))
         (let ((name (cl-xml-vocabularies/xsd:xsd-type-qname type)))
           (funcall (xslt::schema-validation-annotate-hook) copy

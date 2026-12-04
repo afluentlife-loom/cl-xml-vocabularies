@@ -43,13 +43,14 @@
     (setf (gethash element nav:*non-inheriting-elements*) t))
   element)
 
-(defun nav:mark-local-namespaces (element)
+(defun nav:mark-local-namespaces (element &optional (mark :local))
   "Record that ELEMENT's OWN namespace nodes are not inherited by its
    descendants, while what it inherited still passes through — the
-   value :LOCAL beside the boundary's T in NAV:*NON-INHERITING-ELEMENTS*.
-   The STP twin of PB-MARK-LOCAL-NAMESPACES (copy-namespaces=\"no\")."
+   value :LOCAL or, the stylesheet's, :WITHHELD beside the boundary's T in
+   NAV:*NON-INHERITING-ELEMENTS*. The STP twin of PB-MARK-LOCAL-NAMESPACES,
+   which says how the two differ."
   (when element
-    (setf (gethash element nav:*non-inheriting-elements*) :local))
+    (setf (gethash element nav:*non-inheriting-elements*) mark))
   element)
 
 (defun %note-attribute-prefixes (note element)
@@ -74,7 +75,10 @@
 
 (defmethod nav:in-scope-namespace-bindings ((node stp:element))
   (let ((bindings '())
-        (seen (make-hash-table :test 'equal)))
+        (seen (make-hash-table :test 'equal))
+        ;; the ancestor walked keeps its bindings from its descendants, and
+        ;; each still stops an outer one of its name (PB-MARK-LOCAL-NAMESPACES)
+        (withheld nil))
     (flet ((note (prefix uri)
              ;; Nearest declaration wins, so the first sighting of a
              ;; prefix walking OUTWARDS is the binding — and it wins
@@ -83,7 +87,7 @@
              ;; to report but does shadow any outer `xmlns=`.
              (when (and prefix uri (not (gethash prefix seen)))
                (setf (gethash prefix seen) t)
-               (when (plusp (length uri))
+               (when (and (plusp (length uri)) (not withheld))
                  (push (cons prefix uri) bindings)))))
       (loop for e = node then (stp:parent e)
             while (and e (typep e 'stp:element))
@@ -98,7 +102,9 @@
             ;; goes on past it (NAV:MARK-LOCAL-NAMESPACES)
             unless (and (not (eq e node))
                         (eq (gethash e nav:*non-inheriting-elements*) :local))
-            do (stp:map-extra-namespaces #'note e)
+            do (setf withheld (and (not (eq e node))
+                                   (eq (gethash e nav:*non-inheriting-elements*) :withheld)))
+               (stp:map-extra-namespaces #'note e)
                ;; The element's OWN prefix is in scope too, and is not
                ;; an extra-namespace: <p:a xmlns:p="uri"/> declares p by
                ;; being named with it, and <a xmlns="uri"/> declares the
@@ -339,7 +345,7 @@
        (let ((mark (gethash (pn-index node) (pd-non-inheriting pd))))
          (case mark
            ((t) (mark-non-inheriting element))
-           (:local (mark-local-namespaces element))
+           ((:local :withheld) (mark-local-namespaces element mark))
            ;; a copy that inherits nothing (PB-MARK-COPY-NOT-INHERITING):
            ;; the same value in the STP table, read by its walk
            ((:root :local-root)

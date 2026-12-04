@@ -66,8 +66,77 @@ copies no content bytes.
   checks it), so the choice is a cost profile, not a semantic one.
   `transform` alone also takes a sink you made, such as `make-octet-sink`'s
   over a stream ([README's streams example](../README.md#examples)).
+- `:validation` (on `transform`) — `:strict` or `:lax` validates the
+  principal result against the stylesheet's imported schemas, with the codes
+  XSLT 3.0 §25.4.2 Validating Document Nodes gives (`XTTE1510`, `XTTE1512`,
+  `XTTE1515`, and `XTTE1555` for a duplicate ID alone); `:preserve` and
+  `:strip` (the default) validate nothing, and nor does any option when the
+  result is raw (the json method's items, `:finish :sequence`), as
+  XSLT 3.0 §25.1 Creating Secondary Results says of a result with no sequence
+  normalization. On a sink you made the result is
+  held whole until its verdict: a valid result then leaves exactly as it
+  would unvalidated, an invalid one leaves nothing, so a consumer never
+  receives part of a result that fails. That costs the whole result in
+  memory, so a streamed transformation is no longer bounded when you ask for
+  it. A sink that can neither hold its output (`sink-checkpoint` answers
+  `nil`) nor keep it all in the process (`sink-reversible-p`) is refused
+  before the transformation runs, with the code
+  `Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD`, this engine's own
+  (an `xslt-error`; `error-code-name` reads the code).
 - `:enable-dynamic-evaluation` (on `transform`) — `xsl:evaluate` is off unless this is true
   ([SECURITY.md](../SECURITY.md)).
+- `:on-result-complete` (on `transform` and `transform-prepared`) — a
+  function of one `result-document-completed`, called as each result
+  document is finished ([below](#what-a-consumer-of-a-result-is-told)).
+- `:progress` (on `transform`) — `(every function)`: `function` is called
+  as a `:streamed-source` is read ([below](#what-a-consumer-of-a-result-is-told)).
+
+## What a consumer of a result is told
+
+A result is only ever added to. The engine writes in document order, and
+what an `xsl:try` might still undo (XSLT 3.0 §8.3.1 Recovery of Result
+Trees), or a streamed validation might still reject, is held back until it
+is decided. So nothing a sink or a stream has received is ever taken back.
+
+That has a limit: if the run fails after output has left, what left stays.
+This happens on an uncaught error, `rollback-output="no"` (XTDE3530), or a
+validation error after valid records were written. The error is then the
+only sign that what you hold is the start of a failed result. With
+`:deliver-results`, the files are written one after another at the end, so
+a failure part way leaves the files written before it.
+
+What you can be told, as it happens:
+
+- **The structure.** A sink you make receives the sink protocol's events
+  (element start and end, attribute, namespace, text, comment, processing
+  instruction, item) as they are released. `walk-result-events` gives a
+  finished tree as the same events, each element with the namespace
+  bindings it introduces.
+- **A result document is complete.** `:on-result-complete` is called with a
+  `result-document-completed` for each one: each secondary result the
+  moment its `xsl:result-document` closes it, and the principal last, after
+  its last octet. Read it with `result-completed-href` (`""` for the
+  principal), `-output` (the `format=` name), `-method`, `-events` and
+  `-octets` (on an octet sink). A secondary result finished inside an
+  `xsl:try` whose error is then caught stays complete.
+- **Progress.** `:progress (list 10000 fn)` calls `fn` with `:nodes` (the
+  source's nodes read), `:octets` (what an octet sink has written) and
+  `:final`, every 10,000 nodes and once at the end. Both counts only grow.
+  Without `:progress`, nothing is counted.
+
+```lisp
+(cl-xml-vocabularies/xslt:transform
+ (cl-xml-vocabularies/dom:parse-xml
+  "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>
+     <xsl:template match='/'><main/>
+       <xsl:result-document href='side.xml'><side/></xsl:result-document>
+     </xsl:template></xsl:stylesheet>")
+ (cl-xml-vocabularies/dom:parse-xml "<d/>")
+ :on-result-complete
+ (lambda (c)
+   (format t "~&complete: ~s~%" (cl-xml-vocabularies/xslt:result-completed-href c))))
+;; prints complete: "side.xml", then complete: ""
+```
 
 ## From a shell
 

@@ -14,11 +14,12 @@
    `-0' as the integer 0, and fn:number('-0') is -0 (Saxon's answer, and
    the cast's). Both found by the Rust tier's arbitration, 2026-09-23;
    the shared reader, which has 22 callers, is left to its own arc. The
-   lexer is looked up at call time: /reader loads after this file."
-  (let* ((reader (find-symbol "READ-TYPED" "CL-XML-VOCABULARIES/READER"))
-         (n (if reader
-                (funcall reader s :target :xs-double :on-fail :empty)
-                (multiple-value-bind (v ok) (xn:parse-xnum s) (and ok v)))))
+   lexer is called directly: /reader loads BEFORE this file, which /fn
+   reaches through /types (it requires /reader). Until internal record plan-0747 (decision
+   1276) it was looked up at call time on the belief that /reader loaded
+   after, with XN:PARSE-XNUM standing in when it was absent — a fallback no
+   image of /fn could take."
+  (let ((n (cl-xml-vocabularies/reader:read-typed s :target :xs-double :on-fail :empty)))
     (cond ((null n) xn:+nan+)
           ((and (numberp n) (zerop n)
                 (eql (find-if-not (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return))) s)

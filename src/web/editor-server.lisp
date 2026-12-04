@@ -325,26 +325,34 @@
               (merge-pathnames name dir)))
         (file-error () nil)))))
 
-(defun api-save (env)
+(defun api-save (env &optional change-log)
+  "POST /api/save: the body written to the file `doc' names under the write
+   root. With CHANGE-LOG, whose pages may include that file, it is told: of what
+   another hand had put there since it last read it, then of the save
+   (REFRESH-DOCUMENT; internal record plan-0741)."
   (let* ((doc (query-param env "doc"))
          (target (and doc (confine-save-path doc)))
          (content (read-request-body env)))
-    (cond
-      ((null doc) (json-resp 400 (list (cons "ok" "false")
-                                       (cons "error" (json-string "missing doc")))))
-      ((null target) (json-resp 403 (list (cons "ok" "false")
-                                          (cons "error" (json-string "outside document root")))))
-      (t (handler-case
-             (progn
-               (with-open-file (o target :direction :output
-                                         :if-exists :supersede
-                                         :if-does-not-exist :create
-                                         :external-format :utf-8)
-                 (write-string content o))
-               (json-resp 200 (list (cons "ok" "true"))))
-           (error (c)
-             (json-resp 500 (list (cons "ok" "false")
-                                  (cons "error" (json-string (princ-to-string c)))))))))))
+    (flet ((save ()
+             (with-open-file (o target :direction :output
+                                       :if-exists :supersede
+                                       :if-does-not-exist :create
+                                       :external-format :utf-8)
+               (write-string content o))))
+      (cond
+        ((null doc) (json-resp 400 (list (cons "ok" "false")
+                                         (cons "error" (json-string "missing doc")))))
+        ((null target) (json-resp 403 (list (cons "ok" "false")
+                                            (cons "error" (json-string "outside document root")))))
+        (t (handler-case
+               (progn
+                 (if change-log
+                     (refresh-document change-log (namestring target) #'save)
+                     (save))
+                 (json-resp 200 (list (cons "ok" "true"))))
+             (error (c)
+               (json-resp 500 (list (cons "ok" "false")
+                                    (cons "error" (json-string (princ-to-string c))))))))))))
 
 (defun api-fragment (env)
   "Reuse the XPointer fragment resolution, wrapped as JSON for the
@@ -365,6 +373,10 @@
                                         (cons "content" (json-string (serialize-result r)))))
                    (json-resp 404 (list (cons "ok" "false")
                                         (cons "error" (json-string "xpointer did not resolve"))))))
+           ;; as the fragment endpoint answers it (internal record plan-0741)
+           (no-subresource (c)
+             (json-resp 404 (list (cons "ok" "false")
+                                  (cons "error" (json-string (princ-to-string c))))))
            ;; BEFORE the catch-all, which would answer 400. Added
            ;; 2026-08-30 with the same clause in fragment-endpoint.lisp:
            ;; XPointer Framework §3.2 and XPointer Framework §3.3 make an
@@ -479,25 +491,28 @@
 
 ;;; ── app + server ───────────────────────────────────────────────────
 
-(defun make-editor-app ()
+(defun make-editor-app (&key change-log)
   "Clack handler for the editor. Dispatches the constrained protocol;
-   anything not matched is 404. No route evaluates user input."
-  (lambda (env)
-    (let ((path (getf env :path-info))
-          (method (getf env :request-method)))
-      (cond
-        ((and (eq method :get) (equal path "/"))
-         (serve-static "index.html"))
-        ((and (eq method :get) (alexandria:starts-with-subseq "/static/" path))
-         (serve-static (subseq path (length "/static/"))))
-        ((and (eq method :get) (equal path "/api/list"))    (api-list))
-        ((and (eq method :get) (equal path "/api/tree"))    (api-tree env))
-        ((and (eq method :get) (equal path "/api/open"))    (api-open env))
-        ((and (eq method :post) (equal path "/api/save"))   (api-save env))
-        ((and (eq method :get) (equal path "/api/fragment")) (api-fragment env))
-        ((and (eq method :get) (equal path "/api/outline"))  (api-outline env))
-        ((and (eq method :get) (equal path "/api/member"))   (api-member env))
-        (t '(404 (:content-type "text/plain") ("not found")))))))
+   anything not matched is 404. No route evaluates user input. CHANGE-LOG, the
+   log of pages that include what is edited (MAKE-LIVE-APP), is told of each
+   save."
+  (answering-undecodable-queries
+   (lambda (env)
+     (let ((path (getf env :path-info))
+           (method (getf env :request-method)))
+       (cond
+         ((and (eq method :get) (equal path "/"))
+          (serve-static "index.html"))
+         ((and (eq method :get) (alexandria:starts-with-subseq "/static/" path))
+          (serve-static (subseq path (length "/static/"))))
+         ((and (eq method :get) (equal path "/api/list"))    (api-list))
+         ((and (eq method :get) (equal path "/api/tree"))    (api-tree env))
+         ((and (eq method :get) (equal path "/api/open"))    (api-open env))
+         ((and (eq method :post) (equal path "/api/save"))   (api-save env change-log))
+         ((and (eq method :get) (equal path "/api/fragment")) (api-fragment env))
+         ((and (eq method :get) (equal path "/api/outline"))  (api-outline env))
+         ((and (eq method :get) (equal path "/api/member"))   (api-member env))
+         (t '(404 (:content-type "text/plain") ("not found"))))))))
 
 (defvar *editor-server* nil)
 
@@ -510,7 +525,8 @@
 (defun start-editor-server (&key (port 5050) (address "127.0.0.1")
                                  (document-root (default-document-root))
                                  (write-root nil)
-                                 (static-root *editor-static-root*))
+                                 (static-root *editor-static-root*)
+                                 change-log)
   "Start the editor server.
 
    DOCUMENT-ROOT is the read/browse ceiling — the file tree lists, and
@@ -523,12 +539,15 @@
    editing\"); later DOCUMENT-ROOT can widen to browse anything the user
    can reach while writes stay confined here.
 
+   CHANGE-LOG, an OPEN-CHANGE-LOG's, is told of each save of a document it
+   holds, whatever its own root (internal record plan-0741).
+
    Binds to loopback (127.0.0.1) by default — a localhost dev tool, not a
    public service; do not expose it on a routable interface."
   (setf *document-root* (truename document-root)
         *editor-write-root* (and write-root (truename write-root))
         *editor-static-root* static-root
-        *editor-server* (clack:clackup (make-editor-app)
+        *editor-server* (clack:clackup (make-editor-app :change-log change-log)
                                        :port port :address address))
   (format t "~&Editor on http://~A:~D/~%  read-root  ~A~%  write-root ~A~%"
           address port

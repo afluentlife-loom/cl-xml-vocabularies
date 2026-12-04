@@ -53,6 +53,11 @@
    use 'revealed' for lazy-load (fragment fetched only when scrolled
    into view).")
 
+(defparameter *htmx-update-event* "xinclude-changed"
+  "The event a live stub asks its fragment again at (REWRITE-TO-HTMX :UPDATES
+   :REFETCH), raised on the stub by the page's script when the change stream
+   names it (src/web/live-includes.js, which spells it the same).")
+
 (defun url-encode (s)
   "Percent-encode S for use in a URL query value. RFC 3986 unreserved
    characters pass through; everything else is %XX-encoded."
@@ -79,10 +84,38 @@
 
 (defparameter +xhtml-namespace-uri+ "http://www.w3.org/1999/xhtml")
 
-(defun build-htmx-stub (builder href xpointer fallback-children)
+(defun include-address (include)
+  "(values HREF POINTER) of INCLUDE, an xi:include: what its stub asks the
+   fragment endpoint for, POINTER NIL for the whole document. Its fragid, and
+   its parse, are not asked for."
+  (values (element-attribute include "href") (element-attribute include "xpointer")))
+
+(defun stub-attributes (href xpointer updates)
+  "(NAME . VALUE) of each attribute of the stub of HREF and XPOINTER. UPDATES is
+   REWRITE-TO-HTMX's. A live stub says its address as the include writes it,
+   which is how an event names it, and STAYS when its fragment arrives
+   (innerHTML, where a stub that is done is replaced), or there would be nothing
+   to tell; asked again while a request is under way it leaves that one for the
+   new (hx-sync), whose answer is later."
+  (let ((address `(("data-xi-doc" . ,href) ,@(and xpointer `(("data-xi-pointer" . ,xpointer))))))
+    (ecase updates
+      ((nil) `(("hx-get" . ,(build-fragment-url href xpointer))
+               ("hx-trigger" . ,*htmx-trigger*)
+               ("hx-swap" . "outerHTML")
+               ("class" . ,*htmx-stub-class*)))
+      (:refetch `(("hx-get" . ,(build-fragment-url href xpointer))
+                  ("hx-trigger" . ,(format nil "~a, ~a" *htmx-trigger* *htmx-update-event*))
+                  ("hx-swap" . "innerHTML")
+                  ("hx-sync" . "this:replace")
+                  ("class" . ,*htmx-stub-class*)
+                  ,@address))
+      (:apply `(("class" . ,*htmx-stub-class*) ,@address)))))
+
+(defun build-htmx-stub (builder href xpointer fallback-children &optional updates)
   "Build the replacement <div> for an xi:include into BUILDER.
    FALLBACK-CHILDREN is a list of nodes to copy into the stub body
-   (from the xi:include's xi:fallback child, when present).
+   (from the xi:include's xi:fallback child, when present); UPDATES is
+   REWRITE-TO-HTMX's.
 
    The XHTML default namespace is DECLARED, not only implied by the
    element's name: fxml's serialiser emitted only declarations that
@@ -93,17 +126,17 @@
    written bare and so re-read as XHTML (internal record plan-0541 K5)."
   (dom:pb-start-element builder nil "div" +xhtml-namespace-uri+)
   (dom:pb-declare-namespace builder "" +xhtml-namespace-uri+)
-  (dom:pb-add-attribute builder nil "hx-get" "" (build-fragment-url href xpointer))
-  (dom:pb-add-attribute builder nil "hx-trigger" "" *htmx-trigger*)
-  (dom:pb-add-attribute builder nil "hx-swap" "" "outerHTML")
-  (dom:pb-add-attribute builder nil "class" "" *htmx-stub-class*)
+  (loop for (name . value) in (stub-attributes href xpointer updates)
+        do (dom:pb-add-attribute builder nil name "" value))
   (if fallback-children
       (dolist (child fallback-children)
         (dom:pb-append-copy builder child))
       (dom:pb-append-text builder *default-stub-content*))
   (dom:pb-end-element builder))
 
-(defclass htmx-stub-processor (xinclude-processor) ()
+(defclass htmx-stub-processor (xinclude-processor)
+  ((updates :initarg :updates :initform nil :reader processor-updates
+            :documentation "REWRITE-TO-HTMX's UPDATES."))
   (:documentation
    "A policy over the XInclude core that resolves nothing: each xi:include
     becomes an htmx stub (BUILD-HTMX-STUB) that fetches its fragment after
@@ -113,16 +146,23 @@
 (defmethod process-include ((processor htmx-stub-processor) builder node base chain)
   (declare (ignore base chain))
   (let ((fallback (find-fallback-child node)))
-    (build-htmx-stub builder (element-attribute node "href")
-                     (element-attribute node "xpointer")
-                     (and fallback (dom:child-nodes fallback)))))
+    (multiple-value-bind (href xpointer) (include-address node)
+      (build-htmx-stub builder href xpointer
+                       (and fallback (dom:child-nodes fallback))
+                       (processor-updates processor)))))
 
-(defun rewrite-to-htmx (document)
+(defun rewrite-to-htmx (document &key updates)
   "DOCUMENT with each xi:include replaced by an htmx stub <div>, as a NEW
    piece document (HTMX-STUB-PROCESSOR over the core); DOCUMENT is
    untouched. xi:fallback content becomes the visible placeholder; the
-   default `Loading…' is used when no fallback exists."
-  (process-document (make-instance 'htmx-stub-processor) document))
+   default `Loading…' is used when no fallback exists.
+
+   UPDATES makes the stubs live, told of changes by the change stream
+   (src/web/change-stream.lisp, internal record plan-0734): :REFETCH, an htmx stub that asks
+   for its fragment again at *HTMX-UPDATE-EVENT*; :APPLY, a stub with no
+   htmx, its fragment fetched and edited in place by the page's script
+   (src/web/live-includes.js)."
+  (process-document (make-instance 'htmx-stub-processor :updates updates) document))
 
 (defun rewrite-to-htmx-file (input-path &key output-path)
   "Convenience: parse INPUT-PATH, run REWRITE-TO-HTMX, write to

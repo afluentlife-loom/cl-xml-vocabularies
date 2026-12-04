@@ -132,6 +132,12 @@
           when (and (consp seg) (eq (car seg) :expr))
             collect (sa-op (second seg) usage))))
 
+(defun sa-error-code-operands (code)
+  "The operands of an xsl:message's or xsl:assert's error-code, as
+   MESSAGE-ERROR-CODE-SPEC leaves it: a computed one's value template's; none
+   for NIL or a QName."
+  (sa-avt-operands (and (consp code) (eq (car code) :dynamic) (second code))))
+
 (defun sa-avt-sweep (avt)
   (multiple-value-bind (p s) (sa-gr (sa-avt-operands avt))
     (declare (ignore p))
@@ -640,15 +646,12 @@
 (define-sa-rule :xsl-message (op)
   (sa-gr (sa-op (second op) :absorption) (sa-avt-operands (third op))
          (sa-body-operand (fourth op) :absorption)
-         ;; a computed error-code is an AVT too (NIL otherwise, as an absent
-         ;; terminate is)
-         (sa-avt-operands (let ((code (fifth op)))
-                            (and (consp code) (eq (car code) :dynamic) (second code))))))
+         (sa-error-code-operands (fifth op))))
 
 ;; XSLT 3.0 §19.8.4.6
 (define-sa-rule :xsl-assert (op)
   (sa-gr (sa-op (second op) :inspection) (sa-op (third op) :absorption)
-         (sa-avt-operands (fourth op)) (sa-body-operand (fifth op) :absorption)))
+         (sa-error-code-operands (fourth op)) (sa-body-operand (fifth op) :absorption)))
 
 ;; XSLT 3.0 §19.8.4.35
 (define-sa-rule :result-document (op)

@@ -2630,6 +2630,12 @@
         ((listp k) k)
         (t (list k))))
 
+(defvar *map-or-array-caller* nil
+  "The evaluator's EVAL::CALL-MAP-OR-ARRAY, (TARGET ARG) to map:get or
+   array:get of TARGET with ARG converted at the built-in door: its symbol,
+   filled by the evaluator, which loads after this layer. Until internal record plan-0747
+   (decision 1276) looked up by name.")
+
 (defun coerce-to-xpath-function (f &optional expected-arity expected-return)
   "Return a CL callable for F, which may be:
      - a CL function or fboundp symbol
@@ -2693,10 +2699,10 @@
                 ;; too. Until internal record plan-0132 S2 a map looked up the raw argument
                 ;; and an array raised a Lisp SIMPLE-ERROR for every
                 ;; non-integer, xs:untypedAtomic('1') included. The
-                ;; evaluator loads after this layer, so it is found by name.
+                ;; evaluator loads after this layer and fills
+                ;; *MAP-OR-ARRAY-CALLER*.
                 ((or (xm:xdm-map-p f) (and (vectorp f) (not (stringp f))))
-                 (let ((call (symbol-function
-                              (find-symbol "CALL-MAP-OR-ARRAY" "CL-XML-VOCABULARIES/EVAL"))))
+                 (let ((call (symbol-function *map-or-array-caller*)))
                    (lambda (x) (funcall call f x))))
                 (t (error "cannot coerce ~S to a function" f)))))
     ;; The conversion is per CALL, not per coercion: fn/filter.xml's

@@ -142,4 +142,9 @@
   :serial t
   :components ((:file "package")
                (:file "fragment-endpoint")
-               (:file "editor-server")))
+               (:file "editor-server")
+               ;; documents edited in sets, and the sets told to a page
+               ;; (internal record plan-0734)
+               (:file "change-log")
+               (:file "change-stream")
+               (:static-file "live-includes.js")))

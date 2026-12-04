@@ -80,6 +80,7 @@
    #:attribute-decl-qname
    #:attribute-decl-type
    #:attribute-decl-fixed
+   #:attribute-decl-default
    #:attribute-decl-scope
    #:xsd-attribute-use
    #:attribute-use-decl
@@ -252,6 +253,8 @@
    #:xsd-builtin-ancestor-local-name
    #:type-derived-from-qname-or-notation-p
    #:validate-value-against-type
+   #:schema-normalized-value
+   #:attribute-use-value-constraint
    #:*settle-by-octets*
    #:find-attribute-declaration
    #:find-element-declaration
@@ -381,7 +384,7 @@
 
    ;; Partial validation (partial-validation.lisp; afl-fp, 2026-10-21):
    ;; the entry, the co-reachability tables, and the records it imports
-   #:partial-validate #:rejudge
+   #:partial-validate #:rejudge #:judgement-ids
    #:cm-reach-tables #:cm-completion #:cm-insertion #:cm-term-item
    #:finding #:finding-p #:finding-code #:finding-message #:finding-path
    #:finding-node #:finding-unit #:finding-disposition #:finding-subject

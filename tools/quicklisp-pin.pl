@@ -32,15 +32,16 @@
 #   the remap could not tell the two apart.
 # remap: DIRS, one source directory per line (tools/remote-gate.sh's
 #   closure), become the directories to ship: each directory holding an .asd
-#   file a pinned release names is dropped, and every directory holding an
-#   .asd under each pinned release's DIST/software/PREFIX/ is added. Refuses
+#   file a pinned release names is dropped, and the directory of each system
+#   file a pinned release names, under its DIST/software/PREFIX/, is added (not
+#   of an .asd the release merely bundles). Refuses
 #   (exit 1) a dist that is not the pin's name and version, and any pinned
 #   release not installed there with the dist's md5 — listing, for each,
 #   the project, its URL and its size, the bytes a fetch would take.
 # check: every third-party system of WALK resolves under
 #   /dists/DIST/software/PREFIX/ of its pinned release; exit 1 naming each
 #   one that does not.
-use strict; use warnings; use Digest::MD5; use File::Find;
+use strict; use warnings; use Digest::MD5;
 my $mode = shift @ARGV // '';
 my @DEFAULT_SOURCES = qw(heddle cl-xml-xmlns cl-xmlns-xlink cl-xmlns-xhtml5 cl-xmlns-mathml cl-xmlns-svg lwcells ai-interact-mcp cl-mcp);
 
@@ -120,9 +121,15 @@ if ($mode eq 'make') {
     if (grep { $dist_file{$_} && !$source{(/^(.*)\.asd$/)[0]} } @asd) { $unneeded++; next }
     print "$dd/\n"; $kept++ }
   my $added = 0;
+  # The directories of the system files the dist names, as Quicklisp itself
+  # indexes a release: not every .asd under it. iterate's release bundles copies
+  # of other projects (ext/trivial-backtrace/), and, listed before
+  # trivial-backtrace's own release, its copy was the one a gate loaded
+  # (internal record plan-0741 S4).
   for my $r (@{$pin->{releases}}) { my %seen;
-    find({ no_chdir => 1, wanted => sub { if (/\.asd$/ && -f $_) { (my $p = $File::Find::dir) =~ s{/*$}{/}; unless ($seen{$p}++) { print "$p\n"; $added++ } } } },
-         "$dist/software/$r->{prefix}") }
+    for my $f (@{$r->{files}}) { my $asd = "$dist/software/$r->{prefix}/$f";
+      unless (-f $asd) { print STDERR "quicklisp-pin: REFUSING — $r->{prefix} has no $f, which the pin names\n"; exit 1 }
+      (my $p = $asd) =~ s{[^/]*$}{}; unless ($seen{$p}++) { print "$p\n"; $added++ } } }
   printf STDERR "quicklisp-pin: %s %s — %d directories kept, %d replaced and %d no longer needed, by %d releases (%d directories)\n",
     $pin->{dist}, $pin->{version}, $kept, $dropped, $unneeded, scalar(@{$pin->{releases}}), $added;
 } elsif ($mode eq 'check') {

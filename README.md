@@ -135,6 +135,14 @@ here: the sink's own arguments say how to write.
 ;; => "<bill currency=\"AUD\">5</bill>"
 ```
 
+A stream's reader is never sent something that is later taken back: what an
+`xsl:try` might undo is held until it is decided. If the run fails after
+output has left, what left stays, and the error says so. `transform` can
+also report each result document as it completes (`:on-result-complete`)
+and how far a streamed source has been read (`:progress`).
+[docs/usage.md](docs/usage.md#what-a-consumer-of-a-result-is-told) has the
+details.
+
 ## Background
 
 One maintainer builds this engine with AI coding agents
@@ -360,13 +368,13 @@ case by case with the reason, in
 
 ### When the engine knows an answer may be wrong
 
-Most known failures are errors, so you see them. In 79 of the records above
-the engine gave a result and it is known to be the wrong one. Eight causes of
+Most known failures are errors, so you see them. In 66 of the records above
+the engine gave a result and it is known to be the wrong one. Six causes of
 such answers are announced where a run meets them, in a **conformance
 notice**. `cl-xslt` writes each as one line on standard error:
 
 ```
-cl-xslt: conformance notice undeclared-default (XSLT 3.0 §11.1.3) at book.xsl: a prefixed literal result element …
+cl-xslt: conformance notice opaque-base-uri (spec:fn-40#func-resolve-uri) at book.xsl: a reference was resolved against …
 ```
 
 A notice never changes the result or the exit status, so a pipeline that reads
@@ -376,8 +384,8 @@ In Lisp, `cl-xml-vocabularies/dom:call-collecting-conformance-notices` calls a
 function and returns its notices, then its values
 ([`docs/usage.md`](docs/usage.md#conformance-notices)).
 
-**A run with no notice is not proved right.** The eight causes account for 16
-of the 79 records. The other 63 come with nothing, and the gate holds that
+**A run with no notice is not proved right.** The six causes account for 10
+of the 66 records. The other 56 come with nothing, and the gate holds that
 number as a ceiling that only falls
 ([`test/cause-classes.lisp`](test/cause-classes.lisp)). One passing case has a
 notice, because its result does not show what went wrong.
@@ -390,19 +398,24 @@ SCXML 1.0. How to run the gate yourself, and where each corpus comes from:
 
 ## Performance, measured
 
-Measured on one machine, an Apple M5 Max (macOS 27.0.1), over the
-89 cases of Saxonica's XT-Speedo benchmark (pinned in
-[`data/corpora.sexp`](data/corpora.sexp)) that this engine, Saxon-HE 13.0
-on OpenJDK 27.0.1 and SaxonC-HE 12.9.0 all ran correctly. At commit
-`00fa49b6` (2026-12-01) this engine's time end to end — compile, parse,
-transform, serialise — was 1.247 times Saxon-HE 13.0's (this engine
+<!-- performance -->
+Measured on one machine, an Apple silicon Mac, 18 cores, 48 GiB, macOS 27.0.1, over the
+93 cases of Saxonica's XT-Speedo benchmark (pinned in
+[`data/corpora.sexp`](data/corpora.sexp)) that this engine, its Rust port,
+Saxon-HE 13.0 on OpenJDK 27.0.1 and SaxonC-HE 12.9 all ran correctly. At
+commit `19663355f` (2026-12-03) this engine's time end to end — compile, parse,
+transform, serialise — was 1.229 times Saxon-HE 13.0's (this engine
 slower), as the geometric mean of the per-case ratios, best of 5 runs each
-(internal record plan-0644, internal record plan-0686); in the same run SaxonC-HE 12.9.0 took 1.205 times
-Saxon-HE 13.0's time, so this engine was slower than both. It has not
-been measured at a later commit. The harness that
-runs every engine is not in this tree (plan-0705);
-[`tools/xt-speedo.lisp`](tools/xt-speedo.lisp) runs this
-engine's side.
+(internal record plan-0729); in the same run SaxonC-HE 12.9 took 1.264 times Saxon-HE 13.0's
+time. Of the 130 cases this engine fails 21 and answers 2 wrongly; 15
+use the XSLT 3.0 drafts' map syntax, which it declines
+([`docs/declined-features.md`](docs/declined-features.md)) and Saxon-HE 13.0
+refuses too. The numbers are written from the run's table,
+[`data/xt-speedo-run.tsv`](data/xt-speedo-run.tsv), by
+[`tools/readme-performance.lisp`](tools/readme-performance.lisp). The
+harness that runs every engine is not in this tree (plan-0705);
+[`tools/xt-speedo.lisp`](tools/xt-speedo.lisp) runs this engine's side.
+<!-- /performance -->
 
 ## Not supported
 

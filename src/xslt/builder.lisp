@@ -128,20 +128,38 @@
   ;; moment that knows the document is complete.
   (:method ((sink nav:octet-sink)) (nav:octet-sink-finish sink)))
 
+(defvar *stp-builder-maker* nil
+  "The constructor of the cxml-stp result builder, or NIL: filled by the
+   optional xslt-stp system's stp-sink.lisp when it loads (MAKE-STP-BUILDER),
+   which this file loads before and so cannot name. MAKE-STP-BUILDER-OR-REFUSE
+   calls it. Until internal record plan-0747 (decision 1276) the door looked the constructor
+   up by name at every call.")
+
+(defgeneric stp-result-builder-p (builder)
+  (:documentation
+   "Is BUILDER the cxml-stp result builder? The optional xslt-stp system's
+    stp-sink.lisp, loaded after this file, adds the method that answers true
+    for its RESULT-BUILDER; without it nothing is. xsl:result-document asks it
+    of the principal's builder: a secondary result, and an href-less one
+    validated apart, is built on STP only for an STP principal (internal record plan-0730,
+    internal record plan-0738). Until internal record plan-0747 (decision 1276) both asked RESULT-BUILDER-P,
+    looked up by name.")
+  (:method ((builder t)) nil))
+
 (defun make-stp-builder-or-refuse ()
   "The `:result-sink :tree` request: an STP result builder — which is
-   the optional xslt-stp system's, so this signals unless it is loaded.
+   the optional xslt-stp system's, so this signals unless it is loaded
+   (*STP-BUILDER-MAKER*, which that system fills).
    Refusing here rather than falling back silently to pieces is
    deliberate: a caller who asked for an STP tree by name will go on to
    read it with STP's API, and a piece document handed back quietly is
    a NO-APPLICABLE-METHOD twenty frames later instead of a sentence
    here."
-  (let ((maker (find-symbol "MAKE-STP-BUILDER" :cl-xml-vocabularies/xslt)))
-    (if (and maker (fboundp maker))
-        (funcall maker)
-        (xslt-error ":result-sink :tree asks for the cxml-stp result builder, ~
-                     which is the optional cl-xml-vocabularies/xslt-stp system. ~
-                     Load it, or use :result-sink :pieces (the default)."))))
+  (if *stp-builder-maker*
+      (funcall *stp-builder-maker*)
+      (xslt-error ":result-sink :tree asks for the cxml-stp result builder, ~
+                   which is the optional cl-xml-vocabularies/xslt-stp system. ~
+                   Load it, or use :result-sink :pieces (the default).")))
 
 (defun make-rtf-builder ()
   "Builder for a temporary tree (xsl:variable / xsl:param body, an
@@ -177,10 +195,13 @@
    nodes created for the newly constructed element (whether these were
    copied from those of the source node, or generated as a result of
    namespace fixup)'. What the element itself INHERITED still flows on: the
-   :LOCAL mark (PB-MARK-LOCAL-NAMESPACES), not the boundary that withheld
+   :WITHHELD mark (PB-MARK-LOCAL-NAMESPACES), not the boundary that withheld
    everything, which it was until 2026-10-06 — XSLT30TS element-0306
    expects a child of an inherit-namespaces=\"no\" element to keep the
-   grandparent's bindings and lose only the element's own.
+   grandparent's bindings and lose only the element's own. A grandparent's
+   binding of a name the element itself has does not reach the child: XSLT
+   3.0 §5.7.1 stops it at `an intermediate element' that `already has a
+   namespace node with the same name' (internal record plan-0750).
    XSLT-specific rather than part of the dom sink protocol, which is why it
    lives here and not in src/dom/sink.lisp; a sink that cannot record it
    ignores it.")
@@ -189,8 +210,8 @@
   ;; (2026-10-05); ignored there until then.
   (:method ((sink t))
     (let ((pb (nav:open-piece-builder sink)))
-      (when pb (nav:pb-mark-local-namespaces pb))))
-  (:method ((sink nav:piece-builder)) (nav:pb-mark-local-namespaces sink))
+      (when pb (nav:pb-mark-local-namespaces pb :withheld))))
+  (:method ((sink nav:piece-builder)) (nav:pb-mark-local-namespaces sink :withheld))
   (:method ((sink cl-xml-vocabularies/dom::octet-sink))
     (cl-xml-vocabularies/dom::%o-mark-non-inheriting sink)))
 
@@ -993,47 +1014,29 @@
                        name value))))
 
 (defun %csv-not-a-structure (fmt &rest args)
-  "spec:ser-40#serializing-csv “Serializing a CSV Structure”'s refusal: `A serialization error [err:SERE0025]
-   occurs if the input value is not one of the two forms described above;
-   in particular, if a member of a row array is not a single atomic value'."
+  "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”'s
+   refusal: `A serialization error occurs if this cast fails: [err:SERE0025]'."
   (error "err:SERE0025 — CSV output method: ~?" fmt args))
 
 (defun %csv-records (items header)
-  "The records ITEMS — the raw value, `Sequence normalization is not
-   performed for this output method' — hold, each a list of field items, in
-   output order. spec:ser-40#csv-output “CSV Output Method”: `A single map having the structure
-   returned by the fn:parse-csv function … must contain an entry whose key
-   is the string rows and whose associated value is a sequence of arrays …
-   Any other entries in the map are ignored', or `A sequence of arrays'.
-   spec:ser-40#serializing-csv “Serializing a CSV Structure”: under HEADER a map's columns entry is the first
-   record, `If the map has no columns entry, a serialization error
-   [err:SERE0025] occurs'; each member of a row array must be a single
-   atomic item."
-  (labels ((items-of (v)
-             (cond ((cl-xml-vocabularies/sequences:sequence-carrier-p v)
-                    (cl-xml-vocabularies/sequences:materialize v))
-                   ((listp v) v)
-                   (t (list v))))
-           (array-p (x) (and (vectorp x) (not (stringp x))))
-           (row (a)
-             (unless (array-p a) (%csv-not-a-structure "a row is not an array"))
-             (loop for m across a
-                   for one = (items-of m)
-                   unless (and one (null (cdr one))
-                               (not (cl-xml-vocabularies/eval::%not-an-atomic-value-p (car one))))
-                     do (%csv-not-a-structure "a member of a row array is not a single atomic item")
-                   collect (car one))))
-    (let ((single (and items (null (cdr items)) (car items))))
-      (cond
-        ((xm:xdm-map-p single)
-         (unless (xm:map-has-key-p single "rows")
-           (%csv-not-a-structure "the map has no rows entry"))
-         (append (when header
-                   (unless (xm:map-has-key-p single "columns")
-                     (%csv-not-a-structure "csv-header is true and the map has no columns entry"))
-                   (list (items-of (xm:map-lookup single "columns"))))
-                 (mapcar #'row (items-of (xm:map-lookup single "rows")))))
-        (t (mapcar #'row items))))))
+  "The output rows of ITEMS, the raw value, `Sequence normalization is not
+   performed for this output method': each a list of atomic items, the header
+   row first. spec:ser-40#input-to-csv-serialization “Input to CSV
+   Serialization”: the input is cast, and `A serialization error occurs if this
+   cast fails: [err:SERE0025]' (EVAL::CSV-INPUT, the cast).
+   spec:ser-40#serializing-csv “Serializing a CSV Structure”: `If the csv-header
+   parameter is true, and the input is a map with a non-empty columns entry,
+   then a header row is written first'.
+   Until internal record plan-0748 (2026-12-04) an earlier draft's rules: a member that is no
+   atomic item, a map with no rows entry and a HEADER with no columns entry
+   were each SERE0025."
+  (multiple-value-bind (rows columns)
+      (handler-case (cl-xml-vocabularies/eval::csv-input items)
+        (cl-xml-vocabularies/eval:xpath-evaluation-error (c)
+          (%csv-not-a-structure "the input cannot be cast to rows of atomic items (~A)" c)))
+    (if (and header columns)
+        (cons columns rows)
+        rows)))
 
 (defun %csv-field-runs (s table nf)
   "S as ((:RAW . TEXT) | (:MAPPED . REPLACEMENT) …) in order: each character
@@ -2733,7 +2736,9 @@ says. Read into fn:serialize's keyword plist."
    own NAME declares. Re-declaring that one is what STP rejects, and
    the only condition the per-binding path could raise; it is tested
    for rather than discharged, because a catch-all here would be one
-   more the engine cannot account for.
+   more the engine cannot account for. An undeclared default is no
+   namespace node and is not carried: the copy inherits its new parent's
+   (NAV:*STYLESHEET-NAMESPACE-NODES*).
 
    The piece builder takes the whole list at once (PB-DECLARE-
    NAMESPACES): BINDINGS from a scaffold is a shared scope object, and
@@ -2742,7 +2747,8 @@ says. Read into fn:serialize's keyword plist."
    2026-08-18 on an identity transform of the 3 MB benchmark document: this loop and the
    emitter's mirror of it were 55% of the whole transform."
   (when bindings
-    (nav:sink-namespaces bindings :skip-prefix own-prefix)))
+    (let ((nav:*stylesheet-namespace-nodes* t))
+      (nav:sink-namespaces bindings :skip-prefix own-prefix))))
 
 (defun append-namespace (builder prefix uri)
   "Declare a namespace binding on the current element.
@@ -2874,7 +2880,8 @@ says. Read into fn:serialize's keyword plist."
     ;; a sink collecting items keeps the node itself: no copy to ask for
     (unless collecting
       (ask-result-tree (xeval::ledger-node-bytes node)))
-    (nav:sink-copy node :copy-namespaces *copy-namespaces*)
+    (let ((nav:*stylesheet-namespace-nodes* t))
+      (nav:sink-copy node :copy-namespaces *copy-namespaces*))
     (when collecting (stamp-copied-item-base-uri nav:*sink* node))))
 
 (defun stamp-copied-item-base-uri (sink origin &optional uri)

@@ -72,6 +72,23 @@
   (test-xquery-reader-xf2-catalogue-gate)
   ;; the change feed as an event stream (XF3)
   (test-xquery-reader-xf3-change-feed)
+  ;; the actions' edits through the layer XQuery Update stands on, the batch
+  ;; from their change records (XF8, internal record plan-0733)
+  (test-xquery-reader-xf8-change-records)
+  ;; one delete of several nodes, setvalue to nothing, an insert's IDs (XF9,
+  ;; internal record plan-0736)
+  (test-xquery-reader-xf9-mutation-defects)
+  ;; setvalue on a text node, text nodes inserted together, id() by the
+  ;; schema (XF10, internal record plan-0739)
+  (test-xquery-reader-xf10-leftover-defects)
+  ;; a form over a live document, told by the change log (XF11, internal record plan-0741)
+  (test-xquery-reader-xf11-change-log)
+  ;; the order of an insert's clones (XF12, internal record plan-0742)
+  (test-xquery-reader-xf12-insert-order)
+  ;; an insert's origins as they stood (XF13, internal record plan-0745)
+  (test-xquery-reader-xf13-insert-origin-and-root)
+  ;; an insert beside an instance's root element (XF14, internal record plan-0749)
+  (test-xquery-reader-xf14-root-comment-insert)
   ;; the design note records the IB oracle's Q1 and its rules (QJ1)
   (test-xquery-reader-qj1-ib-oracle)
   ;; the design note compares decision 3's two options (QJ2)

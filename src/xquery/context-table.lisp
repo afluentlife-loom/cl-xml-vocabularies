@@ -568,7 +568,7 @@
     :carriers (list (make-context-carrier
                      :special "*copy-namespaces*"
                      "src/xslt/builder.lisp"
-                     "(nav:sink-copy node :copy-namespaces *copy-namespaces*)"
+                     "(nav:sink-copy node :copy-namespaces *copy-namespaces*))"
                      :note "read by APPEND-COPY-OF, which hands it to
                             nav:sink-copy; bound by EXEC-COPY-OF from
                             xsl:copy-of/@copy-namespaces. Defined at

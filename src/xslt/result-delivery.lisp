@@ -255,3 +255,160 @@
 (register-result-delivery-scheme "file" 'file-result-delivery)
 (dolist (scheme cl-xml-vocabularies/fn::+archive-part-schemes+)
   (register-result-delivery-scheme scheme 'zip-result-delivery))
+
+;;; ------------------------------------------------------------------
+;;; Result events (internal record plan-0730, decision 1253): what a consumer of a
+;;; transformation is told as it goes. A result is append-only — what a
+;;; hold covers (xsl:try's, a streamed validation's) is released only once
+;;; decided, and nothing released is withdrawn (internal record plan-0730 S1) — so these
+;;; events are never retracted either: a result document is announced once
+;;; it is closed, and progress only grows.
+;;; ------------------------------------------------------------------
+(define-condition result-document-completed (condition)
+  ((href :initarg :href :reader result-completed-href)
+   (output :initarg :output :initform nil :reader result-completed-output)
+   (method :initarg :method :initform nil :reader result-completed-method)
+   (octets :initarg :octets :initform nil :reader result-completed-octets)
+   (result :initarg :result :initform nil :reader result-completed-result))
+  (:documentation "A result document is complete (XSLT 3.0 §25.1 Creating
+   Secondary Results): SIGNALled the moment its xsl:result-document closes
+   it — registered, its tree final — and, for the principal result, when
+   TRANSFORM has finished it (an octet sink's last chunk written). HREF as
+   the instruction gave it, \"\" for the principal; OUTPUT the xsl:output
+   its format= named (NIL the unnamed one); METHOD the output method it is
+   serialized by, a lower-case string (NIL on a caller's sink);
+   RESULT-COMPLETED-EVENTS how many events it is as WALK-RESULT-EVENTS
+   gives them, counted when asked (NIL for a result on a caller's sink);
+   OCTETS how many octets an octet sink wrote for it, finished (a raw
+   JSON result's characters; NIL for a tree); RESULT the
+   tree (or the caller's sink). A plain condition: unhandled it does
+   nothing, and TRANSFORM's :ON-RESULT-COMPLETE handles it with a
+   function. A secondary result completed inside an xsl:try whose error
+   is then caught stays complete: the registry keeps it (XSLT 3.0 §8.3.1
+   Recovery of Result Trees governs the result tree being written, and
+   this engine keeps a finished secondary)."))
+
+(defun result-completed-events (c)
+  "How many events C's result is (WALK-RESULT-EVENTS, its document's start
+   and end included), counted now; NIL for a result on a caller's sink or
+   a raw serialized one."
+  (let ((r (result-completed-result c)))
+    (and (nav:node-p r)
+         (walk-result-events r (lambda (&rest e) (declare (ignore e)))))))
+
+(defun %result-node-prefix (node)
+  "NODE's lexical prefix, \"\" when it has none."
+  (let* ((q (or (nav:qualified-name node) ""))
+         (colon (position #\: q)))
+    (if colon (subseq q 0 colon) "")))
+
+(defun %introduced-bindings (element scope)
+  "The namespace bindings ELEMENT introduces, (prefix . uri) sorted by
+   prefix: those its own name, its attributes' prefixed names and its
+   in-scope bindings need that SCOPE (an alist, innermost first, of the
+   bindings its ancestors introduced) does not bind so. An unbound prefix
+   is bound to \"\", so a no-namespace element under a default namespace
+   introduces (\"\" . \"\"), its undeclaring. The rule the port's
+   xdm::events applies, so the two engines' events compare (internal record plan-0730)."
+  (let ((needed (list* (cons (%result-node-prefix element) (or (nav:namespace-uri element) ""))
+                       (append (loop for a in (nav:attributes element)
+                                     for p = (%result-node-prefix a)
+                                     when (plusp (length p))
+                                       collect (cons p (nav:namespace-uri a)))
+                               (nav:in-scope-namespace-bindings element))))
+        (introduced '()))
+    (loop for (p . u) in needed
+          unless (or (string= p "xml")
+                     (assoc p introduced :test #'string=)
+                     (string= (or (cdr (assoc p scope :test #'string=)) "") (or u "")))
+            do (push (cons p (or u "")) introduced))
+    (sort introduced #'string< :key #'car)))
+
+(defun walk-result-events (node fn &optional scope)
+  "NODE, a result tree or a node of one, as the structured events a
+   consumer of it is given, in document order — FN called with the event's
+   kind and its fields: (:START-DOCUMENT), (:END-DOCUMENT), (:START-ELEMENT
+   URI LOCAL PREFIX BINDINGS) with BINDINGS the namespace bindings it
+   introduces (%INTRODUCED-BINDINGS), (:ATTRIBUTE URI LOCAL PREFIX VALUE),
+   (:END-ELEMENT URI LOCAL PREFIX), (:TEXT STRING) for a non-empty text
+   node, (:COMMENT STRING), (:PROCESSING-INSTRUCTION TARGET DATA). The
+   vocabulary of the sink protocol (sink.lisp) and of the port's
+   xdm::events (internal record plan-0730, decision 1253); SCOPE as %INTRODUCED-BINDINGS
+   has it. Returns how many events it gave."
+  (let ((n 0))
+    (flet ((emit (&rest event) (incf n) (apply fn event)))
+      (case (nav:node-type node)
+        (:document
+         (emit :start-document)
+         (dolist (c (nav:child-nodes node)) (incf n (walk-result-events c fn scope)))
+         (emit :end-document))
+        (:element
+         (let ((uri (or (nav:namespace-uri node) ""))
+               (local (nav:local-name node))
+               (prefix (%result-node-prefix node))
+               (bindings (%introduced-bindings node scope)))
+           (emit :start-element uri local prefix bindings)
+           (dolist (a (nav:attributes node))
+             (emit :attribute (or (nav:namespace-uri a) "") (nav:local-name a)
+                   (%result-node-prefix a) (nav:string-value a)))
+           (let ((inner (append bindings scope)))
+             (dolist (c (nav:child-nodes node)) (incf n (walk-result-events c fn inner))))
+           (emit :end-element uri local prefix)))
+        (:text (let ((s (nav:string-value node)))
+                 (when (plusp (length s)) (emit :text s))))
+        (:comment (emit :comment (nav:string-value node)))
+        (:processing-instruction (emit :processing-instruction (nav:local-name node) (nav:string-value node)))))
+    n))
+
+(defun signal-result-completed (href result compiled &key output)
+  "SIGNAL RESULT-DOCUMENT-COMPLETED for RESULT, the result document HREF
+   names, now finished (internal record plan-0730): a tree is counted in events, a raw
+   serialized result and an octet sink in octets."
+  (let* ((tree-p (nav:node-p result))
+         (spec (and tree-p (effective-output-spec result compiled)))
+         (method (cond ((raw-serialized-result-p result) "json")
+                       ((not tree-p) nil)
+                       ((and spec (xslt-output-spec-method spec)))
+                       (t (%default-output-method result)))))
+    (signal 'result-document-completed
+            :href href :output output
+            :method (and method (string-downcase (string method)))
+            ;; a finished octet sink holds nothing back: its position is
+            ;; every octet it wrote or collected
+            :octets (cond ((typep result 'nav:octet-sink) (nav:sink-output-position result))
+                          ((raw-serialized-result-p result)
+                           (length (raw-serialized-result-text result))))
+            :result result)))
+
+(defun install-progress-tap (doc progress sink)
+  "PROGRESS, TRANSFORM's :PROGRESS — (EVERY FUNCTION) — as a tap on DOC, the
+   streamed principal source (internal record plan-0730): FUNCTION is called with :NODES
+   (the source's nodes the cursor has passed, each counted at its start)
+   and :OCTETS (what SINK, an octet sink, has released —
+   OCTET-SINK-OCTETS-RELEASED — else NIL) each time NODES reaches the next
+   multiple of EVERY, and once more with :FINAL T when the run is over.
+   Both only grow. Returns the function that makes the final call. With no
+   :PROGRESS no tap is installed, and a source with no tap pays one slot
+   read an event (STREAM-ADD-TAP), as before."
+  (destructuring-bind (every function) progress
+    (let ((nodes 0) (next every))
+      (flet ((tell (&optional final)
+               (funcall function :nodes nodes
+                                 :octets (and (typep sink 'nav:octet-sink) (nav:octet-sink-octets-released sink))
+                                 :final final)))
+        (nav:stream-add-tap doc (lambda (phase node)
+                                  (declare (ignore node))
+                                  (when (and (eq phase :start) (>= (incf nodes) next))
+                                    (loop while (<= next nodes) do (incf next every))
+                                    (tell))))
+        (lambda () (tell t))))))
+
+(defun call-with-result-completion (on-result-complete thunk)
+  "THUNK, with ON-RESULT-COMPLETE (TRANSFORM's option: a function of a
+   RESULT-DOCUMENT-COMPLETED, or NIL) told of each result document as it
+   is completed (internal record plan-0730). The function returns normally, and the
+   transformation goes on."
+  (if on-result-complete
+      (handler-bind ((result-document-completed on-result-complete))
+        (funcall thunk))
+      (funcall thunk)))

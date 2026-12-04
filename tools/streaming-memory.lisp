@@ -58,9 +58,12 @@
    SELECT that opens with xsl:function declarations has them placed at
    the top level and the rest measured as above (G25, 2026-10-25: a
    stylesheet function in a map operand), or with named templates
-   (internal record plan-0721 H12: a template called with a streamed with-param)."
+   (internal record plan-0721 H12: a template called with a streamed with-param), or with
+   accumulators, which the source document then uses (internal record plan-0731 H12:
+   accumulator-after; `#all' is none where none is declared)."
   (let* ((close (cond ((eql 0 (search "<xsl:function" select)) "</xsl:function>")
-                      ((eql 0 (search "<xsl:template" select)) "</xsl:template>")))
+                      ((eql 0 (search "<xsl:template" select)) "</xsl:template>")
+                      ((eql 0 (search "<xsl:accumulator" select)) "</xsl:accumulator>")))
          (end (and close (search close select :from-end t)))
          (decls (if end (subseq select 0 (+ end (length close))) ""))
          (body (if end (subseq select (+ end (length close))) select)))
@@ -68,7 +71,7 @@
      xmlns:xs='http://www.w3.org/2001/XMLSchema'>
   <xsl:output method='text'/>~a
   <xsl:template name='main'>
-    <xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document>
+    <xsl:source-document streamable='yes' use-accumulators='#all' href='file://~a'>~a</xsl:source-document>
   </xsl:template></xsl:stylesheet>"
             decls href (if (eql 0 (search "<xsl:" body))
                            body
@@ -303,7 +306,18 @@
     "<xsl:function name='Q{urn:p0722}k' as='xs:integer'><xsl:sequence select='42'/></xsl:function>count(account/t[position() ne Q{urn:p0722}k()])"
     "count(account/t[position() le 3 or @v = '7.07'])"
     "count(account/t/(@v/string(), n/string()))"
-    "<xsl:for-each select='account/t'><xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='n' select='1'/><xsl:map-entry key='@v' select='2'/></xsl:map></xsl:variable><xsl:if test=\"$m('row 7')\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each>")
+    "<xsl:for-each select='account/t'><xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='n' select='1'/><xsl:map-entry key='@v' select='2'/></xsl:map></xsl:variable><xsl:if test=\"$m('row 7')\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each>"
+    "<xsl:variable name='g' as='element()'><t v='0.5'><n>g</n></t></xsl:variable><xsl:value-of select='count(insert-before($g, 2, account/t)/n)'/>"
+    "<xsl:function name='Q{urn:p0731}len' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='element()'/><xsl:sequence select='string-length($n)'/></xsl:function>sum(account/t ! Q{urn:p0731}len(n))"
+    "<xsl:function name='Q{urn:p0731}txt' as='node()*' streamability='shallow-descent'><xsl:param name='n' as='node()'/><xsl:sequence select='$n/text()'/></xsl:function>count(account/t/Q{urn:p0731}txt(n[1]))"
+    "<xsl:function name='Q{urn:p0731}g' as='node()' streamability='filter'><xsl:param name='n' as='node()'/><xsl:sequence select='$n[@v]'/></xsl:function>count(account/t ! Q{urn:p0731}g(.) / n)"
+    "<xsl:template name='Q{urn:p0731}k'><xsl:context-item use='absent'/><xsl:param name='v'/><xsl:if test=\"$v = '7.07'\">[7]</xsl:if></xsl:template><xsl:for-each select='account/t'><xsl:call-template name='Q{urn:p0731}k'><xsl:with-param name='v' select='string(@v)'/></xsl:call-template></xsl:for-each>"
+    "<xsl:for-each-group select='account/t' group-adjacent='@d'><xsl:variable name='vs' select='current-group()/(+@v)'/><xsl:if test='sum($vs) = 7.07'>[7]</xsl:if></xsl:for-each-group>"
+    "<xsl:for-each-group select='account/t/@v' group-adjacent='.'><xsl:if test=\". = '7.07'\">{<xsl:value-of select='current-group()/../@d'/>}</xsl:if></xsl:for-each-group>"
+    "<xsl:for-each select='account/t/n/ancestor::t'><xsl:if test=\"@v = '7.07'\">[<xsl:value-of select='@v'/>]</xsl:if></xsl:for-each>"
+    "<xsl:accumulator name='s' initial-value='0' streamable='yes'><xsl:accumulator-rule match='t' select='$value + number(@v)'/></xsl:accumulator><xsl:accumulator name='c' initial-value='0' streamable='yes'><xsl:accumulator-rule match='t' select='$value + 1'/></xsl:accumulator><xsl:value-of select='accumulator-after(\"s\")'/>:<xsl:value-of select='round(accumulator-after(\"s\") div accumulator-after(\"c\"), 2)'/>"
+    "<xsl:for-each-group select='account/t' group-adjacent='@d'><xsl:if test=\"current-grouping-key() = '2026-10-08'\">{<xsl:value-of select=\"count(insert-before(current-group()/string(@v), 2, 'x'))\"/>}</xsl:if></xsl:for-each-group>"
+    "count(filter(copy-of(account/t), function($t) { $t/@v = '7.07' }))")
   "The constructs the memory gate holds bounded: the stream's floor (a
    filtered path), F1's simple map with a motionless and a consuming
    operand, and G2's folds — a sum compacted by chunks, a count, an
@@ -397,7 +411,18 @@
    stylesheet function call in a positional predicate, position-only,
    and its motionless predicate that reads the position, counted, and
    its path ending in a sequence of atomic steps, walked as its map, and
-   its xsl:map-entry keys over a streamed item, absorbed.
+   its xsl:map-entry keys over a streamed item, absorbed, and internal record plan-0731's
+   fn:insert-before as a path's first step, walked as a union, and an
+   inlined function whose node parameter of one item is converted by the
+   walk, and one as an expression step after a striding prefix, a map,
+   and a filter function declared node() over `.' heading a path, and a
+   call on a named template whose context item is absent, and an atomic
+   path over current-group() bound to a variable, absorbed, and a climb
+   from each group member to its parent's attribute, and xsl:for-each
+   over a climbing select with a motionless body, and two
+   accumulator-after calls in one expression, one drain, and a group
+   kernel's atomic deliveries under fn:insert-before, absorbed, and
+   fn:filter over walked copies.
    Each runs streamed with no degrade.")
 
 (defparameter *gate-claims*

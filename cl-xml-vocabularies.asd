@@ -550,6 +550,9 @@ classes."
                  (:file "dtd-stream")
                  (:file "canonical")
                  (:file "mutation")
+                 ;; One edit applied now and the record of what it changed: the
+                 ;; layer the XQuery Update Facility and XForms share (internal record plan-0733)
+                 (:file "change")
                  ;; partial validation's records (valid / pending / violated
                  ;; per unit) and its DTD half (afl-fp, 2026-10-21)
                  (:file "dtd-partial")
@@ -1458,7 +1461,10 @@ classes."
                  ;; a second policy over it
                  (:file "htmx-rewrite")
                  ;; a third: the lazy assembly (internal record plan-0556)
-                 (:file "lazy")))))
+                 (:file "lazy")
+                 ;; which includes an edit touched, from its change
+                 ;; records (internal record plan-0734)
+                 (:file "live")))))
 
 ;;; ── XLink 1.1 — element-type classification + the six statically-
 ;;;    checkable constraints (xlink-11-rules-extraction-2026-09). A

@@ -562,6 +562,9 @@
             (put "dist/distinfo.txt" (format nil "name: quicklisp~%version: 2099-01-01~%"))
             (put "dist/software/foo-1/foo.asd" "(defsystem \"foo\")")
             (put "dist/software/bar-1/sub/bar.asd" "(defsystem \"bar\")")
+            ;; a copy of another project that bar bundles and the dist does not
+            ;; index, as iterate's ext/trivial-backtrace/ (internal record plan-0741 S4)
+            (put "dist/software/bar-1/ext/foo/foo.asd" "(defsystem \"foo\")")
             (let* ((fa (put "dist/archives/foo-1.tgz" "foo archive"))
                    (ba (put "dist/archives/bar-1.tgz" "bar archive"))
                    (fm (md5 fa)) (bm (md5 ba)) (z (make-string 40 :initial-element #\0)))
@@ -578,7 +581,7 @@
               (multiple-value-bind (code out err) (remap)
                 (let ((want (mapcar #'truename-of '("tree/other/" "tree/qux/" "dist/software/bar-1/sub/" "dist/software/foo-1/")))
                       (got (uiop:split-string (string-right-trim '(#\Newline) out) :separator '(#\Newline))))
-                  (cell "quicklisp pin remap: a pinned project's directory becomes its release's, an unneeded one is dropped, a :sources one kept"
+                  (cell "quicklisp pin remap: a pinned project's directory becomes its release's, an unneeded one is dropped, a :sources one kept, a release's bundled copy of another not added"
                         (and (eql code 0) (null (set-exclusive-or want got :test #'string=)))
                         (list code got err))))
               (delete-file ba)

@@ -86,6 +86,7 @@
   "engine-host-isolation"
   "engine-host-requests"
   "dynamism-census"
+  "name-lookups-resolve"
   "sparql-manifest-ceilings")
  ("rdf-sparql"
   "sparql-dawg-curated"
@@ -150,6 +151,7 @@
   "literate-schema"
   "ontology-freshness"
   "literate-server"   ; internal record plan-0674: the literate code server's cells
+  "live-includes"     ; internal record plan-0734: beside it, both bring Clack in
   "spec-links"        ; internal record plan-0708: each verified quote's public link against its durable key
   "port-citations")   ; internal record plan-0716: a port's citations by the same judge, over a planted port
  ("xslt30"

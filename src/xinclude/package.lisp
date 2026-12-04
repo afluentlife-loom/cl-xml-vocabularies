@@ -130,6 +130,18 @@
    #:evict
    #:assembly-id
    #:assembly-xpointer
+   ;; which includes an edit touched (live.lisp, internal record plan-0734)
+   #:include-address
+   #:include-addresses
+   #:watched-include
+   #:watch-address
+   #:rewatch
+   #:watched-href
+   #:watched-pointer
+   #:watched-nodes
+   #:change-effect
+   #:include-touched-p
+   #:edit-places
    ;; htmx rewrite (async-load mode): a policy over the core
    #:htmx-stub-processor
    #:rewrite-to-htmx
@@ -137,4 +149,6 @@
    #:*fragment-endpoint-path*
    #:*htmx-stub-class*
    #:*default-stub-content*
-   #:*htmx-trigger*))
+   #:*htmx-trigger*
+   #:*htmx-update-event*
+   #:url-encode))

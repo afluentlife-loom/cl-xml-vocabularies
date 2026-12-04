@@ -75,6 +75,11 @@ text:
   re-derived);
 - the inheritance rules;
 - the actions as the IR's data;
+- each edit of instance data through the engine's `dom:apply-change`
+  (`src/dom/change.lisp`, internal record plan-0733), the layer XQuery Update stands on; the
+  change feed's batch is built from the change records it answers;
+- an insert's clones given `xsd:ID` values no other node of the form holds
+  (`src/form-ids.lisp`, XForms 1.1 §10.3);
 - the XForms function library, bound only inside its own evaluations.
 
 A bind whose lens is not `xml-text` is refused with `lens-refused`. The

@@ -36,10 +36,21 @@
 
 ;;; ── Recording ────────────────────────────────────────────────────────
 
-(defun record-change (fm kind data)
-  "Add one change of KIND (:VALUE node, :INSERTED node, :DELETED node,
-   :REBUILT t, :STATE (node . mip)) to the open batch."
-  (push (cons kind data) (form-model-batch fm)))
+(defun record-change (fm kind data &optional change)
+  "Add one entry to the open batch, (KIND DATA CHANGE). KIND is what the
+   action that made the edit reports it as, and CHANGE the edit's record
+   (DOM:APPLY-CHANGE's):
+     :VALUE     DATA the node written — the bound element, also when the edit
+                was of its one text node, and the element a text node was
+                eliminated from; or, with no CHANGE, the element of a text
+                node written, whose entry has the record, or a node a
+                control reads now in place of another (REFRESH);
+     :INSERTED  CHANGE's inserted node;
+     :DELETED   CHANGE's removed node, DATA; no CHANGE when the action was
+                given the node twice;
+     :STATE     DATA (NODE . MIP), no edit: a rebound control's state;
+     :REBUILT   DATA T, no edit."
+  (push (list kind data change) (form-model-batch fm)))
 
 (defun bound-nodes (fm)
   "Each (BIND-KEY . NODE) the binds apply, document order."
@@ -93,7 +104,7 @@
    that MEASURED does not hold, as (BIND-KEY NODE MIP NEW), NEW read now:
    the node's own state may not have moved, so the baseline cannot see it."
   (let ((out (reverse measured)))
-    (loop for (kind . data) in raw
+    (loop for (kind data) in raw
           when (and (eq kind :state)
                     (not (find-if (lambda (s) (and (eq (second s) (car data)) (eq (third s) (cdr data)))) out)))
             do (push (list (node-bind-key fm (car data)) (car data) (cdr data)
@@ -101,21 +112,32 @@
                      out))
     (nreverse out)))
 
+(defun entry-nodes (raw kind)
+  "The nodes the entries of KIND in RAW report, in order, read from each
+   one's change record (RECORD-CHANGE): of an insert the node inserted, of a
+   delete the node removed, of a value the node written."
+  (loop for (k data change) in raw
+        when (eq k kind)
+          append (cond ((null change) (list data))
+                       ((eq kind :inserted) (list (first (dom:change-inserted change))))
+                       ((eq kind :deleted) (dom:change-removed change))
+                       (t (list data)))))
+
 (defun close-batch (fm)
   "End one host operation: the open batch, if anything changed, becomes the
-   next revision's ChangeBatch, retained on the feed and published."
+   next revision's ChangeBatch, retained on the feed and published. Its
+   values, inserts and deletes are read from the edits' change records
+   (ENTRY-NODES), its states measured against the baseline."
   (let* ((raw (reverse (form-model-batch fm)))
          (states (rebound-states fm raw (state-changes fm))))
     (setf (form-model-batch fm) '())
     (when (or raw states)
       (let ((batch (list :revision (incf (form-model-revision fm))
                          :values (mapcar (lambda (n) (cons (node-bind-key fm n) n))
-                                         (remove-duplicates (loop for (k . d) in raw when (eq k :value) collect d)
-                                                            :from-end t))
+                                         (remove-duplicates (entry-nodes raw :value) :from-end t))
                          :states states
-                         :inserted (mapcar (lambda (n) (inserted-entry fm n))
-                                           (loop for (k . d) in raw when (eq k :inserted) collect d))
-                         :deleted (loop for (k . d) in raw when (eq k :deleted) collect d)
+                         :inserted (mapcar (lambda (n) (inserted-entry fm n)) (entry-nodes raw :inserted))
+                         :deleted (entry-nodes raw :deleted)
                          :rebuilt (and (assoc :rebuilt raw) t))))
         (setf (form-model-batches fm) (append (form-model-batches fm) (list batch)))
         (reset-state-baseline fm)

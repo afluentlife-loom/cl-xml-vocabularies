@@ -324,12 +324,16 @@
   ;; xsl:copy identity fast path — verdicts are per document, so the
   ;; memo lives exactly as long as the transform does. EQUAL because
   ;; the key is (node . mode).
-  (identity-copy-memo (make-hash-table :test 'equal)))
+  (identity-copy-memo (make-hash-table :test 'equal))
+  ;; the caller's function of each RESULT-DOCUMENT-COMPLETED, NIL none
+  ;; (TRANSFORM's :ON-RESULT-COMPLETE; internal record plan-0730)
+  (on-result-complete nil))
 
 (defun make-transform-scope-for (compiled builder
                                  &key source-root base-uri
                                       document-resolver
-                                      enable-dynamic-evaluation)
+                                      enable-dynamic-evaluation
+                                      on-result-complete)
   "Construct the transform scope for running COMPILED with BUILDER as
    the result sink — phase 1 of 2 (the scaffold): everything is in
    place except the evaluated globals, which CALL-WITH-TRANSFORM-SCOPE
@@ -369,6 +373,7 @@
     :base-uri base-uri
     :document-resolver document-resolver
     :enable-dynamic-evaluation enable-dynamic-evaluation
+    :on-result-complete on-result-complete
     ;; A stylesheet that imported schemas gets its doc()/document()
     ;; results LAX-validated and annotated, once per document — which
     ;; is what typed matching and fn:nilled on INPUT need. Violations
@@ -378,7 +383,7 @@
     ;; An element that takes its schema default or fixed value (cvc-elt
     ;; 5.1) gets its text node — XDM 3.1 §3.3.1.1, `a text node will be
     ;; created to contain the value' — in a COPY the validator answers
-    ;; (VALIDATE-DOCUMENT-APPLYING-DEFAULTS), which FN::RECORD-DOCUMENT-URI
+    ;; (VALIDATED-SOURCED-DOCUMENT), which FN::RECORD-DOCUMENT-URI
     ;; and the document caches hold instead of the original (L1b,
     ;; 2026-10-09; S1 left this undone). Not a materializer like
     ;; ATTRIBUTES' :around one: measured, it needed a hook on 12+
@@ -392,8 +397,8 @@
           (or (gethash doc seen)
               (setf (gethash doc seen)
                     (or (ignore-errors
-                         (validate-document-applying-defaults
-                          doc (xslt-stylesheet-imported-schemas compiled) :mode :lax))
+                         (validated-sourced-document
+                          doc (xslt-stylesheet-imported-schemas compiled)))
                         doc))))))))
 
 (defun preprocessing-package (compiled)
@@ -655,7 +660,9 @@
               ;; time (2026-09-26).
               (when (hash-table-p *package-globals-cache*)
                 (setf (gethash compiled *package-globals-cache*) globals))
-              (funcall thunk))))))))
+              ;; the caller told of each result document as it is
+              ;; completed (RESULT-DOCUMENT-COMPLETED; internal record plan-0730)
+              (call-with-result-completion (transform-scope-on-result-complete scope) thunk))))))))
 
 (defun %implicit-initial-template (compiled resolved-name initial-mode
                                    source-node initial-match-selection-p)
@@ -781,7 +788,8 @@
                                      initial-match-selection initial-match-selection-p
                                      streamed-source
                                      &optional with-params tunnel-params
-                                       source-validation source-type source-unit)
+                                       source-validation source-type source-unit
+                                       source-progress)
   "XSLT 3.0 §2.3.3 @apply-templates-invocation, apply-templates invocation: the value supplied to
    be processed is the INITIAL MATCH SELECTION, and it \"can be any
    sequence of items\" — \"the processing then corresponds to the effect
@@ -812,14 +820,18 @@
    SOURCE-VALIDATION (:strict, :lax or NIL) and SOURCE-TYPE are the
    streamed source's validation: on the stream through %OPEN-PRINCIPAL-STREAM's validating
    tap, on the tree through %PRINCIPAL-SOURCE-TREE (GV, 2026-10-21).
-   SOURCE-UNIT is the caller's consumer unit on that stream (internal record plan-0048 S6)."
+   SOURCE-UNIT is the caller's consumer unit on that stream (internal record plan-0048 S6).
+   SOURCE-PROGRESS is TRANSFORM's :PROGRESS, a tap on that stream when
+   given (INSTALL-PROGRESS-TAP; internal record plan-0730), none otherwise."
   (multiple-value-bind (stream-doc finish)
       (if (and streamed-source (not initial-match-selection-p))
           (%open-principal-stream compiled ctx start-mode streamed-source
                                   source-validation source-type source-unit)
           (values nil nil))
     (unwind-protect
-         (let* ((items (cond
+         (let* ((told (and stream-doc source-progress
+                           (install-progress-tap stream-doc source-progress nav:*sink*)))
+                (items (cond
                          ((and stream-doc (not initial-match-selection-p))
                           (note-stream-door :initial-match-selection)
                           ;; the mode's streamable accumulators ride the
@@ -857,8 +869,215 @@
                                             :with-params with-params
                                             :tunnel-params tunnel-params))
            ;; what the templates did not read is still judged
-           (when finish (funcall finish)))
+           (when finish (funcall finish))
+           ;; the last progress: the run over the source is done
+           (when told (funcall told)))
       (%close-principal-stream stream-doc finish))))
+
+;;; ===================================================================
+;;; :validation over a caller's sink — a whole-document hold (internal record plan-0738)
+;;; ===================================================================
+;;;
+;;; TRANSFORM's :validation strict / lax judges the principal result. On
+;;; the engine's own trees that is a tree it holds; on a CALLER's sink (an
+;;; octet sink writing to a stream — the streaming case — a tee, a sink of
+;;; the caller's own) there is no tree, and until internal record plan-0738 the validator
+;;; was handed the sink itself, after every octet had left: a navigator
+;;; condition, never a verdict (internal record plan-0730 S1 C4). No unit smaller than the
+;;; document can be validated — a document's validity is known at its end
+;;; (XSLT 3.0 §25.4.2 Validating Document Nodes) — so the route is the one
+;;; the streamed validation takes under :all-or-nothing, over the whole
+;;; result: the caller's sink HELD from before the first event, a shadow
+;;; piece tree built beside it, the hold released on a valid verdict and
+;;; rolled back on an invalid one (XSLT 3.0 §8.3.1 Recovery of Result
+;;; Trees: `the updates are not committed … until' the outcome is known).
+;;; Nothing a consumer received is ever retracted, because nothing reaches
+;;; it before the verdict. A sink that can be neither held nor discarded
+;;; whole is refused before the transformation runs.
+
+(defparameter +transform-error-namespace+ "urn:cl-xml-vocabularies:transform"
+  "The namespace of the error codes this engine defines for TRANSFORM's own
+   options, outside the standard error namespace — XSLT 3.0 §8.3 Try/Catch:
+   `Errors defined by implementers … may use error codes in other
+   namespaces'. docs/usage.md names each code.")
+
+(define-condition result-validation-refused (xslt-error cl-xml-vocabularies/fn:xpath-user-error) ()
+  (:report (lambda (c s)
+             (apply #'format s (simple-condition-format-control c)
+                    (simple-condition-format-arguments c))))
+  (:documentation "TRANSFORM's :validation strict or lax refused before the
+   transformation ran: the principal result's sink can neither hold its
+   output until the verdict nor discard it whole. Its code,
+   Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD, is carried as an
+   XPATH-USER-ERROR's QName, the one channel ERROR-CODE-QNAME and
+   ERROR-CODE-NAME read a code outside the standard error namespace by; an
+   XSLT-ERROR, so a caller catching those catches it."))
+
+(defun refuse-unheld-validation (sink validation)
+  "Signal RESULT-VALIDATION-REFUSED for SINK under VALIDATION."
+  (error 'result-validation-refused
+         :code (cl-xml-vocabularies/fn:make-xpath-qname
+                +transform-error-namespace+ "VALIDATION-UNHELD" "cxv")
+         :format-control "Q{~a}VALIDATION-UNHELD — :validation ~(~s~) asks for the principal result to be validated, but its sink, a ~(~a~), can neither hold its output until the verdict (SINK-CHECKPOINT answered NIL) nor discard it whole (SINK-REVERSIBLE-P): refused before the transformation ran, nothing written"
+         :format-arguments (list +transform-error-namespace+ validation (type-of sink))))
+
+(defclass principal-validation-tee (nav:tee-sink) ()
+  (:documentation "The sink a transformation writes while its principal result,
+   bound for a CALLER's sink, is held for :VALIDATION (internal record plan-0738): a tee of
+   that sink and a shadow piece builder, the tree the validator judges.
+   The events reach both legs, as any tee's do. A question about the
+   output's STATE — is content started, which element is open, the top
+   level, collecting items, the streamed validator's handlers — is
+   answered by the caller's sink, the leg an unvalidated run asks, so the
+   run decides with :validation as it decides without it; and the events a
+   plain tee leaves to the protocol's defaults (raw and CDATA text, an
+   annotation, a document's unparsed entities, an inherit-namespaces=\"no\"
+   mark) reach both legs."))
+
+(defun %validation-tee-caller (sink)
+  "The caller's leg of a PRINCIPAL-VALIDATION-TEE, the first."
+  (first (nav::tee-sinks sink)))
+
+(defmethod nav:%sink-raw-text ((sink principal-validation-tee) string)
+  (dolist (s (nav::tee-sinks sink)) (nav:%sink-raw-text s string)))
+
+(defmethod sink-cdata-text ((sink principal-validation-tee) string)
+  (dolist (s (nav::tee-sinks sink)) (sink-cdata-text s string)))
+
+(defmethod sink-mark-non-inheriting ((sink principal-validation-tee))
+  (dolist (s (nav::tee-sinks sink)) (sink-mark-non-inheriting s)))
+
+(defmethod nav::%sink-annotation ((sink principal-validation-tee) annotation attribute)
+  (dolist (s (nav::tee-sinks sink)) (nav::%sink-annotation s annotation attribute)))
+
+(defmethod nav::%sink-carry-unparsed-entities ((sink principal-validation-tee) node)
+  (dolist (s (nav::tee-sinks sink)) (nav::%sink-carry-unparsed-entities s node)))
+
+(defmethod nav:%sink-content-started-p ((sink principal-validation-tee))
+  (nav:%sink-content-started-p (%validation-tee-caller sink)))
+
+(defmethod nav:%sink-open-element-namespace ((sink principal-validation-tee))
+  (nav:%sink-open-element-namespace (%validation-tee-caller sink)))
+
+(defmethod nav:%sink-open-element ((sink principal-validation-tee))
+  (nav:%sink-open-element (%validation-tee-caller sink)))
+
+(defmethod nav:sink-top-level-p ((sink principal-validation-tee))
+  (nav:sink-top-level-p (%validation-tee-caller sink)))
+
+(defmethod nav:sink-collecting-items-p ((sink principal-validation-tee))
+  (nav:sink-collecting-items-p (%validation-tee-caller sink)))
+
+(defmethod nav:sink-violation-handler ((sink principal-validation-tee))
+  (nav:sink-violation-handler (%validation-tee-caller sink)))
+
+(defmethod nav:sink-repair-router ((sink principal-validation-tee))
+  (nav:sink-repair-router (%validation-tee-caller sink)))
+
+(defclass principal-validation-hold ()
+  ((sink :initarg :sink :reader validation-hold-sink
+         :documentation "The caller's sink, the principal result's destination.")
+   (token :initarg :token :reader validation-hold-token
+          :documentation "Its SINK-CHECKPOINT token, or NIL for a reversible sink that cannot checkpoint.")
+   (shadow :initarg :shadow :reader validation-hold-shadow
+           :documentation "The piece builder the validator judges.")
+   (tee :initarg :tee :reader validation-hold-tee
+        :documentation "The PRINCIPAL-VALIDATION-TEE the transformation writes."))
+  (:documentation "A principal result held for :VALIDATION over a caller's
+   sink (internal record plan-0738): opened by OPEN-PRINCIPAL-VALIDATION-HOLD, closed by
+   FINISH-PRINCIPAL-VALIDATION-HOLD."))
+
+(defun open-principal-validation-hold (result-sink sink validation)
+  "Under VALIDATION strict or lax with RESULT-SINK a CALLER's sink (neither
+   :pieces nor :tree), open a whole-document hold on SINK and answer the
+   PRINCIPAL-VALIDATION-HOLD whose tee the transformation is to write; NIL
+   otherwise. SINK's SINK-CHECKPOINT opens the hold (an octet sink's holds
+   the octets back from its stream; a tee's, when every leg can). A sink
+   that cannot checkpoint but keeps everything in the process
+   (SINK-REVERSIBLE-P) is judged after the run, its result discarded whole
+   on an invalid verdict; one that can do neither is refused HERE, before
+   anything runs: RESULT-VALIDATION-REFUSED,
+   Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD."
+  (when (and (member validation '(:strict :lax))
+             (not (member result-sink '(:pieces :tree))))
+    (let ((token (nav:sink-checkpoint sink)))
+      (unless (or token (nav:sink-reversible-p sink))
+        (refuse-unheld-validation sink validation))
+      (let ((shadow (nav:make-piece-builder)))
+        (make-instance 'principal-validation-hold
+                       :sink sink :token token :shadow shadow
+                       :tee (make-instance 'principal-validation-tee :sinks (list sink shadow)))))))
+
+(defun held-principal-sink (hold sink)
+  "The sink the transformation writes: HOLD's tee when its principal is
+   held for validation, else SINK."
+  (if hold (validation-hold-tee hold) sink))
+
+(defun principal-validation-applies-p (sink secondary-results)
+  "Does TRANSFORM's :validation apply to the principal result SINK makes?
+   Only to a final result TREE: XSLT 3.0 §25.1 Creating Secondary Results,
+   `Any such validation is applied to the document node produced as the
+   result of sequence normalization. If sequence normalization does not
+   take place (typically because the raw result is delivered to the
+   application directly, or because the selected serialization method does
+   not involve sequence normalization) then the validation and type
+   attributes are ignored.' So not to a RAW principal: a sequence sink's
+   items (the json method with build-tree no; :finish :sequence), or the
+   JSON text an href-less xsl:result-document registered under \"\"
+   (PRINCIPAL-RESULT-OF's first two shapes). Until internal record plan-0738 these were
+   handed to the validator, a navigator condition."
+  (not (or (typep sink 'nav:sequence-sink)
+           (raw-serialized-result-p (gethash "" secondary-results)))))
+
+(defun finish-principal-validation-hold (hold finish secondary-results compiled validation)
+  "The run has ended: judge HOLD's shadow tree under VALIDATION, as
+   TRANSFORM judges a tree principal (VALIDATE-RESULT-OR-FAIL: XTTE1510,
+   XTTE1512, XTTE1515, and XTTE1555 for document-level faults alone).
+   Valid: the hold is released — everything held goes to the consumer, in
+   order — and the caller's sink is the principal result, as
+   PRINCIPAL-RESULT-OF answers it. Invalid, or any other non-local exit:
+   the hold is rolled back, so no octet of the result ever left, and the
+   error goes on."
+  (let ((sink (validation-hold-sink hold))
+        (token (validation-hold-token hold))
+        (released nil))
+    (unwind-protect
+         (progn
+           (when (principal-validation-applies-p sink secondary-results)
+             (validate-result-or-fail (nav:piece-builder-root (validation-hold-shadow hold))
+                                      compiled validation "principal result"
+                                      :document-level-code "XTTE1555"))
+           (when token (nav:sink-release sink token))
+           (setf released t))
+      (unless (or released (null token))
+        (nav:sink-rollback sink token)))
+    (principal-result-of sink finish secondary-results compiled)))
+
+(defun finish-principal-result (hold sink finish secondary-results compiled validation)
+  "The principal result once the body has run: a held one judged, then
+   released or rolled back (FINISH-PRINCIPAL-VALIDATION-HOLD), else
+   PRINCIPAL-RESULT-OF SINK."
+  (if hold
+      (finish-principal-validation-hold hold finish secondary-results compiled validation)
+      (principal-result-of sink finish secondary-results compiled)))
+
+(defun validate-unheld-principal (hold sink secondary-results result compiled validation)
+  "TRANSFORM's :validation, strict or lax, of a principal RESULT no hold judged:
+   the engine's own tree (pieces, STP), when it is a tree at all
+   (PRINCIPAL-VALIDATION-APPLIES-P). A document node: XTTE1555 for
+   document-level faults alone, as at VALIDATE-DOCUMENT-NODE-OR-FAIL. Returns
+   the principal result: RESULT with the values validation gives its nodes
+   (VALIDATE-RESULT-OR-FAIL; internal record plan-0753), RESULT itself when it is not judged. An
+   STP tree, which holds none of them, is judged as a piece copy and made again of
+   it (%STP-TREE-OF), as xsl:result-document's is."
+  (flet ((judged (tree)
+           (validate-result-or-fail tree compiled validation "principal result"
+                                    :document-level-code "XTTE1555")))
+    (cond ((not (and (member validation '(:strict :lax))
+                     (null hold) (principal-validation-applies-p sink secondary-results)))
+           result)
+          ((nav:piece-node-p result) (judged result))
+          (t (%stp-tree-of (judged (deep-copy-item result (nav:base-uri result))))))))
 
 (defun principal-result-of (builder finish secondary-results compiled)
   "The PRINCIPAL result a transform returns, once its body has run.
@@ -942,7 +1161,9 @@
                   (deliver-results nil)
                   language-version
                   compiled-stylesheet
-                  static-only)
+                  static-only
+                  on-result-complete
+                  progress)
   "Transform SOURCE-NODE using the stylesheet rooted at STYLESHEET-NODE.
 
    COMPILED-STYLESHEET, when supplied, is used as it stands and
@@ -956,6 +1177,14 @@
    declaration, as the test harness needs when a case's assertions are
    XPath over the result and its output method is json (XSLT30TS
    maps-017). NIL leaves the decision to the stylesheet.
+
+   VALIDATION :strict or :lax validates the principal result (the codes of
+   XSLT 3.0 §25.4.2 Validating Document Nodes); :preserve and :strip, the
+   default, validate nothing. On a CALLER's sink the result is held whole
+   until its verdict (OPEN-PRINCIPAL-VALIDATION-HOLD; internal record plan-0738): nothing of an
+   invalid result reaches the consumer, a valid one leaves as it would
+   unvalidated, and a sink that can be neither held nor discarded whole is
+   refused before the run, Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD.
 
    STREAMED-SOURCE (XSLT 3.0 §2.3.3 @streamed-source with a streamed input; 2026-09-09,
    narrative/streamed-execution): a pathname or XML string that is the
@@ -1052,7 +1281,18 @@
    honour the version number in the stylesheet'); one declaring 3.0
    runs under LANGUAGE-VERSION. STYLESHEET-LANGUAGE-VERSION reads the
    stylesheet through XSLT-40-COMPILE-P; CK:LANGUAGE-VERSION-FOR
-   combines the two."
+   combines the two.
+
+   ON-RESULT-COMPLETE, a function of one RESULT-DOCUMENT-COMPLETED (or
+   NIL), is called for each result document the moment it is complete:
+   each secondary result as its xsl:result-document closes it, the
+   principal last, once finished — after an octet sink's last chunk
+   (internal record plan-0730, decision 1253). PROGRESS, (EVERY FUNCTION) or NIL, calls
+   FUNCTION with :NODES, :OCTETS and :FINAL as a STREAMED-SOURCE is read,
+   every EVERY nodes and once at the end (INSTALL-PROGRESS-TAP); NIL, the
+   default, installs nothing. What either reports is never withdrawn: a
+   result is append-only, and a run that fails after output left says so
+   only by its error."
   (let* (;; THE DOOR (internal record plan-0382): a foreign node the caller hands in — the
          ;; stylesheet, the source, a parameter's or an initial selection's
          ;; value — admitted, copied once into a piece tree, so the
@@ -1115,6 +1355,12 @@
                                        (nav:make-sequence-sink)
                                        (nav:make-piece-builder)))
                     (t result-sink)))
+         ;; :VALIDATION strict / lax over a CALLER's sink: the result held
+         ;; whole until its verdict, the run writing a tee of the sink and
+         ;; a shadow tree — or refused here, before anything runs
+         ;; (OPEN-PRINCIPAL-VALIDATION-HOLD; internal record plan-0738)
+         (validation-hold (open-principal-validation-hold result-sink builder validation))
+         (builder (held-principal-sink validation-hold builder))
          (secondary-results (make-hash-table :test 'equal))
          ;; An href-less xsl:result-document's choice of output
          ;; definition for the principal result (XSLT 3.0 §25.1 @principal-output-definition),
@@ -1162,7 +1408,8 @@
                    :source-root source-root
                    :base-uri resolved-base
                    :document-resolver document-resolver
-                   :enable-dynamic-evaluation enable-dynamic-evaluation))
+                   :enable-dynamic-evaluation enable-dynamic-evaluation
+                   :on-result-complete on-result-complete))
           ;; §25.3.1 @current-output-uri-initially: the current output URI is the base output URI on
           ;; initial invocation of a stylesheet component; the globals
           ;; (evaluated inside the scope) and every function / dynamic
@@ -1366,7 +1613,8 @@
                                               (%name-symbol-alist tunnel-params)
                                               streamed-source-validation
                                               streamed-source-type
-                                              streamed-source-unit))))))
+                                              streamed-source-unit
+                                              progress))))))
           ;; Secondary value: the compiled stylesheet, so callers (the
           ;; test harness, mainly) can consult the xsl:output spec when
           ;; serialising. Tertiary value: the result-documents registry
@@ -1374,16 +1622,19 @@
           ;; the stylesheet didn't use the instruction).
           (let ((result (%note-principal-output-spec
                          (progn (principal-uri-check-after)
-                                (principal-result-of builder finish secondary-results compiled)))))
-            ;; :validation (schema-aware slice 3): assess the PRINCIPAL
-            ;; result. On the raw-piece exit the annotations persist in
-            ;; the type column — the PSVI rides the pipeline.
-            (when (member validation '(:strict :lax))
-              ;; a document node: XTTE1555 for document-level faults
-              ;; alone, as at VALIDATE-DOCUMENT-NODE-OR-FAIL
-              (validate-result-or-fail result compiled validation
-                                       "principal result"
-                                       :document-level-code "XTTE1555"))
+                                ;; a held one judged, then released or
+                                ;; rolled back (internal record plan-0738); any other
+                                ;; judged here, :validation (schema-aware
+                                ;; slice 3), before its output definition
+                                ;; is noted against the tree it becomes
+                                ;; (internal record plan-0753). On the raw-piece exit the
+                                ;; annotations persist in the type column
+                                ;; — the PSVI rides the pipeline.
+                                (validate-unheld-principal
+                                 validation-hold builder secondary-results
+                                 (finish-principal-result validation-hold builder finish
+                                                          secondary-results compiled validation)
+                                 compiled validation)))))
             ;; DELIVER-RESULTS: the secondary results written to their
             ;; absolutized hrefs (XSLT 3.0 §25.1 @absolutized-hrefs; result-delivery.lisp)
             ;; — after the principal is validated, so nothing is
@@ -1392,6 +1643,9 @@
             (when deliver-results
               (deliver-result-documents secondary-results compiled
                                         :base-output-uri base-output-uri))
+            ;; the principal result finished — an octet sink's last chunk
+            ;; written (FINISH-RESULT): its completion (internal record plan-0730)
+            (signal-result-completed "" result compiled)
             ;; AND BACK (internal record plan-0390): the caller receives its own nodes —
             ;; a raw principal result's or an initial function's node of
             ;; an admitted source as its FOREIGN-ORIGIN (NAV:ORIGIN-VALUE);
@@ -2213,7 +2467,8 @@
                                cl-xml-vocabularies/fn:*xpath-runtime*))
                            base-output-uri
                            (deliver-results nil)
-                           language-version)
+                           language-version
+                           on-result-complete)
   "Run an already-compiled stylesheet against SOURCE-NODE. Same body
    as TRANSFORM but skips the compile step — the caller already has a
    compiled stylesheet. DOCUMENT-RESOLVER as in TRANSFORM.
@@ -2223,6 +2478,8 @@
    engine, not a wrapper around the first, so anything TRANSFORM binds
    and this does not is silently unavailable to every caller who
    compiled their stylesheet ahead of time.
+
+   ON-RESULT-COMPLETE as in TRANSFORM (internal record plan-0730).
 
    Returns (values result-doc compiled) so the caller can pass the
    same two values to SERIALIZE-RESULT without re-threading the
@@ -2285,7 +2542,8 @@
                    :source-root source-root
                    :base-uri resolved-base
                    :document-resolver document-resolver
-                   :enable-dynamic-evaluation enable-dynamic-evaluation))
+                   :enable-dynamic-evaluation enable-dynamic-evaluation
+                   :on-result-complete on-result-complete))
           ;; As in TRANSFORM (XSLT 3.0 §25.3.1): the base output URI, against
           ;; which an xsl:result-document href resolves. Absent here
           ;; until 2026-09-16, so a prepared transform's hrefs never
@@ -2303,6 +2561,8 @@
             (when deliver-results
               (deliver-result-documents secondary-results compiled
                                         :base-output-uri base-output-uri))
+            ;; the principal's completion, as TRANSFORM's (internal record plan-0730)
+            (signal-result-completed "" result compiled)
             ;; the caller's own nodes back, as TRANSFORM's (internal record plan-0390)
             (values (nav:origin-value result)
                     compiled

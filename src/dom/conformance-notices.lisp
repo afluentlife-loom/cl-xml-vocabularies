@@ -47,12 +47,8 @@
    NOTICE."))
 
 (defparameter *conformance-causes*
-  '((:undeclared-default "undeclared-default" "XSLT 3.0 §11.1.3"
-     "a prefixed literal result element that undeclares the default namespace (xmlns=\"\") keeps the undeclaration, where it is to inherit its parent's default")
-    (:type-of-record "type-of-record" "spec:fn-40#func-type-of"
+  '((:type-of-record "type-of-record" "spec:fn-40#func-type-of"
      "fn:type-of named a record as a map")
-    (:cast-of-jnode "cast-of-jnode" "spec:xpath-40#id-castable"
-     "a JNode cast to a map, array or record type was not taken by its content")
     (:year-below-one "year-below-one" "spec:fn-40#date-picture-string"
      "a year below 1 was written with an era as if there were no year zero")
     (:opaque-base-uri "opaque-base-uri" "spec:fn-40#func-resolve-uri"

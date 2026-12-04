@@ -10,6 +10,7 @@
     <link rel="about" href="src/xquery/reader.lisp"/>
     <link rel="about" href="src/xquery/eval.lisp"/>
     <link rel="about" href="src/dom/mutation.lisp"/>
+    <link rel="about" href="src/dom/change.lisp"/>
     <link rel="about" href="src/xquery-update/grammar.lisp"/>
     <link rel="about" href="src/xquery-update/static.lisp"/>
     <link rel="about" href="src/xquery-update/pul.lisp"/>
@@ -245,7 +246,11 @@
       (src/xquery/eval.lisp); <code>PD-RENAME</code> and
       <code>PD-ADD-ATTRIBUTE</code> in the mutation layer
       (src/dom/mutation.lisp); the XU codes declared in
-      src/eval/spec-codes.lisp.</li>
+      src/eval/spec-codes.lisp. Since internal record plan-0733 (2026-12-03) each primitive's
+      tree edit is <code>DOM:APPLY-CHANGE</code> (src/dom/change.lisp), which
+      answers what it changed and which the XForms actions use too; the list,
+      its checks and order, types, namespaces and the one text merge stay in
+      src/xquery-update/pul.lisp.</li>
       <li><strong>Copy modify is a FLWOR</strong>: <code>let $v := copy(S)
       … return modify(M, R)</code>, so the copy clause's variables are bound and
       scoped by every walker that knows a let clause. Transform with's

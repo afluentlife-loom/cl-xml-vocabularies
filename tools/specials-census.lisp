@@ -170,10 +170,14 @@
     ;; internal record plan-0370 (decision 629)
     ;; read by the ledger's `to' (internal record plan-0470): a range past it is never made
     ("src/protocol/sequences.lisp" "*materialize-limit*")
+    ;; internal record plan-0747 (decision 1276): hooks a lower layer declares and the
+    ;; function library or the evaluator fills
+    ("src/text/heddle-unicode.lisp" "*pattern-memo-clearer*")
     ("src/text/unicode-database.lisp" "*unicode-version*")
     ("src/types/registry.lisp"
      "*ebv-node-predicate*" "*ebv-sequence-view*" "*schema-type-labeller*")
     ("src/vocab/eqname.lisp" "*no-namespace-package*")
+    ("src/vocab/error-kind.lisp" "*code-condition-class-finder*")   ; internal record plan-0747
     ("src/xdm-map/hamt.lisp" "*map-key-test*")
     ("src/xsd/instance-validator.lisp"
      "*annotating-vocabularies*" "*element-value-constraint-hook*"
@@ -244,6 +248,7 @@
     ("*lazy-function-locals*"   :context-field "Whether a local xsl:variable binds lazily: true in a stylesheet function's body, a constant at each compiled site.")
     ("*clear-group-at-entry*"   :context-field "That constant, carried from the invocation to the template entry it reaches; threaded through the dispatch.")
     ("*xsl-function-depth*"     :context-field "Depth of nested xsl:function calls; likewise.")
+    ("*xsl-tail-call-sites*"    :context-field "The running stylesheet function's calls in tail position, bound around its body, NIL around any other evaluation (internal record plan-0729).")
     ("*xpath-1.0-compat*"       :context-field "The compile stamp in force; a constant at each compiled expression.")
     ("*bc-v1-by-declared-type*" :context-field "Whether THIS argument's declared SequenceType already decided 1.0 compatibility's V[1]; bound per argument by CONVERT-FN-ARGS-BC, read only by COERCE-FN-ARG-BC one frame down.")
     ("*generate-prefix*"        :context-field "How many items the one fn:generate application about to run will be read (spec:fn-40#func-generate “fn:generate”); bound by EVAL::EVAL-GENERATE-PREFIX around that application only, rebound NIL before $step runs (internal record plan-0080 S3). A compiled tier passes it as the call's argument.")
@@ -301,6 +306,19 @@
     ("*interpreter*"            :configuration "EVAL-XPATH-IR's definition when closures.lisp was loaded; a door compiles only while it is still in force, so advice or a trace sees every evaluation (internal record plan-0703).")
     ;; --- :extension-seam — kernel imports ------------------------------
     ("*declared-function-providers*" :extension-seam "Host languages contributing declared functions, in registration order.")
+    ("*dynamic-evaluation-reader*" :extension-seam "The XSLT layer's reader of its xsl:evaluate switch, filled when it loads, for the function library, which loads first (internal record plan-0747, decision 1276).")
+    ("*processor-version-reader*" :extension-seam "The evaluator's reader of the processor level, filled when it loads, for the function library's system-property, which loads first (internal record plan-0747, decision 1276).")
+    ("*xpath-1.0-compat-reader*" :extension-seam "The evaluator's reader of XPath 1.0 compatibility mode, filled when it loads, for the function library's function-available, which loads first (internal record plan-0747, decision 1276).")
+    ("*xslt-only-functions*" :extension-seam "The evaluator's +XSLT-ONLY-FUNCTIONS+, handed to the function library, which loads first, when the evaluator loads (internal record plan-0747, decision 1276).")
+    ("*named-function-lookup*" :extension-seam "The evaluator's named-function lookup, filled when it loads, for the function library's function-available, which loads first (internal record plan-0747, decision 1276).")
+    ("*schema-type-finder*" :extension-seam "The evaluator's in-scope schema type finder, filled when it loads, for the function library's type-available, which loads first (internal record plan-0747, decision 1276).")
+    ("*safety-reader*" :extension-seam "The evaluator's reader of *SAFETY*, filled when it loads, for DOM:CURRENT-SAFETY, which every system below the evaluator calls (internal record plan-0747, decision 1276).")
+    ("*code-condition-class-finder*" :extension-seam "The evaluator's CODE-CONDITION-CLASS, filled when it loads, for ERROR-KIND:CODED-ERROR below it (internal record plan-0747, decision 1276).")
+    ("*evaluator-loaded-p*" :extension-seam "Set by the evaluator when it loads, for the function library's message on an uninstalled hook, which loads first (internal record plan-0747, decision 1276).")
+    ("*record-field-converter*" :extension-seam "The evaluator's record-field argument conversion, filled when it loads, for the function library's built-in records, which load first (internal record plan-0747, decision 1276).")
+    ("*map-or-array-caller*" :extension-seam "The evaluator's map/array call door, filled when it loads, for the function library's function coercion, which loads first (internal record plan-0747, decision 1276).")
+    ("*node-atomizer*" :extension-seam "The evaluator's ATOMIZE, filled when the evaluator loads, for the function library's xsl:key index, which loads first: the declared hook that replaced a lookup of ATOMIZE by name (internal record plan-0747, decision 1276).")
+    ("*stp-builder-maker*" :extension-seam "The optional xslt-stp system's STP result-builder constructor, filled when that system loads: the declared hook that replaced a lookup of MAKE-STP-BUILDER by name (internal record plan-0747, decision 1276).")
     ("*extension-function-providers*" :extension-seam "Optional extensions' functions no built-in names (XQUF's fn:put), asked only once a call resolves to no built-in (afl-pt P1, 2026-10-24).")
     ("*function-libraries*"     :extension-seam "Optional systems' function libraries (EXPath Binary, File), registered when the system loads: namespace -> package and signatures (E1, 2026-10-23).")
     ("*extension-elements*"     :extension-seam "The extension elements this processor implements, registered when the XSLT system loads: (URI LOCAL COMPILER), exsl:document (decision 1084, internal record plan-0643); fn:element-available and the compiler ask it.")
@@ -467,6 +485,7 @@
     ("*static-namespace-bindings*" :context-field "The static context's in-scope namespaces (src/dom/navigator.lisp); a constant at each compiled site.")
     ("*default-element-namespace*" :context-field "The static context's default element/type namespace (src/dom/navigator.lisp); a constant at each compiled site.")
     ("*default-collation*"      :context-field "The static context's default collation (XPath 3.1 §2.1.1; src/collation); a constant at each compiled site.")
+    ("*stylesheet-namespace-nodes*" :context-field "Namespace nodes given by XSLT 3.0 §5.7.1's rule, not XQuery 3.1 §3.9.1.3's (src/dom/piece.lisp); a constant at the copying site.")
     ("*copy-strips-annotations*" :context-field "A copy under validation=\"strip\" (XSLT 3.0 §25.1; src/dom/piece.lisp); a constant at the copying site.")
     ("*construction-strips-annotations*" :context-field "A constructing instruction whose validation is strip (XSLT 3.0 §25.1; src/dom/piece.lisp); a constant at the site.")
     ("*copy-element-default-text*" :context-field "The schema defaults one validation found, which the deep copy after it gives as text (src/dom/piece.lisp); bound per validated copy.")
@@ -474,6 +493,7 @@
     ("*dtd-validation-sink*"    :context-field "The collector of one validating fetch's DTD findings (src/dom/dtd-model.lisp); bound per call for the parse, as parse-json's options are.")
     ("*vocabulary-scope*"       :transform-state "The stylesheet's schema vocabularies layered over the registry (src/xsd/symbol-walker.lisp); bound per compilation and per transform.")
     ("*annotating-vocabularies*" :transform-state "Every vocabulary that has annotated a document, which a type annotation is resolved in (src/xsd/instance-validator.lisp); a registry the run grows.")
+    ("*change-recorder*"        :extension-seam "Who is told of each edit of a tree before it is made (src/dom/change.lisp, internal record plan-0741): the change log's, bound for one set of edits; NIL for no one.")
     ("*document-order-index*"   :memo "Document-order numbering cached for a read-only extent (src/dom/navigator.lisp); bound fresh per transform and per evaluation.")
     ("*element-only-paths*"     :configuration "Element-only steps walk ELEMENT-CHILDREN; NIL is the reference engine, for a test to hold the two against each other (src/dom/navigator.lisp).")
     ("*builtin-registry*"       :declared-table "The XSD built-in types, populated once at load (src/xsd/registry.lisp).")

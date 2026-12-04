@@ -286,11 +286,14 @@
                     (multiple-value-bind (prefix local uri) (%qname-parts pd i)
                       (xml-start-element
                        handler prefix local uri
-                       (mapcar (lambda (b) (cons (or (car b) "") (or (cdr b) "")))
-                               (gethash i (pd-ns-declarations pd)))
+                       (append
+                        ;; a default the tree withholds no declaration says
+                        (when (%tree-default-withheld-p pd i) (list (cons "" "")))
+                        (mapcar (lambda (b) (cons (or (car b) "") (or (cdr b) "")))
+                                (gethash i (pd-ns-declarations pd))))
                        (mapcar (lambda (a)
                                  (multiple-value-bind (ap al au)
-                                     (%qname-parts pd (pn-index a))
+                                     (%attribute-parts pd a)
                                    (list ap al au (string-value a))))
                                (attributes n)))
                       (mapc #'emit (child-nodes n))

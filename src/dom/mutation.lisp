@@ -227,7 +227,9 @@
    drop empty text records. Returns INSERTED with every dissolved record
    replaced by its SURVIVOR and duplicates collapsed — scaffold-mutation-spec.md §14bis.3's return
    contract: one handle per surviving inserted node, addressing the
-   CONTENT that was inserted rather than the record it first landed in."
+   CONTENT that was inserted rather than the record it first landed in.
+   Second value: a function of any record, its SURVIVOR, itself when it was
+   not dissolved, NIL when it was dropped."
   (let ((survivor (make-hash-table))
         (kept '())
         (dropped '())
@@ -251,9 +253,10 @@
       (%pd-set-children doc parent kept)
       (dolist (d dropped) (%pd-detach doc d)))
     (labels ((final (i) (let ((s (gethash i survivor))) (if s (final s) i))))
-      (remove-duplicates
-       (remove-if-not (lambda (i) (member i kept)) (mapcar #'final inserted))
-       :from-end t))))
+      (values (remove-duplicates
+               (remove-if-not (lambda (i) (member i kept)) (mapcar #'final inserted))
+               :from-end t)
+              (lambda (i) (let ((s (final i))) (and (not (member s dropped)) s)))))))
 
 ;;; ------------------------------------------------------------------
 ;;; The one structural primitive, and the forms derived from it
@@ -295,16 +298,21 @@
    [FROM, TO] — child nodes, NIL meaning an open end, both NIL meaning
    all — with the nodes of WITH. Returns the inserted nodes as
    piece-node handles of PARENT's document, in document order. NORMALISE
-   NIL defers the text merge (%PD-SPLICE, PD-NORMALISE-TEXT)."
+   NIL defers the text merge (%PD-SPLICE, PD-NORMALISE-TEXT). A FROM or TO
+   that is no child of PARENT is refused, nothing edited: until internal record plan-0735 it
+   was taken for an open end, so an edit of a node no longer there destroyed
+   its former siblings."
   (pd-check-edit parent 'pd-replace-children)
   (let* ((doc (pn-document parent))
-         (children (%pd-children doc (pn-live-index parent)))
-         (start (if from (or (position (pn-live-index from) children) 0) 0))
-         (end (if to
-                  (or (position (pn-live-index to) children) (1- (length children)))
-                  (1- (length children)))))
-    (%pd-splice parent with start (max 0 (1+ (- end start)))
-                'pd-replace-children normalise)))
+         (children (%pd-children doc (pn-live-index parent))))
+    (flet ((place (node)
+             (or (and (eq doc (pn-document node))
+                      (position (pn-live-index node) children))
+                 (error "PD-REPLACE-CHILDREN: ~S is no child of ~S" node parent))))
+      (let ((start (if from (place from) 0))
+            (end (if to (place to) (1- (length children)))))
+        (%pd-splice parent with start (max 0 (1+ (- end start)))
+                    'pd-replace-children normalise)))))
 
 (defun pd-delete-node (node &optional (normalise t))
   "replace-children(parent, node, node, ()) — §5. NORMALISE NIL defers
@@ -347,10 +355,16 @@
    node contains adjacent text nodes, these adjacent text nodes are merged
    into a single text node … If, as a net result of the above steps, the
    children property of some node contains an empty text node, that empty
-   text node is deleted' (internal record plan-0332)."
+   text node is deleted' (internal record plan-0332). Returns PARENT and, second, a function
+   of a node of its document: the node that holds its text now, the node
+   itself when it was not merged away, NIL when it was dropped (internal record plan-0739)."
   (pd-check-edit parent 'pd-normalise-text)
-  (%pd-normalise-text (pn-document parent) (pn-live-index parent) '())
-  parent)
+  (let* ((doc (pn-document parent))
+         (survivor (nth-value 1 (%pd-normalise-text doc (pn-live-index parent) '()))))
+    (values parent
+            (lambda (node)
+              (let ((record (funcall survivor (pn-live-index node))))
+                (and record (piece-node-at doc record)))))))
 
 ;;; ------------------------------------------------------------------
 ;;; A whole-document checkpoint (internal record plan-0440: XQUF 3.0 §8.2.3's atomicity)
@@ -565,19 +579,23 @@
 ;;; ------------------------------------------------------------------
 ;;; Content repoint (§4.9 @content-repoint, §14bis.9)
 
-(defun pd-set-content (node string)
+(defun pd-set-content (node string &optional (normalise t))
   "Write STRING to the fresh buffer and repoint NODE's (buffer, off,
    len). No structure changes and no card entry — the cheapest edit in
    the design. Empty content deletes a TEXT node, and only text:
    `<!---->` is well-formed, so a comment, a PI's data and an
-   attribute's value may all be empty (§14bis.9)."
+   attribute's value may all be empty (§14bis.9). NORMALISE NIL defers
+   that deletion, and the merge of the text it leaves adjacent, to
+   PD-NORMALISE-TEXT (%PD-SPLICE): the text node stays in its place,
+   empty, so a later edit of the same set still finds it there (XQUF 3.0
+   §8.2.3; internal record plan-0735)."
   (pd-check-edit node 'pd-set-content)
   (let* ((doc (pn-document node))
          (i (pn-live-index node))
          (kind (aref (pd-kinds doc) i))
          (string (or string "")))
     (cond
-      ((and (= kind 3) (zerop (length string)))
+      ((and normalise (= kind 3) (zerop (length string)))
        (let ((parent (aref (pd-parents doc) i)))
          (unless (= parent -1)
            (%pd-splice (piece-node-at doc parent) '()
@@ -595,17 +613,20 @@
 ;;; ------------------------------------------------------------------
 ;;; Renaming (XQUF 3.0 §8.1.11 upd:rename; docs/backlog/xquery-update.xhtml)
 
-(defun %pd-bind-namespace (doc element prefix uri)
+(defun %pd-bind-namespace (doc element prefix uri &optional declare)
   "Make PREFIX resolve to URI at ELEMENT (a piece node of DOC): nothing
    when it does already, else a declaration on ELEMENT itself
-   (PUSH-NS-DECLARATION, first wins). URI \"\" with PREFIX \"\" is the
+   (PUSH-NS-DECLARATION, first wins), by DECLARE when given, a function of
+   ELEMENT, PREFIX and URI (BIND-NAMESPACE). URI \"\" with PREFIX \"\" is the
    undeclaration of the default namespace. A declaration ELEMENT already
    carries for PREFIX is not replaced: the update facility refuses every
    rename that would rebind one (XUDY0023) before it reaches here — except
    an element renamed into no namespace under its OWN default declaration,
    which keeps the declaration (docs/backlog/xquery-update.xhtml)."
   (unless (equal (or (namespace-uri-for-prefix element prefix) "") uri)
-    (push-ns-declaration doc (pn-live-index element) (cons prefix uri))))
+    (if declare
+        (funcall declare element prefix uri)
+        (push-ns-declaration doc (pn-live-index element) (cons prefix uri)))))
 
 (defun pd-keep-default-namespace (element default)
   "Declare on ELEMENT, a piece element, the default namespace DEFAULT — \"\"
@@ -782,7 +803,9 @@
          (dropped 0))
     (setf (gethash old map) new)
     (when (= kind 1)
-      (let ((attributes (attributes node)))
+      ;; the RECORDS: ATTRIBUTES would add what a schema gives a typed element
+      ;; by default, made at each reading and stored nowhere (internal record plan-0746)
+      (let ((attributes (pn-attributes node)))
         (incf dropped (%pd-count-tombstones doc old))
         (setf (aref (pd-attr-counts doc) new) (length attributes))
         (dolist (a attributes)

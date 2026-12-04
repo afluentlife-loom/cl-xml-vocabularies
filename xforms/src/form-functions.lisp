@@ -464,16 +464,20 @@
 
 (defun fn-id (site env object &optional nodes)
   "XForms 1.1 §7.10.3: the elements, in the instance documents of NODES (else
-   the context node's), whose ID — an xml:id, or an attribute or element the
-   type model item property or xsi:type makes an xsd:ID — is one of OBJECT's
-   IDREFs."
-  (let* ((ids (idrefs object env))
+   the context node's), with an ID that is one of OBJECT's IDREFs — an xml:id,
+   or an attribute or the element's content that the type model item property,
+   xsi:type or the model's schema makes an xsd:ID (ELEMENT-IDS; the schema
+   since internal record plan-0739)."
+  (let* ((fm (xpath-site-form-model site))
+         (ids (idrefs object env))
          (roots (remove-duplicates
                  (mapcar #'node-document-root (or (and nodes (arg-nodes nodes env))
                                                   (list (xpath-site-current site)))))))
     (loop for root in roots
+          for model = (node-model fm root)
+          for schema = (and model (document-schema-ids fm model root))
           append (loop for e in (subtree-elements root)
-                       when (member (element-id (xpath-site-form-model site) e) ids :test #'equal)
+                       when (intersection (element-ids fm model e schema) ids :test #'equal)
                          collect e))))
 
 (defun fn-choose (site env test a b)

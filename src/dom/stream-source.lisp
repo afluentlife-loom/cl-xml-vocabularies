@@ -142,6 +142,12 @@
   ;; STRIP-DECISION by the same door (%STN-STRIP-TEXT-P;
   ;; STREAM-SET-EMPTY-DECISION; W3c, 2026-10-21).
   (empty-decision nil)
+  ;; NIL, or a function of an element stream-node whose end is at hand,
+  ;; answering the string of the text node PSVI construction gives it — its
+  ;; declaration's default or fixed value, when it has neither element nor
+  ;; character children (XDM 3.1 §6.2.4 Construction from a PSVI) — or NIL: a
+  ;; validating tap's (STREAM-SET-DEFAULT-TEXT; internal record plan-0753)
+  (default-text nil)
   ;; NIL, or the OCTET-WINDOW the producer's scan refills from: a bounded
   ;; source, whose OCTETS are only its prepared HEAD (G1, 2026-10-21)
   (window nil)
@@ -446,6 +452,13 @@
    that presents the PSVI (W3c, 2026-10-21). Returns FN."
   (setf (ss-empty-decision (stn-source doc)) fn))
 
+(defun stream-set-default-text (doc fn)
+  "Give DOC's source FN, the function of an element stream-node that answers the
+   text PSVI construction gives it by default (SS-DEFAULT-TEXT): set by a
+   validating tap that presents the PSVI, as STREAM-SET-EMPTY-DECISION is.
+   Returns FN. internal record plan-0753."
+  (setf (ss-default-text (stn-source doc)) fn))
+
 (defun %ss-taps (src)
   (ss-taps src))
 
@@ -455,16 +468,16 @@
 (defvar *stream-tap-event* nil
   "(PHASE . NODE) of the event %SS-FIRE is firing, NIL between events.")
 
-(defun %ss-fire (src phase node)
-  "Fire the taps on SRC for (PHASE NODE), in registration order — except
+(defun %ss-fire (src phase node &optional (taps (%ss-taps src)))
+  "Fire the taps on SRC (or TAPS alone, some of them) for (PHASE NODE), in
+   registration order — except
    that a tap may ask for another's answer first (STREAM-RUN-PENDING-TAP):
    the pending list is dynamic for the duration of the event."
-  (let ((taps (%ss-taps src)))
-    (when taps
-      (let ((*stream-tap-pending* (copy-list taps))
-            (*stream-tap-event* (cons phase node)))
-        (loop while *stream-tap-pending*
-              do (funcall (pop *stream-tap-pending*) phase node))))))
+  (when taps
+    (let ((*stream-tap-pending* (copy-list taps))
+          (*stream-tap-event* (cons phase node)))
+      (loop while *stream-tap-pending*
+            do (funcall (pop *stream-tap-pending*) phase node)))))
 
 (defun stream-run-pending-tap (fn phase node)
   "Run tap FN now if it is still pending for the event (PHASE NODE) being
@@ -818,6 +831,28 @@
                (%ss-fire src :end node)
                node))))
 
+(defun %ss-default-leaf (node)
+  "The text child PSVI construction gives the element NODE, whose end event has
+   been pulled and whose :end is not yet fired, or NIL: its declaration's default
+   or fixed value (SS-DEFAULT-TEXT). Every reader of an end event of a source that
+   has one asks here before it closes the element, so a default is the element's
+   last child at each door. It is no event of the source: a tap that judges the document as written
+   (STREAM-ADD-TAP :STRIPPED, a validator) is not shown it, and every other tap — an
+   accumulator's — is, as it is shown any leaf. internal record plan-0753."
+  (let* ((src (stn-source node))
+         (text (and (eq (stn-kind node) :element)
+                    (funcall (ss-default-text src) node))))
+    (when (and text (plusp (length text)))
+      (incf (stn-child-count node))
+      (let ((leaf (make-stream-node :source src :kind :text :parent node
+                                    :depth (1+ (stn-depth node))
+                                    :ordinal (%ss-ordinal src)
+                                    :value text :state :done))
+            (taps (remove-if (lambda (tap) (member tap (ss-stripped-taps src))) (%ss-taps src))))
+        (%ss-fire src :start leaf taps)
+        (%ss-fire src :end leaf taps)
+        leaf))))
+
 (defun %ss-close (node)
   "NODE's end event has been pulled: :done, and the taps see its :end."
   (setf (stn-state node) :done)
@@ -841,6 +876,10 @@
           (:start-document nil)
           (:start (push (%ss-element-node src (first open) ev) open))
           (:end
+           ;; the element it ends is the innermost open, NODE at the last
+           (let ((leaf (and (ss-default-text src) (%ss-default-leaf (first open)))))
+             (when (and leaf text-out)
+               (write-string (stn-value leaf) text-out)))
            (when (= (ss-depth src) end-depth) (return))
            (%ss-close (pop open)))
           ((:text :comment :pi)
@@ -1089,7 +1128,11 @@
       (let ((ev (ss-peek src)))
         (when (null ev) (return nil))
         (case (sev-kind ev)
-          ((:end :end-document) (return nil))
+          ;; …but for the text PSVI construction gives an empty element
+          ;; (%SS-DEFAULT-LEAF, which the door that reads it makes)
+          (:end (return (and (ss-default-text src) (eq (stn-kind node) :element)
+                             (plusp (length (funcall (ss-default-text src) node))))))
+          (:end-document (return nil))
           (:start-document (ss-next src))
           (:text
            ;; a probe node, no ordinal and no child count: the real
@@ -1156,6 +1199,8 @@
            (unless (= (ss-depth src) end-depth)
              (error "stream desynchronised: end event at depth ~D inside ~A"
                     (ss-depth src) node))
+           (let ((leaf (and (ss-default-text src) (%ss-default-leaf node))))
+             (when leaf (funcall fn leaf)))
            (%ss-close node)
            (return))
           (:start
@@ -1235,6 +1280,8 @@
              (push child open)
              (funcall fn :start child)))
           (:end
+           (let ((leaf (and (ss-default-text src) (%ss-default-leaf (first open)))))
+             (when leaf (funcall fn :text (stn-value leaf))))
            (when (= (ss-depth src) end-depth)
              (return))
            (let ((child (%ss-close (pop open))))

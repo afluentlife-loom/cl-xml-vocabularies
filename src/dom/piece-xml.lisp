@@ -744,6 +744,53 @@
   (let ((name (aref (pd-qnames pd) (aref (pd-name-ids pd) index))))
     (values (or (first name) "") (or (second name) "") (or (third name) ""))))
 
+;; Asked once an attribute by each writer, and by the canonical sort's
+;; comparator more than once: inline, as the record reads they replaced were
+;; (internal record plan-0746 measured the canonical writer 1.06x with them called).
+(declaim (inline %attribute-parts %attribute-octets))
+
+(defun %attribute-parts (pd attribute)
+  "(values prefix local uri) of ATTRIBUTE, one of the attributes an element's
+   %PIECE-ATTRIBUTES answers: a record's, as %QNAME-PARTS reads it; or that of a
+   DEFAULT-ATTRIBUTE-NODE, which is no record. A tree typed in place has its
+   schema's defaults made at each reading of the attribute axis
+   (*DEFAULT-ATTRIBUTE-MATERIALIZER*), and they are written as any attribute is:
+   XDM 3.1 §6.2.4 Construction from a PSVI, `Default and fixed attributes
+   provided by XML Schema processing are added to the [attributes] and are
+   therefore included in the data model attributes of an element'. Its prefix
+   is the one the materializer chose (XSD 1.1 Part 1 §3.4.5.1 Attribute Default
+   Value), \"\" for none. Every attribute walker of this file asks this; until
+   internal record plan-0746 each asked PN-INDEX, and a TYPE-ERROR was the answer."
+  (if (default-attribute-node-p attribute)
+      (values (or (default-attribute-node-prefix attribute) "")
+              (default-attribute-node-local attribute)
+              (default-attribute-node-uri attribute))
+      (%qname-parts pd (pn-index attribute))))
+
+(defun %attribute-octets (pd attribute cache)
+  "(values name buffer off len) of ATTRIBUTE as %EMIT-ATTRIBUTES writes it: the
+   octets of its name, then its value as %RECORD-SLICE answers a record's. A
+   record's are %QNAME-OCTETS' and %RECORD-SLICE's; a DEFAULT-ATTRIBUTE-NODE's,
+   no record (%ATTRIBUTE-PARTS), are made from its QUALIFIED-NAME and its value,
+   and each escaper of %EMIT-ATTRIBUTES then reads them as it reads a record's
+   (internal record plan-0746)."
+  (if (default-attribute-node-p attribute)
+      (let ((value (sb-ext:string-to-octets (default-attribute-node-value attribute) :external-format :utf-8)))
+        (values (sb-ext:string-to-octets (qualified-name attribute) :external-format :utf-8)
+                value 0 (length value)))
+      (let ((i (pn-index attribute)))
+        (multiple-value-bind (buffer off len) (%record-slice pd i)
+          (values (%qname-octets pd i cache) buffer off len)))))
+
+(defun %uri-attribute-p (pd attribute cache opts)
+  "Is ATTRIBUTE's name one of the html families' URI attributes
+   (escape-uri-attributes)? A record's is looked up once a name
+   (%HTML-NAME-CLASS-P); a DEFAULT-ATTRIBUTE-NODE's, no record, by its local
+   name (internal record plan-0746)."
+  (if (default-attribute-node-p attribute)
+      (%html-uri-attribute-p (default-attribute-node-local attribute))
+      (%html-name-class-p :uri-attribute pd (pn-index attribute) cache opts)))
+
 (defun %in-scope-p (scope prefix uri)
   (let ((hit (assoc prefix scope :test #'string=)))
     (and hit (string= (cdr hit) uri))))
@@ -828,17 +875,43 @@
   (dolist (binding (sort-declarations-by-prefix (if (cdr pending) (reverse pending) pending)))
     (%emit-binding out (car binding) (cdr binding))))
 
+;; asked twice an element, of a table nearly always empty
+(declaim (inline %scope-broken-p))
+
+(defun %scope-broken-p (pd index)
+  "Is the element at INDEX at a break in its tree's namespace inheritance: its
+   parent keeps bindings from its children, or it is a scope root itself (the
+   marks of PD-NON-INHERITING)? Elsewhere an element without a declaration of
+   its own has its parent's default in the tree as in the text."
+  (let ((marks (pd-non-inheriting pd)))
+    (and (plusp (hash-table-count marks))
+         (or (gethash (aref (pd-parents pd) index) marks)
+             (member (gethash index marks) '(:root :local-root)))
+         t)))
+
+(defun %tree-default (pd index)
+  "The default namespace the tree gives the element at INDEX, or \"\"."
+  (or (cdr (assoc "" (in-scope-namespace-bindings (piece-node-at pd index)) :test #'string=))
+      ""))
+
+(defun %tree-default-withheld-p (pd index)
+  "Is the element at INDEX at a break in the tree's inheritance
+   (%SCOPE-BROKEN-P) and without a default namespace there?"
+  (and (%scope-broken-p pd index) (string= (%tree-default pd index) "")))
+
 (defun %settled-bindings-key (pd index attribute-nodes opts)
   "The key under which %EMIT-BINDINGS-UNLESS-SETTLED notes, in the serialisation's cache,
    the output scope in which the element at INDEX had nothing to declare; or
    NIL when that depends on more than its name and the scope. The name
    decides it alone when the element has no recorded declaration, no prefixed
-   attribute, and is not under undeclare-prefixes, which compares the scope
+   attribute, is at no break in the tree's inheritance (%SCOPE-BROKEN-P), and is
+   not under undeclare-prefixes, which compares the scope
    with each element's own bindings. The key is the name's id above every key
    %QNAME-OCTETS and %ELEMENT-NAME-OCTETS use (internal record plan-0704 R7)."
   (and (not (so-undeclare-prefixes opts))
+       (not (%scope-broken-p pd index))
        (null (gethash index (pd-ns-declarations pd)))
-       (loop for a in attribute-nodes never (plusp (length (%qname-parts pd (pn-index a)))))
+       (loop for a in attribute-nodes never (plusp (length (%attribute-parts pd a))))
        (+ (ash 1 40) (aref (pd-name-ids pd) index))))
 
 (defun %emit-bindings (out pd index attribute-nodes scope cache &optional (opts (make-ser-opts)))
@@ -883,7 +956,10 @@
                      (push binding pending)
                      (push binding extended)))
                  (let ((current (cdr (assoc "" extended :test #'string=))))
-                   (when (and (zerop (length prefix)) current (plusp (length current)))
+                   (when (and (zerop (length prefix)) current (plusp (length current))
+                              ;; not over one this start tag declares: a
+                              ;; normalized prefix's (Serialization 3.1 §6)
+                              (not (assoc "" pending :test #'string=)))
                      (let ((binding (cons "" "")))
                        (push binding pending)
                        (push binding extended)))))))
@@ -923,7 +999,7 @@
         (need (car binding) (cdr binding)))
       (%emit-sorted-bindings out pending))
     (if (so-undeclare-prefixes opts)
-        (%emit-undeclarations out pd index extended)
+        (%emit-undeclarations out pd index extended attribute-nodes)
         extended)))
 
 (defun %emit-bindings-unless-settled (out pd index attribute-nodes scope cache opts)
@@ -949,7 +1025,7 @@
    tree's bindings (internal record plan-0650) took past the complexity ratchet."
   (let ((out '()))
     (dolist (attribute attribute-nodes (nreverse out))
-      (multiple-value-bind (prefix local uri) (%qname-parts pd (pn-index attribute))
+      (multiple-value-bind (prefix local uri) (%attribute-parts pd attribute)
         (declare (ignore local))
         (when (plusp (length prefix)) (push (cons prefix uri) out))))))
 
@@ -972,12 +1048,19 @@
    %EMIT-BINDINGS declares a name's, an attribute's and a RECORDED binding;
    a piece tree derives the rest from the element's ancestors, so the text
    carries them by inheritance — except past an element whose text
-   undeclared one. Two such cases, each read only when it can arise: the
-   DEFAULT, when SCOPE holds it undeclared (a no-namespace ancestor wrote
-   xmlns=\"\", and XSLT 3.0 §11.1.3 copies the namespace nodes of a
-   literal result element `to the children and descendants' past it), and
-   under undeclare-prefixes every binding (the text undeclares what an
-   element lacks, and a descendant may hold it again). The XML binding is
+   undeclared one, or past one that keeps its own to itself. Such cases, each
+   read only when it can arise: the DEFAULT, when SCOPE holds it undeclared (a
+   no-namespace ancestor wrote xmlns=\"\", and XQuery 3.1 §3.9.1.3 has a
+   no-preserve copy inherit the constructed element's past it) or when the
+   element is at a break in the tree's inheritance (%SCOPE-BROKEN-P), where it
+   may be one to declare or, having none, one to undeclare — XSLT 3.0 §11.1.3,
+   XSLT 3.0 §11.2 and XSLT 3.0 §11.9.1 foresee it for
+   inherit-namespaces=\"no\": `This may result
+   in namespace undeclarations (such as xmlns=\"\" …) appearing on the child
+   elements'; until internal record plan-0750 none was written and the text gave the child
+   what the tree withheld — and under undeclare-prefixes every binding (the
+   text undeclares what an element lacks, and a descendant may hold it again).
+   An undeclared default is (\"\" . \"\"). The XML binding is
    never written (Namespaces in XML 1.0 §3), nor one prefix normalization
    removes (Serialization 3.1 §6, %NORMALIZED-DECLARATION-P)."
   (remove-if
@@ -986,11 +1069,10 @@
      ((so-undeclare-prefixes opts)
       (remove-if (lambda (b) (or (string= (car b) "xml") (%in-scope-p scope (car b) (cdr b))))
                  (in-scope-namespace-bindings (piece-node-at pd index))))
-     ((%scope-default-undeclared-p scope)
-      (let ((d (assoc "" (in-scope-namespace-bindings (piece-node-at pd index)) :test #'string=)))
-        (and d (plusp (length (cdr d))) (list (cons "" (cdr d)))))))))
+     ((or (%scope-default-undeclared-p scope) (%scope-broken-p pd index))
+      (list (cons "" (%tree-default pd index)))))))
 
-(defun %emit-undeclarations (out pd index scope)
+(defun %emit-undeclarations (out pd index scope attribute-nodes)
   "Under undeclare-prefixes (Serialization 3.1 §5.1.8; the 1.0 case is
    SEPM0010 before serialization starts): `For the undeclaring prefix of
    the child element node, if the undeclare-prefixes parameter has one of
@@ -998,8 +1080,14 @@
    version parameter value is greater than 1.0, the serializer MUST
    undeclare its namespace.' A prefix the output SCOPE binds that the
    element at INDEX does not have among its in-scope namespaces is written
-   xmlns:p=\"\". Returns SCOPE extended with each undeclaration."
-  (let ((own (in-scope-namespace-bindings (piece-node-at pd index)))
+   xmlns:p=\"\". Returns SCOPE extended with each undeclaration. The
+   element's own bindings are its in-scope namespaces and those its
+   ATTRIBUTE-NODES' prefixes need: a default a schema gives in a namespace
+   bound to no prefix has one namespace fixup invents, which XSD 1.1 Part 1
+   §3.4.5.1 Attribute Default Value adds to the element's [in-scope
+   namespaces] and its piece record does not hold (internal record plan-0746)."
+  (let ((own (append (in-scope-namespace-bindings (piece-node-at pd index))
+                     (%attribute-bindings pd attribute-nodes)))
         (seen '()))
     (dolist (binding scope scope)
       (let ((prefix (car binding)))
@@ -1016,56 +1104,57 @@
                          &optional canonical element-local (method :xml)
                                    (opts (make-ser-opts)))
   (dolist (attribute attribute-nodes)
-    (let ((i (pn-index attribute)))
+    ;; a record's octets, or those of an attribute a schema gives by default,
+    ;; which is none (%ATTRIBUTE-OCTETS; internal record plan-0746)
+    (multiple-value-bind (name buffer off len) (%attribute-octets pd attribute cache)
       (%put out 32)                     ; space
-      (%put-octets out (%qname-octets pd i cache))
-      (multiple-value-bind (buffer off len) (%record-slice pd i)
-        (let* ((attr-local (and (not canonical)
-                                (nth-value 1 (%qname-parts pd i))))
-               ;; The value first: almost none is its attribute's own name,
-               ;; and the name's look-up among the boolean attributes was an
-               ;; eighth of prettyprint's serialisation (internal record plan-0704 R4).
-               (minimise (and attr-local
-                              (eq method :html)
-                              (%slice-equals-ascii-ci buffer off len
-                                                      attr-local)
-                              (%html-boolean-attribute-p element-local
-                                                         attr-local method)))
-               (uri-attr (and (so-escape-uri-attributes opts)
-                              (member method '(:html :xhtml))
-                              (%html-name-class-p :uri-attribute pd i cache opts))))
-          ;; The minimised form is the WHOLE attribute: no `=`, no
-          ;; quotes, nothing to escape.
-          (unless minimise
-            (%put-latin out "=\"")
-            (cond
-              (canonical (%put-slice-c14n out buffer off len t))
-              ;; Serialization 3.1 §7.4.12 / Serialization 3.1 §6.1.13: a URI attribute's
-              ;; non-ASCII characters percent-encoded (escape-uri-attributes).
-              ((and uri-attr (%slice-wants-uri-escape-p buffer off len))
-               (let ((v (%uri-escape-octets buffer off len)))
-                 (%put-slice out v 0 (length v) t t)))
-              ;; Serialization 3.1 §11: character mapping is not applied
-              ;; `to characters in attribute values that are subject to
-              ;; URI escaping' (character-map-009).
-              ((and (not uri-attr)
-                    (%map-might-apply-p (so-map-lead-bytes opts) buffer off len))
-               (%put-slice-mapped out buffer off len (so-character-map opts) t opts))
-              ((and (or (so-repertoire opts) (so-normalization opts))
-                    (%slice-has-high-byte-p buffer off len))
-               (%put-slice-refs out buffer off len t opts))
-              ;; Serialization 3.1 §7.2 (and 4.0's): `The HTML output method
-              ;; MUST NOT escape a & character occurring in an attribute value
-              ;; immediately followed by a { character' (QT3 html-11)
-              ;; an attribute of an element inside script or style: `MUST NOT
-              ;; perform escaping … for any attribute of an element node
-              ;; descendant' (Serialization 3.1 §7.1; SO-INSIDE-RAW)
-              ((so-inside-raw opts) (%put-slice out buffer off len nil t))
-              ((and (eq method :html) (%slice-amp-brace-p buffer off len))
-               (%put-slice-html-attribute out buffer off len))
-              (t (%put-slice out buffer off len
-                             (%attr-dirty-p buffer off len) t)))
-            (%put-latin out "\"")))))))
+      (%put-octets out name)
+      (let* ((attr-local (and (not canonical)
+                              (nth-value 1 (%attribute-parts pd attribute))))
+             ;; The value first: almost none is its attribute's own name,
+             ;; and the name's look-up among the boolean attributes was an
+             ;; eighth of prettyprint's serialisation (internal record plan-0704 R4).
+             (minimise (and attr-local
+                            (eq method :html)
+                            (%slice-equals-ascii-ci buffer off len
+                                                    attr-local)
+                            (%html-boolean-attribute-p element-local
+                                                       attr-local method)))
+             (uri-attr (and (so-escape-uri-attributes opts)
+                            (member method '(:html :xhtml))
+                            (%uri-attribute-p pd attribute cache opts))))
+        ;; The minimised form is the WHOLE attribute: no `=`, no
+        ;; quotes, nothing to escape.
+        (unless minimise
+          (%put-latin out "=\"")
+          (cond
+            (canonical (%put-slice-c14n out buffer off len t))
+            ;; Serialization 3.1 §7.4.12 / Serialization 3.1 §6.1.13: a URI attribute's
+            ;; non-ASCII characters percent-encoded (escape-uri-attributes).
+            ((and uri-attr (%slice-wants-uri-escape-p buffer off len))
+             (let ((v (%uri-escape-octets buffer off len)))
+               (%put-slice out v 0 (length v) t t)))
+            ;; Serialization 3.1 §11: character mapping is not applied
+            ;; `to characters in attribute values that are subject to
+            ;; URI escaping' (character-map-009).
+            ((and (not uri-attr)
+                  (%map-might-apply-p (so-map-lead-bytes opts) buffer off len))
+             (%put-slice-mapped out buffer off len (so-character-map opts) t opts))
+            ((and (or (so-repertoire opts) (so-normalization opts))
+                  (%slice-has-high-byte-p buffer off len))
+             (%put-slice-refs out buffer off len t opts))
+            ;; Serialization 3.1 §7.2 (and 4.0's): `The HTML output method
+            ;; MUST NOT escape a & character occurring in an attribute value
+            ;; immediately followed by a { character' (QT3 html-11)
+            ;; an attribute of an element inside script or style: `MUST NOT
+            ;; perform escaping … for any attribute of an element node
+            ;; descendant' (Serialization 3.1 §7.1; SO-INSIDE-RAW)
+            ((so-inside-raw opts) (%put-slice out buffer off len nil t))
+            ((and (eq method :html) (%slice-amp-brace-p buffer off len))
+             (%put-slice-html-attribute out buffer off len))
+            (t (%put-slice out buffer off len
+                           (%attr-dirty-p buffer off len) t)))
+          (%put-latin out "\""))))))
 
 (defun %slice-amp-brace-p (buffer off len)
   "Does the slice hold `&' immediately followed by `{'?"
@@ -1093,9 +1182,9 @@
    expects, and exactly why the rule has to be written down."
   (sort (copy-list attribute-nodes)
         (lambda (a b)
-          (multiple-value-bind (pa la ua) (%qname-parts pd (pn-index a))
+          (multiple-value-bind (pa la ua) (%attribute-parts pd a)
             (declare (ignore pa))
-            (multiple-value-bind (pb lb ub) (%qname-parts pd (pn-index b))
+            (multiple-value-bind (pb lb ub) (%attribute-parts pd b)
               (declare (ignore pb))
               (or (string< ua ub)
                   (and (string= ua ub) (string< la lb))))))))
@@ -1115,7 +1204,9 @@
    has a default namespace node in the node-set' — an element whose
    default namespace is empty under an ancestor that rendered a non-empty
    one (QT4 serialize-xml-canonical-3's e8; X40a-5, 2026-10-16)."
-  (let ((needed '()) (extended scope) (default-empty nil))
+  (let ((needed '()) (extended scope)
+        ;; what the tree withholds no declaration says
+        (default-empty (%tree-default-withheld-p pd index)))
     (flet ((want (prefix uri)
              (when (and (plusp (length uri))
                         (not (%in-scope-p extended prefix uri))
@@ -1130,7 +1221,7 @@
           (setf default-empty t))
         (want (or (car binding) "") (or (cdr binding) "")))
       (dolist (attribute attribute-nodes)
-        (multiple-value-bind (prefix local uri) (%qname-parts pd (pn-index attribute))
+        (multiple-value-bind (prefix local uri) (%attribute-parts pd attribute)
           (declare (ignore local))
           (when (plusp (length prefix)) (want prefix uri)))))
     (when (and default-empty
@@ -1793,7 +1884,7 @@
          (declare (ignore prefix))
          (%ascii-equal local "meta"))
        (some (lambda (a)
-               (multiple-value-bind (ap al) (%qname-parts pd (pn-index a))
+               (multiple-value-bind (ap al) (%attribute-parts pd a)
                  (declare (ignore ap))
                  (%discarded-meta-attribute-p al (string-value a) charset-too)))
              (attributes node))))

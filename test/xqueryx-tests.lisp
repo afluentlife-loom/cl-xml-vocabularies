@@ -19975,6 +19975,10 @@
     ("string-join(id('xa', $d)/local-name(), ' ')" "a")
     ("string-join(element-with-id('xa', $d)/local-name(), ' ')" "a")
     ("count(id('pa', $d))" 0)
+    ;; F&O 3.1 §14.5.1 compares the attribute's `typed value', and xs:ID's
+    ;; white space is collapsed (internal record plan-0739, decision 1265)
+    ("string-join(id('ws', $d)/local-name(), ' ')" "a")
+    ("string-join(element-with-id('ws', $d)/local-name(), ' ')" "a")
     ;; NESTED twins
     ("count($d//*[exists(element-with-id('xi', $d) intersect .)])" 1)
     ("string(exists(id('omicron', $d)[local-name() eq 'un']))" "true"))
@@ -19999,7 +20003,7 @@
                        (write-string +g2-is-id-schema+ out))
                      (format nil "import schema namespace x = 'urn:intel-g-ids' at 'file://~a'; "
                              (namestring path))))
-           (doc "declare variable $d := validate strict { document { <d xmlns='urn:intel-g-ids'><p><li>xi</li></p><p><li>ping pong</li></p><q><un>omicron</un></q><q><un>Q</un></q><a la='xa'/><a la='pa pb'/></d> } }; "))
+           (doc "declare variable $d := validate strict { document { <d xmlns='urn:intel-g-ids'><p><li>xi</li></p><p><li>ping pong</li></p><q><un>omicron</un></q><q><un>Q</un></q><a la='xa'/><a la='pa pb'/><a la=' ws '/></d> } }; "))
       (loop for (query expected) in +g2-is-id-evaluation-cells+
             for text = (concatenate 'string prolog doc query)
             do (check (format nil "is-id (XQuery): ~a" query)
@@ -21918,6 +21922,12 @@
                    ;; the case's own dependency still read with the set's
                    ("<dependency type='spec' value='XQ31+'/>" "<dependency type='feature' value='staticTyping'/>"
                     :unsupported-feature :unsupported-feature)
+                   ;; internal record plan-0748: a case for a processor without a function runs
+                   ;; where the image has not the function (fn:invisible-xml is
+                   ;; not built), and is another processor's where it has
+                   ("" "<dependency type='feature' value='fn-invisible-xml' satisfied='false'/>" nil nil)
+                   ("" "<dependency type='feature' value='fn-load-xquery-module' satisfied='false'/>"
+                    :dependency-satisfied :dependency-satisfied)
                    ;; controls: a spec naming both languages, and a set
                    ;; feature, read either way
                    ("<dependency type='spec' value='XP31+ XQ31+'/>" "" nil nil)
@@ -23691,13 +23701,11 @@
     ("regex-classes" "regex-classes-001") ("regex-classes" "regex-classes-004")
     ("regex-classes" "regex-classes-024")
     ;; internal record plan-0659 (decision 1122): assert-xml compares in-scope namespaces;
-    ;; an invented prefix (XSLT 3.0 §5.7.3 Namespace Fixup) and spec bug
-    ;; 5857's inherited default (XSLT 3.0 §11.1.3)
+    ;; an invented prefix (XSLT 3.0 §5.7.3 Namespace Fixup); spec bug 5857's
+    ;; inherited default, 2616 and 3002 to 3004, out since internal record plan-0750
     ("namespace" "namespace-1102") ("namespace" "namespace-2614")
     ("namespace" "namespace-3308") ("namespace" "namespace-3309")
-    ("namespace" "namespace-3315") ("namespace-alias" "namespace-alias-1903")
-    ("namespace" "namespace-2616") ("namespace" "namespace-3002")
-    ("namespace" "namespace-3003") ("namespace" "namespace-3004"))
+    ("namespace" "namespace-3315") ("namespace-alias" "namespace-alias-1903"))
   "S2 (2026-10-11): every XSLT 3.0 case failing under a ceiling, written
    LITERALLY from the verbose run of RUN-XSLT30-CEILINGS on 0ed330e6 (the 16
    FAIL lines) plus the three survey-only failures the gap report's section
@@ -23738,8 +23746,8 @@
              '() (loop for (set) in cases
                        unless (assoc set ceilings :test #'equal) collect set)
              :test #'equal)
-      (check "the ceilings sum to the named cases (20: forwards-001/-008 since X43a, system-property-012 since day6 item 00; si-fork-814 and sx-MapExpr-007 out since afl-mp M2; number-0807 since internal record plan-0023 S4; si-copy-023 and si-element-023 out since internal record plan-0154 S2; regex-classes-001/-004/-024 since internal record plan-0224; evaluate-048 and error-1160a out since internal record plan-0597; 19: docbook-002 out since internal record plan-0632; 18: docbook-001 out since internal record plan-0643; 28: namespace's nine and namespace-alias-1903 since internal record plan-0659; 26: forwards-001/-008 out since internal record plan-0639)"
-             26 (reduce #'+ ceilings :key #'cdr)))))
+      (check "the ceilings sum to the named cases (20: forwards-001/-008 since X43a, system-property-012 since day6 item 00; si-fork-814 and sx-MapExpr-007 out since afl-mp M2; number-0807 since internal record plan-0023 S4; si-copy-023 and si-element-023 out since internal record plan-0154 S2; regex-classes-001/-004/-024 since internal record plan-0224; evaluate-048 and error-1160a out since internal record plan-0597; 19: docbook-002 out since internal record plan-0632; 18: docbook-001 out since internal record plan-0643; 28: namespace's nine and namespace-alias-1903 since internal record plan-0659; 26: forwards-001/-008 out since internal record plan-0639; 22: namespace-2616 and -3002 to -3004 out since internal record plan-0750)"
+             22 (reduce #'+ ceilings :key #'cdr)))))
 
 (defparameter +reader-s3-substring-after-cells+
   '(("substring-after('abc--d-e-fghi', '--d-e-', 'http://www.w3.org/2013/collation/UCA?lang=en;alternate=blanked;strength=primary')"
@@ -32716,6 +32724,37 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (test-xquery-reader-stc27-atomic-sequence-step-streamed)
   ;; internal record plan-0722 H7: xsl:map-entry's key absorbed
   (test-xquery-reader-stc28-map-entry-key-streamed)
+  ;; internal record plan-0731 H2: fn:insert-before as a path's first step
+  (test-xquery-reader-stc29-insert-before-head-streamed)
+  ;; internal record plan-0731 H5: the function conversion walked under its own code
+  (test-xquery-reader-stc30-function-conversion-streamed)
+  ;; internal record plan-0731 H6: an expression step after a striding prefix
+  (test-xquery-reader-stc31-expression-step-streamed)
+  ;; internal record plan-0731 H7b: a treat or conversion to a node type as a node kernel
+  (test-xquery-reader-stc32-node-typed-head-streamed)
+  ;; internal record plan-0731 H8: a call on a focus-absent named template
+  (test-xquery-reader-stc33-absent-focus-call-streamed)
+  ;; internal record plan-0731 H9: an xsl:map of entries, an atomic operand's navigation
+  (test-xquery-reader-stc34-group-map-atomic-streamed)
+  ;; internal record plan-0731 H10: a climb from each group member
+  (test-xquery-reader-stc35-group-climb-streamed)
+  ;; internal record plan-0731 H11: xsl:for-each over a climbing select
+  (test-xquery-reader-stc36-climbing-for-each-streamed)
+  ;; internal record plan-0731 H12: accumulator-after alone, one drain
+  (test-xquery-reader-stc37-accumulator-drain-streamed)
+  ;; internal record plan-0731 H13: a group kernel's atomic deliveries absorbed
+  (test-xquery-reader-stc38-atomic-group-kernel-streamed)
+  ;; internal record plan-0731 H14: fn:filter over walked copies
+  (test-xquery-reader-stc39-filter-copies-streamed)
+  ;; internal record plan-0729 merged onto internal record plan-0731: tail calls in inlined bodies
+  (test-xquery-reader-stc40-inlined-tail-calls-streamed)
+  ;; internal record plan-0730: result documents told complete; progress; a result as events
+  (test-p730-result-completion)
+  (test-p730-progress-and-events)
+  ;; internal record plan-0738: :validation over a caller's sink, held or refused
+  (test-p738-validation-over-caller-sink)
+  (test-p738-raw-principal-unvalidated)
+  (test-p738-result-document-over-caller-sink)
   ;; internal record plan-0003 S1: built-in record types in the QT3 driver's assert-type
   (test-xquery-reader-gd1-builtin-record-assert-type)
   ;; internal record plan-0003 S2: xs:import of the fn namespace; import-schema bookings
@@ -33172,6 +33211,9 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (test-plan-0640-condition-class-follows-code)
   ;; internal record plan-0727 (decision 1247): what is known to be answered wrongly is said
   (test-plan-0727-conformance-notices)
+  (test-plan-0748-composite-cast)
+  ;; internal record plan-0750 (decision 1283): the namespace nodes of a constructed element
+  (test-plan-0750-inherited-default)
   ;; internal record plan-0214 (decision 321): none of the QT4 extensions is in this image —
   ;; LAST, so a pin added above that loads one is caught (internal record plan-0584: eight
   ;; pins had come to run after it, and internal record plan-0568's loaded the update
@@ -33375,8 +33417,11 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
            (xslt30-set-unicode-version "unicode-90" (uv2-catalogue-case "")) :test #'equal)
     (check "uv2 the expensive set is marked" '("unicode-90")
            (mapcar #'first (remove-if-not (lambda (r) (member :expensive r)) +unicode-version-sets+)) :test #'equal)
-    (check "uv2 the case-mapping cases stay out, by name" '("fn-lower-case-19" "fn-upper-case-19")
-           (mapcar #'second +qt3-unicode-version-not-honoured+) :test #'equal)))
+    ;; internal record plan-0748: QT3's copies alone; QT4 corrected its, and runs them
+    (check "uv2 the case-mapping cases stay out, by name, QT3's alone"
+           '(("qt3" "fn-lower-case-19") ("qt3" "fn-upper-case-19"))
+           (mapcar (lambda (row) (list (first row) (third row))) +qt3-unicode-version-contradicted+)
+           :test #'equal)))
 
 (defparameter +uv3-first-version-cells+
   '(;; CODE CATEGORY VERSION-FIRST-ASSIGNED, each line read from
@@ -36482,7 +36527,10 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
       ;; site of that kind is red here.
       (check "census: the forms that name :record-type and not :record-ref"
              '("\"AnyRecordType\"" "\"TypedRecordType\"" "+spec-error-codes+"
-               "+xslt-40-defined-elements+" "check-item-type-40" "eval-but-with" "print-item-type"
+               "+xslt-40-defined-elements+" "check-item-type-40"
+               ;; builds the simple record type a CSV input is cast to (internal record plan-0748)
+               "csv-input"
+               "eval-but-with" "print-item-type"
                "record-declaration" "record-type" "record-type-definition" "record-type-subtype-p"
                "register-module-item-types")
              (sort (set-difference (record-seam-sites ":record-type") (record-seam-sites ":record-ref")
@@ -39374,9 +39422,11 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
       (check "j2d no coercion is due under 3.1, a JNode in hand or not"
              nil (let ((cl-xml-vocabularies/coercion-kernel:*language-version* :3.1))
                    (cl-xml-vocabularies/eval::%jnode-coercion-due-p (list j)))))
-    ;; THE SEAM: the row is called by the two call doors and itself, no other
-    (check "j2d %SPLICE-JNODES-FOR-ITEM-TYPE is called by the two call doors only"
-           '("%jnode-coerced-argument" "%splice-jnodes-for-item-type" "convert-fn-value")
+    ;; THE SEAM: the row is called by the two call doors, by the one door of a
+    ;; cast's composite operand, which is coerced too (internal record plan-0748), and itself
+    (check "j2d %SPLICE-JNODES-FOR-ITEM-TYPE is called by the call doors and the cast's operand only"
+           '("%jnode-coerced-argument" "%splice-jnodes-for-item-type" "composite-cast-operand"
+             "convert-fn-value")
            (record-seam-sites "(%splice-jnodes-for-item-type") :test #'equal)))
 
 (defparameter +reader-j5-cells+
@@ -48250,14 +48300,20 @@ forwards compatibly" help) t))
      "spec:ser-40#serializing-csv “Serializing a CSV Structure”: a separator produced by character mapping does not quote the field")
     ("string-to-codepoints(serialize([ 'e&#x301;' ], { 'method': 'csv', 'normalization-form': 'NFC' }))" (233 10)
      "spec:ser-40#CSV_NORMALIZATION-FORM “CSV Output Method: normalization-form” normalization-form NFC")
-    ("serialize([ [ 'a' ] ], { 'method': 'csv' })" (:error "SERE0025")
-     "spec:ser-40#serializing-csv “Serializing a CSV Structure”: `if a member of a row array is not a single atomic value'")
-    ("serialize([ () ], { 'method': 'csv' })" (:error "SERE0025") "spec:ser-40#serializing-csv “Serializing a CSV Structure”: an empty member is no single atomic value")
-    ("serialize({ 'a': 1 }, { 'method': 'csv' })" (:error "SERE0025") "spec:ser-40#csv-output “CSV Output Method”: the map must contain a rows entry")
-    ("serialize({ 'columns': 'a' }, { 'method': 'csv', 'csv-header': true() })" (:error "SERE0025")
-     "spec:ser-40#csv-output “CSV Output Method”: no rows entry")
-    ("serialize({ 'rows': [ 'a' ] }, { 'method': 'csv', 'csv-header': true() })" (:error "SERE0025")
-     "spec:ser-40#serializing-csv “Serializing a CSV Structure”: `If the map has no columns entry, a serialization error [err:SERE0025] occurs'")
+    ;; the four below were SERE0025 until internal record plan-0748, an earlier draft's rules:
+    ;; the input is cast (spec:ser-40#input-to-csv-serialization “Input to CSV
+    ;; Serialization”), `record(rows as array(xs:anyAtomicType)*, columns as
+    ;; xs:string*)'
+    ("translate(serialize([ [ 'a' ] ], { 'method': 'csv' }), '&#10;', '|')" "a|"
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: a member is atomized")
+    ("serialize([ () ], { 'method': 'csv' })" (:error "SERE0025")
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: an empty member is no single atomic item")
+    ("serialize({ 'a': 1 }, { 'method': 'csv' })" ""
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: a map cast to the record has no rows, and its other entry is dropped")
+    ("translate(serialize({ 'columns': 'a' }, { 'method': 'csv', 'csv-header': true() }), '&#10;', '|')" "a|"
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: an absent rows entry is empty")
+    ("translate(serialize({ 'rows': [ 'a' ] }, { 'method': 'csv', 'csv-header': true() }), '&#10;', '|')" "a|"
+     "spec:ser-40#serializing-csv “Serializing a CSV Structure”: a header row for `a map with a non-empty columns entry' alone")
     ("serialize(({ 'rows': [ 'a' ] }, { 'rows': [ 'b' ] }), { 'method': 'csv' })" (:error "SERE0025")
      "spec:ser-40#csv-output “CSV Output Method”: `A single map'")
     ("serialize([ 'a' ], { 'method': 'csv', 'csv-separator': 'ab' })" (:error "SEPM0016")
@@ -53200,15 +53256,37 @@ forwards compatibly" help) t))
    decides (EVAL::EVAL-LOGICAL-IR).")
 
 (defun test-d03b-logical-short-circuit ()
-  (format t "~%--- D03b: and / or short-circuit under 4.0 (spec:xpath-40#id-logical-expressions “Logical Expressions”) ---~%")
+  (format t "~%--- D03b: and / or short-circuit under 4.0 (spec:xpath-40#id-logical-expressions “Logical Expressions”) and 3.1 (decision 1269) ---~%")
   (d01-twin-cells "D03b" +d03b-logical-cells+)
-  ;; the 3.1 law is unchanged: both operands evaluated (engine-gaps
-  ;; :and-false / :or-true)
-  (dolist (text '("1 eq 1 or 3 idiv 0 = 1" "1 eq 2 and 3 idiv 0 = 1"))
-    (check (format nil "D03b 3.1 raises ~a" text) t
-           (evaluation-cell-matches-p '(:error "FOAR0001")
-                                      (lambda () (xq:evaluate-xquery (format nil "string(~a)" text)
-                                                                     :language-version :3.1))))))
+  ;; 3.1 short-circuits too, by decision 1269 (David 2026-12-04, internal record plan-0743):
+  ;; one rule in every mode, the second operand not evaluated when the
+  ;; first decides. XPath 3.1 permits either answer
+  ;; (spec:xpath-31#id-handling-dynamic “Handling Dynamic Errors”); until
+  ;; internal record plan-0743 these two raised FOAR0001, both operands evaluated (the
+  ;; engine-gaps :and-false / :or-true law of then). An undecided first
+  ;; operand still meets the second's error, and a first operand's error
+  ;; is raised whatever the second.
+  (loop for (text expected) in '(("1 eq 1 or 3 idiv 0 = 1" "true")
+                                 ("1 eq 2 and 3 idiv 0 = 1" "false")
+                                 ("let $f := function($f, $n) { $n gt 0 and $f($f, $n - 1) } return $f($f, 3)" "false")
+                                 ("1 eq 1 and 3 idiv 0 = 1" (:error "FOAR0001"))
+                                 ("3 idiv 0 = 1 or 1 eq 1" (:error "FOAR0001")))
+        do (check (format nil "D03b 3.1 ~a" text) t
+                  (evaluation-cell-matches-p expected
+                                             (lambda () (xq:evaluate-xquery (format nil "string(~a)" text)
+                                                                            :language-version :3.1)))))
+  ;; the Rust stylesheet printer's test is the engine's rule: Rust's own
+  ;; `&&', the right operand not reached when the left decides (until
+  ;; internal record plan-0743 a 3.0 test bound both operands first)
+  (check "D03b the Rust printer's 3.0 `and' test short-circuits" t
+         (let ((module (plan-0041-rust-module
+                        "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>
+                           <xsl:template match='/'><xsl:if test='1 eq 2 and 3 idiv 0 = 1'>x</xsl:if></xsl:template>
+                         </xsl:stylesheet>")))
+           (and (stringp module)
+                (search "rt::Cmp::Eq)?)? && rt::" module)
+                (not (search "let l = " module))
+                t))))
 
 (defparameter +d04-context-value-cells+
   '(;; spec:xquery-40#id-context-value-declarations “Context Value Declaration”: `The form declare context
@@ -67741,9 +67819,19 @@ y
       ;; predicate (55); 54 at its H5, a motionless predicate that reads
       ;; the position (54); 53 at its H6, a path ending in a sequence of
       ;; atomic steps (53); 52 at its H7, xsl:map-entry's key absorbed
-      ;; (52)
-      (check "m3 the booked census: not done, 3 of 4 (census work 52, 0 spec-held)"
-             '(nil 3 nil 52 0 t nil t)
+      ;; (52); 48 at internal record plan-0731 H2, fn:insert-before as a path's first
+      ;; step (48); 47 at its H5, the function conversion walked (47);
+      ;; 45 at its H6, an expression step after a striding prefix (45);
+      ;; 44 at its H7b, a conversion to a node type a node kernel (44);
+      ;; 42 at its H8, a call on a focus-absent named template (42); 39
+      ;; at its H9, an xsl:map of entries and an atomic operand (39); 37
+      ;; at its H10, a climb from each group member (37); 35 at its H11,
+      ;; xsl:for-each over a climbing select (35); 34 at its H12,
+      ;; accumulator-after alone one drain (34); 33 at its H13, a group
+      ;; kernel's atomic deliveries absorbed (33); 32 at its H14,
+      ;; fn:filter over walked copies (32)
+      (check "m3 the booked census: not done, 3 of 4 (census work 32, 0 spec-held)"
+             '(nil 3 nil 32 0 t nil t)
              (list (getf d :done) (getf d :holding) (holds d :census)
                    (getf (getf d :census) :work) (getf (getf d :census) :spec-held)
                    (holds d :memory) (getf (getf d :memory) :missing) (holds d :feature))
@@ -68140,8 +68228,8 @@ y
 
 (defparameter +expath-cause-rows-expected+
   '(("spec-correct" "expath-binary-40-type-error" 23)
-    ("decided-scope" "optional-extension/sandbox" 8)
-    ("gap" "expath-file-40-20261027" 13))
+    ("decided-scope" "optional-extension/sandbox" 13)
+    ("gap" "expath-file-40-20261027" 8))
   "X3 (intel-e40, 2026-10-24): every case the QT4 ledger books in bin/ and
    file/, by (CLASS CAUSE COUNT), as re-derived after X1-X2 — measured over
    the X2 outcomes and the re-booked ledger: 23 + 4 + 8 = 35, none a gap.
@@ -68149,7 +68237,8 @@ y
    resource holds U+0001, which 4.0 permits (37). internal record plan-0228 S2
    (2026-11-15, qt4tests 69636709): the 4 fallback-arity and those 2 retire
    (rewritten upstream, the resource now U+0000), and the File 4.0 changes
-   of 2026-10-27 add 13 gaps (44).")
+   of 2026-10-27 add 13 gaps (44). internal record plan-0748 S2 (2026-12-04): 5 of the 13
+   reach outside the sandpit and are the sandbox's (8 and 13, still 44).")
 
 (defun expath-ledger-cause-rows ()
   "Outcome rows, in OUTCOME-ROWS' shape, for every case test/qt4-gate.sexp
@@ -69951,6 +70040,633 @@ y
                              (guard (lambda () (g3-grounded-run doc body nested)))
                              :test #'equal)))
         (ignore-errors (delete-file doc))))))
+
+(defparameter +stc29-insert-before-head-cells+
+  '(;; the streamed sequence inserted (sf-insert-before-041)
+    ("count(insert-before($g, 2, a/t)/n)" "2501" nil)
+    ;; the streamed sequence the target (sf-insert-before-141)
+    ("count(insert-before(a/t, 2, $g)/n)" "2501" nil)
+    ;; untyped attributes summed as xs:double
+    ("sum(insert-before($g, 2, a/t)/@v)" "3.1262505E6" nil)
+    ;; the path's nodes once each: the grounded element twice is one
+    ("count(insert-before(($g, $g), 2, a/t)/n)" "2501" nil)
+    ;; control: a position that is no literal keeps the snapshot
+    ("count(insert-before($g, count($g), a/t)/n)" "2501" (("step insert-before" . 1))))
+  "internal record plan-0731 H2: (SELECT EXPECTED DEGRADES) — fn:insert-before as a path's
+   first step over a streamed sequence and the grounded $g, an xsl:value-of
+   select.")
+
+(defun test-xquery-reader-stc29-insert-before-head-streamed ()
+  "internal record plan-0731 H2 (2026-12-03; internal record plan-0731).
+   A path whose first step is fn:insert-before(A, P, B), one of A and B
+   grounded, took the whole-document snapshot as `step insert-before'
+   (sf-insert-before-041 -043 -141 -143). XPath 3.1 §3.3.1.1 Path operator
+   gives such a path the union of its nodes over the first step's items,
+   whatever their order, so it is (A/R) union (B/R) when P is an integer
+   literal (XSLT::%STREAM-INSERTS-HEAD-OPERANDS). Each cell over 2,500
+   rows, top level and in a function; the control keeps the snapshot."
+  (format t "~%--- internal record plan-0731 H2: fn:insert-before as a path's first step ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc29-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory)))
+          (decl "<xsl:variable name='g' as='element()'><t v='0.5'><n>g</n></t></xsl:variable>"))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (select expected degrades) in +stc29-insert-before-head-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC29 ~:[top level~;in a function~]: ~a = ~s, ~:[streamed, no degrade~;the snapshot kept~]"
+                                     nested select expected degrades)
+                             (list expected degrades)
+                             (guard (lambda ()
+                                      (g3-grounded-run doc (format nil "<xsl:value-of select='~a'/>" select)
+                                                       nested decl)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc30-function-conversion-cells+
+  '(;; a node parameter of one item given a path (su-shallow-descent-001)
+    ("<xsl:function name='f:kids' as='node()*' streamability='shallow-descent'><xsl:param name='n' as='element()'/><xsl:sequence select='$n/t[position() mod 2 = 1]'/></xsl:function>"
+     "count(f:kids(a))" "1250")
+    ;; the argument's conversion fails: XPTY0004 (XPath 3.1 §3.1.5.2)
+    ("<xsl:function name='f:kids' as='node()*' streamability='shallow-descent'><xsl:param name='n' as='element()'/><xsl:sequence select='$n/n'/></xsl:function>"
+     "count(f:kids(a/t))" (:raised "XPTY0004"))
+    ;; the result's conversion fails: XTTE0780 (XSLT 3.0 §10.3.3)
+    ("<xsl:function name='f:one' as='node()' streamability='shallow-descent'><xsl:param name='n' as='element()'/><xsl:sequence select='$n/t[@v = 0]'/></xsl:function>"
+     "count(f:one(a))" (:raised "XTTE0780"))
+    ;; the result's conversion holds
+    ("<xsl:function name='f:one' as='node()' streamability='shallow-descent'><xsl:param name='n' as='element()'/><xsl:sequence select='$n/t[@v = 7]'/></xsl:function>"
+     "string(f:one(a))" "row 7"))
+  "internal record plan-0731 H5: (DECLARATIONS SELECT EXPECTED) — an inlined stylesheet
+   function whose argument or result is converted by the walk, EXPECTED
+   the value or (:RAISED CODE).")
+
+(defun stc30-run (doc declarations select streamable)
+  "SELECT under xsl:value-of — or SELECT itself when it is an instruction
+   (`<…') — in an xsl:source-document over DOC, STREAMABLE or not, using
+   every accumulator DECLARATIONS declares at the top level: (VALUE
+   DEGRADES), or (:RAISED CODE) for the first error code its message
+   names."
+  (let ((ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
+     xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:p0731' exclude-result-prefixes='f xs'>
+  <xsl:output method='text'/>~a
+  <xsl:template name='main'><xsl:source-document streamable='~:[no~;yes~]' use-accumulators='#all' href='file://~a'>~a</xsl:source-document></xsl:template></xsl:stylesheet>"
+                    declarations streamable (namestring doc)
+                    (if (eql 0 (position #\< select))
+                        select
+                        (format nil "<xsl:value-of select='~a'/>" select))))
+        (xslt::*stream-execution* t))
+    (xslt::reset-stream-counters)
+    (handler-case
+        (let ((out (xslt:transform (nav:parse-xml ss) nil :initial-template "main" :build-tree :yes)))
+          (list (string-trim " " (if (nav:node-p out) (nav:string-value out) (princ-to-string out)))
+                (getf (xslt::stream-counters) :degrades)))
+      (error (e)
+        (let* ((text (princ-to-string e))
+               (at (loop for i from 0 to (- (length text) 8)
+                         when (and (every #'upper-case-p (subseq text i (+ i 4)))
+                                   (every #'digit-char-p (subseq text (+ i 4) (+ i 8))))
+                           return i)))
+          (list :raised (if at (subseq text at (+ at 8)) text)))))))
+
+(defun test-xquery-reader-stc30-function-conversion-streamed ()
+  "internal record plan-0731 H5 (2026-12-03; internal record plan-0731).
+   A call on a stylesheet function whose node argument of one item, or
+   whose declared result, needs the function conversion's check was not
+   inlined and took the snapshot (su-shallow-descent-001). The walk now
+   makes the check (XSLT::MAKE-XSLT-CONVERT-IR, walked as treat), raising
+   through the conversion's owner: XPTY0004 for an argument (XPath 3.1
+   §3.1.5.2), XTTE0780 for a result (XSLT 3.0 §10.3.3). Each cell over
+   2,500 rows, streamed with no degrade and in the tree, the same answer."
+  (format t "~%--- internal record plan-0731 H5: the function conversion walked ---~%")
+  (let ((doc (merge-pathnames (format nil "stc30-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+    (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+      (write-string (g2-splice-rows 2500) o))
+    (unwind-protect
+         (loop for (decls select expected) in +stc30-function-conversion-cells+
+               for want = (if (stringp expected) (list expected nil) expected)
+               do (dolist (streamable '(t nil))
+                    (check (format nil "STC30 ~:[in the tree~;streamed~]: ~a = ~s" streamable select expected)
+                           want
+                           (stc30-run doc decls select streamable)
+                           :test #'equal)))
+      (ignore-errors (delete-file doc)))))
+
+(defparameter +stc31-expression-step-cells+
+  '(;; a shallow-descent body as a step, one per row
+    ("<xsl:function name='f:txt' as='node()*' streamability='shallow-descent'><xsl:param name='n' as='node()'/><xsl:sequence select='$n/text()'/></xsl:function>"
+     "count(a/t/f:txt(n[1]))" "2500")
+    ;; a filter body as a step after the prefix, then a child step (function-5004)
+    ("<xsl:function name='f:sec' as='node()' streamability='filter'><xsl:param name='n' as='node()'/><xsl:sequence select='$n[local-name() = &quot;t&quot;]'/></xsl:function>"
+     "count(a/f:sec(t[1])/n)" "1")
+    ;; a map body as a step (function-5005)
+    ("<xsl:function name='f:sd' as='node()*' streamability='shallow-descent'><xsl:param name='n' as='node()'/><xsl:sequence select='$n/n'/></xsl:function>"
+     "string(a/f:sd(t[7])/text())" "row 7")
+    ;; the argument's conversion still raises XPTY0004 there
+    ("<xsl:function name='f:sec' as='node()' streamability='filter'><xsl:param name='n' as='node()'/><xsl:sequence select='$n[local-name() = &quot;t&quot;]'/></xsl:function>"
+     "count(a/f:sec(t[@v = 0])/n)" (:raised "XPTY0004")))
+  "internal record plan-0731 H6: (DECLARATIONS SELECT EXPECTED) — an expression step after a
+   striding prefix, EXPECTED the value or (:RAISED CODE).")
+
+(defun test-xquery-reader-stc31-expression-step-streamed ()
+  "internal record plan-0731 H6 (2026-12-03; internal record plan-0731).
+   A path whose step after an axis prefix is an expression — an inlined
+   body, a conversion over a filter or a map — took the whole-document
+   snapshot (`step xslt-convert', `step simple-map': function-5004 -5005).
+   XPath 3.1 §3.3.1.1 makes P/X/R the map P ! (X/R) when P's items nest
+   not and X returns nodes of its context's subtree in order
+   (XSLT::%STREAM-EXPRESSION-STEP-MAP). Each cell over 2,500 rows,
+   streamed with no degrade and in the tree, the same answer."
+  (format t "~%--- internal record plan-0731 H6: an expression step after a striding prefix ---~%")
+  (let ((doc (merge-pathnames (format nil "stc31-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+    (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+      (write-string (g2-splice-rows 2500) o))
+    (unwind-protect
+         (loop for (decls select expected) in +stc31-expression-step-cells+
+               for want = (if (stringp expected) (list expected nil) expected)
+               do (dolist (streamable '(t nil))
+                    (check (format nil "STC31 ~:[in the tree~;streamed~]: ~a = ~s" streamable select expected)
+                           want
+                           (stc30-run doc decls select streamable)
+                           :test #'equal)))
+      (ignore-errors (delete-file doc)))))
+
+(defparameter +stc32-node-typed-head-cells+
+  '(;; a filter function declared node() over `.' in a map, then a step (su-filter-002)
+    ("<xsl:function name='f:g' as='node()' streamability='filter'><xsl:param name='n' as='node()'/><xsl:sequence select='$n[@v]'/></xsl:function>"
+     "count(a/t ! f:g(.) / n)" "2500")
+    ;; its result's conversion fails: XTTE0780
+    ("<xsl:function name='f:g' as='node()' streamability='filter'><xsl:param name='n' as='node()'/><xsl:sequence select='$n[@v = 7]'/></xsl:function>"
+     "count(a/t ! f:g(.) / n)" (:raised "XTTE0780"))
+    ;; treat as a node type over `.' the same way
+    ("" "count(a/t ! ((.[@v]) treat as element()) / n)" "2500"))
+  "internal record plan-0731 H7b: (DECLARATIONS SELECT EXPECTED) — a treat or conversion to
+   a node type over `.' as a path's first step in a map's right operand.")
+
+(defun test-xquery-reader-stc32-node-typed-head-streamed ()
+  "internal record plan-0731 H7b (2026-12-03; internal record plan-0731).
+   `S ! f(.)/R', f a filter function declared node(), took the snapshot
+   (su-filter-002): after H5 f(.) is a conversion of `.[…]', and a path
+   whose first step is built on `.' was not written as its map, `.' maybe
+   being atomic. A treat or conversion to a node type raises at a
+   non-node before a later step reads it (XPath 3.1 §3.14.5, §3.1.5.2), so
+   it delivers nodes (XSLT::%STREAM-NODE-KERNEL-P). Each cell over 2,500
+   rows, streamed with no degrade and in the tree, the same answer."
+  (format t "~%--- internal record plan-0731 H7b: a treat or conversion to a node type as a node kernel ---~%")
+  (let ((doc (merge-pathnames (format nil "stc32-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+    (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+      (write-string (g2-splice-rows 2500) o))
+    (unwind-protect
+         (loop for (decls select expected) in +stc32-node-typed-head-cells+
+               for want = (if (stringp expected) (list expected nil) expected)
+               do (dolist (streamable '(t nil))
+                    (check (format nil "STC32 ~:[in the tree~;streamed~]: ~a = ~s" streamable select expected)
+                           want
+                           (stc30-run doc decls select streamable)
+                           :test #'equal)))
+      (ignore-errors (delete-file doc)))))
+
+(defparameter +stc33-absent-focus-call-cells+
+  '(;; the called template reads current-grouping-key(), absent there (si-fork-113)
+    ("<xsl:template name='f:k'><xsl:context-item use='absent'/><xsl:try><xsl:value-of select='current-grouping-key()'/><xsl:catch errors='*:XTDE1071'>A</xsl:catch></xsl:try></xsl:template>"
+     "<xsl:fork><xsl:for-each-group select='a/t' group-by='@v mod 2'><xsl:call-template name='f:k'/></xsl:for-each-group></xsl:fork>"
+     "AA")
+    ;; a with-param over the group, the branch's operand
+    ("<xsl:template name='f:k'><xsl:context-item use='absent'/><xsl:param name='n'/><xsl:value-of select='$n'/>;</xsl:template>"
+     "<xsl:fork><xsl:for-each-group select='a/t' group-by='@v mod 2'><xsl:call-template name='f:k'><xsl:with-param name='n' select='count(current-group())'/></xsl:call-template></xsl:for-each-group></xsl:fork>"
+     "1250;1250;"))
+  "internal record plan-0731 H8: (DECLARATIONS BODY EXPECTED) — a call on a named template
+   whose context item is absent, in a streamed group body under
+   xsl:fork.")
+
+(defun test-xquery-reader-stc33-absent-focus-call-streamed ()
+  "internal record plan-0731 H8 (2026-12-03; internal record plan-0731).
+   An xsl:call-template in a fan-out branch was refused, `a fan-out branch
+   with call-template', the whole-document snapshot (si-fork-113 -114).
+   XSLT 3.0 §19.8.4.9: a called template declaring xsl:context-item
+   use=\"absent\" reads no implicit context item, and current-group() and
+   current-grouping-key() are absent inside it (XSLT 3.0 §14.2, §14.3), so
+   the call reads nothing streamed but its with-params
+   (XSLT::%STREAM-ABSENT-FOCUS-CALL-P). Each cell over 2,500 rows, top level
+   and in a function, no degrade."
+  (format t "~%--- internal record plan-0731 H8: a call on a focus-absent named template ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc33-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (decls body expected) in +stc33-absent-focus-call-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC33 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested decls)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc34-group-map-atomic-cells+
+  '(;; an atomic path over current-group() bound to a variable (si-group-049)
+    ("<xsl:for-each-group select='a/t' group-adjacent='number(@v) le 1250'><xsl:variable name='vs' select='current-group()/xs:integer(@v)'/><xsl:value-of select='sum($vs)'/>;</xsl:for-each-group>"
+     "781875;2344375;")
+    ;; an xsl:map of entries over current-group() in a group body under xsl:fork (si-fork-812)
+    ("<xsl:fork><xsl:for-each-group select='a/t' group-by='@v mod 2'><xsl:variable name='m' as='map(*)'><xsl:map><xsl:map-entry key='\"n\"' select='count(current-group())'/><xsl:map-entry key='\"s\"' select='current-group()/n/string()'/></xsl:map></xsl:variable><xsl:value-of select='$m(\"n\"), count($m(\"s\"))'/>;</xsl:for-each-group></xsl:fork>"
+     "1250 1250;1250 1250;"))
+  "internal record plan-0731 H9: (BODY EXPECTED) — a group body's atomic operand of usage
+   navigation, and an xsl:map of map-entries, over current-group().")
+
+(defun test-xquery-reader-stc34-group-map-atomic-streamed ()
+  "internal record plan-0731 H9 (2026-12-03; internal record plan-0731).
+   A group body refused an xsl:map (`a fan-out branch with map') and an
+   operand of usage navigation (`usage navigation of a kernel under path
+   in a group body'): si-fork-812 -813, si-group-049. XSLT 3.0 §19.8.4.23
+   makes an xsl:map of map-entries a fork of its entries
+   (XSLT::%STREAM-ENTRIES-MAP-P); XSLT 3.0 §19.3 reads an operand's usage
+   only when its value holds nodes, so an atomic one's navigation is its
+   absorption (XSLT::%STREAM-ATOMIC-OPERAND). Each cell over 2,500 rows,
+   top level and in a function, no degrade."
+  (format t "~%--- internal record plan-0731 H9: an xsl:map of entries, an atomic operand's navigation ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc34-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc34-group-map-atomic-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC34 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc35-group-climb-cells+
+  '(;; the parents of attribute members, counted (si-group-025's shape)
+    ("<xsl:for-each-group select='a/t/@v' group-adjacent='number(.) le 1250'><xsl:value-of select='count(current-group()/..)'/>;</xsl:for-each-group>"
+     "1250;1250;")
+    ;; two parent steps from a text member, then an attribute (si-group-024's shape)
+    ("<xsl:for-each-group select='a/t/n/text()' group-adjacent='.'><xsl:if test=\". = 'row 7'\"><xsl:value-of select='current-group()/../../@v'/></xsl:if></xsl:for-each-group>"
+     "7"))
+  "internal record plan-0731 H10: (BODY EXPECTED) — a climb from each group member, read
+   where the member stands.")
+
+(defun test-xquery-reader-stc35-group-climb-streamed ()
+  "internal record plan-0731 H10 (2026-12-03; internal record plan-0731).
+   `current-group()/../@a' and `count(current-group()/..)' in a streamed
+   group body were `parent axis', the whole-document snapshot
+   (si-group-024 -025). From a striding posture a parent step is
+   climbing and an attribute step after it striding (XSLT 3.0 §19.8.8.9,
+   §19.4): the member's ancestors are open when it arrives, so the path is
+   current-group() under it, each member inspected
+   (XSLT::%STREAM-GROUP-CLIMB-PATH-P). Each cell over 2,500 rows, top
+   level and in a function, no degrade."
+  (format t "~%--- internal record plan-0731 H10: a climb from each group member ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc35-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc35-group-climb-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC35 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc36-climbing-for-each-cells+
+  '(;; ancestors of each match, an attribute read (function-5018's shape)
+    ("<xsl:for-each select='a/t/n/ancestor::t'><xsl:if test=\"@v = '7'\"><xsl:value-of select='@v'/></xsl:if></xsl:for-each>"
+     "7" nil)
+    ;; ancestor-or-self: the shared ancestor delivered once
+    ("<xsl:for-each select='a/t/n/ancestor-or-self::*'><xsl:if test='self::a'>A</xsl:if></xsl:for-each>"
+     "A" nil))
+  "internal record plan-0731 H11: (BODY EXPECTED DEGRADES) — xsl:for-each over a climbing
+   select, its body motionless. A body reading a child of a climbed node
+   is roaming (XSLT 3.0 §19.8.8.9), XTSE3430 at compile time, so no such
+   control runs.")
+
+(defun test-xquery-reader-stc36-climbing-for-each-streamed ()
+  "internal record plan-0731 H11 (2026-12-03; internal record plan-0731).
+   xsl:for-each over `…/ancestor-or-self::section' took the snapshot as
+   `ancestor-or-self axis' (function-5017 -5018): the walk takes a
+   climbing path only when its items are read where they stand. XSLT 3.0
+   §19.8.4.18 gives the instruction the wider of its select's and its
+   body's sweeps, so a motionless body
+   (XSLT::%STREAM-MOTIONLESS-BODY-P) reads each open ancestor as the climb
+   delivers it. Each cell over 2,500 rows, top level and in a function."
+  (format t "~%--- internal record plan-0731 H11: xsl:for-each over a climbing select ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc36-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected degrades) in +stc36-climbing-for-each-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC36 ~:[top level~;in a function~]: ~a = ~s, ~:[streamed, no degrade~;the snapshot kept~]"
+                                     nested body expected degrades)
+                             (list expected degrades)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc37-accumulator-drain-cells+
+  '(;; two calls in one expression after a consuming sibling (accumulator-008s)
+    ("<xsl:value-of select='accumulator-after(\"s\")'/>:<xsl:value-of select='accumulator-after(\"s\") div accumulator-after(\"c\")'/>"
+     "3126250:1250.5")
+    ;; three calls, an arithmetic of them
+    ("<xsl:value-of select='accumulator-after(\"c\")'/>:<xsl:value-of select='accumulator-after(\"s\") - accumulator-after(\"c\") * accumulator-after(\"c\")'/>"
+     "2500:-3123750"))
+  "internal record plan-0731 H12: (BODY EXPECTED) — expressions consuming only through
+   fn:accumulator-after, two accumulators over a/t/@v.")
+
+(defun test-xquery-reader-stc37-accumulator-drain-streamed ()
+  "internal record plan-0731 H12 (2026-12-03; internal record plan-0731).
+   An expression holding two fn:accumulator-after calls on the context
+   was typed free-ranging and took the snapshot (`free-ranging
+   accumulator-after', accumulator-008s); XSLT 3.0 §19.8.9.1 makes a call
+   after a consuming sibling motionless, and the door's drain answers an
+   expression consuming only through such calls, one pass
+   (XSLT::STREAM-FOCUS-SWEEP). Each cell over 2,500 rows, streamed with no
+   degrade and in the tree, the same answer."
+  (format t "~%--- internal record plan-0731 H12: accumulator-after alone, one drain ---~%")
+  (let ((doc (merge-pathnames (format nil "stc37-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory)))
+        (decls "<xsl:accumulator name='s' initial-value='0' streamable='yes'><xsl:accumulator-rule match='t' select='$value + xs:integer(@v)'/></xsl:accumulator><xsl:accumulator name='c' initial-value='0' streamable='yes'><xsl:accumulator-rule match='t' select='$value + 1'/></xsl:accumulator>"))
+    (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+      (write-string (g2-splice-rows 2500) o))
+    (unwind-protect
+         (loop for (body expected) in +stc37-accumulator-drain-cells+
+               do (dolist (streamable '(t nil))
+                    (check (format nil "STC37 ~:[in the tree~;streamed~]: ~a = ~s" streamable body expected)
+                           (list expected nil)
+                           (stc30-run doc decls body streamable)
+                           :test #'equal)))
+      (ignore-errors (delete-file doc)))))
+
+(defparameter +stc38-atomic-group-kernel-cells+
+  '(;; an atomic kernel over current-group() under fn:insert-before (si-group-028)
+    ("<xsl:for-each-group select='a/t' group-adjacent='number(@v) le 1250'><xsl:value-of select=\"count(insert-before(current-group()/string(@v), 2, 'x'))\"/>;</xsl:for-each-group>"
+     "1251;1251;")
+    ("<xsl:for-each-group select='a/t' group-adjacent='number(@v) le 2'><xsl:value-of select=\"string-join(insert-before(current-group()/string(@v), 3, 'x')[position() le 4], ',')\"/>;</xsl:for-each-group>"
+     "1,2,x;3,4,x,5;"))
+  "internal record plan-0731 H13: (BODY EXPECTED) — a group kernel delivering atomic values
+   under a parent that transmits.")
+
+(defun test-xquery-reader-stc38-atomic-group-kernel-streamed ()
+  "internal record plan-0731 H13 (2026-12-03; internal record plan-0731).
+   `insert-before(current-group()/string(@value), 3, …)' in a streamed group
+   body was `usage transmission of a kernel under insert-before in a group
+   body' (si-group-028). XSLT 3.0 §19.3 reads a usage only for a value
+   holding nodes, so a kernel delivering atomic values is absorbed
+   (XSLT::%STREAM-ATOMIC-KERNEL-USAGE). Each cell over 2,500 rows, top level
+   and in a function, no degrade."
+  (format t "~%--- internal record plan-0731 H13: a group kernel's atomic deliveries absorbed ---~%")
+  (flet ((guard (thunk)
+           (handler-case (funcall thunk)
+             (error (e) (list :raised (princ-to-string e))))))
+    (let ((doc (merge-pathnames (format nil "stc38-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+      (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+        (write-string (g2-splice-rows 2500) o))
+      (unwind-protect
+           (loop for (body expected) in +stc38-atomic-group-kernel-cells+
+                 do (dolist (nested '(nil t))
+                      (check (format nil "STC38 ~:[top level~;in a function~]: ~a = ~s, streamed, no degrade"
+                                     nested body expected)
+                             (list expected nil)
+                             (guard (lambda () (g3-grounded-run doc body nested)))
+                             :test #'equal)))
+        (ignore-errors (delete-file doc))))))
+
+(defparameter +stc39-filter-copies-cells+
+  '(;; a named function item over copies (sf-filter-002)
+    ("<xsl:function name='f:big' as='xs:boolean'><xsl:param name='t' as='item()'/><xsl:sequence select='number($t/@v) gt 2498'/></xsl:function>"
+     "string-join(filter(copy-of(a/t), f:big#1)/@v, &quot;,&quot;)" "2499,2500")
+    ;; xsl:copy-of of the filter, sf-filter-002's own shape (the cell the
+    ;; repair's arm reddens; the value-of cells above and below stream by
+    ;; another route)
+    ("<xsl:function name='f:big' as='xs:boolean'><xsl:param name='t' as='item()'/><xsl:sequence select='number($t/@v) gt 2498'/></xsl:function>"
+     "<xsl:copy-of select='filter(copy-of(a/t), f:big#1)'/>" "row 2499row 2500")
+    ;; an inline function item
+    ("" "count(filter(copy-of(a/t), function($t) { $t/@v = &quot;7&quot; }))" "1")
+    ;; a result that is no boolean: XPTY0004 (F&O 3.1 §16.2.2)
+    ("" "count(filter(copy-of(a/t), function($t) { 1 }))" (:raised "XPTY0004")))
+  "internal record plan-0731 H14: (DECLARATIONS SELECT EXPECTED) — fn:filter over walked
+   copies, EXPECTED the value or (:RAISED CODE).")
+
+(defun test-xquery-reader-stc39-filter-copies-streamed ()
+  "internal record plan-0731 H14 (2026-12-03; internal record plan-0731).
+   fn:filter(copy-of(P), $f) took the snapshot as `shape filter'
+   (sf-filter-002). Copies are grounded (XSLT 3.0 §19.7), and F&O 3.1
+   §16.2.2 keeps or drops each item alone, so the walk takes it as a
+   filter-category call, $f coerced by fn:filter's own owner
+   (XSLT::%STREAM-FILTER-CONSUMER). Each cell over 2,500 rows, streamed
+   with no degrade and in the tree, the same answer."
+  (format t "~%--- internal record plan-0731 H14: fn:filter over walked copies ---~%")
+  (let ((doc (merge-pathnames (format nil "stc39-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+    (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+      (write-string (g2-splice-rows 2500) o))
+    (unwind-protect
+         (loop for (decls select expected) in +stc39-filter-copies-cells+
+               for want = (if (stringp expected) (list expected nil) expected)
+               do (dolist (streamable '(t nil))
+                    (check (format nil "STC39 ~:[in the tree~;streamed~]: ~a = ~s" streamable select expected)
+                           want
+                           (stc30-run doc decls select streamable)
+                           :test #'equal)))
+      (ignore-errors (delete-file doc)))))
+
+(defun %p738-xsl (body)
+  "internal record plan-0738: a schema-aware stylesheet whose root template is BODY; the
+   imported schema declares r, a sequence of integer records i, each with an
+   optional xs:ID."
+  (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' version='3.0'>~
+<xsl:import-schema><xs:schema><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='i' minOccurs='0' maxOccurs='unbounded'><xs:complexType><xs:simpleContent><xs:extension base='xs:integer'><xs:attribute name='id' type='xs:ID'/></xs:extension></xs:simpleContent></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema></xsl:import-schema>~
+<xsl:output omit-xml-declaration='yes'/><xsl:template match='/'>~a</xsl:template></xsl:stylesheet>"
+          body))
+
+(defun %p738-run (sheet &key keys unheld)
+  "internal record plan-0738: SHEET over <d/> into an octet sink on a stream that keeps
+   every octet that left it (UNHELD: through a %P738-UNHELD-TEE), with
+   TRANSFORM's KEYS. (list STATUS OCTETS-OUT TEXT): STATUS :OK or the
+   raised code (ERROR-CODE-NAME), OCTETS-OUT the octets that had left when
+   the condition was signalled (at the end when none was), TEXT all that
+   left."
+  (let* ((out (make-instance '%svs-octet-out))
+         (octet (nav:make-octet-sink :out out :method :xml))
+         (sink (if unheld (make-instance '%p738-unheld-tee :sinks (list octet)) octet))
+         (at-signal nil)
+         (status :ok))
+    (handler-case
+        (handler-bind ((error (lambda (e) (declare (ignore e))
+                                (setf at-signal (length (%svs-out-octets out))))))
+          (apply #'xslt:transform (nav:parse-xml sheet) (nav:parse-xml "<d/>") :result-sink sink keys)
+          (nav:octet-sink-finish octet))
+      (error (e) (setf status (xslt::error-code-name e))))
+    (list status (or at-signal (length (%svs-out-octets out))) (%svs-left out))))
+
+(defclass %p738-unheld-tee (nav:tee-sink) ()
+  (:documentation "internal record plan-0738: a caller's sink that cannot be held — a tee
+   whose SINK-CHECKPOINT answers NIL — over an octet sink on a stream, so
+   not reversible either."))
+
+(defmethod nav:sink-checkpoint ((sink %p738-unheld-tee))
+  (declare (ignore sink))
+  nil)
+
+(defun test-p738-validation-over-caller-sink ()
+  "internal record plan-0738 S2 cause A (2026-12-03; internal record plan-0738).
+   TRANSFORM's :validation strict / lax with the principal on a caller's
+   sink (an octet sink on a stream, the streaming case) is performed under
+   a whole-document hold: an invalid result raises its W3C code with NO
+   octet out, a valid one leaves byte for byte the unvalidated run's
+   octets, and a sink that can be neither held nor discarded whole is
+   refused before anything runs. At the base every one of these was a
+   navigator condition after some 98,000 octets had left (internal record plan-0730 S1 C4)."
+  (format t "~%--- internal record plan-0738: :validation over a caller's sink ---~%")
+  (let* ((bulk "<xsl:for-each select='1 to 9000'><i><xsl:value-of select='.'/></i></xsl:for-each>")
+         (valid (%p738-xsl (format nil "<r>~a</r>" bulk)))
+         (plain (%p738-run valid)))
+    (check "P738 A an invalid result over an octet sink: XTTE1510, no octet out"
+           '("XTTE1510" 0)
+           (subseq (%p738-run (%p738-xsl (format nil "<r>~a<i>x</i></r>" bulk)) :keys '(:validation :strict)) 0 2)
+           :test #'equal)
+    (check "P738 A a valid result over an octet sink: the unvalidated run's octets"
+           (list :ok t)
+           (let ((r (%p738-run valid :keys '(:validation :strict))))
+             (list (first r) (and (> (length (third plain)) 65536) (equal (third r) (third plain)))))
+           :test #'equal)
+    (check "P738 A a duplicate ID alone under lax: XTTE1555, no octet out"
+           '("XTTE1555" 0)
+           (subseq (%p738-run (%p738-xsl (format nil "<r><i id='a'>1</i><i id='a'>2</i>~a</r>" bulk)) :keys '(:validation :lax)) 0 2)
+           :test #'equal)
+    (check "P738 A a sink that can be neither held nor discarded: refused before anything runs"
+           '("Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD" 0)
+           (subseq (%p738-run valid :keys '(:validation :strict) :unheld t) 0 2)
+           :test #'equal)))
+
+(defun test-p738-raw-principal-unvalidated ()
+  "internal record plan-0738 S2 cause C (2026-12-03; internal record plan-0738).
+   A RAW principal — the json method's items, :finish :sequence — is not
+   validated: XSLT 3.0 §25.1 Creating Secondary Results, `If sequence
+   normalization does not take place … then the validation and type
+   attributes are ignored.' At the base TRANSFORM handed the raw value to
+   the validator, a navigator condition."
+  (format t "~%--- internal record plan-0738: a raw principal's :validation ignored ---~%")
+  (flet ((run (sheet &rest keys)
+           (handler-case
+               (multiple-value-bind (r c) (apply #'xslt:transform (nav:parse-xml sheet) (nav:parse-xml "<d/>") keys)
+                 (if (stringp r) r (if (eq (getf keys :finish) :sequence) r
+                                       (xslt:serialize-result r (xslt:xslt-stylesheet-output-spec c) c))))
+             (error (e) (list :raised (xslt:error-code-name e))))))
+    (let ((json (%p738-xsl "<xsl:sequence select=\"map{'a':1}\"/>")))
+      ;; the json method, in place of %P738-XSL's xml one
+      (setf json (cl-ppcre:regex-replace "<xsl:output [^>]*/>" json "<xsl:output method='json'/>"))
+      (check "P738 C the json method's raw principal under :validation strict: as unvalidated"
+             (run json) (run json :validation :strict) :test #'equal))
+    (let ((items (%p738-xsl "<xsl:sequence select=\"(1, 'two')\"/>")))
+      (setf items (cl-ppcre:regex-replace "<xsl:output [^>]*/>" items "<xsl:output method='json'/>"))
+      (check "P738 C :finish :sequence under :validation lax: the raw items"
+             '(1 "two") (run items :finish :sequence :validation :lax) :test #'equal))))
+
+(defun test-p738-result-document-over-caller-sink ()
+  "internal record plan-0738 S2 cause B (2026-12-03; internal record plan-0738).
+   An href-less xsl:result-document with validation= strict / lax, its
+   principal on a caller's sink (an octet sink on a stream), builds its
+   document apart on PIECES, validates it (XSLT 3.0 §25.4.2 Validating
+   Document Nodes), then copies it in: an invalid one raises its code with
+   no octet out, a valid one leaves the plain instruction's octets. The
+   cells run with the optional STP builder refused, as an image without
+   cl-xml-vocabularies/xslt-stp has it (the gate's image loads that system,
+   and there the base built the document on STP): at the base every cell
+   asked for STP and was refused."
+  (format t "~%--- internal record plan-0738: an href-less result document's validation over a caller's sink ---~%")
+  (let ((bulk "<xsl:for-each select='1 to 9000'><i><xsl:value-of select='.'/></i></xsl:for-each>"))
+    (flet ((rd (attr body) (%p738-xsl (format nil "<xsl:result-document~a><r>~a</r></xsl:result-document>" attr body))))
+      (sb-int:encapsulate 'xslt::make-stp-builder-or-refuse 'p738-no-stp
+                          (lambda (f) (declare (ignore f))
+                            (xslt:xslt-error "internal record plan-0738 pin: the STP result builder was asked for")))
+      (unwind-protect
+           (let ((plain (%p738-run (rd "" bulk))))
+             (check "P738 B validation=strict, a valid document over an octet sink: the plain instruction's octets"
+                    (list :ok t)
+                    (let ((r (%p738-run (rd " validation='strict'" bulk))))
+                      (list (first r) (and (> (length (third plain)) 65536) (equal (third r) (third plain)))))
+                    :test #'equal)
+             (check "P738 B validation=strict, an invalid document over an octet sink: XTTE1510, no octet out"
+                    '("XTTE1510" 0)
+                    (subseq (%p738-run (rd " validation='strict'" (format nil "~a<i>x</i>" bulk))) 0 2)
+                    :test #'equal)
+             (check "P738 B validation=lax, a duplicate ID alone over an octet sink: XTTE1555, no octet out"
+                    '("XTTE1555" 0)
+                    (subseq (%p738-run (rd " validation='lax'" (format nil "<i id='a'>1</i><i id='a'>2</i>~a" bulk))) 0 2)
+                    :test #'equal))
+        (sb-int:unencapsulate 'xslt::make-stp-builder-or-refuse 'p738-no-stp)))))
+(defparameter +stc40-inlined-tail-calls-cells+
+  (let ((kids "<xsl:function name='f:kids' as='~a' streamability='shallow-descent'><xsl:param name='n' as='element()'/><xsl:sequence select='f:t($n)'/></xsl:function>
+               <xsl:function name='f:t' as='~a' streamability='shallow-descent'><xsl:param name='n' as='element()'/><xsl:sequence select='$n/t[@v = ~d]'/></xsl:function>")
+        (down "<xsl:function name='f:down' as='xs:integer'><xsl:param name='k' as='xs:integer'/><xsl:param name='acc' as='xs:integer'/>
+                 <xsl:choose><xsl:when test='$k le 0'><xsl:sequence select='$acc'/></xsl:when>
+                   <xsl:otherwise><xsl:sequence select='f:down($k - 1, $acc + 1)'/></xsl:otherwise></xsl:choose></xsl:function>"))
+    (list
+     ;; both bodies inlined: no call is made, so none is a tail call's request
+     (list (format nil kids "node()*" "node()*" 7) "string(f:kids(a))" "row 7" 0 1)
+     ;; the caller's result type applied to the callee's value, and the callee's own
+     (list (format nil kids "node()" "node()*" 0) "count(f:kids(a))" '(:raised "XTTE0780") 0 1)
+     (list (format nil kids "node()*" "node()" 0) "count(f:kids(a))" '(:raised "XTTE0780") 0 1)
+     ;; the inlined body's own call is an ordinary one, its callee's chain deep
+     (list (concatenate 'string down "<xsl:function name='f:a' streamability='absorbing'><xsl:param name='n' as='node()*'/><xsl:sequence select='f:down(count($n/t) * 40, 0)'/></xsl:function>")
+           "f:a(a)" "100000" 100000 100001)
+     ;; a body given the open node itself (STREAM-FUNCTION-FOCUS)
+     (list (concatenate 'string down "<xsl:function name='f:a' as='xs:integer' streamability='absorbing'><xsl:param name='n' as='node()'/><xsl:param name='k' as='xs:integer'/><xsl:sequence select='f:down(count($n/a/t) * $k, 0)'/></xsl:function>")
+           "1 + f:a(., xs:integer(\"40\"))" "100001" 100000 100001)))
+  "internal record plan-0729 H1 with internal record plan-0731 H5: (DECLARATIONS SELECT EXPECTED STREAMED
+   TREE) — a stylesheet function whose body is one call in tail position,
+   streamed and in the tree; EXPECTED the value or (:RAISED CODE), STREAMED
+   and TREE how many calls each evaluation hands to
+   XSLT::TAIL-CALL-USER-XSL-FUNCTION.")
+
+(defun test-xquery-reader-stc40-inlined-tail-calls-streamed ()
+  "internal record plan-0729 merged onto internal record plan-0731 (2026-12-04; internal record plan-0729).
+   Does a call in tail position of a body the walk inlines
+   (XSLT::%STREAM-INLINED-CALL) reach XSLT::WITH-XSL-TAIL-CALLS? No: the
+   inlined function is never applied, so its tail sites are never bound and
+   the call is the walk's own, inlined too or an ordinary call whose
+   callee's chain runs ITS tail calls at one depth. Nor does it in a body
+   evaluated with the open node for its focus, whose call is written anew
+   with `.'. Both convert the result through the owner the tail call's
+   callers use (XSLT::COERCE-FUNCTION-RESULT-FOR-AS; XSLT 3.0 §10.3.3). Each
+   cell over 2,500 rows, streamed with no degrade and in the tree, the same
+   answer, the requests counted."
+  (format t "~%--- internal record plan-0729 with internal record plan-0731: tail calls in inlined bodies ---~%")
+  (let ((doc (merge-pathnames (format nil "stc40-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory)))
+        (requests 0))
+    (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
+      (write-string (g2-splice-rows 2500) o))
+    (unwind-protect
+         (progn
+           (sb-int:encapsulate 'xslt::tail-call-user-xsl-function 'stc40-count
+                               (lambda (f &rest args) (incf requests) (apply f args)))
+           (loop for (decls select expected streamed tree) in +stc40-inlined-tail-calls-cells+
+                 for want = (if (stringp expected) (list expected nil) expected)
+                 do (loop for (streamable calls) in (list (list t streamed) (list nil tree))
+                          do (setf requests 0)
+                             (check (format nil "STC40 ~:[in the tree~;streamed~]: ~a = ~s, ~d tail call~:p"
+                                            streamable select expected calls)
+                                    (list want calls)
+                                    (let ((got (stc30-run doc decls select streamable)))
+                                      (list got requests))
+                                    :test #'equal))))
+      (sb-int:unencapsulate 'xslt::tail-call-user-xsl-function 'stc40-count)
+      (ignore-errors (delete-file doc)))))
 
 (defparameter +gd1-assert-type-cells+
   '(;; (QUERY TYPE VERSION EXPECTED): EXPECTED is the assert-type verdict
@@ -85933,7 +86649,8 @@ y
       (dolist (cell '(("XSLT-FUNCTION"
                        ((name nil) (prefix nil) (params nil list) (return-type nil) (home nil)
                         (visibility nil) (streamability nil) (body nil list)
-                        (schema-role-scope nil))
+                        ;; internal record plan-0729: the calls in tail position, with BODY
+                        (schema-role-scope nil) (tail-sites nil list))
                        body)
                       ("XSLT-TEMPLATE"
                        ((pattern nil) (body nil list) (priority 0.5 number) (mode :default)
@@ -88967,9 +89684,12 @@ y
    (%O-COPY-UNDECLARE-DEFAULT; it wrote none, and the re-parse gave b and its
    descendants the parent's default). The XSLT cells: an xsl:copy-of into
    the octet sink is not blitted where the insertion point's default is not
-   the source element's (%O-BLIT-RANGE: c re-parsed into U), and a default
-   XSLT 3.0 §11.1.3 gives x:d past a no-namespace b is declared on it by the
-   tree serializer (%TREE-BINDINGS-UNWRITTEN: it wrote none)."
+   the source element's (%O-BLIT-RANGE: c re-parsed into U). X-COPYOF-NONS2
+   expected x:d to hold U past a no-namespace b until internal record plan-0750: XSLT 3.0
+   §11.1.3 copies an element's namespace nodes down `as described in 5.7.1',
+   and XSLT 3.0 §5.7.1 stops the default at b. What XQuery 3.1 §3.9.1.3 does
+   give past it the tree serializer declares (%TREE-BINDINGS-UNWRITTEN),
+   pinned in TEST-PLAN-0750-INHERITED-DEFAULT."
   (format t "~%--- internal record plan-0650: the serializers' namespaces across a non-inheriting copy ---~%")
   (labels ((ser (v params)
              (handler-case (xq:serialize-query-result v params) (error (e) (princ-to-string e))))
@@ -89019,13 +89739,148 @@ y
              :test #'equal))
     (let ((nons2 "<xsl:template match='/'><e xmlns='U'><xsl:copy-of select='/*' copy-namespaces='no'/></e></xsl:template>")
           (source "<b xmlns='' xmlns:x='X'><x:d><c/></x:d></b>"))
-      (check "internal record plan-0650 X-COPYOF-NONS2: x:d holds U past a no-namespace b (XSLT 3.0 §11.1.3) — declared by the tree serializer, XML 1.0 and 1.1; the octet sink's text namespace-well-formed (not blitted without its namespaces)"
-             '("<e xmlns=\"U\"><b xmlns=\"\"><x:d xmlns=\"U\" xmlns:x=\"X\"><c xmlns=\"\"/></x:d></b></e>"
-               "<e xmlns=\"U\"><b xmlns=\"\"><x:d xmlns=\"U\" xmlns:x=\"X\"><c xmlns=\"\" xmlns:x=\"\"/></x:d></b></e>"
+      (check "internal record plan-0650 X-COPYOF-NONS2: x:d holds no default past a no-namespace b (XSLT 3.0 §5.7.1 Constructing Complex Content: `or an intermediate element is in no namespace') — XML 1.0 and 1.1; the octet sink's text namespace-well-formed (not blitted without its namespaces)"
+             '("<e xmlns=\"U\"><b xmlns=\"\"><x:d xmlns:x=\"X\"><c/></x:d></b></e>"
+               "<e xmlns=\"U\"><b xmlns=\"\"><x:d xmlns:x=\"X\"><c xmlns:x=\"\"/></x:d></b></e>"
                "<e xmlns=\"U\"><b xmlns=\"\"><x:d xmlns:x=\"X\"><c/></x:d></b></e>")
              (list (xsl-tree nons2 source "<xsl:output omit-xml-declaration='yes'/>")
                    (xsl-tree nons2 source "<xsl:output version='1.1' undeclare-prefixes='yes' omit-xml-declaration='yes'/>")
                    (xsl-octet nons2 source))
+             :test #'equal))))
+
+(defparameter +plan-0750-cells+
+  ;; (LABEL BODY SOURCE EXPECTED [TOP-LEVEL [OCTETS]]): the template's body, what
+  ;; the tree serializer writes of its result, and the octet sink where it writes
+  ;; that otherwise.
+  (let ((nested "<s:a xmlns=\"T\" xmlns:s=\"S\"><s:b xmlns=\"\"/></s:a>")
+        (inherited "<s:a xmlns=\"T\" xmlns:s=\"S\"><s:b/></s:a>"))
+    `(("a literal result element's undeclaration is not copied (namespace-2616)"
+       "<s:a xmlns:s='S' xmlns='T'><s:b xmlns=''/></s:a>" "<d/>" ,inherited)
+      ("control: a child in no namespace undeclares, and its own child has no default"
+       "<s:a xmlns:s='S' xmlns='T'><b xmlns=''><s:c/></b></s:a>" "<d/>"
+       "<s:a xmlns=\"T\" xmlns:s=\"S\"><b xmlns=\"\"><s:c/></b></s:a>")
+      ("nor xsl:copy's (namespace-3003)"
+       "<s:a xmlns:s='S' xmlns='T'><xsl:for-each select='/*/*'><xsl:copy/></xsl:for-each></s:a>" ,nested ,inherited)
+      ("nor that of the node xsl:copy-of copies (namespace-3004)"
+       "<s:a xmlns:s='S' xmlns='T'><xsl:copy-of select='/*/*'/></s:a>" ,nested ,inherited)
+      ("control: below it, a deep copy keeps the lack (namespace-3001)"
+       "<xsl:copy-of select='/*'/>" ,nested ,nested)
+      ("the identity template hands a default down (namespace-3002)"
+       "<xsl:apply-templates select='*' mode='m'/>" ,nested ,inherited
+       "<xsl:template match='@*|node()' mode='m'><xsl:copy><xsl:apply-templates select='@*|node()' mode='#current'/></xsl:copy></xsl:template>")
+      ("an element that hands nothing down stops an outer default by its own"
+       "<x:e xmlns:x='X' xmlns='U'><xsl:element name='x:a' inherit-namespaces='no'><xsl:namespace name=''>V</xsl:namespace><xsl:element name='x:b'/></xsl:element></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a xmlns=\"V\"><x:b xmlns=\"\"/></x:a></x:e>")
+      ("and by being in no namespace"
+       "<x:e xmlns:x='X' xmlns='U'><xsl:element name='a' namespace='' inherit-namespaces='no'><xsl:element name='x:b'/></xsl:element></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><a xmlns=\"\"><x:b/></a></x:e>")
+      ("and an outer prefix"
+       "<xsl:variable name='t'><x:e xmlns:x='X' xmlns:p='P1'><xsl:element name='x:a' inherit-namespaces='no'><xsl:namespace name='p'>P2</xsl:namespace><xsl:element name='x:b'/></xsl:element></x:e></xsl:variable><xsl:value-of select='sort(in-scope-prefixes($t//*[not(*)]))'/>" "<d/>"
+       "x xml")
+      ("a copy of that lacks the prefix still, and takes its new parent's other ones"
+       "<xsl:variable name='t'><x:e xmlns:x='X'><xsl:element name='x:a' inherit-namespaces='no'><xsl:namespace name='p'>P2</xsl:namespace><xsl:element name='x:b'/></xsl:element></x:e></xsl:variable><xsl:variable name='u'><x:z xmlns:x='X' xmlns:q='Q' xmlns:p='P1'><xsl:copy-of select='$t'/></x:z></xsl:variable><xsl:value-of select='sort(in-scope-prefixes($u//*[not(*)]))'/>" "<d/>"
+       "q x xml")
+      ("control: what such an element inherits passes it"
+       "<x:e xmlns:x='X' xmlns='U'><xsl:element name='x:a' inherit-namespaces='no'><xsl:element name='x:b'/></xsl:element></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a><x:b/></x:a></x:e>")
+      ("a default withheld is undeclared in the text"
+       "<x:e xmlns:x='X' xmlns='U' xsl:inherit-namespaces='no'><xsl:element name='x:a'/></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a xmlns=\"\"/></x:e>")
+      ("each time: a later element of the name is not taken for an earlier one's"
+       "<x:e xmlns:x='X' xmlns='U'><xsl:element name='x:a'/><x:f xsl:inherit-namespaces='no'><xsl:element name='x:a'/></x:f></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a/><x:f><x:a xmlns=\"\"/></x:f></x:e>")
+      ("a default of its own takes the undeclaration's place"
+       "<x:e xmlns:x='X' xmlns='U' xsl:inherit-namespaces='no'><xsl:element name='x:a'><xsl:namespace name=''>V</xsl:namespace></xsl:element></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a xmlns=\"V\"/></x:e>")
+      ("the same one as the parent's included"
+       "<x:e xmlns:x='X' xmlns='U' xsl:inherit-namespaces='no'><x:a/></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a/></x:e>")
+      ("and after an attribute, where the octet sink has written the attribute"
+       "<x:e xmlns:x='X' xmlns='U' xsl:inherit-namespaces='no'><xsl:element name='x:a'><xsl:attribute name='q'>1</xsl:attribute><xsl:namespace name=''>V</xsl:namespace></xsl:element></x:e>" "<d/>"
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a xmlns=\"V\" q=\"1\"/></x:e>"
+       ""
+       "<x:e xmlns=\"U\" xmlns:x=\"X\"><x:a q=\"1\" xmlns=\"V\"/></x:e>")
+      ("copy-namespaces=no: a copied element's default is its own"
+       "<x:e xmlns:x='X'><xsl:copy-of select='/*' copy-namespaces='no'/></x:e>" "<c xmlns='V'><x:d xmlns:x='X'/></c>"
+       "<x:e xmlns:x=\"X\"><c xmlns=\"V\"><x:d xmlns=\"\"/></c></x:e>")
+      ("fn:snapshot's ancestors have the namespaces theirs have, and lack what they lack"
+       "<xsl:value-of select=\"snapshot(/*/*/*)/ancestor-or-self::* ! ('[' || namespace-uri-for-prefix('', .) || ']')\"/>"
+       "<x:a xmlns:x='X' xmlns='V'><x:b xmlns=''><x:c/></x:b></x:a>" "[V] [] []")))
+  "internal record plan-0750's pins: the census's mechanisms, a cell or two each.")
+
+(defun test-plan-0750-inherited-default ()
+  "internal record plan-0750 (decision 1283): which namespace nodes an element the stylesheet
+   constructs has. XSLT 3.0 §5.7.1 Constructing Complex Content: `each namespace
+   node of the newly constructed element … is copied to each descendant element
+   …, unless that element or an intermediate element already has a namespace node
+   with the same name (or absence of a name) or that descendant element or an
+   intermediate element is in no namespace and the namespace node has no name.'
+   An undeclaration is no node and is not copied; an element that hands nothing
+   down stops what it has a name for; and each writer says what the tree has.
+   XQuery's copies follow XQuery 3.1 §3.9.1.3, which is not this, and have not
+   moved: the last cells. The census of every door is
+   internal record plan-0750 (instruments/census.lisp)."
+  (format t "~%--- internal record plan-0750: the default namespace a constructed element inherits ---~%")
+  (labels ((simple (s) (coerce s '(simple-array character (*))))
+           (sheet (body top &optional (output "") (version "3.0"))
+             (format nil "<xsl:stylesheet version='~a' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~a~a<xsl:template match='/'>~a</xsl:template></xsl:stylesheet>"
+                     version output top body))
+           (tree (sheet source)
+             (handler-case (xslt:transform-string sheet source) (error (e) (princ-to-string e))))
+           (octets (sheet source)
+             (handler-case
+                 (let ((sink (nav:make-octet-sink :method :xml)))
+                   (xslt:transform-prepared (xslt:compile-stylesheet (nav:parse-xml (simple sheet)))
+                                            (nav:parse-xml (simple source)) :result-sink sink :finish :raw)
+                   (nav:octet-sink-finish sink)
+                   (nav:octet-sink-string sink))
+               (error (e) (princ-to-string e)))))
+    (loop for (label body source expected top octets) in +plan-0750-cells+
+          do (check (format nil "P750 ~a: the tree serializer, the octet sink" label)
+                    (list expected (or octets expected))
+                    (list (tree (sheet body (or top "") "<xsl:output omit-xml-declaration='yes'/>") source)
+                          (octets (sheet body (or top "")) source))
+                    :test #'equal))
+    (check "P750 canonical XML undeclares a withheld default"
+           "<x:e xmlns=\"urn:u\" xmlns:x=\"urn:x\"><x:a xmlns=\"\"></x:a></x:e>"
+           (tree (sheet "<x:e xmlns:x='urn:x' xmlns='urn:u' xsl:inherit-namespaces='no'><xsl:element name='x:a'/></x:e>"
+                        "" "<xsl:output canonical='yes'/>" "4.0")
+                 "<d/>")
+           :test #'equal)
+    ;; the tree itself written canonically, by records and by events
+    (let ((result (xslt:transform-prepared
+                   (xslt:compile-stylesheet
+                    (nav:parse-xml (simple (sheet "<x:e xmlns:x='urn:x' xmlns='urn:u' xsl:inherit-namespaces='no'><xsl:element name='x:a'/></x:e>" ""))))
+                   (nav:parse-xml (simple "<d/>")) :result-sink :pieces :finish :raw))
+          (expected "<x:e xmlns=\"urn:u\" xmlns:x=\"urn:x\"><x:a xmlns=\"\"></x:a></x:e>"))
+      (check "P750 canonical XML of the tree itself, by records and by events"
+             (list expected expected)
+             (list (nav:piece-to-c14n-string result)
+                   (sb-ext:octets-to-string (coerce (nav:piece-to-c14n-via-events result)
+                                                    '(simple-array (unsigned-byte 8) (*)))
+                                            :external-format :utf-8))
+             :test #'equal))
+    ;; a streamed copy: the copied node's undeclaration, and one below it that
+    ;; undoes nothing
+    (uiop:with-temporary-file (:stream out :pathname path :type "xml")
+      (write-string "<r><s:a xmlns:s=\"S\" xmlns=\"\"><s:b xmlns=\"\"/></s:a></r>" out)
+      (finish-output out)
+      (check "P750 a streamed copy takes its new parent's default at each level"
+             '("<s:t xmlns=\"T\" xmlns:s=\"S\"><s:a><s:b/></s:a></s:t>"
+               "<s:t xmlns=\"T\" xmlns:s=\"S\"><s:a><s:b/></s:a></s:t>")
+             (loop for copy in '("<xsl:copy-of select='/*/*'/>" "<xsl:apply-templates select='/*/*' mode='m'/>")
+                   collect (tree (sheet (format nil "<s:t xmlns:s='S' xmlns='T'><xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document></s:t>"
+                                                (namestring path) copy)
+                                        "<xsl:mode name='m' streamable='yes' on-no-match='deep-copy'/>"
+                                        "<xsl:output omit-xml-declaration='yes'/>")
+                                 "<d/>"))
+             :test #'equal))
+    (let ((parameters '(("method" . "xml") ("omit-xml-declaration" . "yes"))))
+      (check "P750 XQuery 3.1 §3.9.1.3, no-preserve and inherit: a copied x:d `inherits all the in-scope namespaces of the constructed node', past a no-namespace b, and the text says so"
+             "<e xmlns=\"U\"><b xmlns=\"\"><x:d xmlns=\"U\" xmlns:x=\"X\"/></b></e>"
+             (xq:serialize-query-result
+              (xq:evaluate-xquery "declare copy-namespaces no-preserve, inherit; let $b := <b><x:d xmlns:x='X'/></b> return <e xmlns='U'>{$b}</e>")
+              parameters)
              :test #'equal))))
 
 (defun test-plan-0528-temp-exclusive ()
@@ -89694,26 +90549,19 @@ y
    §2.14 Error Handling; XPath 3.1 §2.3.1 Kinds of Errors)."
   (format t "~%--- internal record plan-0727: conformance notices ---~%")
   (labels ((xq (expr) (xq:evaluate-xquery expr :language-version :4.0))
-           (sheet (body)
-             (cl-xml-vocabularies/xslt:transform-to-string
-              (cl-xml-vocabularies/dom:scaffold-parse
-               (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template match='/'>~a</xsl:template></xsl:stylesheet>" body))
-              (cl-xml-vocabularies/dom:scaffold-parse "<d/>")))
            (met (thunk &rest options)
              (mapcar #'cl-xml-vocabularies/dom:conformance-notice-cause
                      (first (multiple-value-list
                              (apply #'cl-xml-vocabularies/dom:call-collecting-conformance-notices
                                     thunk options))))))
     (let ((cells
-            (list (list "undeclared-default"
-                        (lambda () (sheet "<s:a xmlns:s='urn:s' xmlns='urn:t'><s:b xmlns=''/></s:a>"))
-                        (lambda () (sheet "<s:a xmlns:s='urn:s' xmlns='urn:t'><b xmlns=''/><s:c/></s:a>")))
-                  (list "type-of-record"
+            ;; undeclared-default left with its cause (internal record plan-0750: the child
+            ;; inherits its parent's default)
+            (list (list "type-of-record"
                         (lambda () (xq "declare record r (h as xs:double); type-of(r(2))"))
                         (lambda () (xq "type-of({'h': 2e0})")))
-                  (list "cast-of-jnode"
-                        (lambda () (xq "jtree({'a': ['1']})/a castable as array(xs:integer)"))
-                        (lambda () (xq "['1'] castable as array(xs:integer)")))
+                  ;; cast-of-jnode left with its cause (internal record plan-0748: a JNode is
+                  ;; cast by its content)
                   (list "year-below-one"
                         (lambda () (xq "format-date(xs:date('-0055-12-01'), '[Y][EN]', 'en', 'AD', ())"))
                         (lambda () (xq "format-date(xs:date('-0055-12-01'), '[Y]', 'en', 'AD', ()) || format-date(xs:date('0055-12-01'), '[Y][EN]', 'en', 'AD', ())")))
@@ -89767,3 +90615,184 @@ y
               (cl-xml-vocabularies/dom:call-collecting-conformance-notices
                (lambda () (princ-to-string (xq "string(1)"))) :strict t))
              :test #'equal))))
+
+(defparameter +plan-0748-composite-cast-cells+
+  ;; (ARM TEXT EXPECTED LABEL [VERSION]); ARM names the repair the cell is red
+  ;; without: internal record plan-0748 (instruments/cast-arms.lisp)
+  '((:operand "(jtree(['1', '2']) cast as array(xs:integer))?*" (1 2)
+     "spec:xpath-40#casting-to-array “Casting to an Array Type”: the input is first coerced to array(*), and a JNode to its content")
+    (:operand "({'k': ['7']}/k cast as array(*))?1" "7"
+     "spec:xpath-40#casting-to-array “Casting to an Array Type”: a JNode below the root, array(*)")
+    (:operand "(jtree({'a': '1'}) cast as map(xs:string, xs:integer))?a" 1
+     "spec:xpath-40#casting-to-map “Casting to a Map Type”: the input is first coerced to map(*)")
+    (:operand "(jtree({'a': 1, 'b': 2}) cast as record(a as xs:double, c)) ! (?a instance of xs:double, map:keys(.))" (:true "a" "c")
+     "spec:xpath-40#casting-to-record “Casting to a Record Type”: the input is first coerced to map(*)")
+    (:operand "count(jtree(()) cast as array(*)?)" 0
+     "spec:xpath-40#casting-to-array “Casting to an Array Type”: coerced to array(*)?, a JNode of nothing is empty")
+    (:operand "jtree(['1']) castable as array(xs:integer), jtree({}) castable as array(*)" (:true :false)
+     "spec:xpath-40#id-castable “Castable”: true where the cast succeeds")
+    (nil "jtree(()) cast as array(*)" (:error "XPTY0004")
+     "spec:xpath-40#casting-to-array “Casting to an Array Type”: a JNode of nothing is no array")
+    (nil "(jtree([1]), jtree([2])) cast as array(*)" (:error "XPTY0004")
+     "spec:xpath-40#casting-to-array “Casting to an Array Type”: two arrays are not one")
+    (:castable "{} castable as xs:integer, {'a': 42} castable as xs:integer" (:false :false)
+     "spec:xpath-40#id-castable “Castable”: a map cannot be atomized, and that is false and no error")
+    (:castable "[[], (), [[3, {}]]] castable as xs:integer, true#0 castable as xs:string?" (:false :false)
+     "spec:xpath-40#id-castable “Castable”: nor can an array that holds one, or a function")
+    (:castable "{} castable as (xs:date | xs:integer), {} castable as enum('a')" (:false :false)
+     "spec:xpath-40#id-castable “Castable”: a choice's and an enumeration's operand too")
+    (nil "map{} castable as xs:integer" (:error "FOTY0013")
+     "XPath 3.1 §3.14.3 Castable: `if the value of E cannot be atomized, the castable expression as a whole fails'" :3.1)
+    (nil "{} castable as xs:nosuch" (:error "XPST0051")
+     "spec:xpath-40#id-castable “Castable”: a type that is none is the static error all the same")
+    (:member "[<a>1</a>] cast as array(xs:anyAtomicType)" (:error "XPTY0004")
+     "spec:xpath-40#casting-to-sequence-type “Casting to a Sequence Type”: xs:anyAtomicType is no cast target, so a member that is no instance of it is a type error")
+    (:member "[<a>1</a>] castable as array(xs:anyAtomicType)" :false
+     "spec:xpath-40#id-castable “Castable”: and castable is false")
+    (nil "(['a', 1] cast as array(xs:anyAtomicType))?*" ("a" 1)
+     "spec:xpath-40#casting-to-sequence-type “Casting to a Sequence Type”: a member that is one stays")
+    (:csv "translate(serialize(([<a>1</a>, [<b>2</b>]], ['c']), {'method': 'csv'}), '&#10;', '|')" "1,2|c|"
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: nodes and nested arrays are atomized")
+    (:csv "translate(serialize({'columns': (1, 'b')}, {'method': 'csv', 'csv-header': true()}), '&#10;', '|')" "1,b|"
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: a map without rows, its columns cast to strings")
+    (:csv-jnode "translate(serialize((jtree([1, 2]), jtree([3, 4])), {'method': 'csv'}), '&#10;', '|')" "1,2|3,4|"
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: JNodes taken by their content")
+    (nil "serialize([['a', 'b']], {'method': 'csv'})" (:error "SERE0025")
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: a member that atomizes to two items")
+    (nil "serialize([{}], {'method': 'csv'})" (:error "SERE0025")
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: a member that cannot be atomized")
+    (nil "serialize((['a'], {'rows': ['b']}), {'method': 'csv'})" (:error "SERE0025")
+     "spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: a map among arrays"))
+  "internal record plan-0748 S3 (decision 1275): the cast to an array, map or record type at
+   its three doors, cast, castable and the CSV output method's input.")
+
+(defun test-plan-0748-composite-cast ()
+  "internal record plan-0748 S3 (decision 1275): a value cast to an array, map or record type is
+   coerced first (EVAL::COMPOSITE-CAST-OPERAND), at each of the cast's doors;
+   `castable' answers false where the operand cannot be atomized, under 4.0; a
+   member type that is no cast target is a type error (EVAL::CAST-TARGET-ITEM-
+   TYPE-P); the CSV output method's input is that cast (EVAL::CSV-INPUT)."
+  (with-update-facility (:off)
+    (format t "~%--- internal record plan-0748: the cast to an array, map or record type ---~%")
+    (loop for (nil text expected label version) in +plan-0748-composite-cast-cells+
+          do (j3-evaluation-cell "P748" text expected label (or version :4.0)))))
+
+(defun %p730-xsl (body &key (decls ""))
+  (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0' exclude-result-prefixes='#all'><xsl:output omit-xml-declaration='yes'/>~a~
+               <xsl:template match='/'>~a</xsl:template></xsl:stylesheet>" decls body))
+
+(defun test-p730-result-completion ()
+  "internal record plan-0730 S2 (2026-12-03; internal record plan-0730).
+   TRANSFORM's :ON-RESULT-COMPLETE: one RESULT-DOCUMENT-COMPLETED per result
+   document — each secondary the moment its xsl:result-document closes it,
+   while the principal is still being written; the principal last, after
+   its last octet left the octet sink; a secondary completed in a caught
+   xsl:try told and kept. A secondary result under a caller's sink (an
+   octet sink) is made at all (S1 C6b: it asked for STP)."
+  (format t "~%--- internal record plan-0730: result documents told complete ---~%")
+  ;; under an octet sink on a stream, secondaries made and told in order, the principal last
+  (let* ((out (make-instance '%svs-octet-out))
+         (octet (nav:make-octet-sink :out out :method :xml))
+         (told '()))
+    (multiple-value-bind (r c registry)
+        (handler-case
+            (xslt:transform (nav:parse-xml (%p730-xsl "<p>main</p><xsl:result-document href='a.xml'><a x='1'>t<!--c--></a></xsl:result-document><p/><xsl:result-document href='b.txt' method='text' format='f'>bee</xsl:result-document>"
+                                                      :decls "<xsl:output name='f' method='text'/>"))
+                            (nav:parse-xml "<d/>") :result-sink octet
+                            :on-result-complete
+                            (lambda (c) (push (list (xslt:result-completed-href c) (xslt:result-completed-output c)
+                                                    (xslt:result-completed-method c) (xslt:result-completed-events c)
+                                                    (xslt:result-completed-octets c) (length (%svs-left out)))
+                                              told)))
+          (error (e) (values nil nil (list :raised (princ-to-string e)))))
+      (declare (ignore r c))
+      ;; on PIECES: with the optional STP system loaded (as in the gate's
+      ;; image) the base built them on STP rather than refusing them, so the
+      ;; kind of tree is what tells the repair from the base
+      (check "P730 secondaries under an octet-sink principal are made, registered, and built on pieces"
+             '(("a.xml" t) ("b.txt" t))
+             (if (hash-table-p registry)
+                 (sort (loop for k being the hash-keys of registry using (hash-value v)
+                             collect (list k (typep v 'nav:piece-node)))
+                       #'string< :key #'first)
+                 registry)
+             :test #'equal)
+      (let ((final (length (%svs-left out))))
+        (check "P730 told in closing order, each with its output, method and count; the principal last, after its last octet"
+               ;; a.xml: document, a, @x, text, end, end — the stylesheet's
+               ;; comment is removed before it runs (XSLT 3.0 §4.3 Stripping
+               ;; Whitespace from the Stylesheet)
+               (list (list "a.xml" nil "xml" 6 nil 0) (list "b.txt" "f" "text" 3 nil 0) (list "" nil nil nil final final))
+               (reverse told) :test #'equal))))
+  ;; a secondary completed inside a caught xsl:try: told, and kept
+  (let ((told '()))
+    (multiple-value-bind (r c registry)
+        (xslt:transform (nav:parse-xml (%p730-xsl "<xsl:try><xsl:result-document href='t.xml'><x/></xsl:result-document><xsl:value-of select='1 div 0'/><xsl:catch errors='*'>caught</xsl:catch></xsl:try>"))
+                        (nav:parse-xml "<d/>")
+                        :on-result-complete (lambda (c) (push (xslt:result-completed-href c) told)))
+      (declare (ignore r c))
+      (check "P730 a secondary completed in a caught try is told and kept"
+             '(("t.xml" "") t) (list (reverse told) (nth-value 1 (gethash "t.xml" registry))) :test #'equal)))
+  ;; while the principal is still being written: streamed, a side result per 1,000 records
+  (let ((doc (merge-pathnames (format nil "p730-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory))))
+    (with-open-file (o doc :direction :output :if-exists :supersede)
+      (format o "<r>~{<i n='~d'/>~}</r>" (loop for i from 1 to 20000 collect i)))
+    (unwind-protect
+         (let* ((out (make-instance '%svs-octet-out))
+                (octet (nav:make-octet-sink :out out :method :xml))
+                (at '()))
+           (xslt:transform (nav:parse-xml (%p730-xsl "<out><xsl:apply-templates select='r/i'/></out>"
+                                                     :decls "<xsl:mode streamable='yes'/><xsl:template match='i'><j><xsl:value-of select='@n'/></j><xsl:if test='@n mod 1000 = 0'><xsl:result-document href='s{@n}.xml'><s/></xsl:result-document></xsl:if></xsl:template>"))
+                           nil :streamed-source doc :result-sink octet
+                           :on-result-complete (lambda (c) (push (cons (xslt:result-completed-href c) (length (%svs-left out))) at)))
+           (let ((final (length (%svs-left out))) (at (reverse at)))
+             (check "P730 streamed: twenty secondaries and the principal told"
+                    21 (length at))
+             (check "P730 streamed: each secondary told while the principal was still being written, after what came before it"
+                    t (and (= (length at) 21)
+                           (loop for ((nil . a) (nil . b)) on (butlast at) while b always (<= a b))
+                           (< 0 (cdr (nth 9 at)) final)))
+             (check "P730 streamed: the principal told last, every octet out" (cons "" final) (car (last at)) :test #'equal)))
+      (ignore-errors (delete-file doc)))))
+
+(defun test-p730-progress-and-events ()
+  "internal record plan-0730 S2 (2026-12-03). TRANSFORM's :PROGRESS on a streamed source:
+   called every EVERY nodes and once at the end, nodes and released octets
+   only growing, the last count every node of the source; none without it.
+   XSLT:WALK-RESULT-EVENTS: a result tree as the events of the sink
+   protocol's vocabulary, each element with the namespace bindings it
+   introduces (the port's xdm::events gives the same; the differential is
+   the port's crates/xpath-ir/tests/events_cl_0730.rs)."
+  (format t "~%--- internal record plan-0730: progress, and a result as events ---~%")
+  (let ((doc (merge-pathnames (format nil "p730g-~d.xml" (sb-posix:getpid)) (uiop:temporary-directory)))
+        (xsl (%p730-xsl "<out><xsl:apply-templates select='r/i'/></out>"
+                        :decls "<xsl:mode streamable='yes'/><xsl:template match='i'><j><xsl:value-of select='@n'/></j></xsl:template>")))
+    (with-open-file (o doc :direction :output :if-exists :supersede)
+      (format o "<r>~{<i n='~d'/>~}</r>" (loop for i from 1 to 30000 collect i)))
+    (unwind-protect
+         (let* ((out (make-instance '%svs-octet-out))
+                (octet (nav:make-octet-sink :out out :method :xml))
+                (seen '()))
+           (xslt:transform (nav:parse-xml xsl) nil :streamed-source doc :result-sink octet
+                           :progress (list 5000 (lambda (&key nodes octets final) (push (list nodes octets final) seen))))
+           (let ((seen (reverse seen)))
+             (check "P730 progress every 5,000 nodes and once at the end" 7 (length seen))
+             (check "P730 progress only grows, nodes and octets"
+                    t (loop for (a b) on seen while b
+                            always (and (<= (first a) (first b)) (<= (second a) (second b)))))
+             (check "P730 the last progress is final and counts every node (the document, r, 30,000 i)"
+                    (list 30002 t) (list (first (car (last seen))) (third (car (last seen)))) :test #'equal)
+             (check "P730 progress octets are what left the sink: some before the end"
+                    t (and (nth 3 seen) (< 0 (second (nth 3 seen)) (length (%svs-left out)))))))
+      (ignore-errors (delete-file doc))))
+  (let ((events '()))
+    (xslt:walk-result-events (nav:parse-xml "<a xmlns='u:a' xmlns:p='u:p'><p:b p:x='1'/><c xmlns=''/>t<!--k--><?pi d?></a>")
+                             (lambda (&rest e) (push e events)))
+    (check "P730 a result tree as its events, the bindings each element introduces"
+           '((:start-document)
+             (:start-element "u:a" "a" "" (("" . "u:a") ("p" . "u:p")))
+             (:start-element "u:p" "b" "p" nil) (:attribute "u:p" "x" "p" "1") (:end-element "u:p" "b" "p")
+             (:start-element "" "c" "" (("" . ""))) (:end-element "" "c" "")
+             (:text "t") (:comment "k") (:processing-instruction "pi" "d")
+             (:end-element "u:a" "a" "") (:end-document))
+           (reverse events) :test #'equal)))

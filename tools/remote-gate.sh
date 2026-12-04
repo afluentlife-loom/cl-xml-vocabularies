@@ -251,7 +251,9 @@ pin_on() { [ -f "$PRIMARY/data/quicklisp-pin.sexp" ] && [ "${GATE_QUICKLISP_PIN:
 shipped() {
   if pin_on; then
     closure > "$LOCAL/closure-resolved.txt"
-    perl "$PRIMARY/tools/quicklisp-pin.pl" remap "$PRIMARY/data/quicklisp-pin.sexp" \
+    # the tool of the checkout this script is in, so that a branch's change to
+    # it is in the mirror that branch is gated over (internal record plan-0741 S4)
+    perl "$INVOKER/tools/quicklisp-pin.pl" remap "$PRIMARY/data/quicklisp-pin.sexp" \
          "${GATE_QUICKLISP_DIST:-$(pin_dist)}" < "$LOCAL/closure-resolved.txt" ||
       die "the closure could not be pinned to the Quicklisp dist (above); GATE_QUICKLISP_PIN=off ships it as resolved"
   else

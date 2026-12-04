@@ -19,6 +19,7 @@
   (:use #:cl)
   (:local-nicknames
    (#:xpointer #:cl-xml-vocabularies/xpointer)
+   (#:xinclude #:cl-xml-vocabularies/xinclude)
    (#:dom #:cl-xml-vocabularies/dom))
   (:export
    #:make-fragment-app
@@ -26,6 +27,19 @@
    #:stop-fragment-server
    #:*document-root*
    #:*fragment-cache-control*
+   ;; documents edited in sets, and what each set touched (change-log.lisp,
+   ;; internal record plan-0734)
+   #:change-log
+   #:open-change-log
+   #:close-change-log
+   #:commit-changes
+   #:refresh-document
+   #:revision-id
+   #:source-refused
+   ;; the sets told to a page as server-sent events (change-stream.lisp)
+   #:make-live-app
+   #:*changes-endpoint-path*
+   #:*stream-heartbeat*
    ;; Editor server (constrained, eval-free protocol)
    #:make-editor-app
    #:start-editor-server

@@ -83,6 +83,16 @@
     (make-result-builder :document doc :current root
                          :stack '() :placeholder-p nil)))
 
+;; The STP sink's door, declared in builder.lisp (which loads before this
+;; optional system and so cannot name it), filled here (internal record plan-0747, decision
+;; 1276): `:result-sink :tree' builds with MAKE-STP-BUILDER, and
+;; xsl:result-document asks STP-RESULT-BUILDER-P of the principal's builder.
+(setf *stp-builder-maker* 'make-stp-builder)
+
+(defmethod stp-result-builder-p ((builder result-builder))
+  "The STP result builder is one (STP-RESULT-BUILDER-P, builder.lisp)."
+  t)
+
 (defmethod nav:%sink-start-element ((builder result-builder) namespace-uri local-name prefix)
   (let ((elt (if (and namespace-uri (not (string= namespace-uri "")))
                  (stp:make-element (make-qualified-name prefix local-name)
@@ -197,7 +207,7 @@
   ;; translation below applies per binding.
   (let ((own (or skip-prefix "")))
     (dolist (binding bindings t)
-      (unless (equal (car binding) own)
+      (unless (or (equal (car binding) own) (nav:undeclaration-no-node-p binding))
         (append-namespace builder (car binding) (cdr binding))))))
 
 (defmethod nav:%sink-namespace ((builder result-builder) prefix uri)
@@ -309,6 +319,10 @@
         (and de (copy-element-to-stp de))))
     (t nil)))
 
+(defun %stp-default (bindings)
+  "Have BINDINGS, an element's in-scope namespaces, a default namespace?"
+  (plusp (length (cdr (assoc "" bindings :test #'string=)))))
+
 (defun copy-element-to-stp (elem &optional (inherited nil inherited-p))
   "Deep-copy ELEM. INHERITED is the alist of (prefix . uri) already in
    scope at the copy's insertion point; bindings it already carries are
@@ -323,11 +337,18 @@
          (elt (if (and ns (not (string= ns "")))
                   (stp:make-element (make-qualified-name prefix local) ns)
                   (stp:make-element local))))
+    ;; copy-namespaces="no": what its name needs is its own (PB-WALK-COPY)
+    (unless *copy-namespaces* (nav:mark-local-namespaces elt :withheld))
     ;; Namespace nodes (copy-namespaces="yes", the default)
     (when *copy-namespaces*
       (let ((in-scope (nav:in-scope-namespace-bindings elem)))
+        ;; a default its parent in the copy has and it has not (PB-WALK-COPY)
+        (when (and prefix (%stp-default inherited) (not (%stp-default in-scope)))
+          (stp:add-extra-namespace elt "" ""))
         (dolist (binding in-scope)
           (unless (or
+                   ;; no namespace node
+                   (zerop (length (cdr binding)))
                    ;; Already in scope where the copy lands.
                    (and inherited-p
                         (equal (cdr (assoc (car binding) inherited :test #'string=))
@@ -390,7 +411,7 @@
   (let ((current (result-builder-current sink)))
     (when (typep current 'stp:element)
       ;; the element's own namespace nodes only (SINK-MARK-NON-INHERITING)
-      (nav:mark-local-namespaces current))))
+      (nav:mark-local-namespaces current :withheld))))
 
 
 ;;; ===================================================================

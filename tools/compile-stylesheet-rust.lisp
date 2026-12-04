@@ -2270,17 +2270,16 @@
       (format nil "rt::boolean(rt::instance_of(&~a, rt::AsCard::~a, ~a))" value card test))))
 
 (defun logical-test (ir)
-  "A Rust `bool` for (:and A B) / (:or A B), as the engine's
-   EVAL-LOGICAL-IR: under XPath 1.0 compatibility it SHORT-CIRCUITS (§3.8
-   requires it — backwards-034/-035); otherwise BOTH operands are
-   evaluated, so an error in the second is raised even when the first
-   decides — the engine's documented law (:and-false / :or-true), which a
-   plain `&&` would silently break."
-  (let ((a (test-expr (second ir))) (b (test-expr (third ir)))
-        (op (if (eq (car ir) :and) "&&" "||")))
-    (if *compat*
-        (format nil "(~a ~a ~a)" a op b)
-        (format nil "{ let l = ~a; let r = ~a; l ~a r }" a b op))))
+  "A Rust `bool' for (:and A B) / (:or A B), as the engine's
+   EVAL-LOGICAL-IR: left to right, the right operand not evaluated when the
+   left decides, in every mode (decision 1269, internal record plan-0743; XPath 1.0
+   compatibility and 4.0 required it, and XPath 3.1 permits it) — Rust's
+   own `&&' / `||', whose right operand, an error's `?' with it, is not
+   reached when the left decides. Until internal record plan-0743 the 3.0 test bound both
+   operands first, the engine's eager law of then."
+  (format nil "(~a ~a ~a)" (test-expr (second ir))
+          (if (eq (car ir) :and) "&&" "||")
+          (test-expr (third ir))))
 
 (defun test-expr (ir)
   "A Rust `bool` expression for IR in a boolean context."

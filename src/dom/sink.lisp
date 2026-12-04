@@ -847,6 +847,12 @@
       (%sink-processing-instruction (sequence-sink-inner sink) target data)
       (%seq-materialise (sink b) (%sink-processing-instruction b target data))))
 
+(defvar *safety-reader* nil
+  "A function of no arguments answering the evaluator's *SAFETY* in force
+   where it is called, filled by the evaluator, which loads after dom; NIL
+   in an image that loads only dom or xsd. CURRENT-SAFETY's door. Until
+   internal record plan-0747 (decision 1276) the variable was looked up by name.")
+
 ;; CHECKPOINT/ROLLBACK: inherited from ITEM-SINK, and correct only
 ;; because a checkpoint is never taken with an element half-built —
 ;; xsl:try checkpoints around a whole sequence constructor, not inside
@@ -873,14 +879,12 @@
    BLAKE3 beside its reference hash — and eval's BUILTIN-RESULT-DOOR. It is
    NOT the validation hold floor: VALIDATION-HOLD-POLICY is keyed by the
    failure mode. Every system that reads the level calls this, because dom
-   loads before all of them. Read BY NAME, with FIND-PACKAGE first: an image that loads only
-   dom or xsd has no eval package, and FIND-SYMBOL on a missing package
-   signals. Unbound, or with eval not loaded, it is the default, 1. Call it
-   on the CONSUMER's thread and pass the level on: a producer thread sees
-   the global value, not the consumer's binding."
-  (let* ((package (find-package "CL-XML-VOCABULARIES/EVAL"))
-         (symbol (and package (find-symbol "*SAFETY*" package))))
-    (if (and symbol (boundp symbol)) (symbol-value symbol) 1)))
+   loads before all of them. Read through *SAFETY-READER*, which the
+   evaluator fills when it loads: an image that loads only dom or xsd has
+   no evaluator, and the level is then the default, 1. Call it on the
+   CONSUMER's thread and pass the level on: a producer thread sees the
+   global value, not the consumer's binding."
+  (if *safety-reader* (funcall *safety-reader*) 1))
 
 (defun validation-hold-policy (sink failure-mode)
   "Whether a validator HOLDS SINK's output until it is pristine, or lets it

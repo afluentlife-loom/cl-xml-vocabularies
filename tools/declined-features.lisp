@@ -230,14 +230,31 @@
     "")
   "The tracked table's head, above the corpus blocks (not compared by CHECK).")
 
+(defparameter +declined-syntax+
+  '("## declined syntax"
+    ""
+    "Syntax the engine refuses by name, which no corpus driver skips a case for, so"
+    "no block above counts it. Not compared by the suite; WRITE-TABLE writes it"
+    "after the corpus blocks."
+    ""
+    "| construct | written by | refused with | cases | declined by |"
+    "|---|---|---|---:|---|"
+    "| `map{ KEY := VALUE }`, a map constructor's entry written with `:=` | the XSLT 3.0 drafts (XPath 3.1 §3.11.1.1 writes `KEY : VALUE`) | XPST0003, its message led by `declined:pre-recommendation-map-syntax` (the information XPath 3.1 §2.3.2 lets an implementation add) | XT-Speedo: 15 | internal record plan-0729 item 3 (decision 1252); Saxon-HE 13.0 refuses it with XPST0003 too |"
+    "| `map:new(…)` | the XSLT 3.0 drafts (F&O 3.1 §17.1 has map:merge) | XPST0017 (XPath 3.1 §3.1.5), the same lead | XT-Speedo: the same 15 (each also writes `:=`) | internal record plan-0729 item 3 (decision 1252) |")
+  "The block of syntax declined by name (internal record plan-0729 item 3), after the corpus
+   blocks: no corpus driver skips a case for it, so CHECK compares none of
+   it, and WRITE-TABLE writes it so that a rewrite from a gate keeps it.")
+
 (defun write-table (rows path &key (feature-of #'feature-of))
   "Write the tracked table for ROWS (a whole gate's, all four corpora) to
-   PATH: +TABLE-HEAD+, then each corpus's block (RENDER). Returns the table."
+   PATH: +TABLE-HEAD+, then each corpus's block (RENDER), then
+   +DECLINED-SYNTAX+. Returns the table."
   (let ((table (table rows :feature-of feature-of)))
     (with-open-file (out path :direction :output :if-exists :supersede :external-format :utf-8)
       (dolist (line +table-head+) (write-line line out))
       (dolist (corpus +corpora+)
-        (dolist (line (render table corpus)) (write-line line out))))
+        (dolist (line (render table corpus)) (write-line line out)))
+      (dolist (line +declined-syntax+) (write-line line out)))
     table))
 
 (defun %tracked-blocks (path)

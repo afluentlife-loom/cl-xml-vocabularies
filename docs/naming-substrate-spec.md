@@ -110,7 +110,7 @@ declarations with that name) · *ordered-set*. **Unprefixed**: which
 | `xsl:expose` / `xsl:accept` `names=` tokens | (kind, symbol-or-wildcard[, arity-or-*]) | package manifest | — | — | R-0 per token | `resolve-expose-accept-token` strings | patterns over symbols |
 | `xsl:namespace-alias` | package → package (stylesheet-prefix's URI → result-prefix's URI), applied to literal result element/attribute NAMES | module | precedence | single per source package | `#default` = the module's default ns | `namespace-aliases` `equal` on URI strings | alist package → package, applied by re-interning the local name in the target package |
 | `exclude-result-prefixes`, `xsl:strip-space elements=` | packages / name tests | module / package | — | — | — | strings | packages / name-test patterns |
-| error code (`xsl:assert error-code=`, `fn:error`, `xsl:catch errors=`) | symbol (`err:` package by default) | value | — | — | R-0 ("a bare name simply means no namespace") | `compile-error-code-eqname` → `xpath-qname` | `qname` struct (§1) |
+| error code (`xsl:assert error-code=`, `fn:error`, `xsl:catch errors=`) | symbol (`err:` package by default) | value | — | — | R-0 ("a bare name simply means no namespace") | `message-error-code-spec` → `xpath-qname` | `qname` struct (§1) |
 | collation | URI | global | — | — | — | URI strings (`parse-collation-uri`) | URI symbol |
 | `xsl:import-schema namespace=` | URI → schema | package | precedence | — | — | strings | package |
 | constructed names (`xsl:element name=` AVT, `xsl:attribute`, `xsl:namespace`) | symbol built at runtime | dynamic | — | — | R-E for element (the INSTRUCTION's in-scope default ns, or `namespace=`), R-0 for attribute | `resolve-element-name` / `resolve-attr-name` strings | §4 B4 boundary → symbol |

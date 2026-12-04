@@ -178,15 +178,20 @@
 (defun white-space-collapsed-p (text)
   "True when whiteSpace=collapse would leave the string TEXT as it is:
    no tab, newline or return, and no space that leads, trails or follows
-   another. OCTETS-WHITE-SPACE-NORMAL-P asks the same of octets."
-  (and (stringp text)
-       (let ((end (length text)))
-         (and (loop for i from 0 below end
-                    for ch = (char text i)
-                    never (or (char= ch #\Tab) (char= ch #\Newline) (char= ch #\Return)
-                              (and (char= ch #\Space)
-                                   (or (= i 0) (char= (char text (1- i)) #\Space)))))
-              (or (= end 0) (char/= (char text (1- end)) #\Space))))))
+   another. OCTETS-WHITE-SPACE-NORMAL-P asks the same of octets. Read by its
+   own element type, a document's strings being simple: every value a type
+   collapses is asked it, and every valid attribute (internal record plan-0753)."
+  (macrolet ((scan (type)
+               `(let ((end (length (the ,type text))) (space t))
+                  (dotimes (i end (or (= end 0) (not space)))
+                    (let ((ch (schar (the ,type text) i)))
+                      (cond ((char= ch #\Space) (when space (return nil)) (setf space t))
+                            ((or (char= ch #\Tab) (char= ch #\Newline) (char= ch #\Return)) (return nil))
+                            (t (setf space nil))))))))
+    (typecase text
+      ((simple-array character (*)) (scan (simple-array character (*))))
+      (simple-base-string (scan simple-base-string))
+      (string (white-space-collapsed-p (coerce text '(simple-array character (*))))))))
 
 (defun apply-white-space-facet (text type)
   "XSD 1.1 §4.3.6 whiteSpace, applied to TEXT before the lexical
@@ -511,6 +516,59 @@
     (cond ((not ok) (values nil kind))
           ((simple-assertion-violated text type) (values nil :assertion))
           (t (values t nil)))))
+
+(defun schema-normalized-value (text type)
+  "TEXT's normalized value under the simple TYPE it is valid against — XSD
+   1.1 Part 1 §3.1.4 White Space Normalization during Validation, the
+   [schema normalized value] XSD 1.1 Part 1 §3.2.5.4 Attribute Validated by
+   Type gives an attribute. A list's is collapsed; a union has no facet of
+   its own: XSD 1.1 Part 2 §4.3.6 whiteSpace, `the normalization behavior of
+   ·union· types is controlled by the value of whiteSpace on that one of the
+   ·basic members· against which the ·union· is successfully validated', the
+   first that accepts TEXT (VALIDATE-VALUE-AGAINST-TYPE's own order); any other
+   type's is its whiteSpace facet's (APPLY-WHITE-SPACE-FACET), xs:anySimpleType
+   having none. TEXT itself, EQ, when it is collapsed already, as nearly every
+   value is written: no facet changes it. internal record plan-0753."
+  (cond
+    ((white-space-collapsed-p text) text)
+    ((typep type 'xsd-list-type) (format nil "~{~A~^ ~}" (split-whitespace text)))
+    ((typep type 'xsd-union-type)
+     (let ((member (find-if (lambda (m) (validate-value-against-type text m))
+                            (xsd-union-type-member-types type))))
+       (if member (schema-normalized-value text member) text)))
+    (t (apply-white-space-facet text type))))
+
+(defun attribute-use-effective-constraint (use)
+  "USE's ·effective value constraint·, (values DEFAULT FIXED), each the text the
+   schema document wrote or NIL — XSD 1.1 Part 1 §3.5.4 Attribute Use Validation
+   Rules: `U.{value constraint}, if present, otherwise U.{attribute
+   declaration}.{value constraint}, if present', so a use by reference has the
+   global declaration's when it gives none of its own. internal record plan-0753: until then the
+   use's own alone was read, an absent one's default was not given and its fixed
+   value held nothing."
+  (let ((default (attribute-use-default use)) (fixed (attribute-use-fixed use))
+        (decl (attribute-use-decl use)))
+    (if (or default fixed)
+        (values default fixed)
+        (values (attribute-decl-default decl) (attribute-decl-fixed decl)))))
+
+(defun attribute-use-value-constraint (use)
+  "The {lexical form} of USE's effective value constraint, default or fixed, or
+   NIL: what an attribute the instance leaves out has as its string. XSD 1.1 Part
+   1 §3.2.2 XML Representation of Attribute Declaration Schema Components: `the
+   ·normalized value· (with respect to the {type definition}) of the [attribute]',
+   where the use keeps the text the schema document wrote. internal record plan-0753: until then
+   that text was the attribute's. Made once a use and kept on it."
+  (let ((known (%attribute-use-value-constraint use)))
+    (if (eq known :unasked)
+        (setf (%attribute-use-value-constraint use)
+              (multiple-value-bind (default fixed) (attribute-use-effective-constraint use)
+                (let ((text (or default fixed))
+                      (type (attribute-decl-type (attribute-use-decl use))))
+                  (if (and text type)
+                      (schema-normalized-value text type)
+                      text))))
+        known)))
 
 (defun schema-actual-value (text type)
   "TEXT's [schema actual value] under the simple TYPE it has been validated
@@ -897,7 +955,7 @@
   ;; (NOTE-LAX-ATTRIBUTE-CONSTRAINTS, NOTE-WILDCARD-ATTRIBUTE-VERDICT):
   ;; the fixed value is then DECLARATION's own
   (let ((fixed (if use
-                   (attribute-use-fixed use)
+                   (nth-value 1 (attribute-use-effective-constraint use))
                    (and declaration (attribute-decl-fixed declaration)))))
     ;; The value is read only for a constraint that asks it — a fixed
     ;; value, or a type NOTE-ID-CONSTRAINTS acts on. Most attributes
@@ -1009,14 +1067,24 @@
 
 (defun element-value-constraint-taken (decl kinds)
   "cvc-elt clause 5.1 (ELEMENT-VALUE-CONSTRAINT-TEXT) asked of KINDS, the
-   node kinds of the element's children: DECL's default or fixed value
-   when none is :ELEMENT or :TEXT, else NIL. Split 2026-10-20 (XT1) so a
+   node kinds of the element's children: the {lexical form} of DECL's default
+   or fixed value when none is :ELEMENT or :TEXT, else NIL. XSD 1.1 Part 1
+   §3.3.2 XML Representation of Element Declaration Schema Components: `the
+   ·normalized value· (with respect to the ·effective simple type definition·)
+   of the [attribute]', where the declaration keeps the text the schema
+   document wrote (internal record plan-0753: until then that text); a mixed type's is
+   xs:string's, the text itself. Split 2026-10-20 (XT1) so a
    stream driver asks it of the kinds its events showed."
   (let ((constraint (and decl (or (element-decl-fixed decl) (element-decl-default decl)))))
     (and constraint
          (not (member :element kinds))
          (not (member :text kinds))
-         constraint)))
+         (let* ((type (element-decl-type decl))
+                (simple (if (and (typep type 'xsd-complex-type)
+                                 (eq (xsd-complex-type-content-type type) :simple))
+                            (xsd-simple-content-type (simple-content-validation-type type))
+                            (xsd-simple-content-type type))))
+           (if simple (schema-normalized-value constraint simple) constraint)))))
 
 (defun element-value-constraint-text (element decl)
   "The default or fixed value ELEMENT takes from its declaration DECL, or
@@ -1586,6 +1654,10 @@
   (vocabularies '() :type list)
   (mode :strict)
   (annotate nil)
+  ;; NIL, or the host's function of a valid attribute and its [schema
+  ;; normalized value], called when that is not the text written
+  ;; (%HAND-NORMALIZED-VALUE; internal record plan-0753)
+  (normalize nil)
   (mark nil)
   (partial nil)
   ;; the engine's *SAFETY* (0-3), read once on the caller's thread when the
@@ -1716,10 +1788,28 @@
    own result is the same as %VCTX-COMPLAIN's (afl-fp, 2026-10-21)."
   (%vctx-note ctx (apply #'format nil control args) t nil))
 
-(defun %make-validation-context (vocabularies mode annotate mark partial ids safety)
+(defun %hand-normalized-value (normalize attribute type)
+  "NORMALIZE, VALIDATE-INSTANCE's callback, called with the valid ATTRIBUTE and
+   its [schema normalized value] under TYPE (SCHEMA-NORMALIZED-VALUE) when that
+   is not the text written. Every valid attribute of a tree that holds a value to
+   normalize comes here (NAV:UNCOLLAPSED-ATTRIBUTE-P), so the document's own octets
+   are asked first (NAV:ATTRIBUTE-WHITE-SPACE-COLLAPSED-P): no string is made of a
+   value no facet can change. internal record plan-0753."
+  (when (and type (not (nav:attribute-white-space-collapsed-p attribute)))
+    (let* ((text (nav:string-value attribute))
+           (normal (schema-normalized-value text type)))
+      ;; EQ when no facet could change it
+      (unless (or (eq text normal) (string= text normal))
+        (funcall normalize attribute normal)))))
+
+(defun %make-validation-context (vocabularies mode annotate mark partial ids safety &optional normalize)
   "A validation's context. SAFETY, the engine's *SAFETY*, is an argument:
-   the caller reads it (NAV:CURRENT-SAFETY) on its own thread."
+   the caller reads it (NAV:CURRENT-SAFETY) on its own thread. The ANNOTATE-FN
+   is the attributes' verdict's alone (an element is annotated by
+   %ANNOTATE-WITH-TYPE), so a valid attribute's normalized value is handed to
+   NORMALIZE there."
   (let ((ctx (%make-vctx :vocabularies vocabularies :mode mode :annotate annotate
+                         :normalize normalize
                          :mark mark :partial partial :ids ids :safety safety)))
     (setf (vctx-complain-fn ctx)
           (lambda (control &rest args) (apply #'%vctx-complain ctx control args))
@@ -1727,7 +1817,10 @@
           (lambda (control &rest args)
             (%vctx-note ctx (apply #'format nil control args) nil t))
           (vctx-annotate-fn ctx)
-          (lambda (node type) (%annotate-with-type ctx node type)))
+          (lambda (node type)
+            (%annotate-with-type ctx node type)
+            (when (vctx-normalize ctx)
+              (%hand-normalized-value (vctx-normalize ctx) node type))))
     ctx))
 
 (defun %annotate-with-type (ctx node type)
@@ -2434,11 +2527,11 @@
   (list (reverse (vctx-violations ctx)) (vctx-root-found-p ctx)
         (vctx-xsi-unresolved-p ctx) (reverse (vctx-document-violations ctx))))
 
-(defun %validate-instance-frames (node vocabularies mode annotate type mark partial safety)
+(defun %validate-instance-frames (node vocabularies mode annotate type mark partial safety &optional normalize)
   "The four values of VALIDATE-INSTANCE, by the frames, their context
    constructed with SAFETY."
   (let ((ctx (%make-validation-context vocabularies mode annotate mark partial
-                                       (assessment-id-table node) safety)))
+                                       (assessment-id-table node) safety normalize)))
     (%validate-node ctx node type)
     (%complain-unresolved-idrefs (vctx-ids ctx) (vctx-complain-document-fn ctx))
     (%vctx-result ctx)))
@@ -2469,7 +2562,7 @@
 
 (defun validate-instance (node vocabularies &key (mode :strict) annotate type
                                                  mark-insignificant-whitespace
-                                                 partial)
+                                                 partial normalize)
   "Validate NODE (a navigator element or document node) — TWO seams,
    one engine (XSLT 3.0 §19.1/19.3):
 
@@ -2497,6 +2590,13 @@
    §3.4.4; XDM §5.14). A SEPARATE callback from ANNOTATE, so this
    validator stays backend-agnostic: the node itself is untouched,
    only DM:STRING-VALUE skips it.
+
+   NORMALIZE, when supplied, is (attribute string) called for each valid
+   attribute whose [schema normalized value] STRING is not the text written,
+   after its annotation: XDM 3.1 §6.3.4 Construction from a PSVI gives the
+   attribute that string-value. The attribute is untouched here; whoever hands
+   the validated tree out writes it (XSLT::VALIDATE-COLLECTING-VALUES;
+   internal record plan-0753).
 
    PARTIAL (2026-09-06): NODE is a PREFIX of an element — the content
    a nested validation failure interrupted (XSLT's WITH-VALIDATED-
@@ -2526,6 +2626,10 @@
          ;; FIND-SYMBOL here signalled in an image without the eval package),
          ;; read ONCE on the caller's thread: the context is made with it (SX5)
          (safety (nav:current-safety))
+         ;; asked of the whole tree first: where no attribute holds white space a
+         ;; facet could change, as in nearly every document, no attribute is
+         ;; asked (internal record plan-0753)
+         (normalize (and normalize (nav:uncollapsed-attribute-p node) normalize))
          (cross-check (>= safety 3))
          (annotations '())
          ;; an assertion's instance is typed by the validation (XSD 1.1 Part
@@ -2541,7 +2645,7 @@
     ;; frames' own; anything else goes on to the frames
     (when (and *schema-compiled-validation*
                (schema-compiled-door node vocabularies mode type partial cross-check
-                                     annotate mark-insignificant-whitespace))
+                                     annotate mark-insignificant-whitespace normalize))
       (return-from validate-instance (values nil t nil nil)))
     (let* ((reference (and cross-check
                            ;; first, on the tree as handed over (SX4)
@@ -2554,7 +2658,7 @@
                           (push (list n u l) annotations)
                           (when annotate (funcall annotate n u l)))
                         annotate)
-                    type mark-insignificant-whitespace partial safety)))
+                    type mark-insignificant-whitespace partial safety normalize)))
       (when reference
         (%validation-cross-check reference result (reverse annotations)))
       (values-list result))))

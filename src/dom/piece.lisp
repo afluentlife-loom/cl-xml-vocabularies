@@ -1044,16 +1044,28 @@
         ;; parent's — and serialised as a bare `<g/>`, which re-parses
         ;; INTO the parent's namespace. The invented prefix had been
         ;; masking the missing half of the name-implied rule.
-        (pending-undeclare nil))
+        (pending-undeclare nil)
+        ;; The ancestor walked is :WITHHELD (PB-MARK-LOCAL-NAMESPACES): its
+        ;; binding is not the element's, and no outer one of that name is
+        ;; either — XSLT 3.0 §5.7.1 Constructing Complex Content copies a
+        ;; namespace node down `unless that element or an intermediate
+        ;; element already has a namespace node with the same name'. Passed
+        ;; over until internal record plan-0750, so the outer one reached past it.
+        (withheld nil))
    (flet ((%note-binding (p u)
             ;; Nearest wins. A default binding reached PAST a closer
             ;; no-namespace element is not what that element's scope
             ;; holds — the undeclaration is.
             (unless (assoc p bindings :test #'string=)
-              (push (if (and (zerop (length p)) (plusp (length u)) pending-undeclare)
-                        (cons "" "")
+              (push (if (or withheld
+                            (and (zerop (length p)) (plusp (length u)) pending-undeclare))
+                        (cons p "")
                         (cons p u))
-                    bindings))))
+                    bindings)))
+          ;; what an ANCESTOR keeps from its descendants; the queried
+          ;; element's own scope is unaffected
+          (%mark (probe)
+            (if (= probe own) nil (gethash probe (pd-non-inheriting doc)))))
     (loop for probe = own then (aref (pd-parents doc) probe)
           while (/= probe -1)
           ;; UNTIL BEFORE DO: LOOP clauses run in the order WRITTEN,
@@ -1065,13 +1077,15 @@
           ;; too-late: correct for querying the boundary element
           ;; itself, wrong for anything below it — caught by the pin,
           ;; not by reasoning about it.
-          until (and (/= probe own)
-                     (member (gethash probe (pd-non-inheriting doc)) '(t :local-root)))
+          until (member (%mark probe) '(t :local-root))
           ;; A :LOCAL ancestor (PB-MARK-LOCAL-NAMESPACES) keeps its own
           ;; bindings, implied and explicit, to itself; the walk goes on
           ;; past it to what IT inherited.
-          unless (and (/= probe own) (eq (gethash probe (pd-non-inheriting doc)) :local))
-          do (when (= (aref (pd-kinds doc) probe) 1)
+          ;; A :WITHHELD one keeps them to itself too, and each stops an
+          ;; outer binding of its name (%NOTE-BINDING).
+          unless (eq (%mark probe) :local)
+          do (setf withheld (eq (%mark probe) :withheld))
+             (when (= (aref (pd-kinds doc) probe) 1)
                (let* ((qname (aref (pd-qnames doc)
                                    (aref (pd-name-ids doc) probe)))
                       (prefix (first qname)) (uri (third qname)))
@@ -1165,6 +1179,89 @@
     (setf (aref ids (pn-index node))
           (intern-type-name (pd-ensure-type-names doc) (pd-ensure-type-name-ids doc)
                             uri local))))
+
+(defun %collapsed-octets-p (octets start length)
+  "Do the LENGTH octets of the buffer OCTETS from START hold no tab, line feed or
+   carriage return, and no space that leads, trails or follows another? In UTF-8
+   the octets 9, 10, 13 and 32 are only ever those four characters. The buffer is
+   read through its simple data vector."
+  (declare (type fixnum start length))
+  (sb-kernel:with-array-data ((data octets) (from start) (to (+ start length)) :check-fill-pointer nil)
+    (declare (type octets data))
+    (loop with space = t
+          for i of-type fixnum from from below to
+          for o = (aref data i)
+          do (cond ((> o 32) (setf space nil))
+                   ((= o 32) (when space (return nil)) (setf space t))
+                   ((or (= o 9) (= o 10) (= o 13)) (return nil))
+                   (t (setf space nil)))
+          finally (return (or (= from to) (not space))))))
+
+(defun attribute-white-space-collapsed-p (attribute)
+  "Is ATTRIBUTE's value, a scaffold's or a piece document's, already what
+   whiteSpace collapse makes of it, so that no value of that facet changes it
+   (XSD 1.1 Part 2 §4.3.6 whiteSpace)? Asked of the octets its document keeps, no
+   string made: a validation asks it of each valid attribute of a tree that holds
+   one to normalize (XSD::%HAND-NORMALIZED-VALUE). NIL, its string to be asked, for
+   an attribute of another backend. internal record plan-0753."
+  (cond
+    ((slice-node-p attribute)
+     (let* ((doc (sn-document attribute)) (i (sn-index attribute)))
+       (%collapsed-octets-p (if (logtest +sd-flag-decoded-content+ (aref (sd-flagbits doc) i))
+                                (sd-decoded doc)
+                                (sd-source doc))
+                            (aref (sd-content-offs doc) i) (aref (sd-content-lens doc) i))))
+    ((piece-node-p attribute)
+     (let* ((doc (pn-document attribute)) (i (pn-live-index attribute)))
+       (%collapsed-octets-p (aref (pd-buffers doc) (aref (pd-content-buffers doc) i))
+                            (aref (pd-content-offs doc) i) (aref (pd-content-lens doc) i))))))
+
+(defun uncollapsed-attribute-p (node)
+  "May an attribute in NODE's tree hold white space whiteSpace collapse would
+   change? False only when none does: a validation then has no value to normalize
+   and asks nothing of each attribute (XSD:VALIDATE-INSTANCE). One pass over the
+   records, NODE's own for a scaffold and its whole document's for a piece tree,
+   whose edits leave a subtree no range of its own; true, unread, of another
+   backend. internal record plan-0753."
+  (flet ((any (kinds start end offsets lengths buffer)
+           ;; BUFFER, a function of a record, answers the buffer it reads
+           (declare (type fixnum start end) (type function buffer))
+           (with-i32-column-data ((offsets offsets) (lengths lengths))
+             (sb-kernel:with-array-data ((kinds kinds) (from start) (to end))
+               (declare (type octets kinds))
+               (loop for i of-type fixnum from from below to
+                     thereis (and (= (aref kinds i) +kind-attribute+)
+                                  (not (%collapsed-octets-p (funcall buffer i) (aref offsets i) (aref lengths i)))))))))
+    (declare (dynamic-extent #'any))
+    (cond
+      ((slice-node-p node)
+       (let* ((doc (sn-document node)) (source (sd-source doc)) (decoded (sd-decoded doc)))
+         (sb-kernel:with-array-data ((flags (sd-flagbits doc)) (from) (to))
+           (declare (ignore from to) (type octets flags))
+           (any (sd-kinds doc) (sn-index node) (sn-subtree-end node) (sd-content-offs doc) (sd-content-lens doc)
+                (lambda (i)
+                  (declare (type fixnum i))
+                  (if (logtest +sd-flag-decoded-content+ (aref flags i)) decoded source))))))
+      ((piece-node-p node)
+       (let* ((doc (pn-document node)) (buffers (pd-buffers doc)))
+         (with-i32-column-data ((ids (pd-content-buffers doc)))
+           (any (pd-kinds doc) 0 (length (pd-kinds doc)) (pd-content-offs doc) (pd-content-lens doc)
+                (lambda (i) (declare (type fixnum i)) (aref buffers (aref ids i)))))))
+      (t t))))
+
+(defun write-piece-attribute-value (attribute string)
+  "The piece ATTRIBUTE's string is STRING, its [schema normalized value] (XDM 3.1
+   §6.3.4 Construction from a PSVI): a validator's write port, as
+   ANNOTATE-PIECE-NODE is, for a tree its caller has just made and no one has
+   read. No edit: no borrow is asked, none counted, no one told; a tree others
+   hold is edited by APPLY-CHANGE. internal record plan-0753."
+  (let ((doc (pn-document attribute)) (i (pn-live-index attribute)))
+    (multiple-value-bind (off len) (pd-append-fresh doc string)
+      (setf (aref (pd-content-buffers doc) i) 0
+            (aref (pd-content-offs doc) i) off
+            (aref (pd-content-lens doc) i) len
+            (aref (pd-content-strings doc) i) nil))
+    attribute))
 
 (defmethod node-id-kind ((n piece-node))
   (let* ((doc (pn-document n)) (ids (pd-type-ids doc)))
@@ -1292,7 +1389,8 @@
   ;; (record . last-child) per open element; document record at bottom.
   (stack '() :type list)
   (last-was-text nil :type boolean)
-  ;; PB-DECLARE-NAMESPACES' one-entry memo: (scope-list prefix . filtered).
+  ;; PB-DECLARE-NAMESPACES' one-entry memo: (scope-list prefix filtered . rule),
+  ;; the rule *STYLESHEET-NAMESPACE-NODES* (%PB-SCOPE-MINUS).
   ;; A copy of 88k elements from one source scope with one prefix asks
   ;; the same question 88k times; the answer is one list object.
   (ns-memo nil :type list)
@@ -1612,6 +1710,27 @@
                (append declared (list (cons prefix uri))))
          t))))
 
+(defvar *stylesheet-namespace-nodes* nil
+  "Bound true where a STYLESHEET gives an element its namespaces: a list of
+   bindings handed to the sink (XSLT::COPY-NAMESPACE-NODES) or a deep copy
+   (XSLT::APPEND-COPY-OF). XSLT 3.0 §5.7.1 Constructing Complex Content speaks
+   of namespace NODES, and an undeclared default, the pair (\"\" . \"\"), is
+   none: it is not copied, and the element takes the default its new parent
+   hands down, `unless that element or an intermediate element already has a
+   namespace node with the same name (or absence of a name) or that descendant
+   element or an intermediate element is in no namespace'. NIL is XQuery's rule,
+   the opposite (XQuery 3.1 §3.9.1.3 Content): `the default namespace or absence
+   of a default namespace is treated like any other namespace binding', so what
+   an element lacks it lacks in its copy. Until internal record plan-0750 every copy was
+   XQuery's (XSLT30TS namespace-3002, -3003, -3004).")
+
+(defun undeclaration-no-node-p (binding)
+  "Is BINDING, (PREFIX . URI), the undeclared default where a stylesheet's
+   namespace nodes are wanted, and so to be left out
+   (*STYLESHEET-NAMESPACE-NODES*)?"
+  (and *stylesheet-namespace-nodes*
+       (zerop (length (cdr binding))) (zerop (length (car binding)))))
+
 (defun pb-declare-namespaces (builder bindings &key (skip-prefix nil))
   "Declare every (prefix . uri) in BINDINGS on the open element, except
    the one for SKIP-PREFIX (the element's own, which its name already
@@ -1641,7 +1760,7 @@
       ((null bindings) t)
       (declared
        (dolist (b bindings t)
-         (unless (string= (or (car b) "") skip)
+         (unless (or (string= (or (car b) "") skip) (undeclaration-no-node-p b))
            (pb-declare-namespace builder (car b) (cdr b) :errorp nil))))
       (t
        (let ((filtered (%pb-scope-minus builder bindings skip)))
@@ -1650,18 +1769,24 @@
          t)))))
 
 (defun %pb-scope-minus (builder bindings skip-prefix)
-  "BINDINGS minus the pair for SKIP-PREFIX, memoised on the builder by
-   (BINDINGS, prefix) so a shared source scope yields ONE shared result
-   list per prefix. Returns BINDINGS itself when the prefix is absent."
+  "BINDINGS minus the pair for SKIP-PREFIX — and minus an undeclared default
+   where a stylesheet's namespace nodes are wanted (UNDECLARATION-NO-NODE-P) —
+   memoised on the builder by (BINDINGS, prefix, which of the two rules) so a
+   shared source scope yields ONE shared result list per prefix. Returns
+   BINDINGS itself when nothing is left out."
   (let ((skip (or skip-prefix ""))
         (memo (pb-ns-memo builder)))
-    (if (and memo (eq (car memo) bindings) (string= (cadr memo) skip))
+    (if (and memo (eq (car memo) bindings) (string= (cadr memo) skip)
+             (eq (cdddr memo) *stylesheet-namespace-nodes*))
         (caddr memo)
-        (flet ((own-p (b) (string= (or (car b) "") skip)))
-          (let ((filtered (if (find-if #'own-p bindings)
-                              (remove-if #'own-p bindings)
+        (flet ((left-out-p (b)
+                 (or (string= (or (car b) "") skip)
+                     ;; a namespace's URI is seldom empty: that asked first
+                     (and (zerop (length (the string (cdr b)))) (undeclaration-no-node-p b)))))
+          (let ((filtered (if (find-if #'left-out-p bindings)
+                              (remove-if #'left-out-p bindings)
                               bindings)))
-            (setf (pb-ns-memo builder) (list bindings skip filtered))
+            (setf (pb-ns-memo builder) (list* bindings skip filtered *stylesheet-namespace-nodes*))
             filtered)))))
 
 (defun %pb-bound-prefix (doc element prefix)
@@ -1970,11 +2095,21 @@
                  (pd-ensure-non-inheriting (pb-document builder)))
         t))
 
-(defun pb-mark-local-namespaces (builder)
+(defun %local-namespaces-mark ()
+  "The mark of an element that keeps its own namespace nodes from its
+   descendants, by whose rule the copy is made (PB-MARK-LOCAL-NAMESPACES)."
+  (if *stylesheet-namespace-nodes* :withheld :local))
+
+(defun pb-mark-local-namespaces (builder &optional (mark (%local-namespaces-mark)))
   "Record that the open element's OWN namespace nodes are not inherited
    by its descendants — what it inherited still passes through, unlike
    PB-MARK-NON-INHERITING's boundary, which withholds everything. The
-   value :LOCAL in the same table (PD-NON-INHERITING; T is the boundary).
+   value :LOCAL or :WITHHELD in the same table (PD-NON-INHERITING; T is the
+   boundary). Under :WITHHELD, the stylesheet's, a binding of the element's
+   also STOPS an outer one of the same name, and an element in no namespace an
+   outer default, which XSLT 3.0 §5.7.1 asks of `an intermediate element';
+   XQuery 3.1 §3.9.1.3 has no such words, and its copies keep :LOCAL
+   (%LOCAL-NAMESPACES-MARK; internal record plan-0750).
 
    xsl:copy-of copy-namespaces=\"no\" (XSLT 3.0 §11.9.1): `none of the
    namespace nodes are copied: however, namespace nodes will still be
@@ -1990,7 +2125,7 @@
     (setf (gethash (pb-current builder) table)
           (if (member (gethash (pb-current builder) table) '(:root :local-root))
               :local-root
-              :local))))
+              mark))))
 
 (defun %pb-mark-scope-root (doc index)
   "Make the element record INDEX of DOC a scope root in PD-NON-INHERITING:
@@ -2027,7 +2162,7 @@
 
 (defvar *copy-element-default-text* nil
   "NIL, or a function of a source ELEMENT answering the string a deep copy
-   gives it as a TEXT node, its first child — an element that takes a
+   gives it as a TEXT node, its last child — an element that takes a
    schema default or fixed value. XDM 3.1 §3.3.1.1: `where a fixed or
    default value for an element is defined in the schema, and the element
    takes this default value, a text node will be created to contain the
@@ -2140,6 +2275,7 @@
    any, appended — out of PB-WALK-COPY for the complexity ratchet."
   (let ((text (and *copy-element-default-text* (funcall *copy-element-default-text* node))))
     (when text (pb-append-text builder text))))
+
 (defun %pb-copy-inherited (builder in-scope inherited)
   "The scope PB-WALK-COPY may count on its open copy inheriting: INHERITED
    (the source parent's scope), unless the source element's IN-SCOPE lacks
@@ -2148,14 +2284,29 @@
    whole scope (%PB-MARK-SCOPE-ROOT) — and then NIL is returned. The source
    is itself a copy made under XQuery's no-inherit (XQuery 3.1 §3.9.1.3,
    PB-MARK-COPY-NOT-INHERITING); copied again with its parent, it took the
-   parent's prefixes back until 2026-10-08 (QT3 copynamespace-18)."
-  (if (some (lambda (binding)
-              (and (plusp (length (car binding)))
-                   (not (assoc (car binding) in-scope :test #'string=))))
-            inherited)
-      (progn (%pb-mark-scope-root (pb-document builder) (pb-current builder))
-             nil)
-      inherited))
+   parent's prefixes back until 2026-10-08 (QT3 copynamespace-18). In a
+   stylesheet's copy (*STYLESHEET-NAMESPACE-NODES*) each such prefix is
+   recorded undeclared on it and no more: the element still inherits what
+   else the copy's new parent hands down (XSLT 3.0 §5.7.1; internal record plan-0750)."
+  (let ((lacked (remove-if (lambda (binding)
+                             (or (zerop (length (car binding)))
+                                 (assoc (car binding) in-scope :test #'string=)))
+                           inherited)))
+    (cond ((null lacked) inherited)
+          (*stylesheet-namespace-nodes*
+           (dolist (binding lacked inherited)
+             (pb-declare-namespace builder (car binding) "" :errorp nil)))
+          (t (%pb-mark-scope-root (pb-document builder) (pb-current builder))
+             nil))))
+
+(defun %pb-binding-inherited-p (binding inherited)
+  "Has an element copied under one whose scope is INHERITED no need to declare
+   BINDING, one of its own? It is the parent's; or, in a stylesheet's copy, it
+   is an undeclared default with no default there to undo — at the copied node
+   always, INHERITED being empty (UNDECLARATION-NO-NODE-P)."
+  (let ((uri (cdr (assoc (car binding) inherited :test #'string=))))
+    (or (equal uri (cdr binding))
+        (and (undeclaration-no-node-p binding) (zerop (length uri))))))
 
 (defun pb-walk-copy (builder node copy-namespaces inherited)
   "The generic deep copy — same shape as copy-element-to-stp: the top
@@ -2187,10 +2338,8 @@
         (unless (eq in-scope inherited)
           (setf inherited (%pb-copy-inherited builder in-scope inherited))
           (dolist (binding in-scope)
-            (unless (or (equal (cdr (assoc (car binding) inherited
-                                           :test #'string=))
-                               (cdr binding))
-                        (equal (car binding) prefix))
+            (unless (or (equal (car binding) prefix)
+                        (%pb-binding-inherited-p binding inherited))
               (pb-declare-namespace builder (car binding) (cdr binding)
                                     :errorp nil)))
           ;; A default the parent's scope has and this element's does
@@ -2224,9 +2373,6 @@
                                             (local-name attribute) (namespace-uri attribute)
                                             (string-value attribute))
                           attribute))
-  ;; an element taking a schema default or fixed value: its text node,
-  ;; first (XDM 3.1 §3.3.1.1)
-  (%pb-insert-default-text builder node)
   (dolist (child (child-nodes node))
     (ecase (node-type child)
       (:element (pb-walk-copy builder child copy-namespaces inherited))
@@ -2235,6 +2381,10 @@
        (pb-append-processing-instruction builder (or (local-name child) "")
                                          (string-value child)))
       ((:attribute :namespace :document) nil)))
+  ;; an element taking a schema default or fixed value: its text node (XDM
+  ;; 3.1 §6.2.4 Construction from a PSVI), last, where a stream, which learns
+  ;; at its end tag that it takes one, has it (internal record plan-0753)
+  (%pb-insert-default-text builder node)
   (pb-end-element builder))
 
 (defun pb-blit-text (builder slice)
@@ -2392,7 +2542,7 @@
           for kind = (aref (sd-kinds scaffold) i)
           do (cond
                ((and (= kind 1) (>= (aref (sd-first-children scaffold) i) 0))
-                (setf (gethash record (pd-ensure-non-inheriting doc)) :local))
+                (setf (gethash record (pd-ensure-non-inheriting doc)) (%local-namespaces-mark)))
                ((= kind 2)
                 (destructuring-bind (prefix local uri)
                     (aref (pd-qnames doc) (aref (pd-name-ids doc) record))

@@ -554,7 +554,12 @@
            variety fixed, or NIL. An attribute USE carries its own
            (ATTRIBUTE-USE-FIXED); this is for an attribute no use governs
            — one a wildcard admitted, or one met in lax descent — whose
-           governing declaration is the global one (2026-10-11).")))
+           governing declaration is the global one (2026-10-11), and for a use
+           by reference that gives none (ATTRIBUTE-USE-EFFECTIVE-CONSTRAINT;
+           internal record plan-0753).")
+   (default :initarg :default :reader attribute-decl-default :initform nil
+            :documentation
+            "As FIXED, of variety default (internal record plan-0753).")))
 
 (defmethod print-object ((a xsd-attribute-decl) stream)
   (print-unreadable-object (a stream :type t :identity nil)
@@ -566,6 +571,12 @@
    (required-p :initarg :required-p :reader attribute-use-required-p :initform nil)
    (default    :initarg :default    :reader attribute-use-default    :initform nil)
    (fixed      :initarg :fixed      :reader attribute-use-fixed      :initform nil)
+   (value-constraint :accessor %attribute-use-value-constraint :initform :unasked
+                     :documentation
+                     "ATTRIBUTE-USE-VALUE-CONSTRAINT's answer, the {lexical form} an
+                      absent attribute has or NIL, once asked: the use's schema is
+                      built and changes no more, and every reading of a typed
+                      element's attributes asks it of each use (internal record plan-0753).")
    (ref-prefix :initarg :ref-prefix :reader attribute-use-ref-prefix :initform nil
                :documentation
                "The prefix the schema DOCUMENT wrote in this use's ref=

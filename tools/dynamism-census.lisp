@@ -119,14 +119,16 @@
     ("eval" "eval-builtin-call"                  :name-to-function "symbol-function of the resolved name, then apply (EVAL-FUNCTION-CALL's built-in arm, moved out 2026-09-28).")
     ("eval" "static-function-resolvable-p"       :name-to-function "The call door asked without calling: the arity oracle's symbol-function of the resolved name, as EVAL-BUILTIN-CALL asks it — the static analysis of a function body nothing calls (2026-10-09, U1).")
     ("eval" "call-site-resolution"               :name-to-function "The call door, memoised per call site: ENV-RESOLVE-FUNCTION's answer (and the arity oracle's symbol-function) reused while the namespace tables and language version are the same objects.")
-    ("eval" "eval-named-fn-ref"                  :name-to-function "A named function reference (`f#2`) resolved to its symbol; also reaches into the XSLT layer for stylesheet functions.")
+    ("eval" "eval-named-fn-ref"                  :name-to-function "A named function reference (`f#2`) resolved to its symbol. Its stylesheet arm asks the stylesheet-function protocol since internal record plan-0747 (decision 1276), where it looked the XSLT layer's accessors up by name.")
     ("sequences" "%coercible-function-arity"     :name-to-function "A symbol standing for a function item, read through symbol-function.")
     ("sequences" "coerce-to-xpath-function"      :name-to-function "As above, at the coercion door.")
-    ("eval" "%xslt-user-functions-reader"        :name-to-function "A stylesheet function by name, through the XSLT layer's table (a layer hook in service of the call door); the reader found once, not per call (resolve-xsl-function's lookup until internal record plan-0676 R3).")
     ("compiler" "xsl-element-in-force-p"         :name-to-symbol "An xsl: element's local name to its symbol in the vocabulary package, whose element-tables mask answers which XSLT versions define it (internal record plan-0676 R9); a name without a symbol searches the version's table.")
-    ("eval" "apply-xsl-function"                 :name-to-function "The stylesheet-function applier, looked up in the XSLT layer.")
-    ("eval" "%static-partial-target-signature"   :name-to-function "A static partial application's stylesheet-function target: its parameter and return types read through the XSLT layer's accessors, looked up by name as EVAL-NAMED-FN-REF reads them (internal record plan-0088 S7).")
-    ("eval" "xslt"                               :name-to-function "XSLT's declared-function registration: its parameter lister, looked up in the XSLT layer (the keyword-argument names of a stylesheet function; P1, 2026-10-13).")
+    ;; eval's %XSLT-USER-FUNCTIONS-READER, APPLY-XSL-FUNCTION,
+    ;; %STATIC-PARTIAL-TARGET-SIGNATURE and XSLT's declared-function
+    ;; registration looked the XSLT layer's stylesheet-function names up —
+    ;; load-order lookups under a :name-to-function class — until internal record plan-0747
+    ;; (decision 1276) declared the stylesheet-function protocol in eval.lisp,
+    ;; whose methods the XSLT layer defines.
     ;; --- :name-to-symbol — names are symbols ---------------------------
     ("vocabulary" "xsl-element-symbol"           :name-to-symbol "An xsl: element's local name to its symbol in the XSL vocabulary package.")
     ("exslt-common" "compile-exsl-document"      :name-to-symbol "exsl:document's validation value (strict, lax, preserve, strip) interned as the keyword xsl:result-document's IR carries, as result-document's own compiler does (internal record plan-0643, decision 1084).")
@@ -137,7 +139,6 @@
     ;; --- :enum-from-string — closed value spaces ----------------------
     ("eval" "apply-xs-constructor"               :enum-from-string "A constructor's type name to the atomic-type keyword.")
     ("eval" "convert-fn-item"                    :enum-from-string "A SequenceType's atomic name to its keyword.")
-    ("context" "xsl-system-property-value"       :layer-hook "*xslt-processor-version*, owned by the evaluator layer (internal record plan-0003 S10, S12).")
     ("eval" "%relabel-to-schema-type"            :enum-from-string "A schema type's built-in ancestor's local name to its keyword, for XPath 4.0 relabeling (internal record plan-0003 S8).")
     ("eval" "atomic-item-type-subtype-p"         :enum-from-string "Two atomic names to keywords for the subtype test — the fallback when a name does not resolve in the static context (moved out of ITEM-TYPE-SUBTYPE-P with the derives-from judgment, W4, 2026-10-10).")
     ("eval" "%resolve-atomic-type-keyword-1"     :enum-from-string "An atomic type's local name to its keyword.")
@@ -154,33 +155,40 @@
     ("json" "%serialization-params"              :enum-from-string "Serialization parameter values to keywords.")
     ("uri-schemes" "babel-encoding-for-name" :enum-from-string "An encoding name to its babel keyword (moved from fn:unparsed-text, 2026-09-27; split out of %unparsed-text-babel-encoding for EXPath Binary and File, intel-ex 2026-10-23).")
     ;; --- :layer-hook — load-order artefacts ---------------------------
-    ("builder" "make-stp-builder-or-refuse"      :layer-hook "The optional STP sink, present only when xslt-stp is loaded.")
-    ("context" "fn:|key|"                        :layer-hook "fn:key reaches the XSLT layer's key declarations.")
-    ("context" "stringify-key-value"             :layer-hook "ATOMIZE from the eval layer.")
+    ;; builder's MAKE-STP-BUILDER-OR-REFUSE and instructions' two RESULT-BUILDER-P
+    ;; lookups retired by internal record plan-0747 (decision 1276): *STP-BUILDER-MAKER* and
+    ;; STP-RESULT-BUILDER-P, declared in builder.lisp, filled by xslt-stp.
     ;; fn40-hash's %SAFETY (B3) had a by-name door here; since the step S
 ;; integration (2026-10-19) it calls NAV:CURRENT-SAFETY, the one reader,
 ;; in src/dom/ — outside *DIRECTORIES*, so no row.
-    ("context" "call-with-key-collation"         :layer-hook "A key's collation from the XSLT layer.")
-    ("context" "%key-hash-keys"                  :layer-hook "Reads an xsl:key's composite flag from the XSLT layer, for the index and the lookup alike.")
-    ("context" "build-key-index"                 :layer-hook "Seven lookups into the XSLT and eval layers to build one key index — the densest hook site; a declared-hook refactor candidate.")
-    ("context" "%index-key-values"               :layer-hook "An xsl:key's composite and backwards flags from the XSLT layer and ATOMIZE from the eval layer, for one key value's index entry and its representative (X47b, out of build-key-index).")
-    ("context" "fn:|map-for-key|"                :layer-hook "The XSLT layer's key declarations, a key's composite flag and its collation (X47b, spec:xslt-40#func-map-for-key “fn:map-for-key”).")
-    ("context" "fn:|apply-templates|"            :layer-hook "The XSLT layer's template dispatch, run in the current transform context (X51a, spec:xslt-40#func-apply-templates “fn:apply-templates”).")
-    ("context" "stylesheet-source-document"      :layer-hook "The stylesheet's source document accessor.")
-    ("context" "dynamic-evaluation-available-p"  :layer-hook "*dynamic-evaluation-enabled*, owned by the XSLT layer.")
-    ("context" "fn:|function-available|"         :layer-hook "The XSLT layer's named-function lookup.")
-    ("context" "%outside-xslt10-set-p"           :layer-hook "EVAL::*XPATH-1.0-COMPAT* read by name, the eval layer loading after this one (internal record plan-0632, the browser profile's function-available 1.0 set).")
-    ("context" "fn:|type-available|"             :layer-hook "FIND-IN-SCOPE-SCHEMA-TYPE from the eval layer, for a type an xsl:import-schema put in scope (2026-10-05).")
-    ("context" "%excluded-from-static-context-p" :layer-hook "+XSLT-ONLY-FUNCTIONS+, the eval layer's appendix-G.2 table (moved from the XSLT layer 2026-10-07), for §9.7's static-context function set (2026-10-05).")
-    ("runtime" "%uninstalled-hook-error"         :layer-hook "Whether the evaluator is loaded, for the error message.")
-    ("runtime" "record-field-arguments"          :layer-hook "CONVERT-RECORD-FIELD-ARGUMENTS from the eval layer: a built-in record's field item converts its arguments to the field's declared types (internal record plan-0112); absent, they pass unconverted.")
-    ("number" "%number-of-string"                :layer-hook "fn:number's cast reads through the xs:double lexer (READ-TYPED), which /reader defines after /fn loads; falls back to XN:PARSE-XNUM when /reader is absent.")
-    ("regex" "%refuse-regex-step-limit"          :layer-hook "heddle's REGEX-BACKTRACK-LIMIT-EXCEEDED by name, present only in a heddle with the backtracking step limit (5a3ee35 on); absent, the handler (XPDY0130 since RY2, FOER0000 before) declines every condition (2026-10-09).")
-    ("regex" "regex-reads-octets-p"              :layer-hook "heddle's XPATH-REGEX-READS-OCTETS-P by name, present only in a heddle that reads octets in place (3965e95 on); absent, no regex is known to read octets and every match is the string's (2026-10-10).")
-    ("regex" "regex-dialect-tiers"               :layer-hook "heddle's +REGEX-DIALECT-ORDER+ by name, unexported; absent or renamed, REGEX-DIALECT leaves heddle's own default tier in force rather than ask for one heddle does not name (RX1, 2026-10-13).")
-    ("regex" "heddle-accepts-key-p"              :layer-hook "a heddle function and its keyword argument by name and lambda list — COMPILE-XPATH-REGEX's :COMMENTS, REGEX-GROUP-NAMES — present only in heddle's regex40 branch; absent, the flag c reads a pattern with no comment and refuses one with (FOER0000), and no group has a name (RX2, 2026-10-13).")
-    ("regex" "regex-group-names"                 :layer-hook "heddle's REGEX-GROUP-NAMES by name (regex40); absent, NIL — exact there, where `(?<' is FORX0002 (RX2, 2026-10-13).")
-    ("regex" "regex-lookahead-groups"            :layer-hook "heddle's PARSE-REGEX, %AST-SOME-NODE-P and the RX-LOOKAROUND / RX-GROUP accessors by name, unexported (regex40): which groups lie in a lookahead, a question heddle's public surface does not answer yet; absent, NIL — exact there, where `(?=' is FORX0002 (RY2, 2026-10-13).")
+    ;; context's seven xsl:key forms (fn:key, fn:map-for-key, STRINGIFY-KEY-VALUE,
+    ;; CALL-WITH-KEY-COLLATION, %KEY-HASH-KEYS, BUILD-KEY-INDEX, %INDEX-KEY-VALUES)
+    ;; retired by internal record plan-0747 (decision 1276): the xsl:key protocol, generic
+    ;; functions context.lisp declares and the XSLT layer's methods answer, and
+    ;; *NODE-ATOMIZER*, filled by the evaluator.
+    ;; context's last eight hook forms (fn:apply-templates,
+    ;; STYLESHEET-SOURCE-DOCUMENT, DYNAMIC-EVALUATION-AVAILABLE-P,
+    ;; XSL-SYSTEM-PROPERTY-VALUE, fn:function-available, %OUTSIDE-XSLT10-SET-P,
+    ;; fn:type-available, %EXCLUDED-FROM-STATIC-CONTEXT-P) retired by
+    ;; internal record plan-0747 (decision 1276): two generic functions context.lisp declares,
+    ;; APPLY-TEMPLATES-IN-CONTEXT and STYLESHEET-DOCUMENT, and six hooks the
+    ;; evaluator and the XSLT layer fill when they load.
+    ;; runtime's %UNINSTALLED-HOOK-ERROR and RECORD-FIELD-ARGUMENTS retired by
+    ;; internal record plan-0747 (*EVALUATOR-LOADED-P*, *RECORD-FIELD-CONVERTER*, filled by the
+    ;; evaluator); number's %NUMBER-OF-STRING calls READ-TYPED directly: /reader
+    ;; loads BEFORE /fn (/types requires it), not after as its row said.
+    ;; THE SIX THAT STAY (internal record plan-0747, decision 1276): each asks heddle — another
+    ;; library, pinned (deps/quicklisp-pin.sexp) — for a name only some of its
+    ;; versions have. No file of this tree loads after heddle to fill a hook,
+    ;; and the answer is a version's, not a load order's; name-lookups-resolve
+    ;; resolves every literal name of them in the pinned heddle, where each is
+    ;; present (HEDDLE-ACCEPTS-KEY-P's name is its callers', classed here).
+    ("regex" "%refuse-regex-step-limit"          :layer-hook "STAYS: a heddle version's name, resolved in the pinned heddle by name-lookups-resolve (internal record plan-0747). heddle's REGEX-BACKTRACK-LIMIT-EXCEEDED by name, present only in a heddle with the backtracking step limit (5a3ee35 on); absent, the handler (XPDY0130 since RY2, FOER0000 before) declines every condition (2026-10-09).")
+    ("regex" "regex-reads-octets-p"              :layer-hook "STAYS: a heddle version's name, resolved in the pinned heddle by name-lookups-resolve (internal record plan-0747). heddle's XPATH-REGEX-READS-OCTETS-P by name, present only in a heddle that reads octets in place (3965e95 on); absent, no regex is known to read octets and every match is the string's (2026-10-10).")
+    ("regex" "regex-dialect-tiers"               :layer-hook "STAYS: a heddle version's name, resolved in the pinned heddle by name-lookups-resolve (internal record plan-0747). heddle's +REGEX-DIALECT-ORDER+ by name, unexported; absent or renamed, REGEX-DIALECT leaves heddle's own default tier in force rather than ask for one heddle does not name (RX1, 2026-10-13).")
+    ("regex" "heddle-accepts-key-p"              :layer-hook "STAYS: a heddle version's names, the function's name its caller's (a non-literal the census classes here, internal record plan-0747). a heddle function and its keyword argument by name and lambda list — COMPILE-XPATH-REGEX's :COMMENTS, REGEX-GROUP-NAMES — present only in heddle's regex40 branch; absent, the flag c reads a pattern with no comment and refuses one with (FOER0000), and no group has a name (RX2, 2026-10-13).")
+    ("regex" "regex-group-names"                 :layer-hook "STAYS: a heddle version's name, resolved in the pinned heddle by name-lookups-resolve (internal record plan-0747). heddle's REGEX-GROUP-NAMES by name (regex40); absent, NIL — exact there, where `(?<' is FORX0002 (RX2, 2026-10-13).")
+    ("regex" "regex-lookahead-groups"            :layer-hook "STAYS: a heddle version's names, a literal list mapped, each resolved in the pinned heddle by name-lookups-resolve (internal record plan-0747). heddle's PARSE-REGEX, %AST-SOME-NODE-P and the RX-LOOKAROUND / RX-GROUP accessors by name, unexported (regex40): which groups lie in a lookahead, a question heddle's public surface does not answer yet; absent, NIL — exact there, where `(?=' is FORX0002 (RY2, 2026-10-13).")
     ;; --- :accessor-by-name -------------------------------------------
     ("builder" "override-output-spec"            :accessor-by-name "A serialization parameter's setf accessor from the declared attribute table.")
     ;; --- :host-interop -----------------------------------------------

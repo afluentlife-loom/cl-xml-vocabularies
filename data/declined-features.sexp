@@ -50,7 +50,7 @@
   :by "decision 1008 (internal record plan-0597): a case retrieving a body no suite ships, skipped by name under the network mock (NETWORK-MOCK-UNSHIPPED), no capture; every remote_http case was declined from G2 (2026-10-10) until then")
  (:cause "unicode-version"
   :kind :environment :verdict :principled
-  :by "U2 (2026-10-22): a Unicode version the engine does not ship")
+  :by "decision 1284 (David, 2026-12-04): the engine carries Unicode 15.1 only, beside seven versions up to 9.0 it ships for the cases that name one; these cases name 6.1, 15.0, 16.0, 17.0 or 18.0, and stay skipped though the two at 6.1 and 15.0 (format-integer-101, re01112) would pass at 15.1 (internal record plan-0748 F8)")
  (:cause "unicode-tier-2-cost"
   :kind :harness-scope :verdict :harness
   :by "internal record plan-0145 review H6, internal record plan-0224 (decision 349): unicode-90 runs in the occasional tier, for its cost")
@@ -63,9 +63,12 @@
  (:cause "kept-out"
   :kind :harness-scope :verdict :harness
   :by "David's D14 (DQ4, 2026-10-15): app-Demos itunes, for its allocation")
- (:cause "case-mapping-unversioned"
-  :kind :gap :verdict :gap
-  :by "internal record plan-0145 review H7: case mapping is not versioned (+QT3-UNICODE-VERSION-NOT-HONOURED+)")
+ (:cause "unicode-version-contradicted"
+  :kind :harness-scope :verdict :harness
+  :by "internal record plan-0748: QT3's fn-lower-case-19 and fn-upper-case-19 name Unicode 7.0 and expect Unicode 6's mapping; QT4 corrected its copies and runs them (+QT3-UNICODE-VERSION-CONTRADICTED+)")
+ (:cause "assertion-parses-empty-result"
+  :kind :harness-scope :verdict :harness
+  :by "internal record plan-0748: QT3's fn-transform-43 parses every result document as XML, the principal one too, which is an XML declaration alone; QT4 corrected its copy, which passes")
  (:cause "fully-normalized"
   :kind :gap :verdict :gap
   :by "+SKIP-REASON-CAUSES+: a normalization form the engine does not implement")

@@ -1186,7 +1186,12 @@
                                                   (xsd-vocabulary-uri target-vocab)
                                                   local)
                                          :type type
-                                         :scope :global)))
+                                         :scope :global
+                                         ;; its own {value constraint}, the
+                                         ;; effective one of a use that gives
+                                         ;; none (internal record plan-0753)
+                                         :default (xsd-vocab-attribute-default vocab-attr)
+                                         :fixed (xsd-vocab-attribute-fixed vocab-attr))))
                (make-instance 'xsd-attribute-use
                               :decl decl
                               :required-p required
@@ -2100,6 +2105,7 @@
                                                       vocab-attr))
                                            :type type
                                            :scope :global
+                                           :default (xsd-vocab-attribute-default vocab-attr)
                                            :fixed (xsd-vocab-attribute-fixed vocab-attr))))
                  (register-attribute (xsd-vocabulary-registry vocab) decl)))
              (xsd-vocabulary-attributes vocab)))

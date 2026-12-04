@@ -874,19 +874,25 @@
            (%sc-general-content run record type))
        (%sc-keep run record type (lambda () (nav:string-value (funcall element-fn))))))))
 
-(defun %sc-commit (run annotate mark)
+(defun %sc-commit (run annotate mark normalize)
   "A valid document's results written: every annotation through ANNOTATE (node uri local), as
-   %ANNOTATE-WITH-TYPE hands them, in the general frames' order; every insignificant white-space record
-   through MARK; then part (c)'s typed values kept against the annotation column so written."
-  (let ((doc (sc-run-doc run)))
+   %ANNOTATE-WITH-TYPE hands them, in the general frames' order; every insignificant white-space
+   record through MARK; each attribute's normalized value through NORMALIZE, as the frames hand it
+   (%HAND-NORMALIZED-VALUE); then part (c)'s typed values kept against the annotation column so written."
+  (let ((doc (sc-run-doc run)) (annotations (reverse (sc-run-annotations run))))
     (when annotate
-      (dolist (entry (reverse (sc-run-annotations run)))
+      (dolist (entry annotations)
         (let ((name (xsd-type-qname (cdr entry))))
           (when name
             (funcall annotate (%sc-node run (car entry)) (qname-namespace name) (qname-local name))))))
     (when mark
       (dolist (record (reverse (sc-run-marks run)))
         (funcall mark (%sc-node run record))))
+    (when normalize
+      (dolist (entry annotations)
+        (let ((node (%sc-node run (car entry))))
+          (when (eq (nav:node-type node) :attribute)
+            (%hand-normalized-value normalize node (cdr entry))))))
     (when (sc-run-typed run)
       (let ((values (make-array (length (nav::sd-kinds doc)) :initial-element :no-typed-value)))
         (dolist (entry (sc-run-typed run))
@@ -906,12 +912,12 @@
   (or (plusp (nav::pd-edits doc)) (plusp (nav::pd-tombstones doc))
       (plusp (hash-table-count (nav::pd-late-attributes doc)))))
 
-(defun schema-compiled-validate (node vocabularies &key annotate mark)
+(defun schema-compiled-validate (node vocabularies &key annotate mark normalize)
   "The schema-compiled pass over NODE, a scaffold document or element, or — part :PIECES, internal record plan-0682
    step 4 — a piece document or element (a constructed result), by declaration lookup in VOCABULARIES
    (an import closure, as VALIDATE-INSTANCE's frames take it), strict. (values :VALID NIL) when NODE is
-   valid — and then ANNOTATE (node uri local) and MARK (node) have been called exactly as the general
-   frames call them, and a scaffold's part (c) typed values kept; else (values :FALLBACK CAUSE), CAUSE
+   valid — and then ANNOTATE (node uri local), MARK (node) and NORMALIZE (attribute string) have been
+   called exactly as the general frames call them, and a scaffold's part (c) typed values kept; else (values :FALLBACK CAUSE), CAUSE
    one of +SC-FALLBACK-CAUSES+ (:VIOLATION for an invalid document), nothing written. Counted.
    The technique, its prior art and its measurement:
    spec:doc-validation#schema-compiled (implements) “A simple schema is checked over the parsed columns”."
@@ -942,11 +948,11 @@
                                  decl (element-decl-type decl))
                     (values :valid nil))
                 (case outcome
-                  (:valid (%sc-commit run annotate mark) (sc-note-outcome :valid nil))
+                  (:valid (%sc-commit run annotate mark normalize) (sc-note-outcome :valid nil))
                   (:violation (sc-note-outcome :fallback :violation))
                   (t (sc-note-outcome :fallback detail))))))))))))
 
-(defun schema-compiled-door (node vocabularies mode type partial cross-check annotate mark)
+(defun schema-compiled-door (node vocabularies mode type partial cross-check annotate mark &optional normalize)
   "VALIDATE-INSTANCE's question, its switch on: may the schema-compiled pass answer for NODE, and did
    it find NODE valid? True only then (every annotation written). A TYPE or PARTIAL validation, a lax
    one and one at *SAFETY* 3 are not offered (counted by cause); a scaffold's kept typed values are
@@ -955,4 +961,5 @@
   (cond ((or type partial) (sc-note-outcome :fallback :asked-type-or-partial) nil)
         ((not (eq mode :strict)) (sc-note-outcome :fallback :lax-mode) nil)
         (cross-check (sc-note-outcome :fallback :safety-3) nil)
-        (t (eq :valid (schema-compiled-validate node vocabularies :annotate annotate :mark mark)))))
+        (t (eq :valid (schema-compiled-validate node vocabularies :annotate annotate :mark mark
+                                                                         :normalize normalize)))))

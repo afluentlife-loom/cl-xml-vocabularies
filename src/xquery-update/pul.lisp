@@ -10,8 +10,11 @@
 ;;;; binds its own for its modify clause. The snapshot's list is applied by
 ;;;; APPLY-UPDATES once the query's evaluation has returned.
 ;;;;
-;;;; THE SUBSTRATE is src/dom/mutation.lisp: the PD- edits over piece
-;;;; documents, whose borrow discipline refuses an edit inside a read extent.
+;;;; THE SUBSTRATE is src/dom/change.lisp (internal record plan-0733): DOM:APPLY-CHANGE makes
+;;;; one primitive's tree edit and answers the change, over the PD- edits of
+;;;; src/dom/mutation.lisp, whose borrow discipline refuses an edit inside a
+;;;; read extent. What is XQUF 3.0's own is here: the list, its checks, its
+;;;; order, types, namespaces, the one text merge, atomicity.
 ;;;; APPLY-UPDATES runs where the snapshot ends, after the read extent, and
 ;;;; drops the document-order numbering of every tree it edited from any
 ;;;; outer extent's cache (DOM:*DOCUMENT-ORDER-INDEX*), since that numbering
@@ -238,11 +241,7 @@
 
 (defun attribute-name-parts (attribute)
   "(PREFIX LOCAL URI) of ATTRIBUTE."
-  (let* ((qname (dom:qualified-name attribute))
-         (colon (position #\: qname)))
-    (list (if colon (subseq qname 0 colon) "")
-          (dom:local-name attribute)
-          (or (dom:namespace-uri attribute) ""))))
+  (dom::node-name-parts attribute))
 
 ;;; ------------------------------------------------------------------
 ;;; Types across an update (XQUF 3.0 §8.2.5, §8.2.6)
@@ -324,7 +323,7 @@
    for namespace propagation' — which a piece tree does by deriving each
    copy's scope from its ancestors, so under INHERIT-NAMESPACES NIL (XQUF
    3.0 §8.2.3) each inserted element is made to keep the scope it had
-   (DOM::PD-ISOLATE-NAMESPACE-SCOPE over its source's)."
+   (DOM:ISOLATE-NAMESPACES over its source's)."
   (let ((elements (remove :element inserted :key #'dom:node-type :test-not #'eq)))
     (when (untyped-element-p parent)
       (mapc #'set-to-untyped elements))
@@ -335,7 +334,7 @@
     (unless inherit-namespaces
       (loop for copy in elements
             for source in (remove :element content :key #'dom:node-type :test-not #'eq)
-            do (dom::pd-isolate-namespace-scope copy (dom::in-scope-namespace-bindings source))))))
+            do (dom:isolate-namespaces copy (dom::in-scope-namespace-bindings source))))))
 
 (defun withhold-new-bindings (primitives)
   "Under inherit-namespaces false (XQUF 3.0 §8.2.3), the bindings PRIMITIVES
@@ -348,7 +347,7 @@
   (dolist (element (remove-duplicates (mapcar #'first (mapcan #'primitive-implied-bindings primitives))))
     (dolist (child (dom:child-nodes element))
       (when (eq (dom:node-type child) :element)
-        (dom::pd-isolate-namespace-scope child (dom::in-scope-namespace-bindings child))))))
+        (dom:isolate-namespaces child (dom::in-scope-namespace-bindings child))))))
 
 (defun withhold-default-bindings (primitives)
   "Whatever the inherit-namespaces mode, a DEFAULT-namespace binding
@@ -357,7 +356,7 @@
    reaches none of its existing children: XQUF 3.0 §8.2.7
    upd:propagateNamespace takes `$prefix as xs:NCName', and the empty prefix
    is none, so §8.2.3 never propagates it. Each child element keeps, declared
-   on it, the default it has now (DOM::PD-KEEP-DEFAULT-NAMESPACE), BEFORE any
+   on it, the default it has now (DOM:DECLARE-NAMESPACE), BEFORE any
    primitive applies. Until internal record plan-0659 a child whose own name has a prefix
    took the new default from its renamed parent (QT4 namespace-errors-q16:
    grant renamed {http://www.example.com/test}mygrant, its nara:lab
@@ -370,53 +369,25 @@
           (when (eq (dom:node-type child) :element)
             ;; an edit of the updated tree, counted as every edit is
             (dom::pd-check-edit child 'withhold-default-bindings)
-            (dom::pd-keep-default-namespace
-             child (or (dom:namespace-uri-for-prefix child "") ""))))))))
+            (dom:declare-namespace
+             child "" (or (dom:namespace-uri-for-prefix child "") ""))))))))
 
-(defun apply-insert-attributes (target content)
-  "upd:insertAttributes (XQUF 3.0 §8.1.6): each of CONTENT ADDED to TARGET,
-   even beside an attribute of the name that a later group deletes,
-   renames or replaces (CHECK-FINAL-ATTRIBUTES judged the end state), with
-   its type (DOM::PD-CARRY-TYPE) and its prefix's binding. `If the
+(defun attributes-inserted (target content added)
+  "The effects XQUF 3.0 §8.1.6 upd:insertAttributes states beside the edit,
+   for ADDED, the attributes a change put on TARGET as copies of CONTENT, one
+   for one (DOM:CHANGE-INSERTED): each takes its source's type
+   (DOM::PD-CARRY-TYPE), and its prefix's binding on TARGET. `If the
    type-name property of $target is xs:untyped, then upd:setToUntyped($A)
-   is invoked' … `upd:removeType($target) is invoked'."
-  (let ((added (loop for a in content
-                     collect (destructuring-bind (prefix local uri) (attribute-name-parts a)
-                               (prog1 (dom::pd-carry-type
-                                       (dom::pd-add-attribute target (and (plusp (length prefix)) prefix)
-                                                              local uri (dom:string-value a))
-                                       a)
-                                 (when (plusp (length prefix))
-                                   (dom::%pd-bind-namespace (dom::pn-document target) target prefix uri)))))))
-    (when (untyped-element-p target) (mapc #'set-to-untyped added))
-    (remove-type target)))
-
-(defun apply-delete (target parent kind)
-  "upd:delete (XQUF 3.0 §8.1.7) of TARGET, of KIND, under PARENT: `If
-   $target is an element, attribute, or text node, and $P is an element
-   node, then upd:removeType($P) is invoked.'"
-  (when parent
-    (if (eq kind :attribute)
-        (dom::pd-remove-attribute parent target)
-        (dom::pd-delete-node target nil))
-    (when (and (eq (dom:node-type parent) :element)
-               (member kind '(:element :attribute :text)))
-      (remove-type parent))))
-
-(defun apply-replace-node (target parent kind content inherit-namespaces)
-  "upd:replaceNode (XQUF 3.0 §8.1.8) of TARGET, of KIND, under PARENT: an
-   attribute by attributes, whose setToUntyped and removeType(parent) are
-   upd:insertAttributes' (APPLY-INSERT-ATTRIBUTES); any other node by
-   nodes (INSERTED-UNDER)."
-  (when parent
-    (if (eq kind :attribute)
-        (progn
-          (dom::pd-remove-attribute parent target)
-          (apply-insert-attributes parent content))
-        (inserted-under parent content
-                        (dom::pd-replace-children parent :from target :to target :with content
-                                                                 :normalise nil)
-                        inherit-namespaces :replaced-kind kind))))
+   is invoked' … `upd:removeType($target) is invoked'. The same for an
+   attribute upd:replaceNode (XQUF 3.0 §8.1.8) puts in another's place."
+  (loop for a in content
+        for copy in added
+        for (prefix nil uri) = (attribute-name-parts a)
+        do (dom::pd-carry-type copy a)
+           (when (plusp (length prefix))
+             (dom:bind-namespace target prefix uri)))
+  (when (untyped-element-p target) (mapc #'set-to-untyped added))
+  (remove-type target))
 
 (defun primitive-place (p)
   "(PARENT . KIND) of primitive P's target, asked BEFORE any primitive of
@@ -429,76 +400,147 @@
   (unless (eq (up-kind p) :put)
     (cons (dom:parent-node (up-target p)) (dom:node-type (up-target p)))))
 
+(defun primitive-changed (p place change inherit-namespaces)
+  "What XQUF 3.0 §8.1 asks beside the tree edit of primitive P, once CHANGE,
+   DOM:APPLY-CHANGE's answer (NIL when its target was in no tree), is made:
+   upd:setToUntyped, upd:removeType and the namespaces of what was inserted
+   (INSERTED-UNDER, ATTRIBUTES-INSERTED). PLACE is P's (PRIMITIVE-PLACE),
+   the target's parent and kind before the list's first edit."
+  (destructuring-bind (parent . kind) place
+    (let ((target (up-target p))
+          (content (up-content p))
+          (inserted (and change (dom:change-inserted change))))
+      (ecase (up-kind p)
+        ((:insert-into :insert-into-as-first :insert-into-as-last)
+         (inserted-under target content inserted inherit-namespaces))
+        ((:insert-before :insert-after)
+         (inserted-under parent content inserted inherit-namespaces))
+        (:insert-attributes (attributes-inserted target content inserted))
+        ;; §8.1.7: `If $target is an element, attribute, or text node, and $P
+        ;; is an element node, then upd:removeType($P) is invoked.'
+        (:delete
+         (when (and parent (eq (dom:node-type parent) :element)
+                    (member kind '(:element :attribute :text)))
+           (remove-type parent)))
+        (:replace-node
+         (cond ((null parent) nil)
+               ((eq kind :attribute) (attributes-inserted parent content inserted))
+               (t (inserted-under parent content inserted inherit-namespaces :replaced-kind kind))))
+        ;; §8.1.9: an attribute's `upd:removeType($target) is invoked'; `If
+        ;; $target is a text node that has a parent,
+        ;; upd:removeType(parent($target)) is invoked.'
+        (:replace-value
+         (case kind
+           (:attribute (remove-type target))
+           (:text (when parent (remove-type parent)))))
+        ;; §8.1.10: `upd:removeType($target) is invoked.'
+        (:replace-element-content (remove-type target))
+        ;; §8.1.11: `upd:removeType($target) is invoked' for an element or
+        ;; an attribute; a renamed xml:id is an ID by its name
+        (:rename
+         (when (member kind '(:element :attribute))
+           (remove-type target)))))))
+
 (defun apply-primitive (p inherit-namespaces &optional (place (primitive-place p)))
-  "Make primitive P's semantics effective on its target (XQUF 3.0 §8.1),
-   types and namespaces included (INSERTED-UNDER, REMOVE-TYPE). PLACE is
-   PRIMITIVE-PLACE's, asked before the list's first edit. A target an
-   earlier primitive REMOVED (its handle retired: nothing here rebuilds a
-   run, so retirement is removal) is in no tree any more and is left
-   alone: §8.1.7's delete acts only `If $target has a parent node', and
-   any other edit of it could reach no result."
+  "Make primitive P's semantics effective on its target (XQUF 3.0 §8.1):
+   the tree edit by DOM:APPLY-CHANGE, which the form actions share, then
+   the types and namespaces its change leaves to the facility
+   (PRIMITIVE-CHANGED). The edit leaves text unmerged and lets two
+   attributes of one name stand (MERGE NIL, EXISTING :KEEP): APPLY-UPDATES
+   merges once every group is applied, and CHECK-FINAL-ATTRIBUTES judged
+   the end state. PLACE is PRIMITIVE-PLACE's, asked before the list's first
+   edit. A target an earlier primitive REMOVED (its handle retired: nothing
+   here rebuilds a run, so retirement is removal) is in no tree any more
+   and is left alone: XQUF 3.0 §8.1.7's delete acts only `If $target has a
+   parent node', and any other edit of it could reach no result."
   (when (and place (dom:piece-node-p (up-target p)) (minusp (dom::pn-index (up-target p))))
     (return-from apply-primitive nil))
-  (let* ((target (up-target p))
-         (content (up-content p))
-         (parent (car place))
-         (kind (cdr place)))
-    (ecase (up-kind p)
-      ;; §8.1.3: `in implementation-dependent positions, preserving their
-      ;; relative order' — as the last children here
-      ;; each structural edit leaves text unmerged (NORMALISE NIL):
-      ;; APPLY-UPDATES merges once every group is applied
-      ((:insert-into :insert-into-as-last)
-       (inserted-under target content (dom::pd-append-child target content nil) inherit-namespaces))
-      (:insert-into-as-first
-       (let ((first (first (dom:child-nodes target))))
-         (inserted-under target content
-                         (if first
-                             (dom::pd-insert-before first content nil)
-                             (dom::pd-append-child target content nil))
+  (if (eq (up-kind p) :put)
+      (apply-put p)
+      (primitive-changed p place
+                         (dom:apply-change (up-kind p) (up-target p)
+                                           :content (up-content p) :value (up-value p)
+                                           :parent (car place) :merge nil :existing :keep)
                          inherit-namespaces)))
-      (:insert-before
-       (inserted-under parent content (dom::pd-insert-before target content nil) inherit-namespaces))
-      (:insert-after
-       (inserted-under parent content (dom::pd-insert-after target content nil) inherit-namespaces))
-      (:insert-attributes (apply-insert-attributes target content))
-      (:delete (apply-delete target parent kind))
-      (:replace-node (apply-replace-node target parent kind content inherit-namespaces))
-      (:replace-value
-       (dom::pd-set-content target (up-value p))
-       ;; §8.1.9: an attribute's `upd:removeType($target) is invoked'; `If
-       ;; $target is a text node that has a parent,
-       ;; upd:removeType(parent($target)) is invoked.'
-       (case kind
-         (:attribute (remove-type target))
-         (:text (when parent (remove-type parent)))))
-      (:replace-element-content
-       (dom::pd-replace-children target :with content :normalise nil)
-       ;; §8.1.10: `upd:removeType($target) is invoked.'
-       (remove-type target))
-      (:rename
-       (destructuring-bind (prefix local uri) (up-value p)
-         (dom::pd-rename target prefix local uri))
-       ;; §8.1.11: `upd:removeType($target) is invoked' for an element or
-       ;; an attribute; a renamed xml:id is an ID by its name
-       (when (member kind '(:element :attribute))
-         (remove-type target)))
-      (:put (apply-put p)))))
 
 (defun primitive-children-parent (p)
   "The node whose children primitive P changes, asked BEFORE any primitive
    is applied (a deleted node's parent is gone after): an insert into's
    or a replaceElementContent's target, the parent of an insert before
-   or after's, a delete's or a replaceNode's target that is no attribute;
-   NIL for any other. APPLY-UPDATES merges these nodes' text once every
-   group is applied."
+   or after's, a delete's or a replaceNode's target that is no attribute,
+   the parent of a text node whose value is replaced (by the empty string,
+   it is one of those children XQUF 3.0 §8.2.3 deletes after the last
+   group; internal record plan-0735); NIL for any other. APPLY-UPDATES merges these nodes'
+   text once every group is applied."
   (let ((target (up-target p)))
     (case (up-kind p)
       ((:insert-into :insert-into-as-first :insert-into-as-last :replace-element-content)
        target)
       ((:insert-before :insert-after :delete :replace-node)
        (and (not (eq (dom:node-type target) :attribute))
+            (dom:parent-node target)))
+      (:replace-value
+       (and (eq (dom:node-type target) :text)
             (dom:parent-node target))))))
+
+(defun write-normalized-values (normalized)
+  "Each attribute of NORMALIZED, an alist of XSLT::VALIDATE-COLLECTING-VALUES',
+   given the string its validated copy has: XQUF 3.0 §8.2.4 upd:revalidate,
+   `replace the following properties of $n with the corresponding properties of
+   $nV: type-name, typed-value, string-value', and XDM 3.1 §6.3.4 Construction
+   from a PSVI, an attribute's string-value the [schema normalized value]. A
+   change of text, so one DOM:APPLY-CHANGE :REPLACE-VALUE each: a change recorder
+   is told it as it is told any edit (internal record plan-0741 F1), and APPLY-UPDATES'
+   checkpoint undoes it with the list. The type the assessment annotated stays;
+   an attribute already normalized is not here, and nothing is told of it.
+   internal record plan-0753 (decision 1279)."
+  (loop for (attribute . value) in normalized
+        do (dom:apply-change :replace-value attribute :value value)))
+
+(defun insert-schema-defaults (top)
+  "The attributes TOP's validation gives by default, inserted where they are
+   given: XQUF 3.0 §8.2.4 upd:revalidate, `For each node $nV in $topV that does
+   not have a corresponding node in $top, insert the node $nV into the subtree
+   rooted at $top as a child or attribute of the node corresponding to the
+   parent of $nV.' A validated element's defaults are DOM:DEFAULT-ATTRIBUTE-NODEs
+   on its attribute axis (XSD 1.1 Part 1 §3.4.5.1 Attribute Default Value), made
+   at each reading and in no record; each element's are put in by one
+   DOM:APPLY-CHANGE :INSERT-ATTRIBUTES, so a change recorder is told them as it
+   is told any edit (internal record plan-0741 F1), APPLY-UPDATES' checkpoint undoes them with
+   the list, and the tree written is the tree told. Each inserted attribute
+   takes its default's type annotation. TOP's piece document only: an update
+   list edits no other (REFUSE-IMMUTABLE-TARGET). An element's default value is
+   INSERT-ELEMENT-DEFAULTS' (internal record plan-0753). internal record plan-0746."
+  (labels ((walk (node)
+             (when (eq (dom:node-type node) :element)
+               (let ((defaults (remove-if-not #'dom::default-attribute-node-p (dom:attributes node))))
+                 (when defaults
+                   (loop for attribute in (dom:change-inserted (dom:apply-change :insert-attributes node :content defaults))
+                         for default in defaults
+                         for type = (dom:type-annotation default)
+                         when type do (dom:annotate-piece-node attribute (car type) (cdr type))))))
+             (mapc #'walk (dom:child-nodes node))))
+    (when (dom:piece-node-p top)
+      (walk top))))
+
+(defun insert-element-defaults (defaults)
+  "Each element of DEFAULTS, an alist of XSLT::VALIDATE-COLLECTING-VALUES', given
+   the text node its validated copy has: an element with neither element nor
+   character children takes its declaration's default or fixed value (XSD 1.1
+   Part 1 §3.3.4.3 Element Locally Valid (Element) clause 5.1; a nilled one takes
+   none), XDM 3.1 §6.2.4 Construction from a PSVI makes a text node of it, and XQUF
+   3.0 §8.2.4 upd:revalidate inserts it: `For each node $nV in $topV that does not
+   have a corresponding node in $top, insert the node $nV into the subtree rooted
+   at $top as a child or attribute of the node corresponding to the parent of $nV.'
+   One DOM:APPLY-CHANGE :INSERT-INTO-AS-LAST each, after any comment or
+   processing instruction as the validate expression's copy has it (XDM leaves the
+   place to the implementation), told and undone as any edit is
+   (INSERT-SCHEMA-DEFAULTS). The element keeps the type it was assessed against.
+   internal record plan-0753 (decision 1280)."
+  (loop for (element . value) in defaults
+        unless (string= value "")
+          do (dom:apply-change :insert-into-as-last element
+                               :content (list (build-detached (lambda () (dom:sink-text value)))))))
 
 (defun revalidate (top mode schemas)
   "upd:revalidate (XQUF 3.0 §8.2.4) of TOP, a node marked for revalidation,
@@ -514,19 +556,21 @@
    properties of $nV: type-name, typed-value, string-value, is-id,
    is-idrefs, namespace-bindings, nilled': TOP is assessed IN PLACE by
    XSD:VALIDATE-INSTANCE, each node annotated through the validator's own
-   hooks (XSLT::SCHEMA-VALIDATION-ANNOTATE-HOOK, its whitespace twin), so
+   hooks (XSLT::VALIDATE-COLLECTING-VALUES), so
    the correspondence is identity and every node keeps its identity — the
-   `implementation-dependent way' the mapping is kept. The validate
+   `implementation-dependent way' the mapping is kept — and an attribute whose
+   string the assessment normalizes is given it by the change layer
+   (WRITE-NORMALIZED-VALUES, internal record plan-0753). The validate
    expression's refusals are EVAL-VALIDATE's, through its owners: strict
    with no top-level declaration for the root XQDY0084
    (REQUIRE-TOP-LEVEL-DECLARATION); invalid, the ID/IDREF rules included
    for a document node (VALIDATION-ROOT-VIOLATIONS), XQDY0027 — `This step
-   may raise an error [err:XQDY0027] if $top is found to be invalid.' NOT
-   DONE: `For each node $nV in $topV that does not have a corresponding
-   node in $top, insert the node $nV' — an element's default or fixed value
-   the assessment supplies is not inserted (XSLT::VALIDATE-DOCUMENT-
-   APPLYING-DEFAULTS inserts one by copying, which identity forbids here).
-   internal record plan-0480."
+   may raise an error [err:XQDY0027] if $top is found to be invalid.' Then
+   `For each node $nV in $topV that does not have a corresponding node in
+   $top, insert the node $nV': each attribute the schema gives by default,
+   by the change layer (INSERT-SCHEMA-DEFAULTS, internal record plan-0746), and the text
+   node of each element that takes its declaration's default or fixed value
+   (INSERT-ELEMENT-DEFAULTS, internal record plan-0753). internal record plan-0480."
   (when (and (member mode '(:strict :lax))
              (member (dom:node-type top) '(:document :element)))
     (let ((eval:*in-scope-schema-vocabularies* schemas))
@@ -534,17 +578,16 @@
                  (or (eq (dom:node-type top) :element)
                      (find :element (dom:child-nodes top) :key #'dom:node-type)))
         (require-top-level-declaration top))
-      (multiple-value-bind (violations root-found-p xsi-type-unresolved-p document-violations)
-          (cl-xml-vocabularies/xsd:validate-instance
-           top (schema-import-closure schemas)
-           :mode mode
-           :annotate (xslt::schema-validation-annotate-hook)
-           :mark-insignificant-whitespace (xslt::schema-validation-insignificant-whitespace-hook))
+      (multiple-value-bind (normalized defaults violations root-found-p xsi-type-unresolved-p document-violations)
+          (xslt::validate-collecting-values top (schema-import-closure schemas) :mode mode)
         (declare (ignore root-found-p xsi-type-unresolved-p))
         (let ((all (validation-root-violations violations document-violations)))
           (when all
             (eval::eval-error :XQDY0027 "upd:revalidate (~(~a~)): the updated tree is not valid:~{~%  ~A~}"
-                              mode all)))))))
+                              mode all))
+          (write-normalized-values normalized)
+          (insert-schema-defaults top)
+          (insert-element-defaults defaults))))))
 
 (defun revalidate-marks (marks mode schemas)
   "XQUF 3.0 §8.2.3: `For each document or element node $top that was
@@ -602,6 +645,7 @@
            (outer dom:*document-order-index*)
            (checkpoints (mapcar #'dom::pd-checkpoint
                                 (remove-duplicates (mapcar #'dom::pn-document roots))))
+           (told (dom:told-changes))
            (applied nil))
       (unwind-protect
            (progn
@@ -628,7 +672,7 @@
                   ;; nodes are merged into a single text node' — after the deletes,
                   ;; which addressed the original text nodes by identity; until
                   ;; internal record plan-0332 each edit merged at once, into the earlier record
-                  (mapc #'dom::pd-normalise-text parents))
+                  (mapc #'dom:merge-text-under parents))
                 ;; upd:revalidate over each mark (§8.2.3), inside the
                 ;; checkpoint: a refusal leaves no change
                 (revalidate-marks (reverse (car *revalidation-marks*)) revalidation
@@ -640,7 +684,9 @@
                       when (eq (up-kind p) :put) collect (put-text p))))
              (setf applied t))
         (unless applied
-          (mapc #'dom::pd-restore checkpoints)))
+          (mapc #'dom::pd-restore checkpoints)
+          ;; and who was told of the edits is told of none of them
+          (setf (dom:told-changes) told)))
       ;; an enclosing extent's numbering of an edited tree is stale
       (when outer
         (dolist (r roots) (remhash r outer))))))

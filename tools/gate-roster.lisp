@@ -22,7 +22,7 @@
 
 (defpackage #:cl-xml-vocabularies/gate-roster
   (:use #:cl)
-  (:export #:read-roster #:roster-bands #:check #:report #:*roster-file*))
+  (:export #:read-roster #:roster-bands #:check #:unlisted #:report #:*roster-file*))
 
 (in-package #:cl-xml-vocabularies/gate-roster)
 
@@ -73,6 +73,16 @@
     (values (remove-if-not (lambda (n) (member n ran :test #'string=)) expected)
             (remove-if (lambda (n) (member n ran :test #'string=)) expected)
             (remove-if (lambda (n) (member n known :test #'string=)) ran))))
+
+(defun unlisted (labels roster)
+  "The LABELS — those RUN-ALL hands RUN-SUITE-FN, read from its source — on
+   no ROSTER entry (READ-ROSTER's) and no pseudo-suite. Such a suite is asked
+   for by nothing: a whole gate's roster does not expect it, no shard lists
+   it, so a guard that drops it drops it in silence (internal record plan-0747 S1 found
+   code-graph-roots so)."
+  (remove-if (lambda (l) (or (assoc l roster :test #'string=)
+                             (member l +pseudo-suites+ :test #'string=)))
+             labels))
 
 (defun report (ran root options &key (stream *standard-output*))
   "Check RAN against the roster under ROOT and print what it found: each

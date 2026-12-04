@@ -445,30 +445,16 @@
             do (format s "~A=" var)
                (cond
                  ((stringp val) (format s "<~A>" val))
-                 ((and (find-package '#:cl-xml-vocabularies/rdf)
-                       (funcall (find-symbol "LITERAL-P"
-                                             '#:cl-xml-vocabularies/rdf)
-                                val))
+                 ;; RDF's term accessors, called directly: this system
+                 ;; requires /rdf, which loads first (internal record plan-0747, decision
+                 ;; 1276; until then each was looked up by name)
+                 ((cl-xml-vocabularies/rdf:literal-p val)
                   (format s "\"~A\"^^~A@~A"
-                          (funcall (find-symbol "LITERAL-LEXICAL-FORM"
-                                                '#:cl-xml-vocabularies/rdf)
-                                   val)
-                          (or (funcall (find-symbol "LITERAL-DATATYPE"
-                                                    '#:cl-xml-vocabularies/rdf)
-                                       val)
-                              "")
-                          (or (funcall (find-symbol "LITERAL-LANGUAGE"
-                                                    '#:cl-xml-vocabularies/rdf)
-                                       val)
-                              "")))
-                 ((and (find-package '#:cl-xml-vocabularies/rdf)
-                       (funcall (find-symbol "BLANK-NODE-P"
-                                             '#:cl-xml-vocabularies/rdf)
-                                val))
-                  (format s "_:~A"
-                          (funcall (find-symbol "BLANK-NODE-LABEL"
-                                                '#:cl-xml-vocabularies/rdf)
-                                   val)))
+                          (cl-xml-vocabularies/rdf:literal-lexical-form val)
+                          (or (cl-xml-vocabularies/rdf:literal-datatype val) "")
+                          (or (cl-xml-vocabularies/rdf:literal-language val) "")))
+                 ((cl-xml-vocabularies/rdf:blank-node-p val)
+                  (format s "_:~A" (cl-xml-vocabularies/rdf:blank-node-label val)))
                  (t (format s "~S" val)))
                (write-char #\; s)))))
 

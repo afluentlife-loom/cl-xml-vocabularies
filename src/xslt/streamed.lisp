@@ -195,6 +195,22 @@
                   (list* :last-as-size rewritten (gethash ir *stream-sweep-memo*)))
             rewritten)))))
 
+(defun %stream-accumulator-calls-as-names (ir)
+  "IR with every fn:accumulator-after call written as its argument, the
+   accumulator's name — what is left to read once the drain has stepped
+   the accumulators over the context node (internal record plan-0731 H12). A list's
+   elements are rewritten, a dotted tail kept as it is."
+  (cond ((not (consp ir)) ir)
+        ((and (xeval:call-ir-p ir) (%stream-call-named-p ir "accumulator-after"))
+         (cons :sequence (mapcar #'%stream-accumulator-calls-as-names (xeval:call-args ir))))
+        (t (let* ((elements '())
+                  (tail (do ((rest ir (cdr rest)))
+                            ((not (consp rest)) rest)
+                          (push (%stream-accumulator-calls-as-names (car rest)) elements))))
+             (let ((out (nreverse elements)))
+               (setf (cdr (last out)) tail)
+               out)))))
+
 (defun stream-focus-sweep (ir ctx)
   "The sweep EVAL-XPATH-IN-CONTEXT takes its door by: STREAM-SWEEP's,
    except that a free-ranging IR whose fn:last() calls, read as the size
@@ -206,14 +222,27 @@
    is unknown until its end; an instruction iterating a list it holds (an
    xsl:for-each over ancestor-or-self::node(), climbing) knows it. Until
    internal record plan-0721 H9 `position() != last()' there took the whole-document
-   snapshot as `free-ranging /=' (streamable-137 -138 -139)."
+   snapshot as `free-ranging /=' (streamable-137 -138 -139). And a
+   free-ranging IR that consumes only through fn:accumulator-after calls
+   (each written as its name, %STREAM-ACCUMULATOR-CALLS-AS-NAMES, it is
+   motionless) is consuming: the door's drain answers it, one pass —
+   XSLT 3.0 §19.8.9.1 makes a call after a consuming sibling motionless,
+   which the typing kernel does not see (internal record plan-0731 H12:
+   accumulator-008s's `accumulator-after('sum') div
+   accumulator-after('count')', `free-ranging accumulator-after')."
   (let ((sweep (stream-sweep ir ctx)))
-    (if (and (eq sweep :free-ranging)
-             (>= (transform-context-size ctx) 0)
-             (%stream-ir-calls-p ir "last")
-             (eq (stream-sweep (%stream-last-as-size ir) ctx) :motionless))
-        :motionless
-        sweep)))
+    (cond ((and (eq sweep :free-ranging)
+                (>= (transform-context-size ctx) 0)
+                (%stream-ir-calls-p ir "last")
+                (eq (stream-sweep (%stream-last-as-size ir) ctx) :motionless))
+           :motionless)
+          ;; consuming through fn:accumulator-after alone: one drain
+          ;; (internal record plan-0731 H12)
+          ((and (eq sweep :free-ranging)
+                (%stream-accumulator-after-p ir)
+                (eq (stream-sweep (%stream-accumulator-calls-as-names ir) ctx) :motionless))
+           :consuming)
+          (t sweep))))
 
 (defun streamed-context-p (ctx)
   "Is CTX's context item a stream-node whose subtree is still unread?"
@@ -483,6 +512,9 @@
                                                     nav:*static-namespace-bindings*)))
            (list (car ir) (second ir) (%stream-normalize-focus-calls (third ir)))))
         ((and call-p (%stream-inlined-call ir)))
+        ;; a conversion (internal record plan-0731 H5): its operand, not its type
+        ((eq (car ir) :xslt-convert)
+         (list* :xslt-convert (%stream-normalize-focus-calls (second ir)) (cddr ir)))
         ((%stream-square-lookup-sequence ir)
          (%stream-normalize-focus-calls (%stream-square-lookup-sequence ir)))
         ((%stream-binding-map ir)
@@ -709,6 +741,9 @@
    path ending in a name test is element()* or attribute()*
    (%STREAM-NAME-TEST-PATH-KIND, internal record plan-0721 H15)."
   (let ((ir (%stream-unwrap ir)))
+    ;; a conversion's value is of its declared type (internal record plan-0731 H5)
+    (when (and (consp ir) (eq (car ir) :xslt-convert))
+      (return-from %stream-inline-static-type (third ir)))
     (when (%stream-name-test-path-kind ir)
       (return-from %stream-inline-static-type
         (xeval::fn-seq-type-ir (if (eq (%stream-name-test-path-kind ir) :attribute)
@@ -730,6 +765,18 @@
       (and (consp supplied) (not (xeval::st-unknown-p supplied))
            (xeval::sequence-type-subtype-p supplied (xeval::fn-seq-type-ir declared))
            t)))
+
+(defun %stream-node-type-p (declared)
+  "Is DECLARED, a SequenceType string, a type of nodes — its every value a
+   node()* — but not empty-sequence()? The function conversion rules
+   neither atomize nor promote for it (XPath 3.1 §3.1.5.2: atomization
+   applies `If the expected type is a sequence of an atomic type'), so a
+   value converted to it is the value itself when it matches, a type error
+   when not (internal record plan-0731 H5)."
+  (and declared
+       (let ((st (xeval::fn-seq-type-ir declared)))
+         (and (xeval::sequence-type-subtype-p st (xeval::fn-seq-type-ir "node()*"))
+              (not (xeval::sequence-type-subtype-p st (xeval::fn-seq-type-ir "empty-sequence()")))))))
 
 (defun %stream-inlinable-function (ir)
   "The stylesheet function IR, a call, names when its body is ONE
@@ -755,7 +802,10 @@
    admitting node()*), wrapped in the call's stamps unless the body's own
    are the same, its names then resolving alike and the kernel standing
    bare. NIL when two arguments are not literals, or a type needs
-   conversion (internal record plan-0717 H7)."
+   conversion (internal record plan-0717 H7) — but a kernel for a parameter of a node
+   type (%STREAM-NODE-TYPE-P) is wrapped in the conversion the walk makes
+   (MAKE-XSLT-CONVERT-IR: XPath 3.1 §3.1.5.2 does not atomize for a node
+   type, so the converted value is the value, checked; internal record plan-0731 H5)."
   (let ((node-var nil) (node-arg nil) (dot-p nil) (others '())
         (stamps (%stream-leading-stamps (second (first (xslt-function-body fn))))))
     (loop for (name . type) in (xslt-function-params fn)
@@ -773,8 +823,27 @@
                                                 (dolist (st *stream-normalize-stamps* k)
                                                   (setf k (list (first st) (second st) k)))))))
                       (unless (%stream-type-accepts-p (xeval::fn-seq-type-ir (if dot-p "node()" "node()*")) type)
-                        (return-from %stream-inline-arguments nil)))))
+                        ;; a kernel for a node type the conversion checks
+                        ;; (internal record plan-0731 H5)
+                        (if (and (not dot-p) (%stream-node-type-p type))
+                            (setf node-arg (make-xslt-convert-ir node-arg :argument (xslt-function-name fn)
+                                                                 name type))
+                            (return-from %stream-inline-arguments nil))))))
     (values node-var node-arg dot-p others)))
+
+(defun %stream-converted-once-p (node-arg body)
+  "Is NODE-ARG no conversion (MAKE-XSLT-CONVERT-IR), or one BODY, the
+   inlined body, holds exactly once? The call converts its argument once,
+   whether the body reads it or not (XPath 3.1 §3.1.5.1 Evaluating Static
+   and Dynamic Function Calls); a body that never reads it would drop the
+   check, one that read it twice would make it twice (internal record plan-0731 H5)."
+  (or (not (and (consp node-arg) (eq (car node-arg) :xslt-convert)))
+      (let ((n 0))
+        (labels ((walk (x)
+                   (cond ((eq x node-arg) (incf n))
+                         ((consp x) (walk (car x)) (walk (cdr x))))))
+          (walk body))
+        (= n 1))))
 
 (defun %stream-inlined-call (ir)
   "IR, a call on a stylesheet function, as the function's body with its
@@ -799,13 +868,17 @@
          (e (and fn (second (first (xslt-function-body fn))))))
     (when (and e (%stream-outer-focus-free-p e))
       (multiple-value-bind (node-var node-arg dot-p others) (%stream-inline-arguments fn (xeval:call-args ir))
-        (let ((sub (and node-var (%stream-inline-body e node-var node-arg dot-p others))))
-          (when sub
+        (let ((sub (and node-var (%stream-inline-body e node-var node-arg dot-p others)))
+              (as (xslt-function-return-type fn)))
+          ;; a converted argument is read exactly once, as the call reads it
+          (when (and sub (%stream-converted-once-p node-arg sub))
             (let ((norm (let ((*stream-inlining* (cons fn *stream-inlining*)))
                           (%stream-normalize-focus-calls sub))))
-              (and (%stream-type-accepts-p (%stream-inline-static-type norm)
-                                           (xslt-function-return-type fn))
-                   norm))))))))
+              (cond ((%stream-type-accepts-p (%stream-inline-static-type norm) as) norm)
+                    ;; a result of a node type the conversion checks
+                    ;; (internal record plan-0731 H5)
+                    ((%stream-node-type-p as)
+                     (make-xslt-convert-ir norm :result (xslt-function-name fn) nil as))))))))))
 
 (defvar *stream-focus-bodies* (make-hash-table :test 'eq :weakness :key :synchronized t)
   "A stylesheet function -> an alist (INDEX . BODY), its focus body for its
@@ -1122,7 +1195,25 @@
                  (list :simple-map prefix (car (last ir))))))
           ((%stream-fresh-copy-step-p step) (%stream-copy-step-kernel prefix step))
           ((%stream-union-head-path ir))
-          (t (%stream-head-kernel-map ir)))))
+          ;; an expression step after a striding prefix (internal record plan-0731 H6)
+          (t (or (%stream-head-kernel-map ir) (%stream-expression-step-map ir))))))
+
+(defun %stream-inserts-head-operands (k)
+  "(values G K) for K, fn:insert-before(A, P, B) with P an xs:integer
+   literal and exactly one of A and B %STREAM-GROUNDED-OPERAND-P — G that
+   one, K the other — else NIL. As a path's first step its value is read
+   only through the union of the path's nodes over its items (XPath 3.1
+   §3.3.1.1 Path operator), which F&O 3.1 §14.1.5 fn:insert-before's
+   reordering does not change; P is dropped, so only a P that cannot raise
+   an error is (internal record plan-0731 H2)."
+  (when (equal (%stream-sequence-function k) "insert-before")
+    (destructuring-bind (&optional a p b &rest more) (xeval:call-args k)
+      (let ((p (%stream-unwrap p)))
+        (when (and (null more) (consp p) (eq (car p) :number) (integerp (second p)))
+          (let ((ga (%stream-grounded-operand-p a))
+                (gb (%stream-grounded-operand-p b)))
+            (cond ((and ga (not gb)) (values a b))
+                  ((and gb (not ga)) (values b a)))))))))
 
 (defun %stream-union-head-path (ir)
   "`(G)/R union K/R' for IR, a path whose first step is a union beside a
@@ -1136,7 +1227,10 @@
    whatever their order, which is G/R's union K/R's (XPath 3.1 §3.4.2),
    G16's shape. The map `(G | K) ! R' (G14's head-kernel map) would not
    do: G's items may lie inside one another (U1, 2026-10-24: until then
-   `step union' or `step sequence', the whole-document snapshot)."
+   `step union' or `step sequence', the whole-document snapshot). A first
+   step fn:insert-before(A, P, B) is A's and B's union the same way
+   (%STREAM-INSERTS-HEAD-OPERANDS; internal record plan-0731 H2: until then `step
+   insert-before')."
   (let* ((steps (%stream-path-steps ir))
          (k (%stream-unwrap (first steps)))
          (rest (rest steps)))
@@ -1150,7 +1244,10 @@
                         (ops (cdr k))
                         (others (append (subseq ops 0 i) (nthcdr (1+ i) ops))))
                    (values (if (cdr others) (cons :sequence others) (first others))
-                           (nth i ops)))))
+                           (nth i ops))))
+                ;; fn:insert-before(A, P, B), one of A and B grounded
+                ;; (internal record plan-0731 H2)
+                (t (%stream-inserts-head-operands k)))
         ;; K's own steps spliced in: the walk takes no path as a step
         (when kernel
           (list :union
@@ -1224,10 +1321,25 @@
   "Does K, a path's first step, deliver nodes only, from the walk: a
    filter or a filter-category call (not fn:insert-before, whose inserted
    items may be atomic) over a path ending in an axis step, an axis step,
-   or fn:copy-of over one (G13)?"
+   or fn:copy-of over one (G13), or a treat or an XSLT conversion over
+   one (internal record plan-0731 H5) — or to a node type over anything, `.' included:
+   XPath 3.1 §3.14.5 Treat and §3.1.5.2 raise at a non-node, so either
+   spelling of a later step meets nodes only (H7b)?"
   (let ((k (%stream-unwrap k)))
     (cond ((not (consp k)) nil)
           ((eq (car k) :filter) (%stream-node-kernel-p (second k)))
+          ;; treat as, or the XSLT conversion, delivers its operand's items
+          ;; or raises (XPath 3.1 §3.14.5; internal record plan-0731 H5)
+          ((%stream-treat-operand k t)
+           (or (%stream-node-kernel-p (second k))
+               ;; to a node type, whatever its operand: a non-node raises
+               ;; there, before any later step reads it (internal record plan-0731 H7b)
+               (let ((item (second (third k))))
+                 (and (consp item) (eq (car item) :kind-test)
+                      (member (second item) '(:node :element :attribute :text :comment
+                                              :processing-instruction :document-node
+                                              :schema-element :schema-attribute :namespace-node))
+                      t))))
           ((%stream-copy-of-arg k) (%stream-node-kernel-p (%stream-copy-of-arg k)))
           ((%stream-sequence-function k)
            (and (not (equal (%stream-sequence-function k) "insert-before"))
@@ -1268,6 +1380,76 @@
                         (every #'%stream-axis-step-p (butlast rest))
                         (or (%stream-axis-step-p last) (%stream-atomic-step-p last)))))
       (list :simple-map k (if (cdr rest) (cons :path rest) last)))))
+
+(defun %stream-downward-expression-p (x)
+  "Does X return, from its context item, only nodes of that item's
+   subtree, in document order and once each: `.', a child, self or
+   attribute step, a path of such steps from `.', a filter, a treat or an
+   XSLT conversion (MAKE-XSLT-CONVERT-IR) over one, a filter-category call
+   keeping its first argument's order (not fn:insert-before, fn:unordered
+   or fn:outermost) over one, or a simple map of one over one? A filter,
+   a treat, a conversion and such a call keep or drop their operand's
+   items in order (XPath 3.1 §3.2.1, XPath 3.1 §3.14.5, F&O 3.1 §14.1); a
+   map of child steps over child steps concatenates subtrees in document
+   order (internal record plan-0731 H6)."
+  (let ((x (%stream-unwrap x)))
+    (cond ((not (consp x)) nil)
+          ((equal x '(:context-item)) t)
+          ((member (car x) '(:child :self :attribute)) t)
+          ((eq (car x) :path)
+           (let ((steps (%stream-path-steps x)))
+             (and steps
+                  (every (lambda (s) (and (consp s) (member (car s) '(:child :self :attribute)))) steps))))
+          ((eq (car x) :filter) (%stream-downward-expression-p (second x)))
+          ((member (car x) '(:treat :xslt-convert)) (%stream-downward-expression-p (second x)))
+          ((eq (car x) :simple-map)
+           (and (= (length x) 3)
+                (%stream-downward-expression-p (second x))
+                (%stream-downward-expression-p (third x))))
+          ((%stream-sequence-function x)
+           (and (not (member (%stream-sequence-function x) '("insert-before" "unordered" "outermost")
+                             :test #'string=))
+                (%stream-downward-expression-p (first (xeval:call-args x)))))
+          (t nil))))
+
+(defun %stream-expression-step-map (ir)
+  "`P ! (X/R…)' for IR, a path P/X/R… whose first step after the first
+   that is no axis step, X, follows a prefix P delivering nodes none of
+   which lies inside another (%STREAM-NODE-KERNEL-P,
+   %STREAM-STRIDING-KERNEL-P), X returning nodes of its context's subtree
+   in order (%STREAM-DOWNWARD-EXPRESSION-P) and every step of R going
+   down, an axis step or such an expression — else NIL; X/R… rewritten
+   the same way (%STREAM-EXPRESSION-TAIL). XPath 3.1 §3.3.1.1 Path
+   operator: E1/E2 is the union of E2's nodes over E1's items in document
+   order, which is then their concatenation, the simple map E1 ! E2 (XPath
+   3.1 §3.15). internal record plan-0731 H6: until then `step xslt-convert', `step
+   simple-map', the whole-document snapshot (function-5004 -5005 -5014)."
+  (let* ((steps (%stream-path-steps ir))
+         (i (position-if-not #'%stream-axis-step-p steps :start 1)))
+    (when i
+      (let* ((before (subseq steps 0 i))
+             (prefix (if (cdr before) (cons :path before) (first before)))
+             (x (nth i steps))
+             (rest (nthcdr (1+ i) steps)))
+        (when (and (%stream-node-kernel-p prefix)
+                   (%stream-striding-kernel-p prefix)
+                   (%stream-downward-expression-p x)
+                   (every (lambda (s) (or (%stream-downward-step-p s) (%stream-downward-expression-p s)))
+                          rest))
+          (list :simple-map prefix (%stream-expression-tail x rest)))))))
+
+(defun %stream-expression-tail (x rest)
+  "X/R… for %STREAM-EXPRESSION-STEP-MAP's right-hand operand: X alone
+   when R… is empty; for X a simple map A ! B, A ! (B/R…) — A's items
+   none inside another, B's nodes in each one's subtree, so the path's
+   union is again the concatenation (XPath 3.1 §3.3.1.1, XPath 3.1
+   §3.15); else the path X/R…, itself rewritten (%STREAM-PATH-AS-MAP)
+   (internal record plan-0731 H6)."
+  (let ((x* (%stream-unwrap x)))
+    (cond ((null rest) x)
+          ((and (consp x*) (eq (car x*) :simple-map) (= (length x*) 3))
+           (list :simple-map (second x*) (%stream-expression-tail (third x*) rest)))
+          (t (%stream-path-as-map (list* :path x rest))))))
 
 (defun %stream-unwrap (ir)
   "IR with COMPILE-XPATH's stamps peeled — (:xpath-1.0-compat IR),
@@ -1841,7 +2023,10 @@
    over its first argument — XSLT 3.0 §19.8.9's filter category, whose
    `first argument has operand usage transmission', at the arities F&O
    gives them, and fn:outermost (XSLT 3.0 §19.8.9.15) — else NIL. fn:innermost
-   is navigational there (`it needs to look ahead') and is not one."
+   is navigational there (`it needs to look ahead') and is not one.
+   fn:filter is one over copies only — fn:copy-of or fn:snapshot over a
+   walked kernel (%STREAM-COPY-OF-ARG): its function item may navigate
+   anywhere from a streamed node (internal record plan-0731 H14)."
   (and (consp ir) (xeval:call-ir-p ir)
        (let* ((head (xeval:call-name ir))
               (local (and (equal (xeval::%usage-prefix head) "fn")
@@ -1851,8 +2036,10 @@
                       (cdr (assoc local '(("head" 1) ("tail" 1) ("subsequence" 2 3) ("remove" 2)
                                           ("insert-before" 3) ("unordered" 1) ("one-or-more" 1)
                                           ("zero-or-one" 1) ("exactly-one" 1) ("trace" 1 2)
-                                          ("outermost" 1))
+                                          ("outermost" 1) ("filter" 2))
                                   :test #'string=)))
+              (or (string/= local "filter")
+                  (%stream-copy-of-arg (%stream-unwrap (first (xeval:call-args ir)))))
               local))))
 
 (defun %stream-sequence-unsupported (ir &optional climbing-ok)
@@ -1905,8 +2092,11 @@
    expr1; otherwise, it raises a dynamic error [err:XPDY0050]. If the
    value of expr1 is returned, the identity of any nodes in the value is
    preserved' — the items as the walk delivers them, each checked; XSLT
-   3.0 §19.8.8.6 Streamability of treat as Expressions."
-  (when (and (consp ir) (eq (car ir) :treat)
+   3.0 §19.8.8.6 Streamability of treat as Expressions. An XSLT function
+   conversion (:XSLT-CONVERT E SEQ-TYPE …, MAKE-XSLT-CONVERT-IR) is taken
+   the same way: for a node type it is the same check under its owner's
+   code (internal record plan-0731 H5)."
+  (when (and (consp ir) (member (car ir) '(:treat :xslt-convert))
              (consp (third ir)) (eq (car (third ir)) :seq-type)
              (not (equal (second (third ir)) '(:kind-test :empty-sequence)))
              (not (%stream-document-element-test-p (third ir))))
@@ -1936,7 +2126,35 @@
                                           :schema-attribute :namespace-node))))
          t)))
 
-(defun %stream-treat-consumer (seq-type fn)
+(defun %xslt-convert-value (value kind fn-name param as)
+  "VALUE converted to AS by the function conversion rules through their
+   owner: an argument's (KIND :ARGUMENT, COERCE-FUNCTION-ARG-FOR-AS, a
+   failure XPTY0004: XPath 3.1 §3.1.5.2 Function Conversion Rules) or a
+   result's (KIND :RESULT, COERCE-FUNCTION-RESULT-FOR-AS, XTTE0780: XSLT
+   3.0 §10.3.3 Function Result) — of the stylesheet function FN-NAME, its
+   parameter PARAM (internal record plan-0731 H5)."
+  (if (eq kind :result)
+      (coerce-function-result-for-as value as fn-name)
+      (coerce-function-arg-for-as value as fn-name param)))
+
+(defun make-xslt-convert-ir (e kind fn-name param as)
+  "(:XSLT-CONVERT E SEQ-TYPE KIND FN-NAME PARAM AS): E's value converted
+   to AS, the declared type of FN-NAME's parameter PARAM (KIND :ARGUMENT)
+   or result (KIND :RESULT), SEQ-TYPE AS's parsed form, which the walk
+   reads as treat's (%STREAM-TREAT-OPERAND). The streaming inliner writes
+   it where a node argument or a result needs the conversion's check
+   (%STREAM-INLINED-CALL, internal record plan-0731 H5); the tree evaluates it by
+   %XSLT-CONVERT-VALUE (its IR extension, below)."
+  (list :xslt-convert e (xeval::fn-seq-type-ir as) kind fn-name param as))
+
+(xeval:register-ir-extension
+ :xslt-convert
+ (lambda (ir env)
+   (destructuring-bind (e seq-type kind fn-name param as) (rest ir)
+     (declare (ignore seq-type))
+     (%xslt-convert-value (xeval:eval-xpath-ir e env) kind fn-name param as))))
+
+(defun %stream-treat-consumer (seq-type fn &optional form)
   "(values CONSUMER FINISH) for `E treat as SEQ-TYPE' over E's walk: each
    item checked against SEQ-TYPE's item type as it arrives, open, and
    passed to FN; FINISH judges the count against the occurrence. The
@@ -1944,19 +2162,33 @@
    mismatch raises its XPDY0050, as XPath 3.1 §3.14.5 Treat has it; a
    count outside the occurrence raises the same code (XPath 3.1 §2.5.5
    SequenceType Matching: the value matches only when its items and its
-   cardinality do)."
+   cardinality do). When FORM, the walked form, is an (:XSLT-CONVERT …)
+   the walk takes as treat (internal record plan-0731 H5), a mismatch is raised by the
+   conversion's owner instead (%XSLT-CONVERT-VALUE), handed a value that
+   fails it alike: the item that did not match, or the count's worth of
+   the first item."
   (let ((item-type (list :seq-type (second seq-type)))
-        (count 0))
-    (values (lambda (item pos)
-              (dolist (i (select-items-list item))
-                (incf count)
-                (xeval::apply-treat-expression i item-type))
-              (funcall fn item pos))
-            (lambda ()
-              (unless (%stream-occurrence-fits-p (third seq-type) count)
-                (xeval::eval-error :XPDY0050
-                                   "treat as: ~d item~:p do not match the occurrence of the declared type"
-                                   count))))))
+        (convert (and (consp form) (eq (car form) :xslt-convert) form))
+        (count 0) (first-item nil))
+    (flet ((refuse (value)
+             (if convert
+                 (destructuring-bind (kind fn-name param as) (cdddr convert)
+                   (%xslt-convert-value value kind fn-name param as))
+                 (xeval::eval-error :XPDY0050
+                                    "treat as: ~d item~:p do not match the occurrence of the declared type"
+                                    count))))
+      (values (lambda (item pos)
+                (dolist (i (select-items-list item))
+                  (when (zerop count) (setf first-item i))
+                  (incf count)
+                  (if convert
+                      (handler-case (xeval::apply-treat-expression i item-type)
+                        (error () (refuse (list i))))
+                      (xeval::apply-treat-expression i item-type)))
+                (funcall fn item pos))
+              (lambda ()
+                (unless (%stream-occurrence-fits-p (third seq-type) count)
+                  (refuse (make-list count :initial-element first-item))))))))
 
 (defun %stream-copy-of-item (item)
   "ITEM as fn:copy-of delivers it (XSLT 3.0 §18.3): an element the walk
@@ -3768,6 +4000,22 @@
               (apply (find-symbol "trace" (cl-xml-vocabularies/eqname:fn-home))
                      (reverse acc) (and args (list label)))))))
 
+(defun %stream-filter-consumer (args pass ctx)
+  "(values CONSUMER NIL) for fn:filter(S, $f) over S's walk: $f, the one
+   further argument in ARGS, evaluated once in CTX and coerced as
+   FN:|filter| coerces it (FN::COERCE-TO-VERSIONED-CALLBACK: a boolean
+   result, the 4.0 arity-2 form given the position); each delivery
+   passed when $f is true of it. F&O 3.1 §16.2.2 fn:filter: `Returns
+   those items from the sequence $seq for which the supplied function $f
+   returns true' (internal record plan-0731 H14)."
+  (let ((f (first (select-items-list (eval-xpath-in-context (first args) ctx)))))
+    (multiple-value-bind (keep pos-p)
+        (cl-xml-vocabularies/fn::coerce-to-versioned-callback f 1 2 :boolean :boolean?)
+      (values (lambda (item pos)
+                (when (if pos-p (funcall keep item pos) (funcall keep item))
+                  (funcall pass item)))
+              nil))))
+
 (defun %stream-sequence-consumer (local args fn ctx)
   "(values CONSUMER FINISH) for the filter-category function LOCAL (XSLT
    3.0 §19.8.9) over a walked first argument: CONSUMER takes S's items
@@ -3783,6 +4031,7 @@
         ((member local '("one-or-more" "zero-or-one" "exactly-one") :test #'string=)
          (%stream-cardinality-consumer local #'pass))
         ((string= local "trace") (%stream-trace-consumer args #'pass ctx))
+        ((string= local "filter") (%stream-filter-consumer args #'pass ctx))
         (t (let ((keep (%stream-position-test local args ctx)))
              (values (lambda (item pos) (when (funcall keep pos) (pass item))) nil)))))))
 
@@ -4043,7 +4292,7 @@
         ;; (the chain sees only admitted kernels: CLIMBING-OK, G26)
         ((%stream-treat-operand ir t)
          (multiple-value-bind (consumer finish)
-             (%stream-treat-consumer (third ir) (filtered (%stream-usage-consumer fn usage)))
+             (%stream-treat-consumer (third ir) (filtered (%stream-usage-consumer fn usage)) ir)
            (inner (%stream-treat-operand ir t) (if (eq usage :inspection) :inspection :transmission)
                   consumer finish)))
         ;; fn:copy-of(K): K walked under :COPY, its captures fn:copy-of's
@@ -4540,6 +4789,19 @@
         (when ann
           (nav:sink-annotation ann (cons (nav:namespace-uri a) (nav:local-name a))))))))
 
+(defun %stream-attribute-parts (attribute)
+  "(values URI LOCAL PREFIX VALUE) of ATTRIBUTE, one of a streamed element's: a
+   stream attribute, or one its schema gives by default, which a validated
+   stream's element has among them (DOM:*DEFAULT-ATTRIBUTE-MATERIALIZER*) and no
+   event carried. Each copy of a streamed element asked every attribute for a
+   stream attribute's slots until internal record plan-0753, and raised a TYPE-ERROR on the
+   second kind."
+  (if (nav:stream-attribute-p attribute)
+      (values (nav:namespace-uri attribute) (nav:local-name attribute)
+              (nav:sta-prefix attribute) (nav:sta-value attribute))
+      (values (nav:namespace-uri attribute) (nav:local-name attribute)
+              (extract-prefix (nav:qualified-name attribute)) (nav:string-value attribute))))
+
 (defun %stream-sink-open (node bindings &optional ancestor)
   "Open a copy of the streamed element NODE in NAV:*SINK*, declaring
    BINDINGS except the one NODE's own name declares — the sink's
@@ -4553,7 +4815,7 @@
     (nav:sink-namespaces bindings :skip-prefix (or (nav:stn-prefix node) "")))
   (let ((attributes (nav:attributes node)))
     (dolist (a attributes)
-      (nav:sink-attribute (nav:namespace-uri a) (nav:local-name a) (nav:sta-prefix a) (nav:sta-value a)))
+      (multiple-value-call #'nav:sink-attribute (%stream-attribute-parts a)))
     (%stream-sink-annotations node attributes ancestor)))
 
 (defun %stream-sink-subtree (node)
@@ -5015,7 +5277,7 @@
        (streamed-eval-xpath select-ir ctx)
        (eval-xpath-in-context select-ir (stream-degrade-context ctx reason)))))
 
-(defun stream-select-items (select-ir ctx fn &key (usage :transmission))
+(defun stream-select-items (select-ir ctx fn &key (usage :transmission) climbing-ok)
   "SELECT-IR, consuming, over CTX's open streamed context node: FN is
    called with (ITEM POSITION SIZE) per selected node as it arrives,
    SIZE -1 because a stream's size is known only at its end (FN:LAST
@@ -5057,8 +5319,9 @@
               (dolist (item (select-items-list (eval-xpath-in-context op ctx)))
                 (funcall fn item (incf pos) -1)))))
       (return-from stream-select-items nil)))
+  ;; CLIMBING-OK: the caller reads each item where it stands (internal record plan-0731 H11)
   (let* ((normalized (%stream-normalize-focus-calls (%stream-self-copies select-ir)))
-         (reason (stream-kernel-unsupported normalized)))
+         (reason (stream-kernel-unsupported normalized climbing-ok)))
     (if reason
         (let* ((items (%stream-unwalked-items select-ir ctx reason))
                (size (length items)))
@@ -5070,17 +5333,32 @@
           (stream-walk normalized (transform-context-context-node ctx) ctx usage
                        (lambda (item pos) (funcall fn item pos -1)))))))
 
-(defun map-selected-items (select-ir ctx fn)
+(defun %stream-motionless-body-p (body ctx)
+  "Is BODY, xsl:for-each's sequence constructor read as a fan-out branch
+   (STREAM-BRANCH-OPERANDS), free of any consuming operand and of any
+   instruction the fan-out refuses? It then reads each item where it
+   stands, so a climbing select may hand its open ancestors over: XSLT
+   3.0 §19.8.4.18 Streamability of xsl:for-each, `The sweep of the
+   instruction is the wider of the sweep of the select expression and the
+   sweep of the contained sequence constructor' (internal record plan-0731 H11)."
+  (multiple-value-bind (operands reason) (stream-branch-operands body ctx)
+    (and (null reason) (null operands))))
+
+(defun map-selected-items (select-ir ctx fn &optional body)
   "Evaluate SELECT-IR in CTX and call FN with (ITEM POSITION SIZE) per
    item — streamed when the context is an open stream-node the select
    consumes, from the materialised list otherwise. A select a streamed
    group body's per-member instruction already ran over (its output in
-   *STREAM-PRECOMPUTED*, %STREAM-GROUP-RUN) emits that output instead."
+   *STREAM-PRECOMPUTED*, %STREAM-GROUP-RUN) emits that output instead.
+   BODY, xsl:for-each's sequence constructor: when it is motionless
+   (%STREAM-MOTIONLESS-BODY-P) a climbing select is walked, each item
+   read where it stands (XSLT 3.0 §19.8.4.18; internal record plan-0731 H11)."
   (let ((out (and *stream-precomputed* (gethash select-ir *stream-precomputed*))))
     (when (stream-group-output-p out)
       (return-from map-selected-items (%stream-emit-group-output out))))
   (if (consuming-select-p select-ir ctx)
-      (stream-select-items select-ir ctx fn)
+      (stream-select-items select-ir ctx fn
+                           :climbing-ok (and body (%stream-motionless-body-p body ctx)))
       (let* ((items (select-items-list (eval-xpath-in-context select-ir ctx)))
              (size (length items)))
         (loop for item in items
@@ -5098,10 +5376,17 @@
         (when *copy-namespaces*
           (copy-namespace-nodes builder (nav:in-scope-namespace-bindings node) prefix))
         (loop for (p . u) in (nav:stn-namespaces node)
-              do (append-namespace builder p u)))
+              unless (and (zerop (length u)) (%stream-no-default-around-p node))
+                do (append-namespace builder p u)))
     (dolist (a (nav:attributes node))
-      (append-attribute builder (nav:namespace-uri a) (nav:local-name a)
-                        (nav:sta-prefix a) (nav:sta-value a)))))
+      (multiple-value-call #'append-attribute builder (%stream-attribute-parts a)))))
+
+(defun %stream-no-default-around-p (node)
+  "Has the parent of the streamed element NODE no default namespace? An
+   xmlns=\"\" on NODE then undoes nothing, and its copy below the copied node
+   records none: it is no namespace node, and would stop the default the copy's
+   new parent hands down (NAV:*STYLESHEET-NAMESPACE-NODES*)."
+  (zerop (length (nav:namespace-uri-for-prefix (nav:parent-node node) ""))))
 
 (defun stream-copy-element (node builder)
   "A deep copy of the open streamed element NODE into BUILDER, as the
@@ -5409,16 +5694,50 @@
        (eq (stream-sweep (second form) ctx) :motionless)
        (%stream-leaf-kernel-p (second form))))
 
+(defun %stream-absent-focus-call-p (form ctx)
+  "Is FORM an xsl:call-template whose target (CALLED-TEMPLATE, as
+   EXEC-CALL-TEMPLATE finds it) declares xsl:context-item use=\"absent\"?
+   XSLT 3.0 §19.8.4.9 Streamability of xsl:call-template counts the
+   implicit context item an operand `unless the called template has an
+   xsl:context-item element specifying use=\"absent\"', and inside such a
+   template current-group() and current-grouping-key() are absent too
+   (XSLT 3.0 §14.2, §14.3): the call reads nothing streamed but its
+   with-params, which the fan-out walks as operands; it runs where its
+   instruction runs (internal record plan-0731 H8: until then `a fan-out branch with
+   call-template', si-fork-113 -114)."
+  (and (eq (car form) :call-template)
+       (let ((tmpl (called-template (second form) (transform-context-stylesheet ctx))))
+         (and tmpl (eq (xslt-template-context-item-use tmpl) :absent)))))
+
+(defun %stream-entries-map-p (form)
+  "Is FORM, met in a streamed group body (XEVAL::*STREAM-CURRENT-GROUP*
+   bound), an xsl:map — (:map BODY [DUPLICATES]) — whose sequence
+   constructor is xsl:map-entry instructions only? XSLT 3.0 §19.8.4.23
+   Streamability of xsl:map: `If the sequence constructor within the
+   instruction consists exclusively of xsl:map-entry instructions …
+   grounded and the widest sweep of the xsl:map-entry children' — each
+   entry a branch, as an xsl:fork's are (XSLT 3.0 §19.8.4.20), so the
+   group body's walk goes through it, its entries' operands the body's
+   own (internal record plan-0731 H9; xsl:fork's walk-through, internal record plan-0717 H13)."
+  (and xeval::*stream-current-group*
+       (eq (car form) :map)
+       (consp (cdr form)) (listp (second form)) (second form)
+       (every (lambda (f) (and (consp f) (eq (car f) :map-entry))) (second form))))
+
 (defun %stream-group-walk-through-p (form ctx)
   "Is FORM, one of +STREAM-FAN-OUT-REFUSED-HEADS+, one a streamed group
    body walks through rather than refuses: an xsl:copy with no select
    (%STREAM-FOCUS-KEEPING-COPY-P, internal record plan-0717 H12), an xsl:fork, whose
    operands are the body's own (XSLT 3.0 §19.8.4.20, internal record plan-0717 H13), an
    xsl:apply-templates over the context item's childless items
-   (%STREAM-LEAF-APPLY-P, internal record plan-0717 H16)?"
+   (%STREAM-LEAF-APPLY-P, internal record plan-0717 H16)? Or, in any branch, an
+   xsl:call-template on a template whose focus is absent
+   (%STREAM-ABSENT-FOCUS-CALL-P, internal record plan-0731 H8)."
   (or (%stream-focus-keeping-copy-p form)
       (and xeval::*stream-current-group* (eq (car form) :fork))
-      (%stream-leaf-apply-p form ctx)))
+      (%stream-entries-map-p form)
+      (%stream-leaf-apply-p form ctx)
+      (%stream-absent-focus-call-p form ctx)))
 
 (defun %stream-branch-operand-usage (head index usage)
   "The usage the instruction HEAD gives its INDEX-th operand (0-based,
@@ -5525,6 +5844,20 @@
                       p))))
         plan)))
 
+(defun %stream-atomic-operand (op)
+  "OP, a fan-out or group body operand (IR . USAGE), with USAGE :NAVIGATION
+   made :ABSORPTION when IR's value is atomic — a path, map or comma
+   ending in atomic steps (%STREAM-ATOMIC-STEP-P). XSLT 3.0 §19.3 Operand
+   Roles: `The usage of an operand role is relevant only when the value of
+   an operand supplied in that role is a node, or a sequence that contains
+   nodes'; the door's absorption atomizes, the identity on atomic values
+   (internal record plan-0731 H9: an xsl:variable's or xsl:map-entry's select over
+   current-group() was `usage navigation of a kernel under path in a
+   group body', si-group-049, si-fork-812 -813)."
+  (if (and (eq (cdr op) :navigation) (%stream-atomic-step-p (%stream-unwrap (car op))))
+      (cons (car op) :absorption)
+      op))
+
 (defun %stream-precompute-usage (op plan)
   "The usage a fan-out operand OP's kernel is walked under: its parent's,
    else the operand's own — and fn:copy-of's copies, which navigation
@@ -5559,6 +5892,8 @@
    a shape the walk does not evaluate, a usage that would hand the node
    over (transmission, navigation), fn:accumulator-after."
   (let* ((node (transform-context-context-node ctx))
+         ;; an atomic operand's navigation is its absorption (internal record plan-0731 H9)
+         (operands (mapcar #'%stream-atomic-operand operands))
          (plans (mapcar (lambda (op)
                           (cons op (%stream-tee-plan (stream-kernel-plan (car op) ctx) (cdr op)
                                                      (cdr operands))))
@@ -5680,6 +6015,29 @@
                    (%stream-rewrite-ir ir (second k) var) t t))
           (t (values kernel (%stream-rewrite-ir ir kernel var) nil nil)))))
 
+(defun %stream-group-climb-path-p (path)
+  "Is PATH, stamps peeled, `current-group()/C…[/@a]' — fn:current-group()
+   its first step, then one or more parent or ancestor steps with no
+   predicate, then at most one attribute step with none? From each member
+   it reaches the member's ancestors, open when the member arrives, and
+   their attributes, read at their start tags: XSLT 3.0 §19.8.8.9
+   Streamability of Axis Steps and §19.4 Determining the Posture of a
+   Construct, a parent step from a striding posture climbing, an attribute
+   step after it striding (internal record plan-0731 H10)."
+  (let ((p (%stream-unwrap path)))
+    (and (consp p) (eq (car p) :path)
+         (%stream-current-group-call-p (%stream-unwrap (second p)))
+         (let* ((steps (cddr p))
+                (climb (loop for s in steps
+                             while (and (consp s) (member (car s) '(:parent :ancestor :ancestor-or-self))
+                                        (= (length s) 2))
+                             count t))
+                (tail (nthcdr climb steps)))
+           (and (plusp climb)
+                (or (null tail)
+                    (and (null (cdr tail)) (consp (car tail))
+                         (eq (car (car tail)) :attribute) (= (length (car tail)) 2))))))))
+
 (defun %stream-group-kernel-usage (parent index usage)
   "The usage of a group operand's kernel, operand INDEX of PARENT (NIL: the
    kernel is the operand, of USAGE): the parent's (STREAM-KERNEL-USAGE) —
@@ -5690,12 +6048,37 @@
    sweep of that operand' — its items go where the comma's go, the others
    spliced around them (G5; internal record plan-0717 H11)."
   (cond ((null parent) usage)
+        ;; a climb from each member: the member inspected where it
+        ;; stands (internal record plan-0731 H10)
+        ((and (eql index 1) (%stream-group-climb-path-p parent)) :inspection)
         ((and (consp parent) (eq (car parent) :sequence)
               (loop for op in (cdr parent)
                     for i from 1
                     always (or (= i index) (%stream-grounded-operand-p op))))
          usage)
         (t (stream-kernel-usage parent index))))
+
+(defun %stream-atomic-kernel-usage (usage item-kernel parent)
+  "USAGE, a group kernel's, or :COPY when it is one the group door would
+   refuse, ITEM-KERNEL delivers atomic values only — a path, map or comma
+   ending in atomic steps (%STREAM-ATOMIC-STEP-P) — and PARENT is a
+   function call. XSLT 3.0 §19.3 Operand Roles: `The usage of an operand
+   role is relevant only when the value of an operand supplied in that
+   role is a node, or a sequence that contains nodes'; :COPY touches only
+   an open streamed node, so the kernel's atomic values reach its parent
+   as they are — the usage %STREAM-PLAN-USAGE gives a grounded kernel
+   (internal record plan-0712 L1). Under a constructor the map kernel beside another is
+   tee'd to `copy-of(S) ! E' (%STREAM-TEE-PLAN), whose deliveries under
+   :COPY are S's copies, E dropped — xslt40 array-007, `array
+   {current-group()/@name/string()}' beside `sum(current-group()/@pop)',
+   the bands at H13's first cut; recorded in internal record plan-0731, not admitted.
+   internal record plan-0731 H13: `insert-before(current-group()/string(@value), …)',
+   si-group-028."
+  (if (and (not (member usage '(:absorption :inspection :copy)))
+           parent (xeval:call-ir-p (%stream-unwrap parent))
+           (%stream-atomic-step-p (%stream-unwrap item-kernel)))
+      :copy
+      usage))
 
 (defun %stream-group-plan (op ctx)
   "(values PLAN GROUP-ROOTED-P) for a group body's operand OP — (IR .
@@ -5710,6 +6093,13 @@
                  (%stream-group-context-call
                   (lambda ()
                     (multiple-value-bind (kernel parent index stamps) (find-stream-kernel ir* ctx)
+                      ;; a climb from each member: current-group() under
+                      ;; the path, the operand rewritten whole over its
+                      ;; values whatever holds the path (internal record plan-0731 H10)
+                      (when (and kernel (%stream-group-climb-path-p kernel))
+                        (setf parent (%stream-unwrap kernel)
+                              kernel (second parent)
+                              index 1))
                       (if (null kernel)
                           (cons (make-stream-kernel-plan
                                  :reason (format nil "no single consuming kernel under ~a in a group body"
@@ -5732,7 +6122,11 @@
                                            :kernel item-kernel :stamps stamps
                                            :parent (or parent (and filtered :group-filter))
                                            :index index
-                                           :usage (%stream-group-kernel-usage parent index (cdr op))
+                                           ;; atomic deliveries under a call: :copy
+                                           ;; (internal record plan-0731 H13)
+                                           :usage (%stream-atomic-kernel-usage
+                                                   (%stream-group-kernel-usage parent index (cdr op))
+                                                   item-kernel parent)
                                            :rewritten (and (or parent filtered) rewritten)
                                            :var var))
                                       grouped))))))))))
@@ -5862,7 +6256,9 @@
          (multiple-value-bind (ops r) (stream-branch-operands body ctx (%stream-tree-content-p ctx))
            ;; a map constructor's consuming entries, each an operand
            ;; (internal record plan-0717 H8)
-           (values (if r ops (%stream-group-map-ctor-expansion ops ctx)) r))))
+           ;; (internal record plan-0731 H9: an atomic operand's navigation, absorption)
+           (values (if r ops (%stream-group-map-ctor-expansion (mapcar #'%stream-atomic-operand ops) ctx))
+                   r))))
     (cond
       (reason (values nil reason))
       ((and (find :instruction operands :key #'cdr)

@@ -303,6 +303,31 @@
    door where a text becomes IR asks it and refuses by its own condition."
   (> (ir-nesting-depth ir +ir-nesting-limit+) +ir-nesting-limit+))
 
+(defun pre-recommendation-map-entry-p (expr)
+  "Does the text EXPR write a map constructor's entry with `:=' between its
+   key and value — `map{ KEY := VALUE }', the XSLT 3.0 drafts' syntax, where
+   XPath 3.1 §3.11.1.1 (Map Constructors) writes `KEY : VALUE'? A scan of
+   the text, string literals skipped: a `:=' at the top brace level of a
+   `map {' … `}'. Asked only of a text the grammar has refused, to name the
+   construct in its XPST0003 (internal record plan-0729 item 3)."
+  (let ((n (length expr)) (i 0))
+    (loop
+      (let ((m (search "map" expr :start2 i)))
+        (unless m (return nil))
+        (let ((j (position-if-not (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return)))
+                                  expr :start (+ m 3))))
+          (when (and j (char= (char expr j) #\{))
+            (let ((depth 1) (delimiter nil))
+              (loop for k from (1+ j) below n
+                    for c = (char expr k)
+                    do (cond (delimiter (when (char= c delimiter) (setf delimiter nil)))
+                             ((member c '(#\" #\')) (setf delimiter c))
+                             ((char= c #\{) (incf depth))
+                             ((char= c #\}) (decf depth) (when (zerop depth) (return)))
+                             ((and (= depth 1) (char= c #\:) (< (1+ k) n) (char= (char expr (1+ k)) #\=))
+                              (return-from pre-recommendation-map-entry-p t))))))
+          (setf i (+ m 3)))))))
+
 (defun parse-xpath (expr)
   "Parse an XPath 2.0 expression string into s-expression IR.
    Signals XPATH-PARSE-ERROR on syntax errors."
@@ -319,9 +344,15 @@
              ;; code. 14 conformance cases in the sampled sets asked
              ;; for XPST0003 and got a message that was right about
              ;; everything except its name.
+             ;; …naming the XSLT 3.0 drafts' `map{ k := v }' when the
+             ;; text writes it: the code is the grammar's, the message the
+             ;; implementation's to add (XPath 3.1 §2.3.2; internal record plan-0729 item 3)
              (error 'xpath-parse-error
-                    :format-control "[XPST0003] XPath parse error: ~A in: ~A"
-                    :format-arguments (list c expr))))))
+                    :format-control "[XPST0003] XPath parse error: ~@[~A: ~]~A in: ~A"
+                    :format-arguments
+                    (list (and (pre-recommendation-map-entry-p expr)
+                               "declined:pre-recommendation-map-syntax — `map{ KEY := VALUE }' is the XSLT 3.0 drafts' map constructor, not the Recommendation's (XPath 3.1 §3.11.1.1 writes `KEY : VALUE')")
+                          c expr))))))
     ;; XPath 4.0's namespace prolog (%XPATH-NAMESPACE-PROLOG): its
     ;; declarations are the expression's own static context, stamped
     ;; INSIDE whatever the host stamps around the IR — the evaluator

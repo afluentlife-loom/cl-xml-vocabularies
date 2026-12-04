@@ -31,7 +31,9 @@
 ;;; --- XSD through the engine -------------------------------------------------
 
 (defun %xpath (expr)
-  (funcall (find-symbol "EVALUATE-XPATH" "CL-XML-VOCABULARIES/EVAL") expr))
+  ;; called directly: this system depends on /xpath, so the evaluator loads
+  ;; first (internal record plan-0747, decision 1276; until then looked up by name)
+  (cl-xml-vocabularies/eval:evaluate-xpath expr))
 
 (defun %lit (s)
   "S as an XPath string literal."

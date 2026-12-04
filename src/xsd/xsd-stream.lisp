@@ -86,6 +86,11 @@
    (found :initform '() :accessor %xvt-found
           :documentation "The Layer V violations reported, newest first: what an
            obligation's check found is the cells it added.")
+   (constrained :initform (make-hash-table :test 'eq) :reader %xvt-constrained
+                :documentation "Open element → its frame, for each whose declaration
+                 has a value constraint and which is assessed and not nilled: empty
+                 for nearly every schema, so an element's end asks its count alone
+                 (%XVT-DEFAULT-TEXT; internal record plan-0753).")
    (unjudged :initform '() :accessor xsd-tap-unjudged-scopes
              :documentation "The :SCOPE obligations XSD-TAP-SCOPE-CHECK's default
               method left unjudged, newest first."))
@@ -212,6 +217,10 @@
       (%note-provisional-annotation node (vframe-type frame)))
     (when decl
       (nav:open-obligation tap :scope node decl))
+    ;; a value constraint to settle, as %VFRAME-OPEN left it: an assessed
+    ;; element that may take its default (%XVT-DEFAULT-TEXT)
+    (when (consp (vframe-fixed-mark frame))
+      (setf (gethash node (%xvt-constrained tap)) frame))
     content))
 
 (defun %xvt-open-idrefs (tap ids node)
@@ -309,6 +318,8 @@
     (ecase (nav:ob-kind ob)
       (:content
        (let ((frame (nav:ob-data ob)))
+         (when (plusp (hash-table-count (%xvt-constrained tap)))
+           (remhash (nav:ob-scope ob) (%xvt-constrained tap)))
          (%vframe-close ctx frame)
          (%vframe-release ctx frame)
          (setf (nav:ob-data ob) nil))
@@ -470,20 +481,39 @@
          (nav:ob-data state)
          (%frame-empties-whitespace-p (nav:ob-data state)))))
 
+(defun %xvt-default-text (tap node)
+  "The default or fixed value the open element NODE takes, its end at hand, by
+   TAP's frame for it, or NIL (XSD 1.1 Part 1 §3.3.4.3 Element Locally Valid
+   (Element) clause 5.1, ELEMENT-VALUE-CONSTRAINT-TAKEN, asked of the kinds its
+   events showed): the judgement %VFRAME-CLOSE makes of it a moment later. internal record plan-0753."
+  (and (plusp (hash-table-count (%xvt-constrained tap)))
+       (let ((frame (gethash node (%xvt-constrained tap))))
+         (and frame (element-value-constraint-taken (vframe-decl frame) (vframe-kinds frame))))))
+
 (defun xsd-tap-attach (tap doc &key (empty (xvt-provisional tap)))
   "Add TAP to the stream document DOC (NAV:STREAM-ADD-FOLD-TAP) as a
    stripped tap — it judges the document as written, so each whitespace
    text node the stream drops still reaches its frames (NAV:TAP-STRIPPED) —
    and, when EMPTY (by default when it annotates provisionally: presents
-   the PSVI, not only judges it), make the stream drop the whitespace PSVI
-   construction empties, as the tree route discards it
-   (NAV:STREAM-SET-EMPTY-DECISION; XDM 3.1 §6.7.4; W3c, 2026-10-21). A
+   the PSVI, not only judges it), make the stream present the PSVI's values:
+   it drops the whitespace PSVI construction empties, as the tree route
+   discards it (NAV:STREAM-SET-EMPTY-DECISION; XDM 3.1 §6.7.4; W3c,
+   2026-10-21), each valid attribute has its [schema normalized value] as
+   its string before the element reaches the body (XDM 3.1 §6.3.4 Construction
+   from a PSVI), and an element that takes its declaration's default or fixed
+   value has it as its text (NAV:STREAM-SET-DEFAULT-TEXT; XDM 3.1 §6.2.4
+   Construction from a PSVI; internal record plan-0753). A
    host that strips the annotations again but still reads the PSVI's
    children passes EMPTY T (input-type-annotations=\"strip\": the tree
    route discards the whitespace before it strips; W3d). Returns TAP."
   (nav:stream-add-fold-tap doc tap :stripped t)
   (when empty
-    (nav:stream-set-empty-decision doc (lambda (parent) (%xvt-empties-whitespace-p tap parent))))
+    (nav:stream-set-empty-decision doc (lambda (parent) (%xvt-empties-whitespace-p tap parent)))
+    (nav:stream-set-default-text doc (lambda (element) (%xvt-default-text tap element)))
+    (setf (vctx-normalize (xvt-ctx tap))
+          (lambda (attribute value)
+            (when (nav:stream-attribute-p attribute)
+              (setf (nav:sta-value attribute) value)))))
   tap)
 
 (defun xsd-validate-stream (input vocabularies &rest keys

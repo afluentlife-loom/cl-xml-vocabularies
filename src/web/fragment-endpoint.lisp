@@ -8,8 +8,13 @@
 ;;;; Response shape:
 ;;;;
 ;;;;   200 + application/xhtml+xml — the resolved fragment serialised
-;;;;   404 — doc or xpointer didn't resolve
-;;;;   400 — missing doc parameter, malformed xpointer
+;;;;   404 — xpointer didn't resolve, or resolved to what is no node (the
+;;;;         body says which); doc names a directory
+;;;;   403 — doc names no file under the document root
+;;;;   400 — missing or empty doc parameter, a doc that is not well-formed,
+;;;;         malformed xpointer, an xpointer() expression that fails (its W3C
+;;;;         code in the body), a query string that is not percent-encoded
+;;;;         UTF-8
 ;;;;
 ;;;; Security: the `doc` parameter is resolved against
 ;;;; *DOCUMENT-ROOT* with an explicit containment check — requests
@@ -37,6 +42,22 @@
    cl-xml-vocabularies/xinclude:*fragment-endpoint-path* for the
    htmx-rewrite output to reach this endpoint.")
 
+(define-condition undecodable-query (error)
+  ((text :initarg :text :reader undecodable-query-text))
+  (:report (lambda (c stream)
+             (format stream "the query string is not percent-encoded UTF-8: ~a" (undecodable-query-text c))))
+  (:documentation "A request whose query string names nothing: a % with no two
+   hexadecimal digits after it, or octets that are no UTF-8. Answered 400 by
+   each handler (ANSWERING-UNDECODABLE-QUERIES)."))
+
+(defun answering-undecodable-queries (handler)
+  "HANDLER, a Clack handler, with a request whose query string it cannot decode
+   answered 400 naming why."
+  (lambda (env)
+    (handler-case (funcall handler env)
+      (undecodable-query (c)
+        (list 400 '(:content-type "text/plain") (list (princ-to-string c)))))))
+
 (defun parse-query-string (qs)
   "Parse a URL query string 'a=1&b=2' into an alist."
   (when (and qs (plusp (length qs)))
@@ -55,15 +76,17 @@
                                                      :adjustable t)))
       (labels ((flush ()
                  (when (plusp (length octets))
-                   (write-string (babel:octets-to-string octets :encoding :utf-8)
+                   (write-string (handler-case (babel:octets-to-string octets :encoding :utf-8)
+                                   (babel:character-decoding-error () (error 'undecodable-query :text s)))
                                  out)
                    (setf (fill-pointer octets) 0))))
         (loop while (< i len) do
           (let ((c (char s i)))
             (cond
               ((char= c #\%)
-               (when (>= (+ i 3) (1+ len))
-                 (error "truncated %-escape in URL ~S" s))
+               (unless (and (<= (+ i 3) len)
+                            (digit-char-p (char s (+ i 1)) 16) (digit-char-p (char s (+ i 2)) 16))
+                 (error 'undecodable-query :text s))
                (let ((octet (parse-integer s :start (1+ i) :end (+ i 3) :radix 16)))
                  (vector-push-extend octet octets))
                (incf i 3))
@@ -80,15 +103,25 @@
 (defun safe-resolve-doc-path (doc-param)
   "Resolve DOC-PARAM (a relative path string) against *DOCUMENT-ROOT*,
    ensuring the result stays within the root. Returns the truename
-   or NIL if outside the root."
-  (let* ((root (truename *document-root*))
-         (candidate (merge-pathnames doc-param root)))
+   or NIL if outside the root, or if it is no file's name (a `[' with no
+   `]', which the host's pathname syntax refuses; internal record plan-0741)."
+  (let ((root (truename *document-root*)))
     (handler-case
-        (let ((real (truename candidate)))
+        (let ((real (truename (merge-pathnames doc-param root))))
           (when (alexandria:starts-with-subseq
                   (namestring root) (namestring real))
             real))
-      (file-error () nil))))
+      ((or file-error parse-error) () nil))))
+
+(define-condition no-subresource (xpointer:xpointer-unresolved)
+  ()
+  (:default-initargs :pointer nil
+   :message "xpointer identifies no subresource: its result holds an item that is not a node")
+  (:documentation "An xpointer() expression that answered an atomic value, a map,
+   an array or a function, alone or among nodes. A pointer identifies
+   subresources, portions of the resource, and none of these is one: XPointer
+   Framework §3.3, `If no pointer part identifies subresources, it is an error'.
+   The Framework gives its errors no codes."))
 
 (defun serialize-result (node)
   "Serialise NODE (a node of any navigator backend, or a list of them)
@@ -97,7 +130,7 @@
    round-trip — the htmx consumer swaps the response into outerHTML, so
    the wrapper is not visible structurally as long as the htmx-rewrite
    emits a wrapping <div hx-…>. Only element and text items go inside
-   the wrapper.
+   the wrapper. An item that is no node is NO-SUBRESOURCE (internal record plan-0741).
 
    Built through the sink protocol into a piece document and written by
    PIECE-TO-XML-STRING: no cxml-stp. Until 2026-10-02 this built and
@@ -109,6 +142,7 @@
   (let ((nodes (cond ((listp node) (remove nil node))
                      (node (list node))
                      (t nil))))
+    (unless (every #'dom:node-p nodes) (error 'no-subresource))
     (if (null nodes)
         ""
         (let ((builder (dom:make-piece-builder)))
@@ -127,14 +161,15 @@
 (defun make-fragment-app ()
   "Return a Clack handler closure that serves /fragment requests.
    Unknown paths fall through with 404."
-  (lambda (env)
-    (let ((path (getf env :path-info))
-          (method (getf env :request-method)))
-      (cond
-        ((and (eq method :get) (equal path *fragment-endpoint-path*))
-         (handle-fragment-request (getf env :query-string)))
-        (t
-         '(404 (:content-type "text/plain") ("not found")))))))
+  (answering-undecodable-queries
+   (lambda (env)
+     (let ((path (getf env :path-info))
+           (method (getf env :request-method)))
+       (cond
+         ((and (eq method :get) (equal path *fragment-endpoint-path*))
+          (handle-fragment-request (getf env :query-string)))
+         (t
+          '(404 (:content-type "text/plain") ("not found"))))))))
 
 (defun malformed-doc-message (condition)
   "What a reply may say about a doc that is not well-formed XML: the
@@ -152,12 +187,19 @@
       ((null doc-param)
        '(400 (:content-type "text/plain")
          ("missing 'doc' query parameter")))
+      ;; the root itself, when resolved (internal record plan-0734 F7)
+      ((string= doc-param "")
+       '(400 (:content-type "text/plain")
+         ("empty 'doc' query parameter: it names no document")))
       (t
        (let ((resolved-path (safe-resolve-doc-path doc-param)))
          (cond
            ((null resolved-path)
             '(403 (:content-type "text/plain")
               ("doc resolves outside the configured document root")))
+           ((null (pathname-name resolved-path))
+            '(404 (:content-type "text/plain")
+              ("doc names a directory, not a document")))
            (t
             (handler-case
                 (let* ((doc (dom:parse-file-with-base-uri resolved-path))
@@ -176,6 +218,11 @@
                               ,@(when *fragment-cache-control*
                                   `(:cache-control ,*fragment-cache-control*)))
                          (,body))))))
+              ;; first, as a kind of the next: a pointer that answered, with
+              ;; what is no part of a document (internal record plan-0741)
+              (no-subresource (c)
+                `(404 (:content-type "text/plain")
+                  (,(princ-to-string c))))
               ;; BEFORE the general clause: HANDLER-CASE takes the first
               ;; matching, and XPOINTER-UNRESOLVED is a subtype of
               ;; XPOINTER-ERROR. Added 2026-08-30, when XPointer began

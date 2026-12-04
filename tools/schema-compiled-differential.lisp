@@ -346,12 +346,15 @@
 
 (defparameter +floors+
   '((:large 3 2 2) (:qt3tests 30 17 17) (:qt4tests 37 21 21) (:xslt30-test 94 45 45)
-    (:xsdtests 26284 12445 12445))
+    (:xsdtests 26284 12439 12439))
   "(CORPUS JUDGED ANSWERED PIECE-ANSWERED): at least JUDGED pairs judged, ANSWERED answered by the pass as
    parsed and PIECE-ANSWERED as a piece-document copy, per corpus — the counts internal record plan-0682 measured when it
    made this a gate check, internal record plan-0672 S2's answered counts (xsdtests judged: its 26,302 pairs less 13
    whose schemas and 5 whose instances do not read). A corpus that shrank, or a pass that stopped
-   answering, is red.")
+   answering, is red. xsdtests answered was 12,445 until internal record plan-0753: six pairs whose type takes an
+   attribute by reference to a declaration with a fixed value, which nothing judged until then, go to the
+   frames as a use's own fixed value does (:ATTRIBUTE-VALUE-CONSTRAINT); two of them are the suite's own
+   invalid cases (addB109.i, addB196d.i), which the pass had answered valid.")
 
 (defun check (&key (stream *standard-output*) (corpora (mapcar #'first +floors+)))
   "The gate's schema-compiled-differential: the control (it must see a broken pass), then RUN-DIFF over

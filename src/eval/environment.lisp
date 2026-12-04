@@ -143,6 +143,11 @@
     (:type 'xpath-type-error)
     (:dynamic 'xpath-dynamic-error)))
 
+;; A bare coded raise below this layer (ERROR-KIND:CODED-ERROR, which loads
+;; first) asks the class of its code through *CODE-CONDITION-CLASS-FINDER*,
+;; filled here (internal record plan-0747, decision 1276; until then looked up by name).
+(setf cl-xml-vocabularies/error-kind::*code-condition-class-finder* 'code-condition-class)
+
 ;;; ===================================================================
 ;;; Environment
 ;;; ===================================================================
@@ -844,6 +849,11 @@
    so the one list serves both.
    spec:xslt-30#dynamic-xpath (implements) “Note that this set deliberately excludes XSLT-defined functions in the standard function namespace including for example, key, current-group, and system-property.”")
 
+;; The function library, which loads before this layer, reads the table for
+;; XSLT 3.0 §9.7's static-context function set through *XSLT-ONLY-FUNCTIONS*,
+;; filled here (internal record plan-0747, decision 1276; until then looked up by name).
+(setf cl-xml-vocabularies/fn::*xslt-only-functions* +xslt-only-functions+)
+
 (defvar *xslt-functions-visible* t
   "Is the host XSLT, so that +XSLT-ONLY-FUNCTIONS+ are in the static
    context? T by default — every path inside the XSLT engine evaluates
@@ -931,6 +941,15 @@
    %XSLT-PROCESSOR-ADMITS-40-FUNCTION-P, an XSLT host only
    (*XSLT-FUNCTIONS-VISIBLE*). The XSLT 4.0 corpus is a 4.0-processor suite
    and binds it :4.0 (CALL-WITH-XSLT40-CORPUS). X42 item 0.")
+
+(defun xslt-processor-version-in-force ()
+  "*XSLT-PROCESSOR-VERSION* where this is called. The function library, which
+   loads before this layer, reads it for system-property('xsl:version')
+   through FN::*PROCESSOR-VERSION-READER*, filled below (internal record plan-0747, decision
+   1276; until then it looked the variable up by name)."
+  *xslt-processor-version*)
+
+(setf cl-xml-vocabularies/fn::*processor-version-reader* 'xslt-processor-version-in-force)
 
 (defvar *xslt-40-function-use-hook* nil
   "Called with the function's symbol each time *XSLT-PROCESSOR-VERSION*

@@ -43,7 +43,12 @@
     (check "a :when suite that ran without its key is not new" (null new)))
   (multiple-value-bind (present missing new) (gr:check '("a" "b" "crap-load" "suite-roster") +roster+ '())
     (declare (ignore present missing))
-    (check "the pseudo-suites are neither new nor counted" (null new))))
+    (check "the pseudo-suites are neither new nor counted" (null new)))
+  ;; internal record plan-0747 (decision 1277): a label RUN-ALL reports that no roster entry
+  ;; lists is asked for by nothing, and vanishes in silence when dropped
+  (check "a label on no roster entry is UNLISTED, a pseudo-suite and a :when suite are not"
+         (equal (gr:unlisted '("a" "q" "zz" "crap-load" "suite-roster") +roster+) '("zz"))
+         (format nil "~s" (gr:unlisted '("a" "q" "zz" "crap-load" "suite-roster") +roster+))))
 
 (defun report-cells ()
   ;; REPORT over a temporary roster: its (pass fail), and what it prints
@@ -84,7 +89,15 @@
            (format nil "~s" (mapcar (lambda (n) (assoc n roster :test #'string=))
                                     '("qt4-gate" "xslt40-gate"))))
     (check "the roster lists no pseudo-suite"
-           (notany (lambda (n) (member n '("crap-load" "suite-roster") :test #'string=)) names))))
+           (notany (lambda (n) (member n '("crap-load" "suite-roster") :test #'string=)) names))
+    ;; internal record plan-0747: every label RUN-ALL hands RUN-SUITE-FN as a literal, read
+    ;; from its code DOM (tools/name-lookups.lisp RUN-ALL-LABELS), is listed
+    (load (merge-pathnames "tools/name-lookups.lisp" (root)))
+    (let* ((labels (funcall (find-symbol "RUN-ALL-LABELS" "NAME-LOOKUPS")))
+           (off (gr:unlisted labels roster)))
+      (check (format nil "every label RUN-ALL reports literally is on the roster (~d read)" (length labels))
+             (and (> (length labels) 150) (null off))
+             (format nil "unlisted: ~s" off)))))
 
 (defun run ()
   "(values PASS FAIL)."

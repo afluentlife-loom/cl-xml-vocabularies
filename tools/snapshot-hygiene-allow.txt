@@ -10,3 +10,4 @@ lan-host	src/spec-cohesion/sections-derived.lisp	(att|elt)\.local	the same XML S
 lan-host	scxml/test/w3c/*	epikur\.local	the W3C SCXML test suite's own example host (test 513)
 lan-host	tools/*	gate-host\.local	the template host name the gate tools' examples use (internal record plan-0647 S8)
 home-path	specs/*	/hom[e]/serialization-parameters\.xml	the XQuery 4.0 drafts' example URI for a serialization-parameters document
+lan-host	src/web/live-includes.js	name\.local	a JavaScript property access (a QName object's local part, written name dot local), not a host

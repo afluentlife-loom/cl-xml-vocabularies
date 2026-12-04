@@ -91,6 +91,7 @@
     (:analyze-string  5 6 (1))
     ;; the 4th: error-code — NIL, an XPATH-QNAME, or (:DYNAMIC AVT BINDINGS)
     (:xsl-message     4 4 ((1 :optional)))
+    ;; the 3rd: error-code, as xsl:message's 4th
     (:xsl-assert      4 4 (1 (2 :optional)))
     (:result-document 4 :rest ())
     (:source-document 2 :rest ())

@@ -184,6 +184,7 @@
    #:violation #:violation-p #:violation-code #:violation-message #:violation-path
    #:violation-node #:violation-unit
            #:stream-map-children #:stream-skip
+   #:stream-set-default-text
    #:stream-string-value #:stream-map-events #:stream-node-order-key
    #:stream-navigation-error #:stream-navigation-error-node
    #:stream-navigation-error-operation
@@ -266,6 +267,8 @@
    #:sink-comment #:sink-processing-instruction
    #:sink-copy #:sink-item #:sink-annotation
    #:sink-checkpoint #:sink-rollback #:sink-output-position
+   ;; what has left an octet sink, monotone (internal record plan-0730)
+   #:octet-sink-octets-released
    ;; loom L2's third generic: a hold committed (streamed-validation
    ;; step S, 2026-10-19)
    #:sink-release
@@ -335,6 +338,15 @@
    #:pd-set-attribute
    #:pd-remove-attribute
    #:pd-set-content
+   ;; One edit applied now, and the record of what it changed: the layer
+   ;; the XQuery Update Facility and the form actions share (change.lisp).
+   #:apply-change #:merge-changed-text
+   ;; and who is told of each before it is made (internal record plan-0741)
+   #:*change-recorder* #:change-recorder #:recorder-told #:told-changes
+   #:merge-text-under #:declare-namespace #:bind-namespace #:isolate-namespaces
+   #:change #:change-kind #:change-target #:change-parent
+   #:change-inserted #:change-removed
+   #:change-old-value #:change-new-value
    #:pd-run-dirty-p
    #:pd-edited-p
    #:pd-rebuild
@@ -352,10 +364,16 @@
    #:type-annotation
    #:annotate-slice-node
    #:annotate-piece-node
+   ;; …and the schema normalized value of an attribute (internal record plan-0753)
+   #:attribute-white-space-collapsed-p
+   #:uncollapsed-attribute-p
+   #:write-piece-attribute-value
+   #:scaffold-with-attribute-values
    #:annotate-current-attribute
    #:annotate-current-element
    #:pb-default-element-type   ; one type for a tree's elements (2026-10-08)
    #:*copy-strips-annotations*
+   #:*stylesheet-namespace-nodes* #:undeclaration-no-node-p
    #:*copy-element-default-text*
    #:*construction-strips-annotations*
    #:default-type-annotation

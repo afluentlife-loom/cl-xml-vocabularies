@@ -23,25 +23,34 @@
 
 (defparameter *xmlconf-failing*
   '((:xml-1.0
-     ;; measured 2026-11-09 (internal record plan-0145 S4, M4 Max, 157583a9): verdict
-     ;; output-mismatch — the case is read, its Second Canonical Form is not
-     ;; the catalogue's OUTPUT — twelve valid and two invalid cases
+     ;; output-mismatch, one cause: the case is read, and its Second Canonical
+     ;; Form has the white space between the children of an element the DTD
+     ;; declares element-only, which the data model has not (below). ibm28v02,
+     ;; ibm29v01 and ibm29v02 want a processing instruction of the DTD's as
+     ;; well, which is no node either
      "valid-sa-044" "valid-sa-059" "valid-sa-092" "ext02" "not-sa01" "sa01"
      "ibm-invalid-P32-ibm32i04.xml" "ibm-invalid-P41-ibm41i02.xml"
      "ibm-valid-P01-ibm01v01.xml" "ibm-valid-P28-ibm28v02.xml"
      "ibm-valid-P29-ibm29v01.xml" "ibm-valid-P29-ibm29v02.xml"
      "ibm-valid-P43-ibm43v01.xml" "ibm-valid-P54-ibm54v02.xml"
-     ;; false-reject: an invalid case a non-validating reader must accept,
-     ;; refused (`scaffold: undefined entity "ent2"')
+     ;; false-reject, the reader's defect: a non-validating reader must accept
+     ;; this invalid case, refused `scaffold: undefined entity "ent2"'. XML 1.0
+     ;; §4.1 makes an undeclared entity a well-formedness error only `in a
+     ;; document with only an internal DTD subset which contains no parameter
+     ;; entity references', and this subset has one
      "rmt-e3e-13")
     (:xml-1.1
-     ;; output-mismatch, four valid cases
+     ;; output-mismatch, the same cause
      "rmt-047" "rmt-049" "rmt-050" "rmt-051"))
   "Per edition column (tools/xmlconf.lisp VERSION-COLUMN), the cases booked
    to FAIL: 15 of XML 1.0's 1,992 run, 4 of XML 1.1's 266, the README's
    figures (re-measured 2026-11-09). A case fails when its verdict is
-   neither :PASS nor :NOT-RUN. The reasons are the verdicts measured; none
-   is arbitrated here (internal record plan-0145).")
+   neither :PASS nor :NOT-RUN. ARBITRATED by internal record plan-0748: 18 are the data
+   model's answer and no defect — XDM 3.1 §6.7.3 (Construction from an
+   Infoset) makes character items whose [element content whitespace] is true
+   no text node, the reader's %WHITESPACE-IGNORABLE-P — where the suite asks
+   for every character of the document (XML 1.0 §2.10, White Space Handling);
+   one, rmt-e3e-13, is the reader's.")
 
 (defun judge-xmlconf (results &key (booked *xmlconf-failing*) (stream *standard-output*))
   "Judge RESULTS (tools/xmlconf.lisp RUN's plists) against BOOKED. Prints

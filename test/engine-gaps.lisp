@@ -2040,16 +2040,19 @@
     (:union        "((~a) | ())"                   :errors-propagate)
     (:intersect    "((~a) intersect ())"           :errors-propagate)
     (:except       "((~a) except ())"              :errors-propagate)
-    ;; LOGICAL. XPath PERMITS short-circuit evaluation, so an error in
-    ;; the second operand of `false() and E` may be suppressed or
-    ;; raised — both conformant. Measured: this engine RAISES. The
-    ;; ebv-const law fits at 19/19, and ebv-const propagates errors,
-    ;; so the fit is the evidence. Documented rather than assumed,
-    ;; because the alternative is equally legal and a reader cannot
-    ;; tell which was chosen by looking at the evaluator.
-    (:and-false    "(false() and boolean(~a))"     (:ebv-const "false"))
+    ;; LOGICAL. XPath 3.1 PERMITS short-circuit evaluation, so an error
+    ;; in the second operand of `false() and E` may be suppressed or
+    ;; raised — both conformant (XPath 3.1 §2.3.3 Handling Dynamic
+    ;; Errors). Until internal record plan-0743 this engine RAISED (the law here was
+    ;; (:ebv-const V), which propagates errors). Decision 1269 (David
+    ;; 2026-12-04, internal record plan-0743): `and' / `or' SHORT-CIRCUIT in 3.1 mode
+    ;; too, as XPath 1.0 compatibility and 4.0 require — left to right,
+    ;; the second operand not evaluated when the first decides. So the
+    ;; law is (:elide V): the constant, whatever the operand does —
+    ;; its errors included. A decided operand is never asked.
+    (:and-false    "(false() and boolean(~a))"     (:elide "false"))
     (:and-true     "(true() and boolean(~a))"      :errors-propagate)
-    (:or-true      "(true() or boolean(~a))"       (:ebv-const "true"))
+    (:or-true      "(true() or boolean(~a))"       (:elide "true"))
     (:or-false     "(false() or boolean(~a))"      :errors-propagate)
     ;; TYPE operators, at their OPERAND position. The operand is
     ;; evaluated before the type question is asked, so an error there
@@ -2641,10 +2644,20 @@
                  ("3.0" "<xsl:value-of select=\"3 div 524288\"/>" (:value "0.000005722045898437")) ; [LB] was ...438
                  ("3.0" "<xsl:value-of select=\"0.1234567890123456789 div 1\"/>" (:value "0.1234567890123456789")) ; [LB] was ...679
                  ("3.0" "<xsl:value-of select=\"1e308 * 10\"/>" (:value "INF")) ; [LB] was XPTY0004
-                 ;; §3.8 in 1.0 mode: `and' / `or' SHORT-CIRCUIT (XSLT30TS
-                 ;; backwards-034/-035; strict mode keeps the :and-false law).
+                 ;; XPath 3.1 §3.8 in 1.0 mode: `and' / `or' SHORT-CIRCUIT
+                 ;; (XSLT30TS backwards-034/-035).
                  ("1.0" "<xsl:value-of select=\"2 + 2 = 5 and 30 idiv count(()) = 3\"/>" (:value "false")) ; [LB] was FOAR0001
                  ("1.0" "<xsl:value-of select=\"2 + 2 = 4 or 30 idiv count(()) = 3\"/>" (:value "true")) ; [LB] was FOAR0001
+                 ;; ...and in 3.0 mode too, by decision 1269 (David
+                 ;; 2026-12-04, internal record plan-0743): one rule in every mode, the
+                 ;; second operand not evaluated when the first decides.
+                 ;; XPath 3.1 permits either answer here; until internal record plan-0743
+                 ;; strict mode raised (the :and-false / :or-true law).
+                 ("3.0" "<xsl:value-of select=\"2 + 2 = 5 and 30 idiv count(()) = 3\"/>" (:value "false")) ; [LB] was FOAR0001
+                 ("3.0" "<xsl:value-of select=\"2 + 2 = 4 or 30 idiv count(()) = 3\"/>" (:value "true")) ; [LB] was FOAR0001
+                 ("3.0" "<xsl:if test=\"2 + 2 = 5 and 30 idiv count(()) = 3\">x</xsl:if>-<xsl:if test=\"2 + 2 = 4 or 30 idiv count(()) = 3\">y</xsl:if>" (:value "-y")) ; [LB] was FOAR0001
+                 ("3.0" "<xsl:value-of select=\"2 + 2 = 4 and 30 idiv count(()) = 3\"/>" (:error "FOAR0001")) ; the first does not decide: the second's error
+                 ("3.0" "<xsl:value-of select=\"30 idiv count(()) = 3 and 2 + 2 = 5\"/>" (:error "FOAR0001")) ; the first's error, whatever the second
                  ;; A range is a CARRIER (backwards-024, sequence-1205).
                  ("1.0" "<xsl:value-of select=\"1 + (6 to 10)\"/>" (:value "7")) ; [LB] was XPTY0004
                  ("3.0" "<xsl:value-of select=\"count((1 to 1) to 3)\"/>" (:value "3")) ; [LB] was XPTY0004
@@ -17168,13 +17181,20 @@ line two	tabbed")
       ;; The memo's lookup is inlined (no call to count), so the cell reads
       ;; the mechanism: after one subscript the memo's entry for $x is
       ;; replaced by a vector of -1s; a subscript that still asks the memo
-      ;; answers -1, one that reads the last-list cell $x's own items.
-      (check "R1 after one subscript, 1,000 more into the same list ask no memo" 5005000
+      ;; answers -1, one that reads the last-list cell $x's own items. The
+      ;; cell is weak and the memo's entry was what kept $x's vector, so the
+      ;; vector is held here (OWN, read after the loop): a collection inside
+      ;; the loop took it otherwise, and the pin was red by when one fell
+      ;; (internal record plan-0735).
+      (check "R1 after one subscript, 1,000 more into the same list ask no memo" '(5005000 1000)
              (let ((xeval::*sequence-vector-memo* (make-hash-table :test 'eq)))
                (xp "$x[500]")
-               (setf (gethash x xeval::*sequence-vector-memo*)
-                     (make-array 1000 :initial-element -1))
-               (xp "sum(for $i in 1 to $n return $x[$i])")))
+               (let ((own (gethash x xeval::*sequence-vector-memo*)))
+                 (setf (gethash x xeval::*sequence-vector-memo*)
+                       (make-array 1000 :initial-element -1))
+                 (let ((sum (xp "sum(for $i in 1 to $n return $x[$i])")))
+                   (list sum (length own)))))
+             :test #'equal)
       (check "R1 every position of the list, in order" 5005000
              (xp "sum(for $i in 1 to $n return $x[$i])"))
       (check "R1 two lists subscripted alternately each answer their own items" -500500
@@ -22041,6 +22061,259 @@ line two	tabbed")
       (check (format nil "resolve-uri: ~a" expr)
              expected (classify-singularity expr) :test #'equal))))
 
+(defun test-gap-xsl-function-tail-calls ()
+  "internal record plan-0729 H1 (L6, XT-Speedo xquery-lexer-test): a stylesheet function's
+   call in tail position — the last instruction of an xsl:choose branch or
+   an xsl:if body, after nothing but xsl:variables — is run in its caller's
+   place, so recursion in tail position takes one level of the control
+   stack (Saxon-HE 13.0 runs it a million deep, s1-saxon-tail.txt). At the
+   base the first two cells were `recursion depth limit (~1,450)
+   exceeded'. The controls: a recursion OUT of tail position still meets
+   the bound (Saxon-HE's SXLM0001 from 3,000); the callers' result types
+   are applied to the callee's value, innermost first (an xs:integer
+   promoted to the caller's xs:double; an xs:string the caller's
+   xs:integer refuses, XTTE0780); a call after an item-producing
+   instruction is no tail call and its items are kept."
+  (format t "~&--- stylesheet functions' tail calls (internal record plan-0729) ---~%")
+  (let ((down "<xsl:function name='f:down' as='xs:integer'>
+                 <xsl:param name='n' as='xs:integer'/><xsl:param name='acc' as='xs:integer'/>
+                 <xsl:choose><xsl:when test='$n le 0'><xsl:sequence select='$acc'/></xsl:when>
+                   <xsl:otherwise><xsl:variable name='m' select='$n - 1'/>
+                     <xsl:sequence select='f:down($m, $acc + 1)'/></xsl:otherwise></xsl:choose>
+               </xsl:function>")
+        (even-odd "<xsl:function name='f:even' as='xs:string?'><xsl:param name='n' as='xs:integer'/>
+                     <xsl:if test='$n ge 0'><xsl:choose><xsl:when test='$n eq 0'><xsl:sequence select='\"even\"'/></xsl:when>
+                       <xsl:otherwise><xsl:sequence select='f:odd($n - 1)'/></xsl:otherwise></xsl:choose></xsl:if>
+                   </xsl:function>
+                   <xsl:function name='f:odd' as='xs:string'><xsl:param name='n' as='xs:integer'/>
+                     <xsl:choose><xsl:when test='$n eq 0'><xsl:sequence select='\"odd\"'/></xsl:when>
+                       <xsl:otherwise><xsl:sequence select='f:even($n - 1)'/></xsl:otherwise></xsl:choose>
+                   </xsl:function>")
+        (nontail "<xsl:function name='f:nt' as='xs:integer'><xsl:param name='n' as='xs:integer'/>
+                    <xsl:choose><xsl:when test='$n le 0'><xsl:sequence select='0'/></xsl:when>
+                      <xsl:otherwise><xsl:sequence select='1 + f:nt($n - 1)'/></xsl:otherwise></xsl:choose>
+                  </xsl:function>")
+        (types "<xsl:function name='f:s' as='xs:double'><xsl:param name='n' as='xs:integer'/>
+                  <xsl:sequence select='f:i($n)'/></xsl:function>
+                <xsl:function name='f:i' as='xs:integer'><xsl:param name='n' as='xs:integer'/>
+                  <xsl:sequence select='$n * 2'/></xsl:function>
+                <xsl:function name='f:bad' as='xs:integer'><xsl:param name='n' as='xs:integer'/>
+                  <xsl:sequence select='f:str($n)'/></xsl:function>
+                <xsl:function name='f:str' as='xs:string'><xsl:param name='n' as='xs:integer'/>
+                  <xsl:sequence select='string($n)'/></xsl:function>")
+        (prefix "<xsl:function name='f:p' as='xs:integer*'><xsl:param name='n' as='xs:integer'/>
+                   <xsl:choose><xsl:when test='$n le 0'><xsl:sequence select='()'/></xsl:when>
+                     <xsl:otherwise><xsl:sequence select='$n'/><xsl:sequence select='f:p($n - 1)'/></xsl:otherwise></xsl:choose>
+                 </xsl:function>"))
+    (engine-gap-check "tail: f:down 100,000 deep in an xsl:otherwise, after a variable"
+                      "100000" "<xsl:value-of select='f:down(100000, 0)'/>" "<r/>" down)
+    (engine-gap-check "tail: f:even / f:odd mutually, 100,001 deep, through an xsl:if"
+                      "odd" "<xsl:value-of select='f:even(100001)'/>" "<r/>" even-odd)
+    (engine-gap-check "tail: an xsl:if whose test is false is the empty sequence"
+                      "0" "<xsl:value-of select='count(f:even(-1))'/>" "<r/>" even-odd)
+    (engine-gap-check "tail: the caller's as=xs:double applied to the callee's xs:integer"
+                      "true false 14" "<xsl:value-of select='f:s(7) instance of xs:double, f:s(7) instance of xs:integer, f:s(7)'/>" "<r/>" types)
+    (engine-gap-check "tail: the caller's as=xs:integer refuses the callee's xs:string (XTTE0780)"
+                      "XTTE0780"
+                      "<xsl:try><xsl:value-of select='f:bad(1)'/><xsl:catch select='local-name-from-QName($err:code)' xmlns:err='http://www.w3.org/2005/xqt-errors'/></xsl:try>"
+                      "<r/>" types)
+    (engine-gap-check "tail: after an item, no tail call: every item kept"
+                      "5 4 3 2 1" "<xsl:value-of select='f:p(5)'/>" "<r/>" prefix)
+    (engine-gap-check "control: out of tail position the depth bound still holds"
+                      "bounded"
+                      "<xsl:try><xsl:value-of select='f:nt(100000)'/><xsl:catch select='\"bounded\"'/></xsl:try>"
+                      "<r/>" nontail)))
+
+(defun test-gap-message-content-errors ()
+  "internal record plan-0740: an error in an xsl:message's own content is the message's. XSLT
+   3.0 §23.1: it `does not cause the transformation to fail; at worst, it
+   means that no message is output, or that the only message that is output
+   is one that relates to the error that occurred', and the instruction's
+   result `is an empty sequence'. Until 2026-12-04 the run went on, but the
+   error's report was written into the RESULT, at the xsl:message, and the
+   message was empty; the XSLT 3.0 suite's message-0404, message-0408 and
+   message-0409 assert /out, true of both. Each cell: the result, then each
+   message's string value after a |. The controls: an xsl:message that does
+   not err, and terminate=\"yes\", whose error keeps the message's code and
+   not its content's; a quota reached in a message is the run's."
+  (format t "~&--- an error in xsl:message's content (internal record plan-0740) ---~%")
+  (flet ((run (body)
+           (let* ((xslt:*xsl-message-sink* (make-array 0 :adjustable t :fill-pointer t))
+                  (result (handler-case
+                              (xslt:transform-string
+                               (coerce (format nil "<xsl:stylesheet version='3.0' xmlns:f='f' ~
+                                                      xmlns:xsl='http://www.w3.org/1999/XSL/Transform' ~
+                                                      xmlns:err='http://www.w3.org/2005/xqt-errors' ~
+                                                      exclude-result-prefixes='#all'>~
+                                                      <xsl:output omit-xml-declaration='yes'/>~
+                                                      <xsl:template match='/'>~a</xsl:template>~
+                                                    </xsl:stylesheet>" body)
+                                       '(simple-array character (*)))
+                               (coerce "<doc/>" '(simple-array character (*))))
+                            (error (c) (format nil "ERR ~a" c)))))
+             (format nil "~a~{|~a~}" (string-trim '(#\Space #\Newline) result)
+                     (map 'list #'cl-xml-vocabularies/dom:string-value xslt:*xsl-message-sink*)))))
+    (check "message: an error in its constructor (message-0404)"
+           "<out/>|error evaluating xsl:message content: [FOAR0001] division by zero"
+           (run "<out><xsl:message><msg><xsl:value-of select='100 div 0'/></msg></xsl:message></out>"))
+    (check "message: a map in its content (message-0408)"
+           "<out/>|error evaluating xsl:message content: XTDE0450 — the content of a node cannot contain a function item (a map)"
+           (run "<out><xsl:message select='map{1: true(), 0: false()}'/></out>"))
+    (check "message: a function item in its content (message-0409)"
+           "<out/>|error evaluating xsl:message content: XTDE0450 — the content of a node cannot contain a function item (a function)"
+           (run "<out><xsl:message select='function($x){$x*2}'/></out>"))
+    (check "message: an error in its select, and the instructions after it run"
+           "<out>ab</out>|error evaluating xsl:message content: [FOAR0001] division by zero|after"
+           (run "<out>a<xsl:message select='1 div 0'/>b<xsl:message>after</xsl:message></out>"))
+    (check "message: in a variable of a declared type, its result is the empty sequence"
+           "<out>1</out>|error evaluating xsl:message content: [FOAR0001] division by zero"
+           (run "<xsl:variable name='v' as='item()*'><xsl:message select='1 div 0'/><xsl:sequence select='1'/></xsl:variable><out><xsl:value-of select='count($v)'/></out>"))
+    (check "message: terminate=yes raises XTMM9000, not its content's error"
+           "<c>err:XTMM9000</c>|error evaluating xsl:message content: [FOAR0001] division by zero"
+           (run "<xsl:try><out><xsl:message terminate='yes' select='1 div 0'/></out><xsl:catch><c><xsl:value-of select='$err:code'/></c></xsl:catch></xsl:try>"))
+    (check "message: terminate=yes raises its error-code, not its content's error"
+           "<c/>|error evaluating xsl:message content: [FOAR0001] division by zero"
+           (run "<xsl:try><xsl:message terminate='yes' error-code='f:MINE' select='1 div 0'/><xsl:catch errors='f:MINE'><c/></xsl:catch></xsl:try>"))
+    (check "message: one that does not err (control)" "<out/>|m"
+           (run "<out><xsl:message>m</xsl:message></out>"))
+    (check "message: a quota reached in its content is the run's (control)" :quota
+           (handler-case
+               (cl-xml-vocabularies/dom:with-evaluation-quota (:steps 5000)
+                 (run "<out><xsl:message><xsl:for-each select='1 to 1000000'><xsl:value-of select='. + 1'/></xsl:for-each></xsl:message></out>"))
+             (cl-xml-vocabularies/dom:quota-exceeded () :quota)))))
+
+(defun test-gap-assert-content-errors ()
+  "internal record plan-0755 (decision 1287): what an xsl:assert whose test is false raises is
+   its own error, whatever its content does. XSLT 3.0 §23.2 Assertions: `the
+   effect of the instruction is governed by the rules for evaluation of an
+   xsl:message instruction with the same select attribute, error-code attribute,
+   and contained sequence constructor', and an error in an xsl:message's content
+   `does not cause the transformation to fail' (XSLT 3.0 §23.1 Messages). Until
+   2026-12-05 the content's error escaped, and error-code, an attribute value
+   template, was taken for a literal name. Each cell: the result, or ERR and
+   the code as Q{uri}local, then each message's string value after a |. The
+   controls: a true and a disabled assertion do not evaluate their content, an
+   xsl:message beside them, and a quota reached in the content is the run's."
+  (format t "~&--- an error in xsl:assert's content (internal record plan-0755) ---~%")
+  (let ((file (merge-pathnames "plan-0755-pin.xml" (uiop:temporary-directory)))
+        (say "<xsl:catch><c><xsl:value-of select='concat(\"Q{\", namespace-uri-from-QName($err:code), \"}\", local-name-from-QName($err:code))'/></c></xsl:catch>"))
+    (with-open-file (o file :direction :output :if-exists :supersede)
+      (write-string "<d z='0'/>" o))
+    (labels ((eqname (c)
+               (let ((q (xslt::error-code-xpath-qname c (xslt:error-code-qname c))))
+                 (format nil "ERR Q{~a}~a" (cl-xml-vocabularies/fn:xpath-qname-namespace q)
+                         (cl-xml-vocabularies/fn:xpath-qname-local-name q))))
+             (run (body &key (top "") (enabled t))
+               (let* ((xslt:*xsl-message-sink* (make-array 0 :adjustable t :fill-pointer t))
+                      (xslt::*xsl-assertions-enabled* enabled)
+                      (result (handler-case
+                                  (xslt:transform-string
+                                   (coerce (format nil "<xsl:stylesheet version='3.0' xmlns:f='urn:f' ~
+                                                          xmlns:xsl='http://www.w3.org/1999/XSL/Transform' ~
+                                                          xmlns:xs='http://www.w3.org/2001/XMLSchema' ~
+                                                          xmlns:err='http://www.w3.org/2005/xqt-errors' ~
+                                                          exclude-result-prefixes='#all'>~
+                                                          <xsl:output omit-xml-declaration='yes'/>~a~
+                                                          <xsl:template match='/'>~a</xsl:template>~
+                                                        </xsl:stylesheet>" top body)
+                                           '(simple-array character (*)))
+                                   (coerce "<d z='0'/>" '(simple-array character (*))))
+                                (error (c) (eqname c)))))
+                 (format nil "~a~{|~a~}" (string-trim '(#\Space #\Newline) result)
+                         (map 'list #'cl-xml-vocabularies/dom:string-value xslt:*xsl-message-sink*))))
+             (caught (x) (format nil "<xsl:try>~a~a</xsl:try>" x say))
+             (streamed (x) ; X in a template of a streamable mode, over FILE
+               (run (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:apply-templates select='d' mode='s'/></xsl:source-document>" (namestring file))
+                    :top (format nil "<xsl:mode name='s' streamable='yes'/><xsl:template match='d' mode='s'>~a</xsl:template>" x))))
+      (let ((own "ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001")
+            (own-caught "<c>Q{http://www.w3.org/2005/xqt-errors}XTMM9001</c>"))
+        (check "assert: an error in its select" own
+               (run "<o><xsl:assert test='d/@z = 1' select='1 div 0'/></o>"))
+        (check "assert: an error in its constructor" own
+               (run "<o><xsl:assert test='false()'>t<b><xsl:value-of select='1 idiv 0'/></b></xsl:assert></o>"))
+        (check "assert: fn:error in its content" own
+               (run "<xsl:assert test='false()' select='error(QName(\"urn:f\",\"f:INNER\"))'/>"))
+        (check "assert: a function item in its content" own
+               (run "<xsl:assert test='false()' select='function($x){$x}'/>"))
+        (check "assert: an assertion that fails in its content" own
+               (run "<xsl:assert test='false()'><xsl:assert test='false()' error-code='f:INNER'/></xsl:assert>"))
+        (check "assert: in a function, called in an xsl:try" own-caught
+               (run (caught "<xsl:sequence select='f:g(0)'/>")
+                    :top "<xsl:function name='f:g'><xsl:param name='p'/><xsl:assert test='$p = 1' select='1 idiv $p'/></xsl:function>"))
+        (check "assert: in a streamed template" own
+               (streamed "<xsl:assert test='@z = 1' select='1 idiv xs:integer(@z)'/>"))
+        (check "assert: in a streamed template, caught there" own-caught
+               (streamed (caught "<xsl:assert test='@z = 1'><xsl:value-of select='1 idiv xs:integer(@z)'/></xsl:assert>")))
+        (check "assert: a catch of the content's code misses it, one of XTMM9001 has it" "<own/>"
+               (run "<xsl:try><xsl:assert test='false()' select='1 div 0'/><xsl:catch errors='err:FOAR0001'><content/></xsl:catch><xsl:catch errors='err:XTMM9001'><own/></xsl:catch></xsl:try>"))
+        (check "assert: $err:description tells the content's error"
+               "<c>error evaluating xsl:assert content: [FOAR0001] division by zero</c>"
+               (run "<xsl:try><xsl:assert test='false()' select='1 div 0'/><xsl:catch><c><xsl:value-of select='$err:description'/></c></xsl:catch></xsl:try>"))
+        (check "assert: its error-code, and not its content's error" "<c>Q{urn:f}MINE</c>"
+               (run (caught "<xsl:assert test='false()' error-code='f:MINE' select='1 div 0'/>")))
+        (check "assert: an error-code computed" "<c>Q{urn:f}MINE</c>"
+               (run (caught "<xsl:assert test='false()' error-code='f:{\"MI\"}NE' select='1 div 0'/>")))
+        (check "assert: an error-code with a braced URI, its braces doubled" "<c>Q{urn:f}MINE</c>"
+               (run (caught "<xsl:assert test='false()' error-code='Q{{urn:f}}MINE'/>")))
+        (check "assert: a computed error-code that is no EQName is XTMM9001" own-caught
+               (run (caught "<xsl:assert test='false()' error-code='{\"12x\"}'/>")))
+        (check "assert: an error in its error-code is that error, as an xsl:message's is"
+               '("ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001" "ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001|m")
+               (list (run "<xsl:assert test='false()' error-code='{1 idiv d/@z}' select='\"m\"'/>")
+                     (run "<xsl:message terminate='yes' error-code='{1 idiv d/@z}' select='\"m\"'/>"))
+               :test #'equal)
+        (check "assert: a streamed one's computed error-code is an operand (XTSE3430), as an xsl:message's is"
+               '("ERR Q{http://www.w3.org/2005/xqt-errors}XTSE3430" "ERR Q{http://www.w3.org/2005/xqt-errors}XTSE3430")
+               (list (streamed "<xsl:assert test='true()' select='string(.)' error-code='{string(.)}'/>")
+                     (streamed "<xsl:message select='string(.)' error-code='{string(.)}'/>"))
+               :test #'equal)
+        (check "assert: true, its content and its error-code not evaluated (control)" "<o>after</o>"
+               (run "<o><xsl:assert test='true()' error-code='{1 idiv d/@z}'><xsl:message>touched</xsl:message></xsl:assert>after</o>"))
+        (check "assert: disabled, its content and its error-code not evaluated (control)" "<o>after</o>"
+               (run "<o><xsl:assert test='false()' error-code='{1 idiv d/@z}'><xsl:message>touched</xsl:message></xsl:assert>after</o>"
+                    :enabled nil))
+        (check "assert: content that does not err (control)" "<c>Q{http://www.w3.org/2005/xqt-errors}XTMM9001</c>|touched"
+               (run (caught "<xsl:assert test='false()'><xsl:message>touched</xsl:message></xsl:assert>")))
+        (check "message: terminate=yes beside it (control)"
+               "<c>Q{http://www.w3.org/2005/xqt-errors}XTMM9000</c>|error evaluating xsl:message content: [FOAR0001] division by zero"
+               (run (caught "<xsl:message terminate='yes' select='1 div 0'/>")))
+        (check "assert: a quota reached in its content is the run's (control)" :quota
+               (handler-case
+                   (cl-xml-vocabularies/dom:with-evaluation-quota (:steps 5000)
+                     (run "<xsl:assert test='false()'><xsl:for-each select='1 to 1000000'><xsl:value-of select='. + 1'/></xsl:for-each></xsl:assert>"))
+                 (cl-xml-vocabularies/dom:quota-exceeded () :quota)))))))
+
+(defun test-gap-pre-recommendation-map-syntax ()
+  "internal record plan-0729 item 3: the XSLT 3.0 drafts' map syntax — `map{ KEY := VALUE }'
+   and map:new — is DECLINED BY NAME: the code stays the specs' (XPST0003
+   for the grammar, XPath 3.1 §3.11.1.1; XPST0017 for a function the map
+   namespace does not have, XPath 3.1 §3.1.5), and the message, the
+   implementation's to add (XPath 3.1 §2.3.2), leads with
+   `declined:pre-recommendation-map-syntax' and names the construct, as
+   Saxon-HE 13.0 names `:='. At the base both were a bare `Unexpected
+   terminal :ASSIGN' / `unknown function'. The controls: the
+   Recommendation's syntax parses; another syntax error, and `:=' inside a
+   string, name nothing."
+  (format t "~&--- the pre-Recommendation map syntax, declined by name (internal record plan-0729) ---~%")
+  (flet ((refusal (expr)
+           (handler-case (progn (cl-xml-vocabularies/eval:evaluate-xpath expr) :no-error)
+             (error (c)
+               (let ((text (princ-to-string c)))
+                 (list (cond ((search "XPST0003" text) "XPST0003")
+                             ((search "XPST0017" text) "XPST0017")
+                             (t "other"))
+                       (and (search "declined:pre-recommendation-map-syntax" text) t)))))))
+    (dolist (row '(("map{ 'a' := 1 }"                    ("XPST0003" t))
+                   ("map{ . := 1 }"                      ("XPST0003" t))
+                   ("map:merge((map{1:2}, map{3 := 4}))" ("XPST0003" t))
+                   ("Q{http://www.w3.org/2005/xpath-functions/map}new(())" ("XPST0017" t))
+                   ("map{ 'a' : 1 }('a')"                :no-error)
+                   ("map{ 'a' : ':=' }('a')"             :no-error)
+                   ("1 + "                               ("XPST0003" nil))
+                   ("Q{http://www.w3.org/2005/xpath-functions/map}nonesuch(())" ("XPST0017" nil))))
+      (destructuring-bind (expr expected) row
+        (check (format nil "map syntax: ~a" expr) expected (refusal expr) :test #'equal)))))
+
 (defun test-numeric-result-types ()
   "A numeric function's result in its argument's type (N1, 2026-10-08;
    QT3 fn-abs-more-args-009..012, fn-ceiling-float-8..10,
@@ -22432,6 +22705,730 @@ line two	tabbed")
         (check "internal record plan-0475: the mixed body's answer — A's ?title unbound inside, no price joins"
                '("TITLE 1 -" "TITLE 2 -" "TITLE 3 -") (answer mixed) :test #'equal)))))
 
+(defparameter +plan-0733-change-cells+
+  '(("insert-before" :insert-before "r/b" "<n/>" nil ()
+     "<r a=\"1\" k=\"o\">t<n/><b/>u<c/></r>" ("r" ("n") () nil nil))
+    ("insert-after, the text merged with the node after it" :insert-after "r/b" "w" nil ()
+     "<r a=\"1\" k=\"o\">t<b/>wu<c/></r>" ("r" ("wu") () nil nil))
+    ("insert-after, MERGE NIL: the text beside the node after it" :insert-after "r/b" "w" nil (:merge nil)
+     "<r a=\"1\" k=\"o\">t<b/>wu<c/></r>" ("r" ("w") () nil nil))
+    ("insert-into" :insert-into "r" "<n/>" nil ()
+     "<r a=\"1\" k=\"o\">t<b/>u<c/><n/></r>" ("r" ("n") () nil nil))
+    ("insert-into-as-last" :insert-into-as-last "r" "<n/><m/>" nil ()
+     "<r a=\"1\" k=\"o\">t<b/>u<c/><n/><m/></r>" ("r" ("n" "m") () nil nil))
+    ("insert-into-as-first" :insert-into-as-first "r" "<n/>" nil ()
+     "<r a=\"1\" k=\"o\"><n/>t<b/>u<c/></r>" ("r" ("n") () nil nil))
+    ("insert-into-as-first of an element with no child" :insert-into-as-first "r/b" "<n/>" nil ()
+     "<r a=\"1\" k=\"o\">t<b><n/></b>u<c/></r>" ("b" ("n") () nil nil))
+    ("insert-attributes: one there updated in place, one new" :insert-attributes "r" "@k='x' z='y'" nil ()
+     "<r a=\"1\" k=\"x\" z=\"y\">t<b/>u<c/></r>" ("r" ("@k=x" "@z=y") () ("o" nil) nil))
+    ("insert-attributes, EXISTING :KEEP: both stand" :insert-attributes "r" "@k='x'" nil (:existing :keep)
+     ("@a=1" "@k=o" "@k=x") ("r" ("@k=x") () (nil) nil))
+    ("delete an element: the text on both sides merged" :delete "r/b" nil nil ()
+     "<r a=\"1\" k=\"o\">tu<c/></r>" ("r" () ("b") nil nil))
+    ("delete an attribute: its handle retired" :delete "r/@a" nil nil ()
+     "<r k=\"o\">t<b/>u<c/></r>" ("r" () (:retired) nil nil))
+    ("replace-node, an element" :replace-node "r/b" "<n/><m/>" nil ()
+     "<r a=\"1\" k=\"o\">t<n/><m/>u<c/></r>" ("r" ("n" "m") ("b") nil nil))
+    ("replace-node, an attribute" :replace-node "r/@a" "@z='y'" nil ()
+     "<r k=\"o\" z=\"y\">t<b/>u<c/></r>" ("r" ("@z=y") (:retired) nil nil))
+    ("replace-value, an attribute" :replace-value "r/@a" nil "2" ()
+     "<r a=\"2\" k=\"o\">t<b/>u<c/></r>" ("r" () () "1" "2"))
+    ("replace-value, a text node" :replace-value "r/text()[1]" nil "s" ()
+     "<r a=\"1\" k=\"o\">s<b/>u<c/></r>" ("r" () () "t" "s"))
+    ("replace-value, a text node emptied is the node removed" :replace-value "r/text()[1]" nil "" ()
+     "<r a=\"1\" k=\"o\"><b/>u<c/></r>" ("r" () ("t") "t" ""))
+    ("replace-value, MERGE NIL: a text node emptied is removed by no edit (internal record plan-0735)"
+     :replace-value "r/text()[1]" nil "" (:merge nil)
+     "<r a=\"1\" k=\"o\"><b/>u<c/></r>" ("r" () () "t" ""))
+    ("replace-element-content" :replace-element-content "r" "w" nil ()
+     "<r a=\"1\" k=\"o\">w</r>" ("r" ("w") ("t" "b" "u" "c") nil nil))
+    ("replace-element-content by nothing" :replace-element-content "r" nil nil ()
+     "<r a=\"1\" k=\"o\"/>" ("r" () ("t" "b" "u" "c") nil nil))
+    ("rename" :rename "r/b" nil ("" "q" "") ()
+     "<r a=\"1\" k=\"o\">t<q/>u<c/></r>" ("r" () () ("" "b" "") ("" "q" ""))))
+  "internal record plan-0733: (LABEL KIND TARGET CONTENT VALUE OPTIONS AFTER RECORD). TARGET
+   an XPath over <r a='1' k='o'>t<b/>u<c/></r>; CONTENT markup, or after an
+   @ attributes; AFTER the tree written out, or the attributes as they
+   stand; RECORD (PARENT INSERTED REMOVED OLD NEW).")
+
+(defun plan-0733-fresh (markup)
+  "MARKUP parsed, as a document edits are made to."
+  (nav:pd-from-scaffold (nav:parse-xml (coerce markup '(simple-array character (*))))))
+
+(defun plan-0733-node (node)
+  "NODE named: an element by its name, an attribute @NAME=VALUE, text by its
+   string; :RETIRED for a retired handle."
+  (handler-case (ecase (nav:node-type node)
+                  (:document :document)
+                  (:element (nav:local-name node))
+                  (:attribute (format nil "@~a=~a" (nav:local-name node) (nav:string-value node)))
+                  (:text (nav:string-value node)))
+    (nav:stale-node () :retired)))
+
+(defun plan-0733-content (content)
+  "A cell's CONTENT as nodes of a document of their own."
+  (cond ((null content) '())
+        ((char= #\@ (char content 0))
+         (nav:attributes (nav:document-element (plan-0733-fresh (format nil "<x ~a/>" (subseq content 1))))))
+        (t (nav:child-nodes (nav:document-element (plan-0733-fresh (format nil "<x>~a</x>" content)))))))
+
+(defun test-plan-0733-change-layer ()
+  "internal record plan-0733 (decision 1258): DOM:APPLY-CHANGE, the edit the XQuery Update
+   Facility and the form actions share, each kind with what its change
+   record says, and the two parameters the specifications answer
+   differently, each way: MERGE (XQUF 3.0 §8.2.3) and EXISTING (XForms 1.1
+   §10.3)."
+  (format t "~%--- internal record plan-0733: one edit and its change record ---~%")
+  (loop for (label kind path content value options after record) in +plan-0733-change-cells+
+        do (let* ((doc (plan-0733-fresh "<r a='1' k='o'>t<b/>u<c/></r>"))
+                  (env (xeval:make-environment :context-item doc))
+                  (target (first (alexandria:ensure-list (xeval:evaluate-xpath path :environment env))))
+                  (change (apply #'nav:apply-change kind target :content (plan-0733-content content)
+                                                                :value value options)))
+             (check (format nil "internal record plan-0733 ~a: the tree" label) after
+                    (if (consp after)
+                        (mapcar #'plan-0733-node (nav:attributes (nav:document-element doc)))
+                        (nav:piece-to-xml-string (nav:document-element doc)))
+                    :test #'equal)
+             (check (format nil "internal record plan-0733 ~a: the record" label) (list* kind t record)
+                    (list (nav:change-kind change) (eq target (nav:change-target change))
+                          (plan-0733-node (nav:change-parent change))
+                          (mapcar #'plan-0733-node (nav:change-inserted change))
+                          (mapcar #'plan-0733-node (nav:change-removed change))
+                          (nav:change-old-value change) (nav:change-new-value change))
+                    :test #'equal)))
+  (let* ((doc (plan-0733-fresh "<r><b/></r>"))
+         (b (first (nav:child-nodes (nav:document-element doc)))))
+    (nav:apply-change :delete b)
+    (check "internal record plan-0733 a delete of a node in no tree changes nothing (XQUF 3.0 §8.1.7)" nil
+           (nav:apply-change :delete b)))
+  (let* ((doc (plan-0733-fresh "<r k='o'/>"))
+         (r (nav:document-element doc))
+         (k (first (nav:attributes r))))
+    (check "internal record plan-0733 an attribute updated in place is the same node" t
+           (eq k (first (nav:change-inserted
+                         (nav:apply-change :insert-attributes r :content (plan-0733-content "@k='x'"))))))
+    (check "internal record plan-0733 an edit inside a read extent is refused" :refused
+           (handler-case (let ((nav:*document-order-index* (make-hash-table)))
+                           (nav:apply-change :replace-value k :value "y"))
+             (nav:edit-inside-read-extent () :refused)))))
+
+(defun test-plan-0735-replace-children-range ()
+  "internal record plan-0735 (decision 1260): PD-REPLACE-CHILDREN, and the change layer's
+   :REPLACE-NODE over it, refuse a node that is no child of the parent — taken
+   out already, another element's, another document's — and edit nothing.
+   Until this plan such a FROM or TO was an open end: every child went."
+  (format t "~%--- internal record plan-0735: a range whose end is no child ---~%")
+  (flet ((outcome (edit)
+           (let* ((doc (plan-0733-fresh "<r>t<b><i/></b>u<c/></r>"))
+                  (r (nav:document-element doc)))
+             (list (handler-case (progn (funcall edit r) :edited)
+                     (nav:stale-node () :stale)
+                     (error () :refused))
+                   (nav:piece-to-xml-string r))))
+         (other () (first (nav:child-nodes (nav:document-element (plan-0733-fresh "<r>t<b/></r>"))))))
+    (loop for (label expected edit)
+            in (list (list "a FROM and TO already taken out"
+                           '(:refused "<r><b><i/></b>u<c/></r>")
+                           (lambda (r)
+                             (let ((text (first (nav:child-nodes r))))
+                               (nav:pd-delete-node text)
+                               (nav:pd-replace-children r :from text :to text :with (plan-0733-content "<n/>")))))
+                     (list "a TO that is a grandchild"
+                           '(:refused "<r>t<b><i/></b>u<c/></r>")
+                           (lambda (r)
+                             (nav:pd-replace-children r :to (first (nav:child-nodes (second (nav:child-nodes r)))))))
+                     (list "a FROM of another document"
+                           '(:refused "<r>t<b><i/></b>u<c/></r>")
+                           (lambda (r) (nav:pd-replace-children r :from (other))))
+                     (list "the layer's :REPLACE-NODE of a node its parent no longer has"
+                           '(:refused "<r><b><i/></b>u<c/></r>")
+                           (lambda (r)
+                             (let ((text (first (nav:child-nodes r))))
+                               (nav:apply-change :delete text)
+                               (nav:apply-change :replace-node text :parent r
+                                                                    :content (plan-0733-content "<n/>")))))
+                     (list "both ends children: the range replaced"
+                           '(:edited "<r>t<n/><c/></r>")
+                           (lambda (r)
+                             (let ((children (nav:child-nodes r)))
+                               (nav:pd-replace-children r :from (second children) :to (third children)
+                                                          :with (plan-0733-content "<n/>")))))
+                     (list "both ends open: every child replaced"
+                           '(:edited "<r><n/></r>")
+                           (lambda (r) (nav:pd-replace-children r :with (plan-0733-content "<n/>")))))
+          do (check (format nil "internal record plan-0735 ~a" label) expected (outcome edit) :test #'equal))))
+
+(defun test-plan-0733-xquf-on-the-layer ()
+  "internal record plan-0733 (decision 1258): every tree edit of a pending update list is one
+   DOM:APPLY-CHANGE, in XQUF 3.0 §8.2.3's order, its text left unmerged and
+   two attributes of one name let stand. One list holding each of the eleven
+   kinds once, the calls seen by an encapsulation. Loads xquery-update: a
+   qt4-extension-pins pin."
+  (format t "~%--- internal record plan-0733: the update facility on the change layer ---~%")
+  (let* ((calls '())
+         (after (unwind-protect
+                     (progn
+                       (sb-int:encapsulate 'nav:apply-change 'plan-0733-calls
+                                           (lambda (f kind target &rest keys)
+                                             (push (list kind (getf keys :merge :absent) (getf keys :existing :absent)) calls)
+                                             (apply f kind target keys)))
+                       (xquf-u2-outcome
+                        "copy $c := <r a='1' k='o'>t<b/>u<c/><d/><f>x</f><g/></r> modify (insert node <n1/> before $c/b, insert node <n2/> after $c/b, insert node <n3/> into $c, insert node <n4/> as first into $c, insert node <n5/> as last into $c, insert node attribute z {'1'} into $c, delete node $c/c, replace node $c/d with <dd/>, replace value of node $c/@a with '2', replace value of node $c/f with 'y', rename node $c/g as 'gg') return $c"))
+                  (sb-int:unencapsulate 'nav:apply-change 'plan-0733-calls))))
+    (check "internal record plan-0733 a list of the eleven kinds: the tree"
+           "<r a=\"2\" k=\"o\" z=\"1\"><n4/>t<n1/><b/><n2/>u<dd/><f>y</f><gg/><n3/><n5/></r>"
+           after :test #'equal)
+    (check "internal record plan-0733 a list of the eleven kinds: one edit each, in the list's order"
+           '(:insert-into :insert-attributes :replace-value :rename
+             :insert-before :insert-after :insert-into-as-first :insert-into-as-last
+             :replace-node :replace-element-content :delete)
+           (mapcar #'first (reverse calls)) :test #'equal)
+    (check "internal record plan-0733 a list of the eleven kinds: no edit merges text or updates an attribute in place"
+           '((nil :keep)) (remove-duplicates (mapcar #'rest calls) :test #'equal) :test #'equal))
+  ;; the attribute there and the one inserted both stand until the list is
+  ;; done: updated in place, the delete or rename would take the new value
+  (loop for (modify expected)
+          in '(("(insert node attribute a {'2'} into $c, delete node $c/@a)" "<r a=\"2\"/>")
+               ("(insert node attribute a {'2'} into $c, rename node $c/@a as 'b')" "<r b=\"1\" a=\"2\"/>"))
+        do (check (format nil "internal record plan-0733 an attribute inserted beside one the list takes away: ~a" modify) expected
+                  (xquf-u2-outcome (format nil "copy $c := <r a='1'/> modify ~a return $c" modify))
+                  :test #'equal)))
+
+(defparameter +plan-0735-emptied-text-cells+
+  ;; (FIXTURE MODIFY NODES RESULT): the children's count and the element once
+  ;; the list is applied. From XQUF 3.0's text, not from a run
+  ;; (internal record plan-0735 (instruments/model.py))
+  '(;; the node emptied and replaced: its siblings stand, in either order
+    ("<a>x<b/>y</a>" "(replace value of node $c/text()[1] with '', replace node $c/text()[1] with <n/>)" 3 "<a><n/><b/>y</a>")
+    ("<a>x<b/>y</a>" "(replace node $c/text()[1] with <n/>, replace value of node $c/text()[1] with '')" 3 "<a><n/><b/>y</a>")
+    ("<a>x<b/>y</a>" "(replace value of node $c/text()[1] with '', replace node $c/text()[1] with ())" 2 "<a><b/>y</a>")
+    ("<a><b/>x<c/>y</a>" "(replace value of node $c/text()[1] with '', replace node $c/text()[1] with 'w')" 4 "<a><b/>w<c/>y</a>")
+    ("<a>x<b/>y</a>" "(replace value of node $c/text()[1] with '', replace node $c/text()[1] with <n/>, delete node $c/text()[1])" 3 "<a><n/><b/>y</a>")
+    ("document {'x', <b/>, 'y'}" "(replace value of node $c/text()[1] with '', replace node $c/text()[1] with <n/>)" 3 "<n/><b/>y")
+    ;; an insert beside it: there
+    ("<a>x<b/>y</a>" "(replace value of node $c/text()[1] with '', insert node <n/> before $c/text()[1])" 3 "<a><n/><b/>y</a>")
+    ("<a>x<b/>y</a>" "(insert node <n/> after $c/text()[1], replace value of node $c/text()[1] with '')" 3 "<a><n/><b/>y</a>")
+    ("<a>x<b/>y</a>" "(replace value of node $c/text()[1] with '', insert node <n/> before $c/text()[1], insert node 'w' after $c/text()[1])" 4 "<a><n/>w<b/>y</a>")
+    ("<a><!--k-->x</a>" "(replace value of node $c/text()[1] with '', insert node <n/> after $c/text()[1])" 2 "<a><!--k--><n/></a>")
+    ;; text inserted beside ANOTHER text node, which the list then takes away
+    ("<a>x<b/>y</a>" "(insert node 'w' as last into $c, replace value of node $c/text()[1] with '', delete node $c/text()[2])" 2 "<a><b/>w</a>")
+    ("<a>x<b/>y</a>" "(insert node 'w' into $c, replace value of node $c/text()[1] with '', delete node $c/text()[2])" 2 "<a><b/>w</a>")
+    ;; the empty node itself is no child once the list is applied
+    ("<a>x<b/>y</a>" "replace value of node $c/text()[1] with ''" 2 "<a><b/>y</a>")
+    ("<a>x</a>" "replace value of node $c/text() with ''" 0 "<a/>")
+    ("<a>x<b/>y</a>" "(replace value of node $c/text()[1] with '', delete node $c/text()[1])" 2 "<a><b/>y</a>")
+    ("<a>x<b/>y</a>" "for $t in $c/text() return (replace value of node $t with '', insert node 'w' before $t)" 3 "<a>w<b/>w</a>")
+    ;; no parent: emptied, and still the node it was
+    ("text {'x'}" "replace value of node $c with ''" 0 ""))
+  "internal record plan-0735's XQuery cells. An insert into the parent lands last here, one of
+   the positions XQUF 3.0 §8.1.3 allows.")
+
+(defun test-plan-0735-emptied-text-node ()
+  "internal record plan-0735 (decision 1260): a text node one pending update list gives the
+   empty string (XQUF 3.0 §8.1.9) is deleted after the list's last group and
+   its siblings' text merged then, `as a net result of the above steps' (XQUF
+   3.0 §8.2.3), so every other edit of the list on it or beside it has its
+   result. Until this plan the node left its parent at once: an insert beside
+   it was lost, and replacing it destroyed its siblings. Loads xquery-update:
+   a qt4-extension-pins pin."
+  (format t "~%--- internal record plan-0735: a text node emptied among other edits ---~%")
+  (loop for (fixture modify nodes result) in +plan-0735-emptied-text-cells+
+        do (check (format nil "internal record plan-0735 ~a: ~a" fixture modify)
+                  (format nil "~d | ~a" nodes result)
+                  (xquf-u2-outcome (format nil "copy $c := ~a modify ~a return (count($c/node()), serialize($c))"
+                                           fixture modify))
+                  :test #'equal)))
+
+(defun test-plan-0741-told-update-lists ()
+  "internal record plan-0741 (decision 1267): a pending update list made of a document of a
+   change log is told by it, each edit before it is made, and a client that
+   applies the records, or fetches again where none can say an edit, holds the
+   server's document (test/live-includes-editors.lisp, REPLAY). A list that
+   raises is told of nothing, XQUF 3.0 §8.2.3: `if upd:applyUpdates raises an
+   error, the resulting XDM instance reflects no changes'. Loads xquery-update
+   and the web layer: a qt4-extension-pins pin."
+  (format t "~%--- internal record plan-0741: update lists told by the change log ---~%")
+  (ensure-qt4-optional-extensions)
+  (load-without-reload "cl-xml-vocabularies-contrib/web")
+  (load-without-reload "clack-handler-hunchentoot")
+  (dolist (name '("corpus" "tests" "editors"))
+    (load (asdf:system-relative-pathname :cl-xml-vocabularies (format nil "test/live-includes-~a.lisp" name))))
+  (flet ((editors (name &rest arguments) (apply (find-symbol name "LIVE-INCLUDES-EDITORS") arguments)))
+    (loop for (label query how) in (symbol-value (find-symbol "+UPDATE-LISTS+" "LIVE-INCLUDES-EDITORS"))
+          do (check (format nil "internal record plan-0741 ~a" label) how
+                    (editors "VERDICT" (editors "REPLAY-LIST" query))))
+    ;; raised after its edits, at the one text merge, and caught by who opened
+    ;; the set, which goes on: the set is the second list alone
+    (let ((replayed
+            (editors "REPLAY" "<r><a>x</a><b/>y</r>" '(nil)
+                     (lambda (document)
+                       (unwind-protect
+                            (progn
+                              (sb-int:encapsulate 'nav::pd-normalise-text 'plan-0741-fault
+                                                  (lambda (f &rest arguments) (declare (ignore f arguments)) (error "internal record plan-0741 fault")))
+                              (handler-case (editors "EVALUATE-LIST" "(delete node /r/a, rename node /r/b as 'c')" document)
+                                (error () nil)))
+                         (sb-int:unencapsulate 'nav::pd-normalise-text 'plan-0741-fault))
+                       (editors "EVALUATE-LIST" "insert node <n/> into /r/a" document)))))
+      (check "internal record plan-0741 a list that raised inside a set is undone and untold, the next told"
+             '(:edits "<r><a>x<n/></a><b/>y</r>"
+               ("{\"kind\":\"insert-into\",\"path\":[0,0],\"content\":\"<content><n/></content>\",\"merge\":false}"))
+             (list (editors "VERDICT" replayed) (getf replayed :text) (getf replayed :records)) :test #'equal))))
+
+(defun plan-0746-fixture ()
+  "The schemas of internal record plan-0746's cells written to a temporary directory, and a
+   function of a source text, a mode and an update list's body answering the
+   document the list edited and revalidated in place (XQUF 3.0 §8.2.4
+   upd:revalidate). plain.xsd: an attribute by default (status) and a fixed one
+   (kind); ns.xsd: a default in urn:c under attributeFormDefault qualified;
+   pre.xsd: the xml:space a default sets. Loads xquery-update."
+  (ensure-qt4-optional-extensions)
+  (let ((dir (merge-pathnames "plan-0746/" (uiop:temporary-directory))))
+    (ensure-directories-exist dir)
+    (loop for (name . text) in
+          '(("plain.xsd" . "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:element name='r'><xs:complexType><xs:choice minOccurs='0' maxOccurs='unbounded'><xs:element name='item'><xs:complexType><xs:simpleContent><xs:extension base='xs:string'><xs:attribute name='id' type='xs:integer'/><xs:attribute name='status' type='xs:string' default='open'/><xs:attribute name='kind' type='xs:string' fixed='k'/></xs:extension></xs:simpleContent></xs:complexType></xs:element><xs:element name='note' type='xs:string'/></xs:choice></xs:complexType></xs:element></xs:schema>")
+            ("ns.xsd" . "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:c' elementFormDefault='qualified' attributeFormDefault='qualified'><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='item' minOccurs='0' maxOccurs='unbounded'><xs:complexType><xs:simpleContent><xs:extension base='xs:string'><xs:attribute name='status' type='xs:string' default='open'/></xs:extension></xs:simpleContent></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>")
+            ("xml.xsd" . "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='http://www.w3.org/XML/1998/namespace'><xs:attribute name='space'><xs:simpleType><xs:restriction base='xs:NCName'><xs:enumeration value='default'/><xs:enumeration value='preserve'/></xs:restriction></xs:simpleType></xs:attribute></xs:schema>")
+            ("pre.xsd" . "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:import namespace='http://www.w3.org/XML/1998/namespace' schemaLocation='xml.xsd'/><xs:element name='pre'><xs:complexType><xs:sequence><xs:element name='x' type='xs:string' maxOccurs='unbounded'/></xs:sequence><xs:attribute ref='xml:space' default='preserve'/></xs:complexType></xs:element></xs:schema>"))
+          do (with-open-file (o (merge-pathnames name dir) :direction :output :if-exists :supersede :external-format :utf-8)
+               (write-string text o)))
+    (values
+     (lambda (source mode import list)
+       (let ((document (nav:pd-from-scaffold (nav:parse-xml (coerce source '(simple-array character (*))))))
+             (cl-xml-vocabularies/eval::*loaded-extensions*
+               (adjoin :xquery-update cl-xml-vocabularies/eval::*loaded-extensions*)))
+         (xq:evaluate-xquery (format nil "declare revalidation ~a; ~a ~a" mode
+                                     (if (string= import "ns")
+                                         (format nil "import schema namespace c = 'urn:c' at '~a';" (namestring (merge-pathnames "ns.xsd" dir)))
+                                         (format nil "import schema '' at '~a';" (namestring (merge-pathnames (format nil "~a.xsd" import) dir))))
+                                     list)
+                             :environment (cl-xml-vocabularies/eval::make-environment :context-item document))
+         document))
+     dir
+     ;; a source typed IN PLACE as xsl:result-document's validation types its
+     ;; tree, the defaults left on the attribute axis (XSD:VALIDATE-INSTANCE
+     ;; with the annotate hook, and no upd:revalidate to insert them)
+     (lambda (source mode namespace schema)
+       (let* ((document (nav:pd-from-scaffold (nav:parse-xml (coerce source '(simple-array character (*))))))
+              (vocabularies (cl-xml-vocabularies/xquery::imported-schema-vocabularies
+                             (list (list namespace (namestring (merge-pathnames schema dir)))) nil)))
+         (let ((cl-xml-vocabularies/eval:*in-scope-schema-vocabularies* vocabularies))
+           (cl-xml-vocabularies/xsd:validate-instance
+            document (cl-xml-vocabularies/xquery::schema-import-closure vocabularies)
+            :mode mode :annotate (cl-xml-vocabularies/xslt::schema-validation-annotate-hook)))
+         document)))))
+
+(defun test-plan-0746-defaults-written ()
+  "internal record plan-0746 (decision 1274): a tree typed in place (XSD:VALIDATE-INSTANCE with
+   the annotate hook, as xsl:result-document's validation types its tree) has
+   the attributes its schema gives by default among its attributes, XDM 3.1
+   §6.2.4 Construction from a PSVI: `Default and fixed attributes provided by
+   XML Schema processing are added to the [attributes] and are therefore
+   included in the data model attributes of an element'. They are made at each
+   reading of the attribute axis (DOM:DEFAULT-ATTRIBUTE-NODE) and are no piece
+   record. Each writer of src/dom/ writes them, each with the prefix XSD 1.1
+   Part 1 §3.4.5.1 Attribute Default Value chose and its binding declared;
+   before internal record plan-0746 each asked such an attribute for its record and raised a
+   TYPE-ERROR. DOM:PD-REBUILD copies the records and no default. Loads
+   xquery-update: a qt4-extension-pins pin."
+  (format t "~%--- internal record plan-0746: the attributes a schema gives, written ---~%")
+  (multiple-value-bind (revalidated dir in-place) (plan-0746-fixture)
+    (let ((plain "<r><item id=\"1\">x</item><item id=\"2\" status=\"closed\">y</item><note>n</note></r>")
+          (plain-typed "<r><item id=\"1\" status=\"open\" kind=\"k\">x</item><item id=\"2\" status=\"closed\" kind=\"k\">y</item><note>n</note></r>"))
+      (flet ((typed (source mode namespace schema)
+               (handler-case (funcall in-place source mode namespace schema) (error () nil))))
+        (dolist (mode '(:strict :lax))
+          (check (format nil "internal record plan-0746 typed in place, ~(~a~): the piece serialiser writes the defaults" mode) plain-typed
+                 (handler-case (nav:piece-to-xml-string (typed plain mode "" "plain.xsd"))
+                   (error (c) (type-of c)))
+                 :test #'equal))
+        (check "internal record plan-0746 a list revalidated skip: no default, the tree not revalidated"
+               "<r><item id=\"1\">x</item><item id=\"2\" status=\"closed\">y</item><note>n</note><item id=\"3\">z</item></r>"
+               (handler-case (nav:piece-to-xml-string
+                              (funcall revalidated plain "skip" "plain" "insert node <item id='3'>z</item> as last into /r"))
+                 (error (c) (type-of c)))
+               :test #'equal)
+        (check "internal record plan-0746 a default in a namespace bound to no prefix: namespace fixup's prefix, declared"
+               "<r xmlns=\"urn:c\"><item xmlns:ns=\"urn:c\" ns:status=\"open\">x</item></r>"
+               (handler-case (nav:piece-to-xml-string (typed "<r xmlns=\"urn:c\"><item>x</item></r>" :strict "urn:c" "ns.xsd"))
+                 (error (c) (type-of c)))
+               :test #'equal)
+        (check "internal record plan-0746 undeclare-prefixes: the fixup's binding is the element's own, declared and not undeclared"
+               '(t t)
+               (handler-case
+                   (let ((text (nav:piece-to-xml-string (typed "<r xmlns=\"urn:c\"><item>x</item></r>" :strict "urn:c" "ns.xsd")
+                                                        :undeclare-prefixes t :version "1.1")))
+                     (list (and (search "<item xmlns:ns=\"urn:c\" ns:status=\"open\">x</item>" text) t)
+                           (and (nav:parse-xml (coerce text '(simple-array character (*)))) t)))
+                 (error (c) (list (type-of c))))
+               :test #'equal)
+        (check "internal record plan-0746 xml:space preserve by default: written, and no indentation inside it"
+               "<pre xml:space=\"preserve\"><x>a</x><x>b</x></pre>"
+               (handler-case (nav:piece-to-xml-string (typed "<pre><x>a</x><x>b</x></pre>" :strict "" "pre.xsd")
+                                                      :indent t :omit-xml-declaration t)
+                 (error (c) (type-of c)))
+               :test #'equal)
+        (let ((document (typed plain :strict "" "plain.xsd")))
+          (check "internal record plan-0746 the canonicalisers: the octet one and the event one agree, the defaults in both"
+                 '(t t)
+                 (handler-case
+                     (let ((octets (nav:piece-to-c14n-string document))
+                           (events (sb-ext:octets-to-string (nav:piece-to-c14n-via-events document) :external-format :utf-8)))
+                       (list (string= octets events) (and (search "kind=\"k\" status=\"open\"" octets) t)))
+                   (error (c) (list (type-of c))))
+                 :test #'equal)
+          (check "internal record plan-0746 pd-rebuild copies the records, and the defaults are read as before"
+                 "1/open/k 2/closed/k"
+                 (handler-case
+                     (progn (nav:pd-rebuild document :forward t)
+                            (first (alexandria:ensure-list
+                                    (xq:evaluate-xquery "string-join(//item ! string-join((@id, @status, @kind), '/'), ' ')"
+                                                        :environment (cl-xml-vocabularies/eval::make-environment :context-item document)))))
+                   (error (c) (type-of c)))
+                 :test #'equal))
+        (let ((file (merge-pathnames "x1.xml" dir)))
+          (when (probe-file file) (delete-file file))
+          (check "internal record plan-0746 xsl:result-document validation=\"strict\": the defaults written"
+                 t
+                 (handler-case
+                     (progn
+                       (cl-xml-vocabularies/xslt::transform
+                        (nav:parse-xml (coerce (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:import-schema schema-location='file://~a'/><xsl:template match='/'><xsl:result-document href='x1.xml' validation='strict'><r><item id='1'>x</item></r></xsl:result-document></xsl:template></xsl:stylesheet>"
+                                               (namestring (merge-pathnames "plain.xsd" dir)))
+                                       '(simple-array character (*))))
+                        (nav:parse-xml (coerce "<a/>" '(simple-array character (*))))
+                        :base-output-uri (format nil "file://~a" (namestring dir)) :deliver-results t)
+                       (and (search "<item id=\"1\" status=\"open\" kind=\"k\">x</item>" (uiop:read-file-string file)) t))
+                   (error (c) (type-of c)))))))))
+
+(defun test-plan-0746-revalidation-told ()
+  "internal record plan-0746 (decision 1274; internal record plan-0741 R2): upd:revalidate inserts each
+   attribute the validated copy has and the tree has not, XQUF 3.0 §8.2.4:
+   `For each node $nV in $topV that does not have a corresponding node in $top,
+   insert the node $nV into the subtree rooted at $top as a child or attribute
+   of the node corresponding to the parent of $nV.' Inserted by the change
+   layer, a list of a change log's document tells them, one insert-attributes
+   record an element, and a client that applies the records holds the file
+   (test/live-includes-editors.lisp, REPLAY). The default is then a node of
+   the tree, one object at each reading, typed as its declaration says; a list
+   that raises after the revalidation leaves none. Loads xquery-update and the
+   web layer: a qt4-extension-pins pin."
+  (format t "~%--- internal record plan-0746: a revalidation told to the change log ---~%")
+  (multiple-value-bind (revalidated dir) (plan-0746-fixture)
+    (load-without-reload "cl-xml-vocabularies-contrib/web")
+    (load-without-reload "clack-handler-hunchentoot")
+    (dolist (name '("corpus" "tests" "editors"))
+      (load (asdf:system-relative-pathname :cl-xml-vocabularies (format nil "test/live-includes-~a.lisp" name))))
+    (let ((plain "<r><item id=\"1\">x</item><item id=\"2\" status=\"closed\">y</item><note>n</note></r>")
+          (import (format nil "import schema '' at '~a';" (namestring (merge-pathnames "plain.xsd" dir)))))
+      (flet ((editors (name &rest arguments) (apply (find-symbol name "LIVE-INCLUDES-EDITORS") arguments))
+             (ask (query document)
+               (first (alexandria:ensure-list
+                       (xq:evaluate-xquery query :environment (cl-xml-vocabularies/eval::make-environment :context-item document))))))
+        (dolist (mode '("strict" "lax"))
+          (let ((replayed (handler-case
+                              (editors "REPLAY" plain '(nil)
+                                       (lambda (document)
+                                         (editors "EVALUATE-LIST"
+                                                  (format nil "declare revalidation ~a; ~a insert node <item id='3'>z</item> as last into /r" mode import)
+                                                  document)))
+                            (error (c) (list :error (type-of c))))))
+            (check (format nil "internal record plan-0746 ~a: the set's defaults told, and the client holds the file" mode)
+                   '(:edits
+                     "<r><item id=\"1\" status=\"open\" kind=\"k\">x</item><item id=\"2\" status=\"closed\" kind=\"k\">y</item><note>n</note><item id=\"3\" status=\"open\" kind=\"k\">z</item></r>"
+                     ("{\"kind\":\"insert-into-as-last\",\"path\":[0],\"content\":\"<content><item id=\\\"3\\\">z</item></content>\",\"merge\":false}"
+                      "{\"kind\":\"insert-attributes\",\"path\":[0,0],\"attributes\":[{\"prefix\":\"\",\"local\":\"status\",\"uri\":\"\",\"value\":\"open\"},{\"prefix\":\"\",\"local\":\"kind\",\"uri\":\"\",\"value\":\"k\"}]}"
+                      "{\"kind\":\"insert-attributes\",\"path\":[0,1],\"attributes\":[{\"prefix\":\"\",\"local\":\"kind\",\"uri\":\"\",\"value\":\"k\"}]}"
+                      "{\"kind\":\"insert-attributes\",\"path\":[0,3],\"attributes\":[{\"prefix\":\"\",\"local\":\"status\",\"uri\":\"\",\"value\":\"open\"},{\"prefix\":\"\",\"local\":\"kind\",\"uri\":\"\",\"value\":\"k\"}]}"))
+                   (if (eq (first replayed) :error)
+                       replayed
+                       (list (editors "VERDICT" replayed) (getf replayed :text) (getf replayed :records)))
+                   :test #'equal)))
+        (let ((document (handler-case (funcall revalidated plain "strict" "plain" "insert node <item id='3'>z</item> as last into /r")
+                          (error () nil))))
+          (check "internal record plan-0746 a default inserted is one node at each reading, typed by its declaration"
+                 '("true" "true")
+                 (handler-case
+                     (list (ask "string(/r/item[1]/@status is /r/item[1]/@status)" document)
+                           (ask "string(/r/item[1]/@status instance of attribute(status, xs:string))" document))
+                   (error (c) (list (type-of c))))
+                 :test #'equal))
+        (let ((document (nav:pd-from-scaffold (nav:parse-xml (coerce plain '(simple-array character (*)))))))
+          (check "internal record plan-0746 a list that raises after its revalidation leaves no default, and the tree as it was"
+                 (list :raised plain)
+                 ;; the put is serialised after the revalidation (XQUF 3.0
+                 ;; §8.2.3): refused there, it undoes the inserted defaults too
+                 (list (unwind-protect
+                            (handler-case
+                                (let ((cl-xml-vocabularies/eval::*loaded-extensions*
+                                        (adjoin :xquery-update cl-xml-vocabularies/eval::*loaded-extensions*)))
+                                  (sb-int:encapsulate 'cl-xml-vocabularies/xquery::put-text 'plan-0746-fault
+                                                      (lambda (f &rest arguments) (declare (ignore f arguments)) (error "internal record plan-0746 fault")))
+                                  (ask (format nil "declare revalidation strict; ~a (insert node <item id='3'>z</item> as last into /r, put(., 'file:///plan-0746-never.xml'))" import)
+                                       document)
+                                  :not-raised)
+                              (error () :raised))
+                         (sb-int:unencapsulate 'cl-xml-vocabularies/xquery::put-text 'plan-0746-fault))
+                       (nav:piece-to-xml-string document))
+                 :test #'equal))))))
+
+(defun plan-0753-fixture ()
+  "The schema and source of internal record plan-0753's cells written to a temporary directory:
+   (values DOORS IMPORT DIR TEXT). DOORS is a function of an XPath that answers a
+   string of the element v, streamable, itself answering an alist of each door
+   that validates v against the schema and the string there: XQuery's validate,
+   upd:revalidate, every XSLT instruction that validates what it makes (its result
+   in a typed variable), xsl:source-document read as a tree and as a stream, and
+   doc() under an imported schema. A door that raises answers its condition's
+   type. IMPORT is the query prolog that imports the schema, TEXT the source; the
+   fifth value a function of the body of a template for / of a stylesheet that
+   imports the schema, and of its other declarations, answering its result's
+   string over TEXT.
+   v's attributes: c xs:token, r xs:normalizedString, l xs:NMTOKENS, n and u the
+   two members of a union, p xs:string; d by default, g and h by reference to
+   global declarations that give a default and a fixed value. Its children: e and f empty, a default and a fixed value; w a
+   default its type collapses; k a comment alone; z nilled; s white space; x
+   filled. Loads xquery-update."
+  (ensure-qt4-optional-extensions)
+  (let* ((dir (merge-pathnames "plan-0753-pins/" (uiop:temporary-directory)))
+         (schema (namestring (merge-pathnames "v.xsd" dir)))
+         (source (namestring (merge-pathnames "v.xml" dir)))
+         (import (format nil "import schema '' at '~a';" schema))
+         (text "<v xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" c=\"  a  b \" r=\"&#9;a&#10;\" l=\" x  y \" n=\" 7 \" u=\" a  b \" p=\" a  b \"><e/><f/><w/><k><!--c--></k><z xsi:nil=\"true\"/><s> </s><x>x</x></v>"))
+    (ensure-directories-exist dir)
+    (loop for (name . content) in
+          `((,source . ,text)
+            (,schema . "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:simpleType name='either'><xs:union memberTypes='xs:integer xs:string'/></xs:simpleType><xs:attribute name='g' type='xs:token' default=' gl '/><xs:attribute name='h' type='xs:token' fixed='hl'/><xs:element name='v' type='V'/><xs:complexType name='V'><xs:sequence><xs:element name='e' type='xs:string' default='dflt'/><xs:element name='f' type='xs:string' fixed='fix'/><xs:element name='w' type='xs:token' default='  p  q '/><xs:element name='k' type='xs:string' default='dflt'/><xs:element name='z' type='xs:string' default='dflt' nillable='true'/><xs:element name='s' type='xs:string' default='dflt'/><xs:element name='x' type='xs:string' default='dflt'/></xs:sequence><xs:attribute name='c' type='xs:token'/><xs:attribute name='r' type='xs:normalizedString'/><xs:attribute name='l' type='xs:NMTOKENS'/><xs:attribute name='n' type='either'/><xs:attribute name='u' type='either'/><xs:attribute name='p' type='xs:string'/><xs:attribute name='d' type='xs:token' default='  p  q '/><xs:attribute ref='g'/><xs:attribute ref='h'/></xs:complexType></xs:schema>"))
+          do (with-open-file (o name :direction :output :if-exists :supersede :external-format :utf-8)
+               (write-string content o)))
+    (labels ((parse (string) (nav:parse-xml (coerce string '(simple-array character (*)))))
+             (query (query context)
+               (let ((cl-xml-vocabularies/eval::*loaded-extensions*
+                       (adjoin :xquery-update cl-xml-vocabularies/eval::*loaded-extensions*)))
+                 (first (alexandria:ensure-list
+                         (xq:evaluate-xquery query :environment (cl-xml-vocabularies/eval::make-environment :context-item context))))))
+             (transform (template &optional (declarations ""))
+               (nav:string-value
+                (cl-xml-vocabularies/xslt::transform
+                 (parse (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:import-schema schema-location='file://~a'/>~a<xsl:template match='/'>~a</xsl:template></xsl:stylesheet>" schema declarations template))
+                 (parse text))))
+             (made (measure control &rest arguments)
+               (transform (format nil "<xsl:variable name='made' as='node()'>~?</xsl:variable><xsl:value-of select=\"$made/descendant-or-self::v ! ~a\"/>" control arguments measure))))
+      (values
+       (lambda (measure)
+         (let ((content "<xsl:copy-of select='/v/@*, /v/node()'/>"))
+           (loop for (name . thunk) in
+                 (append
+                  (loop for mode in '("strict" "lax" "type V")
+                        collect (let ((mode mode))
+                                  (cons (format nil "validate ~a" mode)
+                                        (lambda () (query (format nil "~a (validate ~a { v }) ! ~a" import mode measure) (parse text))))))
+                  (list (cons "upd:revalidate, copy modify"
+                              (lambda () (query (format nil "declare revalidation strict; ~a copy $c := . modify replace value of node $c/v/x with 'x' return $c/v ! ~a" import measure)
+                                                (parse text))))
+                        (cons "doc()" (lambda () (transform (format nil "<xsl:value-of select=\"doc('file://~a')/v ! ~a\"/>" source measure)))))
+                  (loop for (name value) in '(("validation" "strict") ("type" "V"))
+                        append (let ((name name) (value value))
+                                 (flet ((door (door thunk) (cons (format nil "~a ~a" door name) thunk)))
+                                   (list
+                                    (door "a literal result element" (lambda () (made measure "<v xsl:~a='~a'>~a</v>" name value content)))
+                                    (door "xsl:element" (lambda () (made measure "<xsl:element name='v' ~a='~a'>~a</xsl:element>" name value content)))
+                                    (door "xsl:copy" (lambda () (made measure "<xsl:for-each select='v'><xsl:copy ~a='~a'>~a</xsl:copy></xsl:for-each>" name value content)))
+                                    (door "xsl:copy, a document" (lambda () (made measure "<xsl:copy ~a='~a'><xsl:copy-of select='v'/></xsl:copy>" name value)))
+                                    (door "xsl:copy-of" (lambda () (made measure "<xsl:copy-of select='v' ~a='~a'/>" name value)))
+                                    (door "xsl:copy-of, a document" (lambda () (made measure "<xsl:copy-of select='.' ~a='~a'/>" name value)))
+                                    (door "xsl:document" (lambda () (made measure "<xsl:document ~a='~a'><xsl:copy-of select='v'/></xsl:document>" name value)))
+                                    (door "xsl:source-document"
+                                          (lambda () (transform (format nil "<xsl:source-document href='file://~a' ~a='~a'><xsl:value-of select=\"v ! ~a\"/></xsl:source-document>" source name value measure))))
+                                    (door "xsl:source-document streamable"
+                                          (lambda () (transform (format nil "<xsl:source-document streamable='yes' href='file://~a' ~a='~a'><xsl:value-of select=\"v ! ~a\"/></xsl:source-document>" source name value measure))))
+                                    (door "xsl:source-document streamable, copy-of()"
+                                          (lambda () (transform (format nil "<xsl:source-document streamable='yes' href='file://~a' ~a='~a'><xsl:value-of select=\"v ! copy-of(.) ! ~a\"/></xsl:source-document>" source name value measure)))))))))
+                 collect (cons name (handler-case (funcall thunk) (error (c) (type-of c)))))))
+       import dir text #'transform))))
+
+(defun test-plan-0753-normalized-attributes ()
+  "internal record plan-0753 (decision 1279): a validated attribute's string value is its [schema
+   normalized value] — XDM 3.1 §6.3.4 Construction from a PSVI, `The [schema
+   normalized value] PSVI property if that exists' — at every door that
+   validates (PLAN-0753-FIXTURE), each value from XSD 1.1 Part 2 §4.3.6
+   whiteSpace: replace, collapse, a list's collapse, a union's by the member that
+   accepts the text, xs:string's preserve; and an attribute given by default its
+   {lexical form}, normalized too (XSD 1.1 Part 1 §3.2.2 XML Representation of
+   Attribute Declaration Schema Components), its use's or, by reference, its
+   declaration's (XSD 1.1 Part 1 §3.5.4 Attribute Use Validation Rules). A document a stylesheet reads by
+   doc() keeps the text it was read with, for who else holds it. A revalidation's
+   new values are told to a change log, one replace-value a value, and undone with
+   a list that raises. Loads xquery-update and the web layer: a qt4-extension-pins
+   pin."
+  (format t "~%--- internal record plan-0753: a validated attribute's string value ---~%")
+  (multiple-value-bind (doors import dir text transform) (plan-0753-fixture)
+    ;; the doors that validate one attribute alone, parentless and on an element
+    (loop for (door body) in '(("xsl:attribute type" "<xsl:attribute name='g' type='xs:token' select=\"'  a  b '\"/>")
+                               ("xsl:attribute validation" "<xsl:attribute name='g' validation='strict' select=\"'  a  b '\"/>")
+                               ("xsl:copy type" "<xsl:for-each select='$a/@g'><xsl:copy type='xs:token'/></xsl:for-each>")
+                               ("xsl:copy validation" "<xsl:for-each select='$a/@g'><xsl:copy validation='strict'/></xsl:for-each>")
+                               ("xsl:copy-of type" "<xsl:copy-of select='$a/@g' type='xs:token'/>")
+                               ("xsl:copy-of validation" "<xsl:copy-of select='$a/@g' validation='strict'/>"))
+          do (check (format nil "internal record plan-0753 an attribute alone, ~a: its string and its typed value, parentless and on an element" door)
+                    "a b/true a b/true"
+                    (handler-case
+                        (funcall transform
+                                 (format nil "<xsl:variable name='a' as='element()'><a g='  a  b '/></xsl:variable><xsl:variable name='one' as='attribute()' xmlns:xs='http://www.w3.org/2001/XMLSchema'>~a</xsl:variable><xsl:variable name='on' as='element()' xmlns:xs='http://www.w3.org/2001/XMLSchema'><e xsl:validation='preserve'>~a</e></xsl:variable><xsl:value-of xmlns:xs='http://www.w3.org/2001/XMLSchema' select=\"($one, $on/@g) ! concat(string(.), '/', data(.) instance of xs:token)\"/>" body body))
+                      (error (c) (type-of c)))
+                    :test #'equal))
+    (loop for (door . got) in (funcall doors "concat(@c/string(), '|', @r/string(), '|', @l/string(), '|', @n/string(), '|', @u/string(), '|', @p/string(), '|', @d/string(), '|', @g/string(), '|', @h/string())")
+          do (check (format nil "internal record plan-0753 attributes: ~a" door) "a b| a |x y|7| a  b | a  b |p q|gl|hl" got :test #'equal))
+    ;; the fixed value a reference takes from its declaration is judged too:
+    ;; XSD 1.1 Part 1 §3.5.4 Attribute Use Validation Rules
+    (check "internal record plan-0753 an attribute by reference against its declaration's fixed value: met, met once normalized, and not"
+           '(:valid :valid :invalid)
+           (loop for value in '("hl" " hl " "other")
+                 collect (handler-case
+                             (progn (funcall transform (format nil "<xsl:variable name='one' as='element()'><v h='~a' xsl:validation='strict'><xsl:copy-of select='/v/@*, /v/node()'/></v></xsl:variable>" value))
+                                    :valid)
+                           (error (c) (if (search "XTTE1510" (princ-to-string c)) :invalid (type-of c)))))
+           :test #'equal)
+    (flet ((parse () (nav:parse-xml (coerce text '(simple-array character (*)))))
+           (c-of (document) (nav:string-value (first (nav:attributes (nav:document-element document))))))
+      (let ((vocabularies (cl-xml-vocabularies/xquery::schema-import-closure
+                           (cl-xml-vocabularies/xquery::imported-schema-vocabularies
+                            (list (list "" (namestring (merge-pathnames "v.xsd" dir)))) nil))))
+        (loop for (kind document) in (list (list "a scaffold" (parse)) (list "a piece document" (nav:pd-from-scaffold (parse))))
+              do (check (format nil "internal record plan-0753 ~a a transformation reads: the validated tree normalized, the document as it was read" kind)
+                        '("a b" "  a  b ")
+                        (handler-case
+                            (list (c-of (cl-xml-vocabularies/xslt::validated-sourced-document document vocabularies))
+                                  (c-of document))
+                          (error (c) (list (type-of c))))
+                        :test #'equal)))
+      (load-without-reload "cl-xml-vocabularies-contrib/web")
+      (load-without-reload "clack-handler-hunchentoot")
+      (dolist (name '("corpus" "tests" "editors"))
+        (load (asdf:system-relative-pathname :cl-xml-vocabularies (format nil "test/live-includes-~a.lisp" name))))
+      (flet ((editors (name &rest arguments) (apply (find-symbol name "LIVE-INCLUDES-EDITORS") arguments)))
+        (dolist (mode '("strict" "lax"))
+          (flet ((told (text)
+                   ;; the receiver's verdict, the replace-value records, the file
+                   (handler-case
+                       (let ((replayed (editors "REPLAY" text '(nil)
+                                                (lambda (document)
+                                                  (editors "EVALUATE-LIST"
+                                                           (format nil "declare revalidation ~a; ~a replace value of node v/x with 'x'" mode import)
+                                                           document)))))
+                         (list (editors "VERDICT" replayed)
+                               (remove-if-not (lambda (record) (search "\"replace-value\"" record)) (getf replayed :records))
+                               (getf replayed :text)))
+                     (error (c) (list :error (type-of c) "")))))
+            (let ((first (told text)))
+              (check (format nil "internal record plan-0753 ~a: each value normalized told as a replace-value, and the client holds the file" mode)
+                     '(:edits ("{\"kind\":\"replace-value\",\"path\":[0],\"attribute\":{\"prefix\":\"\",\"local\":\"c\",\"uri\":\"\"},\"value\":\"a b\"}"
+                               "{\"kind\":\"replace-value\",\"path\":[0],\"attribute\":{\"prefix\":\"\",\"local\":\"r\",\"uri\":\"\"},\"value\":\" a \"}"
+                               "{\"kind\":\"replace-value\",\"path\":[0],\"attribute\":{\"prefix\":\"\",\"local\":\"l\",\"uri\":\"\"},\"value\":\"x y\"}"
+                               "{\"kind\":\"replace-value\",\"path\":[0],\"attribute\":{\"prefix\":\"\",\"local\":\"n\",\"uri\":\"\"},\"value\":\"7\"}"))
+                     (list (first first) (second first)) :test #'equal)
+              (check (format nil "internal record plan-0753 ~a: a tree already normalized is told nothing more" mode)
+                     '(:edits ())
+                     (let ((again (told (third first)))) (list (first again) (second again))) :test #'equal))))
+        (let ((document (nav:pd-from-scaffold (parse))))
+          (check "internal record plan-0753 a list that raises after its revalidation leaves each attribute's text, and no default"
+                 (list :raised (nav:piece-to-xml-string (nav:pd-from-scaffold (parse))))
+                 (list (unwind-protect
+                            (handler-case
+                                (let ((cl-xml-vocabularies/eval::*loaded-extensions*
+                                        (adjoin :xquery-update cl-xml-vocabularies/eval::*loaded-extensions*)))
+                                  (sb-int:encapsulate 'cl-xml-vocabularies/xquery::put-text 'plan-0753-fault
+                                                      (lambda (f &rest arguments) (declare (ignore f arguments)) (error "internal record plan-0753 fault")))
+                                  (xq:evaluate-xquery (format nil "declare revalidation strict; ~a (replace value of node v/x with 'y', put(., 'file:///plan-0753-never.xml'))" import)
+                                                      :environment (cl-xml-vocabularies/eval::make-environment :context-item document))
+                                  :not-raised)
+                              (error () :raised))
+                         (sb-int:unencapsulate 'cl-xml-vocabularies/xquery::put-text 'plan-0753-fault))
+                       (nav:piece-to-xml-string document))
+                 :test #'equal))))))
+
+(defun test-plan-0753-element-defaults ()
+  "internal record plan-0753 (decision 1280): an element with neither element nor character
+   children that is not nilled takes its declaration's default or fixed value (XSD
+   1.1 Part 1 §3.3.4.3 Element Locally Valid (Element) clause 5.1), and validation
+   makes a text node of it — XDM 3.1 §6.2.4 Construction from a PSVI, `where a fixed
+   or default value for an element is defined in the schema, and the element takes
+   this default value, a text node will be created to contain the value' — at every
+   door that validates (PLAN-0753-FIXTURE); a value its type collapses, collapsed (XSD
+   1.1 Part 1 §3.3.2 XML Representation of Element Declaration Schema Components).
+   Streamed, the text is a child each way the body reads the element, and an
+   accumulator sees it. upd:revalidate inserts it (XQUF 3.0 §8.2.4), told to a change
+   log, undone with a list that raises (TEST-PLAN-0753-NORMALIZED-ATTRIBUTES' cell
+   reads the whole document). Loads xquery-update and the web layer: a
+   qt4-extension-pins pin."
+  (format t "~%--- internal record plan-0753: an element's default, inserted ---~%")
+  (multiple-value-bind (doors import dir text transform) (plan-0753-fixture)
+    (loop for (door . got) in (funcall doors "string-join(* ! concat(name(), '=', string(.)), '|')")
+          do (check (format nil "internal record plan-0753 elements: ~a" door) "e=dflt|f=fix|w=p q|k=dflt|z=|s= |x=x" got :test #'equal))
+    (let ((source (namestring (merge-pathnames "v.xml" dir))))
+      (loop for (reading body expected) in
+            '(("its children, a for-each of each" "<xsl:for-each select='v/*'><xsl:for-each select='node()'><xsl:value-of select='.'/>,</xsl:for-each>;</xsl:for-each>" "dflt,;fix,;p q,;c,dflt,;; ,;x,;")
+              ("an accumulator over its text" "<xsl:for-each select='v'><xsl:value-of select='count(*)'/>;<xsl:value-of select=\"accumulator-after('texts')\"/></xsl:for-each>" "7;6")
+              ("has-children()" "<xsl:for-each select='v/*'><xsl:value-of select='has-children(.)'/>;</xsl:for-each>" "true;true;true;true;false;true;true;")
+              ("data()" "<xsl:for-each select='v/*'><xsl:value-of select='data(.)'/>;</xsl:for-each>" "dflt;fix;p q;dflt;; ;x;")
+              ("xsl:copy-of" "<xsl:variable name='c'><xsl:copy-of select='v/*'/></xsl:variable><xsl:value-of select=\"$c/* ! concat(string(.), ';')\" separator=''/>" "dflt;fix;p q;dflt;; ;x;"))
+            do (dolist (streamable '("yes" "no"))
+                 (check (format nil "internal record plan-0753 a validated source-document, streamable ~a, read by ~a" streamable reading)
+                        expected
+                        (handler-case
+                            (funcall transform (format nil "<xsl:source-document streamable='~a' use-accumulators='texts' validation='strict' href='file://~a'>~a</xsl:source-document>" streamable source body)
+                                     "<xsl:accumulator name='texts' initial-value='0' streamable='yes'><xsl:accumulator-rule match='v/*/text()' select='$value + 1'/></xsl:accumulator>")
+                          (error (c) (type-of c)))
+                        :test #'equal))))
+    ;; a validated document a transform on the tree sink makes, its principal
+    ;; result's and an href's: built on pieces, which hold its values, and an
+    ;; STP document made of it
+    (load-without-reload "cl-xml-vocabularies/xslt-stp")
+    (loop for (what body . options) in
+          '(("xsl:result-document validation=strict" "<xsl:result-document validation='strict'><xsl:copy-of select='v'/></xsl:result-document>")
+            ("xsl:result-document href validation=strict" "<xsl:result-document href='s.xml' validation='strict'><xsl:copy-of select='v'/></xsl:result-document>")
+            ("TRANSFORM's :validation :strict" "<xsl:copy-of select='v'/>" :validation :strict))
+      do (check (format nil "internal record plan-0753 ~a on the cxml-stp sink: its attributes and its defaults" what)
+             "a b|p q|gl|dflt|fix"
+             (handler-case
+                 (multiple-value-bind (result stylesheet registry)
+                     (apply #'cl-xml-vocabularies/xslt::transform
+                            (nav:parse-xml (coerce (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:import-schema schema-location='file://~a'/><xsl:template match='/'>~a</xsl:template></xsl:stylesheet>" (namestring (merge-pathnames "v.xsd" dir)) body)
+                                                   '(simple-array character (*))))
+                            (nav:parse-xml (coerce text '(simple-array character (*)))) :result-sink :tree options)
+                   (declare (ignore stylesheet))
+                   (let ((document (or (loop for made being the hash-values of registry return made) result)))
+                     (first (alexandria:ensure-list
+                             (xq:evaluate-xquery "concat(v/@c, '|', v/@d, '|', v/@g, '|', v/e, '|', v/f)"
+                                                 :environment (cl-xml-vocabularies/eval::make-environment :context-item document))))))
+               (error (c) (princ-to-string c)))
+             :test #'equal))
+    (load-without-reload "cl-xml-vocabularies-contrib/web")
+    (load-without-reload "clack-handler-hunchentoot")
+    (dolist (name '("corpus" "tests" "editors"))
+      (load (asdf:system-relative-pathname :cl-xml-vocabularies (format nil "test/live-includes-~a.lisp" name))))
+    (flet ((editors (name &rest arguments) (apply (find-symbol name "LIVE-INCLUDES-EDITORS") arguments)))
+      (dolist (mode '("strict" "lax"))
+        (let ((replayed (handler-case
+                            (editors "REPLAY" text '(nil)
+                                     (lambda (document)
+                                       (editors "EVALUATE-LIST"
+                                                (format nil "declare revalidation ~a; ~a replace value of node v/x with 'x'" mode import)
+                                                document)))
+                          (error (c) (list :error (type-of c))))))
+          (check (format nil "internal record plan-0753 ~a: each element's default told as an insert, and the client holds the file" mode)
+                 '(:edits ("{\"kind\":\"insert-into-as-last\",\"path\":[0,0],\"content\":\"<content>dflt</content>\"}"
+                           "{\"kind\":\"insert-into-as-last\",\"path\":[0,1],\"content\":\"<content>fix</content>\"}"
+                           "{\"kind\":\"insert-into-as-last\",\"path\":[0,2],\"content\":\"<content>p q</content>\"}"
+                           "{\"kind\":\"insert-into-as-last\",\"path\":[0,3],\"content\":\"<content>dflt</content>\"}"))
+                 (if (eq (first replayed) :error)
+                     replayed
+                     (list (editors "VERDICT" replayed)
+                           (remove-if-not (lambda (record) (search "insert-into" record)) (getf replayed :records))))
+                 :test #'equal))))))
+
 (defun run-engine-gap-tests ()
   "Run the engine-gap regression suite. Returns (values pass fail).
 
@@ -22448,6 +23445,9 @@ line two	tabbed")
   (format t "~%========================================~%")
   (format t "  Engine-gap regressions (2026-06-12)~%")
   (format t "========================================~%")
+  ;; internal record plan-0733 (decision 1258): the edit XQuery Update and XForms share
+  (test-plan-0733-change-layer)
+  (test-plan-0735-replace-children-range)
   (test-scaffold-slice-strings)
   (test-matches-over-octets)
   (test-scaffold-well-formedness)
@@ -22772,6 +23772,10 @@ line two	tabbed")
     (test-gap-derived-numeric-arguments)
     (test-gap-resolve-uri-leiri)
     (test-gap-uri-components-split-every-string)
+    (test-gap-xsl-function-tail-calls)
+    (test-gap-message-content-errors)
+    (test-gap-assert-content-errors)
+    (test-gap-pre-recommendation-map-syntax)
     (test-numeric-result-types)
     (test-plan-0427-path-plus-object-bound)
     (test-plan-0466-path-seq-object-bound)

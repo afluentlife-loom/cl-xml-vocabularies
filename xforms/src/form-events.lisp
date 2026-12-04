@@ -445,9 +445,11 @@
                                  (format nil "~s is not a QName to create an instance node from" ref)))
               (unless (fm-nodes fm ref root)
                 (let ((colon (position #\: ref)))
-                  (dom:pd-append-child root (element-node (if colon (subseq ref (1+ colon)) ref)
-                                                          (and colon (nav:namespace-uri-for-prefix
-                                                                      (car (last (ir-ancestors (car o)))) (subseq ref 0 colon)))))))))
+                  (dom:apply-change :insert-into-as-last root
+                                    :content (list (element-node (if colon (subseq ref (1+ colon)) ref)
+                                                                 (and colon (nav:namespace-uri-for-prefix
+                                                                             (car (last (ir-ancestors (car o))))
+                                                                             (subseq ref 0 colon))))))))))
           (construct-model fm model))))))
 
 (defun element-node (local uri)
@@ -618,7 +620,13 @@
   (loop for i in (fm-model-instances model)
         for saved in (fm-model-initial model)
         when saved
-          do (setf (fm-instance-document i) (copy-into-document (nav:document-element saved))))
+          do (cond ((fm-instance-host-document-p i)
+                    ;; the host's own document keeps its identity: its root is
+                    ;; replaced in it, an edit as any other (internal record plan-0741)
+                    (dom:apply-change :replace-node (nav:document-element (fm-instance-document i))
+                                      :content (list (nav:document-element saved)))
+                    (setf (fm-model-schema-stale model) t))
+                   (t (setf (fm-instance-document i) (copy-into-document (nav:document-element saved))))))
   (record-change fm :rebuilt t)
   (dolist (name '("xforms-rebuild" "xforms-recalculate" "xforms-revalidate" "xforms-refresh"))
     (dispatch-event fm name (fm-model-ir model))))

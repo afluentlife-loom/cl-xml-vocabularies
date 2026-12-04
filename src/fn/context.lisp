@@ -137,21 +137,19 @@
   "Open the copy of ancestor element A on the current sink: its name,
    its in-scope namespace bindings, its attributes — and no children
    (XSLT 3.0 §18.4: \"copies of the attributes, namespaces ... of the
-   corresponding ancestor\"). XDM-NAMESPACE-BINDINGS keys are prefix
-   SYMBOLS (package XMLNS) and the sink declares (prefix-string . uri);
-   the implicit xml binding and an undeclared default (the
-   +NO-NAMESPACE+ marker symbol) declare nothing."
+   corresponding ancestor\"). The bindings are A's as its tree has them,
+   an undeclared default with them, which stops its own ancestor's: the
+   copy has what A has and lacks what A lacks. The one A's name makes is
+   left out by its prefix, given even when that is \"\" — no :SKIP-PREFIX
+   reads as the default's, and until internal record plan-0750 a prefixed ancestor lost
+   its default namespace."
   (cl-xml-vocabularies/dom:sink-start-element
    (cl-xml-vocabularies/dom:namespace-uri a)
    (cl-xml-vocabularies/dom:local-name a)
    (%node-prefix a))
   (cl-xml-vocabularies/dom:sink-namespaces
-   (loop for (sym . uri) in (cl-xml-vocabularies/dom:xdm-namespace-bindings a)
-         for prefix = (symbol-name sym)
-         unless (or (string= prefix "xml")
-                    (eq uri 'cl-xml-vocabularies/dom:+no-namespace+)
-                    (not (stringp uri)))
-           collect (cons prefix uri)))
+   (cl-xml-vocabularies/dom:in-scope-namespace-bindings a)
+   :skip-prefix (or (%node-prefix a) ""))
   (dolist (att (cl-xml-vocabularies/dom:axis-attribute a))
     (cl-xml-vocabularies/dom:sink-attribute
      (cl-xml-vocabularies/dom:namespace-uri att)
@@ -753,11 +751,14 @@
 (defun %schema-id-attribute-values (element)
   "Every attribute of ELEMENT whose schema type annotation is xs:ID
    (or derives from it), as a list of string values — the source
-   %ELEMENT-ID-VALUES adds to xml:id/host-language."
+   %ELEMENT-ID-VALUES adds to xml:id/host-language. Each as its typed
+   value, which fn:id compares (F&O 3.1 §14.5.1): xs:ID collapses white
+   space. Until internal record plan-0739 it was the string, so an xs:ID attribute
+   ` a ' was not the ID a, as %ELEMENT-IS-ID-VALUE has it of an element."
   (when *attribute-id-kind-fn*
     (loop for attr in (cl-xml-vocabularies/dom:attributes element)
           when (eq (funcall *attribute-id-kind-fn* attr) :id)
-            collect (cl-xml-vocabularies/dom:string-value attr))))
+            collect (fn:|normalize-space| (cl-xml-vocabularies/dom:string-value attr)))))
 
 (defparameter *host-language-id-rule*
   '(("http://www.w3.org/1999/xhtml" . "id"))
@@ -1149,6 +1150,47 @@
    PR 925 functions share, since 2026-10-22."
   (%xslt-name-argument name "fn:key"))
 
+;;; The xsl:key protocol (internal record plan-0747, decision 1276). fn:key, fn:map-for-key
+;;; and the index they share read xsl:key declarations and the stylesheet that
+;;; holds them, which the XSLT layer defines and which loads after this one.
+;;; These generic functions are what this layer asks; the XSLT layer's methods
+;;; (src/xslt/instructions.lisp, after EVALUATE-KEY-BODY) answer for its
+;;; XSLT-KEY and XSLT-STYLESHEET. Until internal record plan-0747 every question was a
+;;; FIND-SYMBOL of an XSLT or evaluator name, eleven in BUILD-KEY-INDEX alone.
+(defgeneric key-declaration-name (decl)
+  (:documentation "The xsl:key declaration DECL's name, resolved to `Q{uri}local' (XSLT 3.0 §20.2.1)."))
+
+(defgeneric key-declaration-composite-p (decl)
+  (:documentation "True when DECL is declared composite=\"yes\" (XSLT 3.0 §20.2.1)."))
+
+(defgeneric key-declaration-backwards-p (decl)
+  (:documentation "True when DECL's key values compare as strings, in backwards-compatible mode (XSLT 3.0 §20.2.2)."))
+
+(defgeneric key-declaration-collation (decl)
+  (:documentation "The collation URI DECL compares its values with, or NIL for the default (XSLT 3.0 §20.2.1)."))
+
+(defgeneric key-declaration-matches-p (decl node env)
+  (:documentation "Does DECL's match pattern match NODE, its predicates evaluated in ENV (KEY-MATCH-ENVIRONMENT's)?"))
+
+(defgeneric key-declaration-namespace-nodes-p (decl)
+  (:documentation "Could DECL's match pattern match a namespace node? True when its innermost step is not a plain element or attribute name test."))
+
+(defgeneric key-declaration-value (decl node stylesheet)
+  (:documentation "DECL's key specifier evaluated with NODE as the context item and the transform's global variables in scope: its use expression, or its sequence constructor run through the XSLT layer (XSLT 3.0 §20.2.1)."))
+
+(defgeneric key-match-environment (stylesheet)
+  (:documentation "The environment STYLESHEET's key match patterns are evaluated in: the transform's global variables, so a predicate may name one (XSLT30TS key-061)."))
+
+(defgeneric stylesheet-key-declarations (stylesheet)
+  (:documentation "Every xsl:key declaration of STYLESHEET, in declaration order."))
+
+(defvar *node-atomizer* nil
+  "The evaluator's ATOMIZE, which loads after this layer: the symbol, so a
+   wrapper encapsulating it is seen. Set by src/eval/eval.lisp when it loads;
+   a key value that is a node keys by its atomized value (XSLT 3.0 §20.2.2).
+   NIL in an image of this layer alone, where STRINGIFY-KEY-VALUE takes the
+   node's string value. Until internal record plan-0747 looked up by name at each call.")
+
 (defun %key-index (name source who &optional top-required top-kinds)
   "(values INDEX NAME DOC-ROOT): the index of the xsl:key named NAME over
    the tree searched, built on first use per (name, document, package) —
@@ -1251,10 +1293,8 @@
                       ((listp value) value)
                       (t (list value))))
             (decl (find name
-                        (funcall (find-symbol "XSLT-STYLESHEET-KEY-DECLS"
-                                              "CL-XML-VOCABULARIES/XSLT")
-                                 (xpath-runtime-xslt-stylesheet rt))
-                        :key (find-symbol "XSLT-KEY-NAME" "CL-XML-VOCABULARIES/XSLT")
+                        (stylesheet-key-declarations (xpath-runtime-xslt-stylesheet rt))
+                        :key #'key-declaration-name
                         :test #'equal)))
         ;; The lookup value hashes under the key's collation exactly
         ;; as the index did (CALL-WITH-KEY-COLLATION, both sides).
@@ -1314,12 +1354,11 @@
       (error "fn:map-for-key called outside an XSLT transform"))
     (multiple-value-bind (index name) (%key-index key-name top "fn:map-for-key" nil '(:document :element))
       (let* ((decl (find name
-                         (funcall (find-symbol "XSLT-STYLESHEET-KEY-DECLS" "CL-XML-VOCABULARIES/XSLT")
-                                  (xpath-runtime-xslt-stylesheet rt))
-                         :key (find-symbol "XSLT-KEY-NAME" "CL-XML-VOCABULARIES/XSLT")
+                         (stylesheet-key-declarations (xpath-runtime-xslt-stylesheet rt))
+                         :key #'key-declaration-name
                          :test #'equal))
-             (collation (funcall (find-symbol "XSLT-KEY-COLLATION" "CL-XML-VOCABULARIES/XSLT") decl)))
-        (when (funcall (find-symbol "XSLT-KEY-COMPOSITE" "CL-XML-VOCABULARIES/XSLT") decl)
+             (collation (key-declaration-collation decl)))
+        (when (key-declaration-composite-p decl)
           (error "err:XTDE1262 — fn:map-for-key: the key ~a is defined with composite=yes" name))
         (when (and collation
                    (string/= collation "http://www.w3.org/2005/xpath-functions/collation/codepoint"))
@@ -1340,19 +1379,25 @@
                    index)
           (xm:map-builder-finish builder))))))
 
+(defgeneric apply-templates-in-context (context select options)
+  (:documentation
+   "fn:apply-templates' work, run in CONTEXT, the current transform context
+    (*XSLT-CURRENT-CONTEXT*): the XSLT layer, which loads after this one,
+    defines the method for its TRANSFORM-CONTEXT (internal record plan-0747, decision 1276;
+    until then XSLT::%FN-APPLY-TEMPLATES was looked up by name)."))
+
 (defun fn:|apply-templates| (select &optional options)
   "fn:apply-templates($select as item()*, $options as map(*)? := {}) as
    item()* — spec:xslt-40#func-apply-templates “fn:apply-templates”, new in 4.0: `The function call
    apply-templates(X), used within an XPath expression, returns the same
    result as the instruction <xsl:apply-templates select=\"X\"/>', its
    OPTIONS supplying params, tunnel-params and the mode. The XSLT side
-   (XSLT::%FN-APPLY-TEMPLATES) runs it in the CURRENT transform context,
-   *XSLT-CURRENT-CONTEXT*, which EVAL-XPATH-IN-CONTEXT binds. X51a,
+   (its method of APPLY-TEMPLATES-IN-CONTEXT) runs it in the CURRENT transform
+   context, *XSLT-CURRENT-CONTEXT*, which EVAL-XPATH-IN-CONTEXT binds. X51a,
    2026-10-19."
   (unless *xslt-current-context*
     (error "fn:apply-templates called outside an XSLT transform"))
-  (funcall (find-symbol "%FN-APPLY-TEMPLATES" "CL-XML-VOCABULARIES/XSLT")
-           select options *xslt-current-context*))
+  (apply-templates-in-context *xslt-current-context* select options))
 
 (defun canonical-key-numeric-value (v)
   "V unwrapped to a plain Lisp NUMBER if it is one under any of this
@@ -1399,17 +1444,16 @@
    `xsl:key` value with a numeric one that happens to look alike."
   ;; A NODE keys by its ATOMIZED value (XSLT 3.0 §20.2 @node-keys-by-atomized-value: the use
   ;; expression's value is atomized and compared with eq) — the typed
-  ;; value, reached through EVAL's ATOMIZE by name (this package sits
+  ;; value, reached through EVAL's ATOMIZE, installed as *NODE-ATOMIZER* (this package sits
   ;; below EVAL), so a validated xs:NOTATION attribute keys by
   ;; namespace name and local part and `key('k', $notation)' finds
   ;; `first:mp3' for `one:mp3' bound to one namespace (XSLT30TS
   ;; notation-0305; until 2026-09-05 nodes keyed by STRING-VALUE and a
   ;; typed qualified name printed as its struct).
   (let* ((v (if (and v (cl-xml-vocabularies/dom:node-p v))
-                (let ((atomize (find-symbol "ATOMIZE" "CL-XML-VOCABULARIES/EVAL")))
-                  (if (and atomize (fboundp atomize))
-                      (funcall atomize v)
-                      (cl-xml-vocabularies/dom:string-value v)))
+                (if *node-atomizer*
+                    (funcall *node-atomizer* v)
+                    (cl-xml-vocabularies/dom:string-value v))
                 v))
          (num (canonical-key-numeric-value v)))
     (cond
@@ -1461,9 +1505,7 @@
    one name shares one effective collation — CHECK-KEY-COLLATIONS
    (compiler.lisp, XTSE1220) refuses the alternative at compile time —
    so consulting the first declaration is consulting them all."
-  (let* ((uri (and key (funcall (find-symbol "XSLT-KEY-COLLATION"
-                                              "CL-XML-VOCABULARIES/XSLT")
-                                key)))
+  (let* ((uri (and key (key-declaration-collation key)))
          (cl-xml-vocabularies/collation:*default-collation*
            (if uri
                (cl-xml-vocabularies/collation:resolve-collation uri)
@@ -1517,7 +1559,7 @@
                      ((listp items) items)
                      (t (list items)))))
     (cond
-      ((and decl (funcall (find-symbol "XSLT-KEY-COMPOSITE" "CL-XML-VOCABULARIES/XSLT") decl))
+      ((and decl (key-declaration-composite-p decl))
        (list (cons :composite (mapcar #'stringify-key-value items))))
       ;; XSLT 3.0 §20.2.2 backwards-compatible mode: "converted after
       ;; atomization to a sequence of strings, by applying a cast to each
@@ -1525,7 +1567,7 @@
       ;; 1.0) finds <item>1</item> (XSLT30TS backwards-038). The flag is
       ;; the key NAME's, every declaration given it by the compiler's
       ;; PROPAGATE-KEY-BACKWARDS (backwards-039/043, mixed modes).
-      ((and decl (funcall (find-symbol "XSLT-KEY-BACKWARDS" "CL-XML-VOCABULARIES/XSLT") decl))
+      ((and decl (key-declaration-backwards-p decl))
        (mapcar (lambda (item) (stringify-key-value (fn:|string| item))) items))
       (t (mapcar #'stringify-key-value items)))))
 
@@ -1539,8 +1581,8 @@
    (XSLT 3.0 §20.2.2), so neither is noted. Out of BUILD-KEY-INDEX."
   (let* ((reps (or (gethash idx *key-index-representatives*)
                    (setf (gethash idx *key-index-representatives*) (make-hash-table :test 'equal))))
-         (composite (funcall (find-symbol "XSLT-KEY-COMPOSITE" "CL-XML-VOCABULARIES/XSLT") decl))
-         (backwards (funcall (find-symbol "XSLT-KEY-BACKWARDS" "CL-XML-VOCABULARIES/XSLT") decl))
+         (composite (key-declaration-composite-p decl))
+         (backwards (key-declaration-backwards-p decl))
          (items (cond ((null val) nil) ((listp val) val) (t (list val)))))
     (loop for k in (%key-hash-keys decl val)
           for item in (if composite (list nil) items)
@@ -1548,7 +1590,7 @@
              (unless (or composite (and (consp k) (eq (car k) :nan)) (nth-value 1 (gethash k reps)))
                (setf (gethash k reps)
                      (let ((atomic (if (cl-xml-vocabularies/dom:node-p item)
-                                       (let ((a (funcall (find-symbol "ATOMIZE" "CL-XML-VOCABULARIES/EVAL") item)))
+                                       (let ((a (funcall *node-atomizer* item)))
                                          (if (consp a) (first a) a))
                                        item)))
                        (if backwards (fn:|string| atomic) atomic)))))))
@@ -1556,21 +1598,19 @@
 (defun build-key-index (name doc-root)
   "Build the (key-value → nodes) map for key NAME over DOC-ROOT.
    Walks every node in the document; evaluates each xsl:key's USE
-   expression on matching nodes and populates the index. Uses
-   find-symbol at call time to avoid fn→xslt package circularity."
+   expression on matching nodes and populates the index. Asks the xsl:key
+   protocol declared above (KEY-DECLARATION-MATCHES-P, KEY-DECLARATION-VALUE
+   …), which the XSLT layer, loaded after this one, answers: until internal record plan-0747
+   it looked eleven XSLT and evaluator names up at call time."
   (unless (%valid-key-name-p name)
     (error "err:XTDE1260 — ~s is not a valid key name, or its prefix is ~
             not in scope" name))
-  (let ((idx (make-hash-table :test 'equal))
-        (keys-by-name
-          (remove-if-not
-            (lambda (k) (equal (funcall (find-symbol "XSLT-KEY-NAME"
-                                                     "CL-XML-VOCABULARIES/XSLT")
-                                        k)
-                               name))
-            (funcall (find-symbol "XSLT-STYLESHEET-KEY-DECLS"
-                                   "CL-XML-VOCABULARIES/XSLT")
-                     (xpath-runtime-xslt-stylesheet *xpath-runtime*)))))
+  (let* ((stylesheet (xpath-runtime-xslt-stylesheet *xpath-runtime*))
+         (idx (make-hash-table :test 'equal))
+         (keys-by-name
+           (remove-if-not
+             (lambda (k) (equal (key-declaration-name k) name))
+             (stylesheet-key-declarations stylesheet))))
     (unless keys-by-name
       ;; XTDE1260: naming a key that no xsl:key declares is an ERROR,
       ;; not an empty result. Returning the empty index made
@@ -1580,12 +1620,7 @@
       ;; that happened not to contain the node, forever.
       (error "err:XTDE1260 — no xsl:key declaration named ~s is in scope"
              name))
-    (let ((matches-p (find-symbol "PATTERN-MATCHES-P"
-                                   "CL-XML-VOCABULARIES/XSLT"))
-          (pattern-env (funcall (find-symbol "MAKE-ENVIRONMENT" "CL-XML-VOCABULARIES/EVAL")
-                                :variables (let ((sym (find-symbol "*XSLT-GLOBAL-VARS*"
-                                                                   "CL-XML-VOCABULARIES/XSLT")))
-                                             (and sym (boundp sym) (symbol-value sym))))))
+    (let ((pattern-env (key-match-environment stylesheet)))
       (call-with-key-collation (first keys-by-name)
        (lambda ()
       ;; The FOCUS of the match pattern and the use expression is the node
@@ -1614,58 +1649,23 @@
             ;; too — the same environment the use expression gets below.
             ;; Until 2026-09-18 it got none, so `match="a[@code=$p]"` with
             ;; a global $p raised XPST0008 (XSLT30TS key-061 expects 50).
-            (when (funcall matches-p
-                           (funcall (find-symbol "XSLT-KEY-MATCH"
-                                                  "CL-XML-VOCABULARIES/XSLT")
-                                    key)
-                           node
-                           pattern-env)
-              (let ((use-ir (funcall (find-symbol "XSLT-KEY-USE-IR"
-                                                   "CL-XML-VOCABULARIES/XSLT")
-                                     key))
-                    (eval-sym (find-symbol "EVAL-XPATH-IR"
-                                            "CL-XML-VOCABULARIES/EVAL"))
-                    (make-env (find-symbol "MAKE-ENVIRONMENT"
-                                            "CL-XML-VOCABULARIES/EVAL")))
-                (let* ((globals (let ((sym (find-symbol "*XSLT-GLOBAL-VARS*"
-                                                        "CL-XML-VOCABULARIES/XSLT")))
-                                  (and sym (boundp sym) (symbol-value sym))))
-                       ;; A key's `use` expression is evaluated HERE,
-                       ;; while the index is built — not from inside
-                       ;; the template that called key(). So nothing
-                       ;; carries the stylesheet's globals in, and a
-                       ;; `use` referencing a global xsl:param raised
-                       ;; `unbound variable`.
-                       ;;
-                       ;; Third place this class has appeared:
-                       ;; xsl:function bodies (which *xslt-global-vars*
-                       ;; was created for), key PATTERNS, and now key
-                       ;; INDEX construction. Each is a context
-                       ;; evaluated away from its caller, and each had
-                       ;; to be given the globals separately.
-                       (env (funcall make-env :context-item node
-                                     :variables globals))
-                       ;; A key specifier that is a SEQUENCE CONSTRUCTOR
-                       ;; (XSLT 3.0 §20.2.1 @through-xslt-layer) runs through the XSLT layer's own
-                       ;; evaluator, by name as everything here is.
-                       (body (funcall (find-symbol "XSLT-KEY-BODY" "CL-XML-VOCABULARIES/XSLT") key))
-                       (val (if body
-                                (funcall (find-symbol "EVALUATE-KEY-BODY" "CL-XML-VOCABULARIES/XSLT")
-                                         body node globals
-                                         (xpath-runtime-xslt-stylesheet *xpath-runtime*))
-                                (funcall eval-sym use-ir env))))
-                  (%index-key-values idx key val node))))))
+            (when (key-declaration-matches-p key node pattern-env)
+              ;; A key's `use` expression is evaluated HERE, while the index
+              ;; is built — not from inside the template that called key().
+              ;; So nothing carries the stylesheet's globals in, and a `use'
+              ;; referencing a global xsl:param raised `unbound variable'.
+              ;; Third place this class has appeared: xsl:function bodies
+              ;; (which *xslt-global-vars* was created for), key PATTERNS,
+              ;; and now key INDEX construction. Each is a context evaluated
+              ;; away from its caller, and each had to be given the globals
+              ;; separately: KEY-DECLARATION-VALUE gives them, and runs a key
+              ;; specifier that is a SEQUENCE CONSTRUCTOR (XSLT 3.0 §20.2.1
+              ;; @through-xslt-layer) through the XSLT layer's own evaluator.
+              (%index-key-values idx key (key-declaration-value key node stylesheet) node))))
         ;; namespace nodes only when a key's pattern could match one: a
         ;; pattern whose innermost step is not a plain element/attribute
-        ;; name test (PATTERN-DISPATCH-KEYS answers :GENERIC)
-        :namespaces (some (lambda (key)
-                            (eq :generic
-                                (funcall (find-symbol "PATTERN-DISPATCH-KEYS"
-                                                      "CL-XML-VOCABULARIES/XSLT")
-                                         (funcall (find-symbol "XSLT-KEY-MATCH"
-                                                               "CL-XML-VOCABULARIES/XSLT")
-                                                  key))))
-                          keys-by-name)))))
+        ;; name test (KEY-DECLARATION-NAMESPACE-NODES-P)
+        :namespaces (some #'key-declaration-namespace-nodes-p keys-by-name)))))
       idx)))
 
 (defun walk-all-nodes (root fn &key namespaces)
@@ -1979,14 +1979,19 @@
    (the runtime's compiled-stylesheet pointer) is necessarily empty
    there. This is the same document, made reachable early.")
 
+(defgeneric stylesheet-document (stylesheet)
+  (:documentation
+   "STYLESHEET's own parsed document, or NIL: the XSLT layer, which loads
+    after this one, defines the method for its XSLT-STYLESHEET (internal record plan-0747,
+    decision 1276; until then its accessor was looked up by name).")
+  (:method ((stylesheet t)) nil))
+
 (defun stylesheet-source-document ()
   "Return the parsed stylesheet document from the xpath-runtime, or
    NIL if none is available. Thin reflective accessor used by
    fn:document('') and, via RESOLVE-AND-PARSE-DOCUMENT, by fn:doc('').
-   Defined here rather than as an inline expression to avoid
-   forward-referencing the xslt accessor at this load level —
-   find-symbol resolves at runtime so the fn package doesn't need to
-   depend on the xslt package.
+   The stylesheet answers through STYLESHEET-DOCUMENT, declared above and
+   given its method by the xslt layer, which loads after this one.
 
    *STATIC-STYLESHEET-DOCUMENT* is consulted FIRST because the static
    pass — use-when and shadow attributes — runs inside
@@ -1997,10 +2002,8 @@
    value was applied silently (XSLT30TS package-version-011)."
   (or *static-stylesheet-document*
       (let* ((rt *xpath-runtime*)
-             (ss (and rt (xpath-runtime-xslt-stylesheet rt)))
-             (accessor (and ss (find-symbol "XSLT-STYLESHEET-SOURCE-DOCUMENT"
-                                            :cl-xml-vocabularies/xslt))))
-        (and accessor (funcall accessor ss)))))
+             (ss (and rt (xpath-runtime-xslt-stylesheet rt))))
+        (and ss (stylesheet-document ss)))))
 
 (defun %unparsed-entity (entity-name node code function)
   "The (NAME SYSTEM PUBLIC) entry of ENTITY-NAME among the unparsed
@@ -3383,6 +3386,13 @@
    +XSL-SYSTEM-PROPERTIES+ that a caller can still change after static
    analysis has run.")
 
+(defvar *dynamic-evaluation-reader* nil
+  "A function of no arguments answering whether xsl:evaluate is enabled
+   (XSLT::*DYNAMIC-EVALUATION-ENABLED*, in force where it is called), filled
+   by the XSLT layer, which loads after this file; NIL in an engine without
+   it, where xsl:evaluate is not available. Until internal record plan-0747 (decision 1276)
+   the switch was looked up by name.")
+
 (defun dynamic-evaluation-available-p ()
   "Is xsl:evaluate available TO THE EXPRESSION BEING EVALUATED?
 
@@ -3392,16 +3402,19 @@
    because it is not. Anywhere else: whatever the current
    configuration says.
 
-   Reaches *DYNAMIC-EVALUATION-ENABLED* through FIND-SYMBOL because it
-   is proclaimed in the XSLT package, which loads after this file —
-   the same route FN:FUNCTION-AVAILABLE takes to the evaluator's
-   function lookup, and for the same reason. An engine built without
-   the XSLT system has no such variable and no xsl:evaluate, so the
-   answer there is `not available', which is the honest one."
+   Reaches *DYNAMIC-EVALUATION-ENABLED* through *DYNAMIC-EVALUATION-READER*
+   because it is proclaimed in the XSLT package, which loads after this
+   file and fills the reader. An engine built without the XSLT system has
+   no such variable and no xsl:evaluate, so the answer there is `not
+   available', which is the honest one."
   (or *in-static-expression*
-      (let ((sym (find-symbol "*DYNAMIC-EVALUATION-ENABLED*"
-                              "CL-XML-VOCABULARIES/XSLT")))
-        (and sym (boundp sym) (symbol-value sym) t))))
+      (and *dynamic-evaluation-reader* (funcall *dynamic-evaluation-reader*) t)))
+
+(defvar *processor-version-reader* nil
+  "A function of no arguments answering the processor's level, the
+   evaluator's EVAL::*XSLT-PROCESSOR-VERSION* in force where it is called
+   (:3.0 or :4.0), filled by the evaluator, which loads after this file; NIL
+   without it. Until internal record plan-0747 (decision 1276) looked up by name.")
 
 (defun xsl-system-property-value (local)
   "This processor's answer for the XSLT-namespace system property LOCAL, or
@@ -3418,14 +3431,13 @@
    document, this is the string \"4.0\"', and the same of xsl:xpath-version.
    Until 2026-10-08 the table's 3.0 and 3.1 were the answer at every level
    (internal record plan-0003 S10, XSLT 4.0 system-property-001a, -015a). Reached through
-   FIND-SYMBOL, as DYNAMIC-EVALUATION-AVAILABLE-P reaches a later layer's
-   switch: the evaluator loads after this file. The one reader of the table
+   *PROCESSOR-VERSION-READER*, as DYNAMIC-EVALUATION-AVAILABLE-P reaches a
+   later layer's switch: the evaluator loads after this file and fills it. The one reader of the table
    for a value: FN:SYSTEM-PROPERTY and fn:system-properties' XSLT entries
    ask it."
   (let ((value (cdr (assoc local +xsl-system-properties+ :test #'equal))))
     (if (and value (member local '("version" "xpath-version") :test #'equal))
-        (let ((level (find-symbol "*XSLT-PROCESSOR-VERSION*" "CL-XML-VOCABULARIES/EVAL")))
-          (if (and level (boundp level) (eq (symbol-value level) :4.0)) "4.0" value))
+        (if (and *processor-version-reader* (eq (funcall *processor-version-reader*) :4.0)) "4.0" value)
         value)))
 
 (defun fn:|current-output-uri| ()
@@ -3635,6 +3647,12 @@
             (make-xpath-qname +xsl-namespace-uri+ (car entry) "xsl"))
           +xsl-system-properties+))
 
+(defvar *xslt-only-functions* nil
+  "The evaluator's +XSLT-ONLY-FUNCTIONS+ (XSLT 3.0 appendix G.2 less F&O
+   3.1's), filled by the evaluator, which loads after this file. NIL means
+   it did not, which %EXCLUDED-FROM-STATIC-CONTEXT-P refuses rather than read
+   as an empty table. Until internal record plan-0747 (decision 1276) looked up by name.")
+
 (defun %excluded-from-static-context-p (uri local)
   "Inside a STATIC EXPRESSION (*IN-STATIC-EXPRESSION*), is the standard
    function URI:LOCAL one the static context does not contain? XSLT 3.0
@@ -3649,16 +3667,16 @@
    static expression\" (use-when-0407a: current, key,
    unparsed-entity-uri, unparsed-entity-public-id false; generate-id,
    system-property true). The table lives in the eval layer, loaded
-   after this one, so it is read through its name — and a name that
-   does not resolve is an ERROR, not an empty table: when the table
-   moved from the XSLT layer to eval (2026-10-07) a quiet NIL here
-   excluded nothing, and use-when-0407a went red in the survey."
+   after this one, which fills *XSLT-ONLY-FUNCTIONS* with it — and a table
+   not filled is an ERROR, not an empty table: when the table moved from
+   the XSLT layer to eval (2026-10-07) a quiet NIL here excluded nothing,
+   and use-when-0407a went red in the survey."
   (and *in-static-expression*
        (equal uri "http://www.w3.org/2005/xpath-functions")
-       (let ((s (find-symbol "+XSLT-ONLY-FUNCTIONS+" "CL-XML-VOCABULARIES/EVAL")))
-         (unless (and s (boundp s))
-           (error "%excluded-from-static-context-p: CL-XML-VOCABULARIES/EVAL::+XSLT-ONLY-FUNCTIONS+ is not defined"))
-         (and (member local (symbol-value s) :test #'string=)
+       (progn
+         (unless *xslt-only-functions*
+           (error "%excluded-from-static-context-p: *XSLT-ONLY-FUNCTIONS*, the evaluator's +XSLT-ONLY-FUNCTIONS+, is not filled"))
+         (and (member local *xslt-only-functions* :test #'string=)
               (not (member local '("element-available" "function-available"
                                    "type-available" "available-system-properties"
                                    "system-property")
@@ -3690,16 +3708,29 @@
    browser profile (XSLT:+HOST-PROFILES+' :browser, decision 1066) binds it
    true.")
 
+(defvar *xpath-1.0-compat-reader* nil
+  "A function of no arguments answering whether XPath 1.0 compatibility
+   mode is in force where it is called (EVAL::*XPATH-1.0-COMPAT*), filled by
+   the evaluator, which loads after this file; NIL without it. Until
+   internal record plan-0747 (decision 1276) the variable was looked up by name.")
+
 (defun %outside-xslt10-set-p (uri local)
   "Under *FUNCTION-AVAILABLE-XSLT10-SET* and XPath 1.0 compatibility mode
-   (EVAL::*XPATH-1.0-COMPAT*, read through its name: the eval layer loads
-   after this one), is URI:LOCAL a default-namespace function outside
-   +XSLT10-FUNCTIONS+?"
+   (EVAL::*XPATH-1.0-COMPAT*, read through *XPATH-1.0-COMPAT-READER*: the
+   eval layer loads after this one), is URI:LOCAL a default-namespace
+   function outside +XSLT10-FUNCTIONS+?"
   (and *function-available-xslt10-set*
        (equal uri "http://www.w3.org/2005/xpath-functions")
-       (let ((s (find-symbol "*XPATH-1.0-COMPAT*" "CL-XML-VOCABULARIES/EVAL")))
-         (and s (boundp s) (symbol-value s)))
+       *xpath-1.0-compat-reader*
+       (funcall *xpath-1.0-compat-reader*)
        (not (member local +xslt10-functions+ :test #'string=))))
+
+(defvar *named-function-lookup* nil
+  "The evaluator's named-function lookup, (QNAME ARITY) to a function item or
+   NIL — EVAL::LOOKUP-NAMED-FUNCTION-AS-ITEM's symbol, the one fn:function-
+   lookup asks — filled by the evaluator, which loads after this file; NIL
+   without it, where nothing is available. Until internal record plan-0747 (decision 1276)
+   looked up by name.")
 
 (defun fn:|function-available| (name &optional arity)
   "fn:function-available($name as xs:string, $arity as xs:integer?)
@@ -3709,8 +3740,7 @@
    disagree about what exists. Without an arity the question is
    whether ANY arity is available; the search stops at 8, which is
    past every arity in the library."
-  (let ((lookup (find-symbol "LOOKUP-NAMED-FUNCTION-AS-ITEM"
-                             "CL-XML-VOCABULARIES/EVAL")))
+  (let ((lookup *named-function-lookup*))
     (if (null lookup)
         :false
         (multiple-value-bind (prefix local)
@@ -3793,6 +3823,12 @@
           :true
           :false))))
 
+(defvar *schema-type-finder* nil
+  "The evaluator's FIND-IN-SCOPE-SCHEMA-TYPE, (URI LOCAL) to the schema type
+   an xsl:import-schema put in scope or NIL, filled by the evaluator, which
+   loads after this file; NIL without it. Until internal record plan-0747 (decision 1276)
+   looked up by name.")
+
 (defun fn:|type-available| (name)
   "fn:type-available($name as xs:string) => xs:boolean
 
@@ -3821,7 +3857,6 @@
               ;; §3.14; this engine IS schema-aware now, and
               ;; type-available('shortString') answered false
               ;; (type-available-0149, 2026-10-05)
-              (let ((finder (find-symbol "FIND-IN-SCOPE-SCHEMA-TYPE" "CL-XML-VOCABULARIES/EVAL")))
-                (and uri finder (fboundp finder) (funcall finder uri local))))
+              (and uri *schema-type-finder* (funcall *schema-type-finder* uri local)))
           :true
           :false))))

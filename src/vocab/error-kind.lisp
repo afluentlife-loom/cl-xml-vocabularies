@@ -76,19 +76,25 @@
                         (not (alphanumericp (char control (+ i 8))))))
             return (subseq control i (+ i 8)))))
 
+(defvar *code-condition-class-finder* nil
+  "src/eval's CODE-CONDITION-CLASS, a code to the condition class it raises:
+   its symbol, filled by the evaluator, which loads after this file; NIL
+   when it is not loaded (a system below it used alone). Until internal record plan-0747
+   (decision 1276) looked up by name.")
+
 (defun coded-error (control &rest arguments)
   "Signal what (ERROR CONTROL . ARGUMENTS) signals — the same report, from
    the same format control and arguments — as a condition of the kind of
    the code CONTROL names (ERROR-STRING-CODE, ERROR-CODE-KIND): the class
-   src/eval's CODE-CONDITION-CLASS gives that code, its CODE slot the code
+   src/eval's CODE-CONDITION-CLASS (*CODE-CONDITION-CLASS-FINDER*) gives
+   that code, its CODE slot the code
    as a keyword, as EVAL-ERROR fills it. The call shape is CL:ERROR's with a
    string, so a bare coded raise below src/eval becomes this one by its
    head alone (internal record plan-0640). When src/eval is not loaded (a system below it
    used alone) or CONTROL names no code, a SIMPLE-ERROR, as before."
   (let* ((code (error-string-code control))
-         (class-of-code (and code (find-package "CL-XML-VOCABULARIES/EVAL")
-                             (find-symbol "CODE-CONDITION-CLASS" "CL-XML-VOCABULARIES/EVAL")))
-         (class (and class-of-code (fboundp class-of-code) (funcall class-of-code code))))
+         (class (and code *code-condition-class-finder*
+                     (funcall *code-condition-class-finder* code))))
     (if class
         (error class :code (intern code :keyword)
                      :format-control control :format-arguments arguments)

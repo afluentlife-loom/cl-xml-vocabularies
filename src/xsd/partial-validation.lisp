@@ -707,3 +707,13 @@
   (if (typep schema 'nav:dtd-model)
       (nav:dtd-partial-validate node schema :recovery recovery)
       (%xsd-partial-validate node schema mode type recovery)))
+
+(defun judgement-ids (judgement)
+  "Each node that carries xs:ID values in an XSD JUDGEMENT of a document, as
+   (NODE VALUE …): the validator's own reading of the types, through a
+   derived type, a list or a union too (ID-TABLE-VALUES). An editor that must
+   keep the values unique asks here (XForms 1.1 §10.3)."
+  (loop for records being the hash-values of (%xsd-run-contributions (judgement-data judgement))
+        append (loop for record in records
+                     for ids = (%contribution-values record)
+                     when ids collect (cons (first record) ids))))

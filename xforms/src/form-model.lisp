@@ -307,8 +307,10 @@
   (validity (make-hash-table :test 'eq)))
 
 (defstruct fm-instance
-  "An instance: its IR key and id, and its data as a mutable document."
-  key id ir document model)
+  "An instance: its IR key and id, and its data as a mutable document;
+   HOST-DOCUMENT-P when that is one the host gave (MAKE-FORM-MODEL's
+   INSTANCE-DOCUMENTS), which is edited and never replaced."
+  key id ir document model host-document-p)
 
 (defstruct fm-bind
   "A bind of the IR: its key, nodeset, the enclosing bind's key, its type
@@ -451,9 +453,10 @@
                   :mips (mapcar (lambda (m) (read-mip key m)) (named-children bind-ir "mip"))
                   :children (mapcar #'read-bind (named-children bind-ir "bind")))))
 
-(defun read-model (fm model-ir source-model base)
-  "The FM-MODEL of MODEL-IR, its instances read through
-   INITIAL-INSTANCE-DOCUMENT from SOURCE-MODEL (the source model at the same
+(defun read-model (fm model-ir source-model base instance-documents)
+  "The FM-MODEL of MODEL-IR, its instances those of INSTANCE-DOCUMENTS, the
+   host's, by id, the others read through INITIAL-INSTANCE-DOCUMENT from
+   SOURCE-MODEL (the source model at the same
    position: the compiler keeps models and instances in document order). A
    failed link is the xforms-link-exception of XForms 1.1 §4.2.1, dispatched
    by the caller."
@@ -464,11 +467,13 @@
           (loop for instance-ir in (named-children model-ir "instance")
                 for source-instance in (remove-if-not (lambda (e) (xforms-element-p e "instance"))
                                                       (element-children source-model))
-                collect (multiple-value-bind (doc link) (initial-instance-document source-instance base)
+                for given = (cdr (assoc (attr instance-ir "id") instance-documents :test #'equal))
+                collect (multiple-value-bind (doc link) (or given (initial-instance-document source-instance base))
                           (when (and (null doc) link)
                             (push (list model link) (form-model-failed-links fm)))
                           (make-fm-instance :key (attr instance-ir "key") :id (attr instance-ir "id")
-                                            :ir instance-ir :document doc :model model))))
+                                            :ir instance-ir :document doc :model model
+                                            :host-document-p (and given t)))))
     model))
 
 (defun compiler-exception (condition)
@@ -492,7 +497,7 @@
             (error e))))))
 
 (defun make-form-model (source &key ir base (expression-profile +default-expression-profile+)
-                                    (timezone 0) random-seed)
+                                    (timezone 0) random-seed instance-documents)
   "A FormModel for SOURCE, an XForms document, initialized through
    xforms-ready (XForms 1.1 §4.2): its IR compiled unless IR is given; BASE
    the location an instance's src or resource resolves against;
@@ -506,7 +511,12 @@
    default 0, UTC, never the image's (decision 460). RANDOM-SEED, a
    non-negative integer, seeds random() (decision 461): the host supplies
    it, a fixed one only in tests; without one this image, as the host,
-   seeds it from its own entropy. Signals XFORMS-FATAL (the halted
+   seeds it from its own entropy. INSTANCE-DOCUMENTS, ((ID . DOCUMENT) …), are
+   the host's own documents for the instances of those ids (NIL: one with no
+   id), in edit mode (DOM:PD-FROM-SCAFFOLD), in place of what the form names:
+   the form edits them, from its making on, and a reset puts their content
+   back in them, so whoever is told of the edits of such a document
+   (DOM:*CHANGE-RECORDER*) is told of the form's (internal record plan-0741). Signals XFORMS-FATAL (the halted
    model in its FORM-MODEL slot) when the form halts, LENS-REFUSED for a lens
    this FormModel does not serve, and FORM-MODEL-UNSUPPORTED for what it
    cannot do."
@@ -517,6 +527,9 @@
     (error "make-form-model: ~s is not a time zone (minutes east of UTC, -840 to 840)" timezone))
   (unless (typep random-seed '(or null (integer 0)))
     (error "make-form-model: ~s is not a random seed (a non-negative integer)" random-seed))
+  (loop for (nil . document) in instance-documents
+        unless (and (nav:piece-node-p document) (eq (nav:node-type document) :document))
+          do (error "make-form-model: ~s is not a document a form can edit" document))
   ;; compiled under the profile's generation, so a 4.0 form's binds have
   ;; the dependencies their texts name (internal record plan-0349, decision 570)
   (let* ((ir (or ir (compile-for-model source (profile-language-version expression-profile))))
@@ -529,7 +542,7 @@
     (setf (form-model-models fm)
           (loop for model-ir in (named-children root "model")
                 for source-model in (source-models source)
-                collect (read-model fm model-ir source-model base)))
+                collect (read-model fm model-ir source-model base instance-documents)))
     (setf (form-model-edges fm)
           (mapcar (lambda (e) (list (attr e "from") (attr e "to") (attr e "aspect")))
                   (named-children root "edge"))
@@ -1064,38 +1077,52 @@
     (nav:pb-end-element b)
     (first (nav:child-nodes (nav:document-element (nav:piece-builder-root b))))))
 
-(defun write-node-value (fm node value)
-  "VALUE stored in NODE as XForms 1.1 §10.2 says — an element's content
-   becomes the string (\"the element will have either a single non-empty
-   text node child, or no children\"), an attribute's value is replaced, a
-   text node replaced or eliminated — and NODE added to L when its value
-   changed. Readonly is the caller's question. An element with element
-   children, or the root node, is an xforms-binding-exception."
-  (let ((old (nav:string-value node)))
-    (unless (string= old value)
-      (ecase (nav:node-type node)
-        (:element
-         (when (element-children node)
-           (raise-exception fm "xforms-binding-exception" nil "setvalue on an element with element children"))
-         (let ((texts (nav:child-nodes node)))
-           (if (and (= 1 (length texts)) (eq (nav:node-type (first texts)) :text) (plusp (length value)))
-               (dom:pd-set-content (first texts) value)
-               (dom:pd-replace-children node :with (and (plusp (length value)) (list (text-node value)))))))
-        (:attribute (dom:pd-set-content node value))
-        (:text (dom:pd-set-content node value))
-        (:document (raise-exception fm "xforms-binding-exception" nil "setvalue on the root node")))
-      (note-value-change fm node))
-    node))
+(defun edit-node-value (fm node value)
+  "The edit that makes VALUE the content of NODE, as XForms 1.1 §10.2 says —
+   an element's content becomes the string (\"the element will have either a
+   single non-empty text node child, or no children\"), an attribute's value
+   is replaced, a text node replaced or eliminated: its CHANGE. An element
+   with element children, or the root node, is an
+   xforms-binding-exception."
+  (ecase (nav:node-type node)
+    (:element
+     (when (element-children node)
+       (raise-exception fm "xforms-binding-exception" nil "setvalue on an element with element children"))
+     (let ((texts (nav:child-nodes node)))
+       (if (and (= 1 (length texts)) (eq (nav:node-type (first texts)) :text) (plusp (length value)))
+           (dom:apply-change :replace-value (first texts) :value value)
+           (dom:apply-change :replace-element-content node
+                             :content (and (plusp (length value)) (list (text-node value)))))))
+    ((:attribute :text) (dom:apply-change :replace-value node :value value))
+    (:document (raise-exception fm "xforms-binding-exception" nil "setvalue on the root node"))))
 
-(defun note-value-change (fm node)
-  (let ((model (node-model fm node)))
+(defun write-node-value (fm node value)
+  "VALUE stored in NODE (EDIT-NODE-VALUE), and NODE added to L when its value
+   changed, its edit's change record to the open batch. Readonly is the
+   caller's question."
+  (unless (string= (nav:string-value node) value)
+    (note-value-change fm node (edit-node-value fm node value)))
+  node)
+
+(defun note-value-change (fm node change)
+  "NODE's value was written by the edit CHANGE records: NODE is in L, its
+   schema is told, and the open batch holds the value with its record. A text
+   node the edit eliminated (XForms 1.1 §10.2) is in no instance now, so what
+   was written is the parent it left (internal record plan-0736). A text node's value is its
+   element's too, and it is the element that expressions, binds and controls
+   read: the element is in L, told to the schema and in the batch beside it
+   (internal record plan-0739)."
+  (let* ((written (if (member node (dom:change-removed change)) (dom:change-parent change) node))
+         (element (and (eq (nav:node-type written) :text) (nav:parent-node written)))
+         (model (node-model fm written)))
     (when model
-      (pushnew node (fm-model-changed model))
+      (pushnew written (fm-model-changed model))
+      (when element (pushnew element (fm-model-changed model)))
       ;; a schema's judgement is told, at the next revalidation (P5)
       (when (fm-model-schema model)
-        (push (list :value (if (eq (nav:node-type node) :text) (nav:parent-node node) node))
-              (fm-model-schema-edits model))))
-    (record-change fm :value node)))
+        (push (list :value (or element written)) (fm-model-schema-edits model))))
+    (record-change fm :value written change)
+    (when element (record-change fm :value element))))
 
 ;;; ── Model item properties (XForms 1.1 §6.1) ──────────────────────────
 
@@ -1453,14 +1480,3 @@
                                         :kind kind
                                         :message (format nil "~(~a~) not satisfied" kind))
                                   (and (model-schema fm model) (list :validity (validity fm node))))))))
-
-(defun element-id (fm element)
-  "ELEMENT's ID (XForms 1.1 §7.10.3): its xml:id, or an attribute (or its own
-   content) the type property or xsi:type makes an xsd:ID."
-  (or (attr element "id" "http://www.w3.org/XML/1998/namespace")
-      (let ((model (node-model fm element)))
-        (flet ((id-typed-p (n) (and model (member (format nil "Q{~a}ID" +xsd-namespace-uri+)
-                                                  (node-types fm model n) :test #'string=))))
-          (or (loop for a in (nav:attributes element)
-                    when (id-typed-p a) return (string-trim " " (nav:string-value a)))
-              (and (id-typed-p element) (string-trim " " (nav:string-value element))))))))

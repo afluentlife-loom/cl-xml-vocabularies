@@ -535,10 +535,9 @@
   ("maps" :fail ("maps-402" "maps-403" "maps-404" "maps-405" "maps-406"
                  "maps-408" "maps-409" "maps-410" "maps-910") :skip 0
    :reason "9 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 6 a static error raised; 3 another error raised; 9 of them +INTEL-X6-VERSION-BOOKINGS+ (the corpus assumes a processor-level 4.0; this engine honours the stylesheet's version, David 2026-10-14)")
-  ("namespace" :fail ("namespace-1102" "namespace-2614" "namespace-2616"
-                      "namespace-3002" "namespace-3003" "namespace-3004"
-                      "namespace-3308" "namespace-3309" "namespace-3315") :skip 0
-   :reason "9 failing when booked (2026-11-30, Intel, play/intel-nsd: internal record plan-0659 S2 (decision 1122) on b17c59d1): 9 a wrong answer")
+  ("namespace" :fail ("namespace-1102" "namespace-2614" "namespace-3308"
+                      "namespace-3309" "namespace-3315") :skip 0
+   :reason "5 failing when booked (2026-12-04, WSL, play/wsl-idn: internal record plan-0750 S2 (decision 1283) on 791a27a74): 5 a wrong answer")
   ("node" :fail nil :skip 0
    :reason "clean")
   ("notation" :fail nil :skip 0

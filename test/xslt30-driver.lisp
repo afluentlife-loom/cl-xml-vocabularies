@@ -3672,6 +3672,10 @@
       (and (or declared mirror)
            (append (remove nil declared) mirror)))))
 
+(defvar *timeout-rerun* nil
+  "True while %RUN-TEST-CASE-BODY runs a case AGAIN because its first run
+   timed out (internal record plan-0729 item 5): a second timeout is then the verdict.")
+
 (defun %run-test-case-body (ts-root tc ts-dir &key verbose)
   "The body of RUN-SINGLE-TEST-CASE. Call that, not this: it is the
    one that guarantees a result line."
@@ -3900,9 +3904,23 @@
           (storage-condition (c)
             (emit-result-line verbose "ERR" name "storage: ~A" (type-of c))
             (values :fail (format nil "storage-condition: ~A" (type-of c))))
+          ;; …but a case that timed out is run AGAIN, once, after a full
+          ;; GC, before it counts as a timeout, and the second run is its
+          ;; verdict: a time budget measures the case, not what else the
+          ;; host was doing (internal record plan-0729 item 5; the port's catalog-007 ran
+          ;; 19.8 s alone and timed out at 20 s under four jobs). The re-run
+          ;; reports its own line, and its description the time it took.
           (sb-ext:timeout ()
-            (emit-result-line verbose "ERR" name "timeout")
-            (values :fail "timeout: exceeded 60s"))
+            (if *timeout-rerun*
+                (progn (emit-result-line verbose "ERR" name "timeout")
+                       (values :fail "timeout: exceeded 60s"))
+                (let ((*timeout-rerun* t)
+                      (t0 (progn (sb-ext:gc :full t) (get-internal-real-time))))
+                  (multiple-value-bind (result desc)
+                      (%run-test-case-body ts-root tc ts-dir :verbose verbose)
+                    (values result
+                            (format nil "~a (re-run alone after a timeout: ~,1f s)" desc
+                                    (/ (- (get-internal-real-time) t0) internal-time-units-per-second)))))))
           (error (c)
             (note-case-code c)
             ;; Phase 2b: a raised error PASSES when the test expects
@@ -4922,7 +4940,9 @@
     ;; namespace 0 -> 9, namespace-alias 0 -> 1 (2026-11-30, internal record plan-0659,
     ;; decision 1122): assert-xml compares in-scope namespaces, as QT3's
     ;; does; each case booked by name in *XSLT30-CEILING-CASES*
-    ("namespace" . 9) ("namespace-alias" . 1)
+    ;; namespace 9 -> 5 (2026-12-04, internal record plan-0750, decision 1283): a child
+    ;; inherits its parent's default over an undeclaration (2616, 3002-3004)
+    ("namespace" . 5) ("namespace-alias" . 1)
     ;; number 0 -> 1 (2026-10-28, internal record plan-0023): number-0807, the 3.0 corpus's
     ;; shortest name for xs:integer(1e100) against the exact value F&O 4.0
     ;; and the 4.0 corpus's own number-0807 give (David's reversal of 02aa07ad)
@@ -5175,14 +5195,6 @@
     ("namespace" "namespace-3309" "the invented prefix ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
     ("namespace" "namespace-3315" "the invented prefix ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
     ("namespace-alias" "namespace-alias-1903" "the invented prefix ns_1 where the expected has ns_0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
-    ;; …and an engine gap, spec bug 5857: an element's xmlns=\"\" is not
-    ;; copied to the result, so its child inherits the parent's default
-    ;; under inherit-namespaces=\"yes\" (XSLT 3.0 §11.1.3 Namespace Nodes
-    ;; for Literal Result Elements); the engine keeps the undeclaration
-    ("namespace" "namespace-2616" "a literal result element's xmlns=\"\" kept, where the child inherits its parent's default (spec bug 5857; XSLT 3.0 §11.1.3; internal record plan-0659)")
-    ("namespace" "namespace-3002" "a copied element's xmlns=\"\" kept, where the child inherits its parent's default (spec bug 5857; XSLT 3.0 §11.1.3; internal record plan-0659)")
-    ("namespace" "namespace-3003" "a copied element's xmlns=\"\" kept, where the child inherits its parent's default (spec bug 5857; XSLT 3.0 §11.1.3; internal record plan-0659)")
-    ("namespace" "namespace-3004" "a copied element's xmlns=\"\" kept, where the child inherits its parent's default (spec bug 5857; XSLT 3.0 §11.1.3; internal record plan-0659)")
     ;; arbitrated disagreements: the engine's code is the spec's reading
     ("static" "static-013"
      "XTTE0590 where XTDE0050 is expected: the supplied value fails its as= conversion (XTTE0590) before mandatory-ness is judged")

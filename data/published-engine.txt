@@ -4,4 +4,4 @@
 # id is recorded here when it is pushed (decision 1241). The published
 # repository carries no release tag. One line: the repository's name and the
 # commit, as data/published-siblings.txt gives a sibling's.
-cl-xml-vocabularies 0e3bdb961de9c541cd3c012dd93cccea805f46d3
+cl-xml-vocabularies 3023df8b41871635362483b4358c0e26a7fc3e4f

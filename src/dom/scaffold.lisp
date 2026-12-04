@@ -4554,6 +4554,53 @@
   (let ((table (gethash (sn-document n) *slice-entity-bases*)))
     (and table (gethash (sn-index n) table))))
 
+(defun scaffold-with-attribute-values (node values)
+  "NODE's record over a copy of its scaffold document in which each attribute of
+   VALUES, an alist of its attributes and strings, has that string: what a
+   validation makes of a document read from a source (XDM 3.1 §6.3.4 Construction
+   from a PSVI), the document itself, which others may hold, left as it was read.
+   A column copy, as STRIP-INPUT-ANNOTATIONS' is, and no tree copy: only the
+   columns an attribute's value and a node's type are read from are its own. The
+   strings go after what SD-DECODED holds, where no record of the document read
+   looks. The copy's source octets no longer say what its records do, so no writer
+   copies them (SD-SOURCE-VERBATIM-P). What the document has in a side table it
+   has too: its base URI, its unparsed entities, its entities' bases, and the
+   typed values the validation kept, each already its normalized value's
+   (internal record plan-0682). internal record plan-0753."
+  (let* ((doc (sn-document node))
+         (copy (copy-structure doc))
+         (kept (gethash doc (%typed-value-table)))
+         (decoded (sd-decoded doc)))
+    (flet ((own (column)
+             (let ((new (make-array (length column) :element-type (array-element-type column)
+                                                    :adjustable t :fill-pointer (length column))))
+               (replace new column))))
+      (setf (sd-creation-order copy) (incf *document-creation-counter*)
+            (sd-content-offs copy) (own (sd-content-offs doc))
+            (sd-content-lens copy) (own (sd-content-lens doc))
+            (sd-flagbits copy) (own (sd-flagbits doc))
+            (sd-content-strings copy) (copy-seq (sd-content-strings doc))
+            (sd-type-ids copy) (copy-seq (sd-type-ids doc))
+            (sd-wrappers copy) (make-array (length (sd-wrappers doc)) :initial-element nil)))
+    (loop for (attribute . string) in values
+          for i = (sn-index attribute)
+          for octets = (sb-ext:string-to-octets string :external-format :utf-8)
+          do (setf (aref (sd-content-offs copy) i) (fill-pointer decoded)
+                   (aref (sd-content-lens copy) i) (length octets)
+                   (aref (sd-flagbits copy) i) (logior (aref (sd-flagbits copy) i) +sd-flag-decoded-content+)
+                   (svref (sd-content-strings copy) i) string)
+             (loop for o across octets do (vector-push-extend o decoded)))
+    (setf (aref (sd-flagbits copy) 0) (logior (aref (sd-flagbits copy) 0) +sd-flag-stripped+))
+    (when (and kept (eq (car kept) (sd-type-ids doc)))
+      (keep-typed-values copy (cdr kept)))
+    (let ((bases (gethash doc *slice-entity-bases*))
+          (from (scaffold-node doc 0))
+          (to (scaffold-node copy 0)))
+      (when bases (setf (gethash copy *slice-entity-bases*) bases))
+      (when (base-uri from) (setf (base-uri to) (base-uri from)))
+      (carry-unparsed-entities from to))
+    (scaffold-node copy (sn-index node))))
+
 (defun %note-element-decl (table bytes start end)
   "TABLE — NIL, or an EQUAL table from element-type name AS WRITTEN to
    :ELEMENT-ONLY / :OTHER / :MULTIPLE — with the `<!ELEMENT …>'

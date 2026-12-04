@@ -210,16 +210,14 @@
      "Hand (internal record plan-0659): the prefix namespace fixup invents is ns1 or p_1 where the expected has ns0 or p_0; XSLT 3.0 §5.7.3 Namespace Fixup leaves the prefix to the processor, and the case declares no ignore-prefixes")
     (:xslt30 "namespace-alias" ("namespace-alias-1903") :spec-correct "namespace-fixup-invented-prefix"
      "Hand (internal record plan-0659): the invented prefix is ns_1 where the expected has ns_0 (XSLT 3.0 §5.7.3 Namespace Fixup)")
-    (:xslt30 "namespace" ("namespace-2616" "namespace-3002" "namespace-3003" "namespace-3004") :gap "inherited-default-over-undeclaration"
-     "Hand (internal record plan-0659): spec bug 5857 — a literal result element's or a copied element's xmlns=\"\" is not copied to the result, so under inherit-namespaces=\"yes\" the child inherits its parent's default (XSLT 3.0 §11.1.3 Namespace Nodes for Literal Result Elements: the parent's namespace nodes `are copied to the children and descendants'); the engine keeps the undeclaration")
     (:xslt40 "namespace" ("namespace-1102" "namespace-2614" "namespace-3308" "namespace-3309" "namespace-3315") :spec-correct "namespace-fixup-invented-prefix"
      "Hand (internal record plan-0659): the prefix namespace fixup invents is ns1 or p_1 where the expected has ns0 or p_0 (XSLT 3.0 §5.7.3 Namespace Fixup); no ignore-prefixes")
     (:xslt40 "namespace-alias" ("namespace-alias-1903") :spec-correct "namespace-fixup-invented-prefix"
      "Hand (internal record plan-0659): the invented prefix is ns_1 where the expected has ns_0 (XSLT 3.0 §5.7.3 Namespace Fixup)")
     (:xslt40 "xml-version" ("xml-version-022") :spec-correct "namespace-fixup-invented-prefix"
      "Hand (internal record plan-0659): the invented prefix is ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup)")
-    (:xslt40 "namespace" ("namespace-2616" "namespace-3002" "namespace-3003" "namespace-3004") :gap "inherited-default-over-undeclaration"
-     "Hand (internal record plan-0659): spec bug 5857 — the undeclaration xmlns=\"\" is not copied to the result, so the child inherits its parent's default (XSLT 3.0 §11.1.3 Namespace Nodes for Literal Result Elements); the engine keeps the undeclaration")
+    ;; spec bug 5857's inherited default (namespace-2616, -3002, -3003 and
+    ;; -3004, in both corpora) passes since internal record plan-0750, and is no longer booked
     ;; ---- internal record plan-0228 (decision 378): qt4tests 69636709's new failures, by
     ;; mechanism, ahead of any older row of the same set; the corpus-ahead
     ;; ones are the named +…-AHEAD-OF-TRACKED-BOOKINGS+ tables. fn/build-uri.xml's
@@ -230,7 +228,7 @@
     ;; 701: an undefined key written as given), and is no longer booked
     (:qt4 "fn/contains.xml" ("fn-contains-47") :gap "collation-uri-keys"
      "Hand (internal record plan-0228): fn:collation with a node as the lang option")
-    (:qt4 "fn/csv-to-xml.xml" ("csv-to-xml-902") :gap "csv-draft-changes"
+    (:qt4 "fn/csv-to-xml.xml" ("csv-to-xml-902") :gap "csv-quotes-in-unquoted-fields"
      "Hand (internal record plan-0228): fn:csv-to-xml: PR2962 quoting inside unquoted fields")
     (:qt4 "fn/deep-equal.xml" ("deep-equal-40-function-items-061" "deep-equal-40-function-items-063" "deep-equal-40-function-items-078" "deep-equal-40-function-items-089" "deep-equal-40-function-items-090" "deep-equal-40-function-items-094" "deep-equal-40-function-items-095" "deep-equal-40-function-items-102" "deep-equal-40-function-items-106" "deep-equal-40-function-items-111" "deep-equal-40-functions-017") :gap "deep-equal-function-items"
      "Hand (internal record plan-0228): fn:deep-equal over function items (PR2941; XPDY0002 for an absent captured focus)")
@@ -268,15 +266,21 @@
      "Hand (internal record plan-0228): caseless regular-expression matching (flag i) on the cases the corpus changed on 2026-10-01")
     (:qt4 "fn/op.xml" ("fn-op-but-with-001" "fn-op-but-with-002") :gap "op-but-with"
      "Hand (internal record plan-0228): fn:op does not know the `but with' operator")
-    (:qt4 "fn/parse-csv.xml" ("parse-csv-112" "parse-csv-113" "parse-csv-114" "parse-csv-115" "parse-csv-902" "parse-csv-912" "parse-csv-913") :gap "csv-draft-changes"
-     "Hand (internal record plan-0228): fn:parse-csv: PR2962 quoting inside unquoted fields, issue 2849's out-of-range select-columns")
+    (:qt4 "fn/parse-csv.xml" ("parse-csv-112" "parse-csv-113" "parse-csv-114" "parse-csv-115" "parse-csv-902") :gap "csv-quotes-in-unquoted-fields"
+     "Hand (internal record plan-0748): spec:fn-40#csv-field-quoting “Field quoting”: `In an unquoted field, the quote character has no special meaning and is returned as it appears' (PR2962)")
+    (:qt4 "fn/parse-csv.xml" ("parse-csv-912" "parse-csv-913") :gap "csv-select-columns-out-of-range"
+     "Hand (internal record plan-0748): issue 2849: a select-columns index that names no column gives an empty field")
     (:qt4 "fn/parse-QName.xml" ("parse-qname-101") :gap "parse-qname-unbound"
      "Hand (internal record plan-0228): fn:parse-QName of an unbound prefix")
     (:qt4 "fn/resolve-uri.xml" ("fn-resolve-uri-50") :gap "resolve-uri-forg0002"
      "Hand (internal record plan-0228): fn:resolve-uri's FORG0002 for an invalid base")
     ;; serialize-html-008 and -009 pass since internal record plan-0429 (decision 701)
-    (:qt4 "fn/serialize.xml" ("serialize-csv-006" "serialize-csv-007" "serialize-xml-165") :gap "csv-draft-changes"
-     "Hand (internal record plan-0228): fn:serialize: the CSV method's qtspecs#2862 changes; xml character mapping")
+    ;; serialize-csv-006 and -007, Serialization-csv-24, -27 and -30 to -33, the
+    ;; composite casts and castables of a JNode, PathExpr-J-479 and
+    ;; CastableAs666a and 668a pass since internal record plan-0748 S3 (TEST-PLAN-0748-
+    ;; COMPOSITE-CAST), and are no longer booked
+    (:qt4 "fn/serialize.xml" ("serialize-xml-165") :spec-correct "serializer-cr-reference"
+     "Hand (internal record plan-0748): &#13; where the case expects &#xD;, as Serialization-xml-26: a character reference's spelling is free (read by internal record plan-0727; a gap of the CSV method's until internal record plan-0748)")
     (:qt4 "fn/system-properties.xml" ("fn-system-properties-supports-binary-library" "fn-system-properties-supports-dtd-attribute-typing" "fn-system-properties-supports-file-library" "fn-system-properties-supports-invisible-xml") :gap "system-properties-supports"
      "Hand (internal record plan-0228): fn:system-properties' supports-* answers for invisible-xml, the binary and file libraries, dtd attribute typing (xinclude's passes since internal record plan-0542, decision 894)")
     (:qt4 "fn/transform.xml" ("fn-transform-405" "fn-transform-93" "fn-transform-94") :gap "transform-initial-template-mode"
@@ -291,15 +295,11 @@
      "Hand (internal record plan-0228): fn:uri-collection over the corpus's named collection and its FORX0002")
     (:qt4 "prod/AxisStep.J.xml" ("JAxes-296") :gap "jnode-paths"
      "Hand (internal record plan-0228): a JNode axis step's syntax")
-    (:qt4 "prod/CastableExpr.xml" ("CastableAs653b" "CastableAs654b" "CastableAs666a" "CastableAs668a") :gap "cast-composite-types"
-     "Hand (internal record plan-0228): castable as a map, array or record type: the operand atomized (FOTY0013) or the answer wrong")
+    (:qt4 "prod/CastableExpr.xml" ("CastableAs653b" "CastableAs654b") :gap "cast-number-to-pattern-type"
+     "Hand (internal record plan-0748): a number cast to a type derived from xs:decimal by a pattern is matched by its XSD 1.1 canonical form (XSD 1.1 Part 2 §3.3.3 decimal), no composite type's (cast-composite-types until then)")
     ;; castable-record-906, cast-record-906 and K-SeqExprCast-9b pass since
     ;; internal record plan-0429 (decision 701: XPST0051 for a cast target naming nothing
     ;; under 4.0, judged before the operand), and are no longer booked
-    (:qt4 "prod/CastableExpr.composite.xml" ("castable-array-012" "castable-map-008" "castable-record-007") :gap "cast-composite-types"
-     "Hand (internal record plan-0228): castable as a map, array or record type")
-    (:qt4 "prod/CastExpr.composite.xml" ("cast-array-012" "cast-map-008" "cast-record-007") :gap "cast-composite-types"
-     "Hand (internal record plan-0228): cast as a map, array or record type: the operand's shape")
     (:qt4 "prod/ContextValueDecl.xml" ("contextValueDecl-013") :gap "context-value-decl"
      "Hand (internal record plan-0228): a context value declaration's XPST0017")
     ;; copy-namespaces-decl-001, -002 and Constr-inscope-24
@@ -314,8 +314,8 @@
      "Hand (internal record plan-0228): a named record declaration's errors (XQST0146, XQST0106, XQST0045, XPDY0002) and subtyping; recordTypeDecl-120 (labeled record types in different modules are different types) passes since internal record plan-0324 (decision 520)")
     (:qt4 "prod/PathExpr.xml" ("PathExpr-30") :gap "path-expr-xpty0004"
      "Hand (internal record plan-0228): a path whose step yields a non-node, XPTY0004")
-    (:qt4 "prod/PathExpr.J.xml" ("PathExpr-J-422" "PathExpr-J-479") :gap "jnode-paths"
-     "Hand (internal record plan-0228): JNode path steps: the absent context, a mixed result")
+    (:qt4 "prod/PathExpr.J.xml" ("PathExpr-J-422") :gap "jnode-paths"
+     "Hand (internal record plan-0228): JNode path steps: the absent context")
     (:qt4 "prod/SequenceType.xml" ("sequence-type-61") :gap "jnode-paths"
      "Hand (internal record plan-0228): a QName literal as a JNode type's key")
     ;; internal record plan-0480's two ren-003 rows (cause
@@ -327,8 +327,8 @@
      "Hand (internal record plan-0228): two JMESPath function cases: number formatting and a sort of JNodes")
     (:qt4 "ser/method-adaptive.xml" ("Serialization-adaptive-37a") :gap "adaptive-datetimestamp"
      "Hand (internal record plan-0228): the adaptive method's xs:dateTimeStamp (PR2522, PR2981)")
-    (:qt4 "ser/method-csv.xml" ("Serialization-csv-24" "Serialization-csv-27" "Serialization-csv-30" "Serialization-csv-31" "Serialization-csv-32" "Serialization-csv-33" "Serialization-csv-916") :gap "csv-draft-changes"
-     "Hand (internal record plan-0228): CSV: qtspecs#2862 (nested arrays atomized, absent rows empty, no columns entry), line endings, SEPM0016")
+    (:qt4 "ser/method-csv.xml" ("Serialization-csv-916") :gap "json-node-method-csv"
+     "Hand (internal record plan-0748): json-node-output-method csv is SEPM0016, and is not refused")
     (:qt4 "ser/method-html.xml" ("Serialization-html-64" "Serialization-html-65") :gap "html5-serialization"
      "Hand (internal record plan-0228): HTML5 serialization of basefont and the meta charset")
     (:qt4 "ser/method-xhtml.xml" ("Serialization-xhtml-76") :gap "html5-serialization"
@@ -337,10 +337,14 @@
      "Hand (internal record plan-0228): a recursive item type the engine refuses as XQST0140")
     ;; fo-test-fn-element-to-map-010 and fo-test-fn-map-to-element-007, the
     ;; escape-names examples, retired by internal record plan-0315: each passes
-    (:qt4 "app/fo-spec-examples.xml" ("fo-test-fn-parse-csv-015") :gap "fo40-examples-newer-than-built"
-     "Hand (internal record plan-0228): a spec example of fn:parse-csv that the engine's build of the function does not give")
-    (:qt4 "file/file.xml" ("EXPath-file-append3-010" "EXPath-file-appendText3-002" "EXPath-file-appendTextLines3-010" "EXPath-file-appendTextLines3-011" "EXPath-file-createTempDir-005" "EXPath-file-createTempDir-006" "EXPath-file-createTempDir-007" "EXPath-file-createTempFile-004" "EXPath-file-listRoots-002" "EXPath-file-move-011" "EXPath-file-resolvePath-010" "EXPath-file-resolvePath-014" "EXPath-file-writeTextLines3-010") :gap "expath-file-40-20261027"
-     "Hand (internal record plan-0228): EXPath File 4.0 changes of 2026-10-27 (PR3002: append and write with options, resolve-path, move) and the temporary directory outside the case's sandpit (FODC0016)")
+    (:qt4 "app/fo-spec-examples.xml" ("fo-test-fn-parse-csv-015") :gap "csv-quotes-in-unquoted-fields"
+     "Hand (internal record plan-0748): the draft's own example of parse-csv-112")
+    (:qt4 "app/fo-spec-examples.xml" ("fo-test-fn-invisible-xml-001" "fo-test-fn-invisible-xml-002" "fo-test-fn-invisible-xml-003") :gap "fn-location-invisible-xml-not-built"
+     "Hand (internal record plan-0748): fn:invisible-xml is not built")
+    ;; the five that reach outside the sandpit are the sandbox's row's since
+    ;; internal record plan-0748
+    (:qt4 "file/file.xml" ("EXPath-file-append3-010" "EXPath-file-appendText3-002" "EXPath-file-appendTextLines3-010" "EXPath-file-appendTextLines3-011" "EXPath-file-move-011" "EXPath-file-resolvePath-010" "EXPath-file-resolvePath-014" "EXPath-file-writeTextLines3-010") :gap "expath-file-40-20261027"
+     "Hand (internal record plan-0228): EXPath File 4.0 changes of 2026-10-27 (PR3002: append and write with options, resolve-path, move)")
     ;; internal record plan-0306 S2 (decisions 501, 502): qt4tests' XQuery Update cases of
     ;; 2026-11-10 (Christian Gruen), booked by internal record plan-0228 as one ambiguous
     ;; gap for want of an XQUF text, each judged against the tracked XQUF
@@ -381,7 +385,12 @@
     (:qt4 "file/file.xml" ("EXPath-file-createTempDir-001" "EXPath-file-createTempDir-003"
                            "EXPath-file-createTempDir-004" "EXPath-file-createTempFile-001"
                            "EXPath-file-createTempFile-003" "EXPath-file-pathToNative-002"
-                           "EXPath-file-pathToNative-004" "EXPath-file-resolvePath-002")
+                           "EXPath-file-pathToNative-004" "EXPath-file-resolvePath-002"
+                           ;; internal record plan-0748: each FODC0016 for /tmp, as -001 is, and
+                           ;; list-roots answering the sandpit's root for `/'
+                           "EXPath-file-createTempFile-004" "EXPath-file-createTempDir-005"
+                           "EXPath-file-createTempDir-006" "EXPath-file-createTempDir-007"
+                           "EXPath-file-listRoots-002")
      :decided-scope "optional-extension/sandbox"
      "the gate runs EXPath File trusted only within each case's sandpit root (dom:*trust-expath-file*): these reach outside it — the system temporary directory (createTempDir/createTempFile, the 4.0 arities included), /test.txt, /i/do/not.exist — or, resolvePath-002, run with no sandpit and so untrusted, FODC0016")
     ;; ---- XSLT 4.0 (test/xslt40-gate.sexp), the re-booked rows
@@ -435,6 +444,9 @@
      "FOJS0006 for `escaped' on a map: `A SPEC QUESTION … Which text governs is a design call' — ambiguous")
     (:qt3 "fn/transform.xml" ("fn-transform-27") :environment "clock-whole-second"
      "+QT3-MISC-BOOKED+, unstable: F&O 3.1 §15.3, the instant is implementation-dependent")
+    ;; skipped, its assertion not evaluable (CASE-CAUSE's :ASSERTION arm)
+    (:qt3 "fn/transform.xml" ("fn-transform-43") :corpus "assertion-parses-empty-result"
+     "internal record plan-0748: the last assertion parses each result document as XML, and the principal one is an XML declaration alone, so it raises FODC0006; QT4 corrected its copy (2026-10-17, `skip result documents without content'), which passes")
     (:qt3 "app/Walmsley.xml" ("d1e74610") :corpus "assert-xml-whitespace"
      "+QT3-MISC-BOOKED+: four sorted elements cannot produce the expected trailing whitespace")
     ;; ---- XSLT 3.0: *XSLT30-CEILING-CASES*
@@ -603,9 +615,11 @@
     ;; +ANOTHER-PROCESSORS-CASES+; `xsd-version-1.0-only' until then
     (:xsd-version :spec-correct "another-processors-case/xsd-1.0")
     (:unicode-version :environment "unicode-version")
-    ;; a SHIPPED version the engine cannot honour: case mapping is not
-    ;; versioned (+QT3-UNICODE-VERSION-NOT-HONOURED+; internal record plan-0145, review H7)
-    (:case-mapping-unversioned :gap "case-mapping-unversioned")
+    ;; a case that expects another answer than the Unicode version it names
+    ;; gives (+QT3-UNICODE-VERSION-CONTRADICTED+): QT3's two, corrected in
+    ;; QT4, where they run; a gap, case-mapping-unversioned, in both until
+    ;; internal record plan-0748
+    (:unicode-version-contradicted :corpus "unicode-version-contradicted")
     (:unsupported-normalization-form :gap "fully-normalized")
     ;; an XQuery-only case in a set whose XQuery band the main pass does not
     ;; run (*QT3-XQUERY-BAND-SETS*): a ROUTE, not a decline — every such case
@@ -969,7 +983,10 @@
         (case outcome
           (:pass nil)
           ((:skipped :refused :excluded)
-           (or (and (eq outcome :excluded) (%hand-cause corpus set case))
+           ;; …and a case skipped because its assertion cannot be evaluated,
+           ;; which may be the assertion's own fault (internal record plan-0748)
+           (or (and (or (eq outcome :excluded) (eq reason :assertion))
+                    (%hand-cause corpus set case))
                (%another-processors-cause corpus set case reason)
                (%skip-cause corpus set reason)))
           (t
@@ -1141,7 +1158,7 @@
                 r))
           rows))
 
-(defparameter +symptom-only-booked-ceiling+ 42
+(defparameter +symptom-only-booked-ceiling+ 39
   "How many booked 4.0 failures have only a symptom for a reason
    (SYMPTOM-ONLY-BOOKED-CASES), a RATCHET THAT ONLY FALLS (internal record plan-0145, review
    H9, David's decision 31): more is red, naming the cases; fewer is red too
@@ -1157,7 +1174,9 @@
    every failure the move adds is booked with a cause.
    43 -> 42 at internal record plan-0682 S2 (2026-12-01): QT4 fn-string-length-26, booked
    with only its symptom (`a wrong answer'), passes once a validated node's
-   typed value is read after its whiteSpace facet, and is no longer booked.")
+   typed value is read after its whiteSpace facet, and is no longer booked.
+   42 -> 39 at internal record plan-0748 S2 (2026-12-04): F&O 4.0's three examples of
+   fn:invisible-xml have their cause, that it is not built.")
 
 (defun symptom-only-booked-cases ()
   "The booked 4.0 failures whose only reason is a measured SYMPTOM, as
@@ -1188,10 +1207,9 @@
     "conflict-resolution-0110b" "conflict-resolution-1202b" "bug-4702"
     ;; the Unicode version, the implementation's
     "regex-syntax-xslt20-0984" "regex-syntax-xslt20-0987"
-    ;; a character reference's spelling, and `the serializer may output any
-    ;; attribute … on a separate line' (spec:ser-40#XML_INDENT-ATTRIBUTES “XML
-    ;; Output Method: indent-attributes”)
-    "serialize-xml-165" "output-0734"
+    ;; `the serializer may output any attribute … on a separate line'
+    ;; (spec:ser-40#XML_INDENT-ATTRIBUTES “XML Output Method: indent-attributes”)
+    "output-0734"
     ;; the test, or the booking, says the text does not settle it
     "static-027" "strip-space-009" "type-functions-0503" "sf-reverse-001"
     ;; the corpus's audit of its own catalogue
@@ -1201,9 +1219,7 @@
    there: internal record plan-0727 (s1-cl-census.txt)).")
 
 (defparameter +announced-wrong-answers+
-  '(("undeclared-default" "namespace-2616")
-    ("type-of-record" "type-of-206" "type-of-207" "type-of-208" "type-of-209")
-    ("cast-of-jnode" "castable-array-012" "castable-map-008" "castable-record-007" "PathExpr-J-479")
+  '(("type-of-record" "type-of-206" "type-of-207" "type-of-208" "type-of-209")
     ("year-below-one" "format-date-en142" "format-dateTime-en141")
     ("opaque-base-uri" "fn-resolve-uri-50")
     ("prefix-with-whitespace" "fn-namespace-uri-for-prefix-24")
@@ -1213,10 +1229,12 @@
    (DOM::*CONFORMANCE-CAUSES*), measured over the bands by internal record plan-0727's
    instruments/noticed.lisp.")
 
-(defparameter +unannounced-wrong-answer-ceiling+ 63
+(defparameter +unannounced-wrong-answer-ceiling+ 56
   "The known wrong answers that come with neither an error nor a conformance
    notice, a record a suite and case: a ceiling that only falls (decision 1247).
-   Lower it when a case is answered rightly or announced.")
+   Lower it when a case is answered rightly or announced. 63 -> 62 at internal record plan-0748
+   S2: EXPath-file-listRoots-002 is the sandbox's answer, no wrong one. 62 -> 56
+   at internal record plan-0750: namespace-3002, -3003 and -3004 pass in both XSLT corpora.")
 
 (defun known-wrong-answers ()
   "(SUITE . CASE) for each record of the case register (test/case-register.sexp)

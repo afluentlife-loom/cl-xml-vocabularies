@@ -227,6 +227,12 @@
               env)))
       (if xslt-host value (nav:origin-value value)))))
 
+;; The function library, which loads before this layer, names which of two
+;; causes left one of its hooks uninstalled by asking whether the evaluator is
+;; loaded (FN::%UNINSTALLED-HOOK-ERROR): it is, now (internal record plan-0747, decision 1276;
+;; until then it looked EVALUATE-XPATH up by name).
+(setf cl-xml-vocabularies/fn::*evaluator-loaded-p* t)
+
 (defun describe-xdm-value (v)
   "The SHAPE of an arbitrary XDM value V, as data — NOT what it IS
    (that is EXPLAIN-EVALUATION's job) but what KIND of thing it is
@@ -684,6 +690,12 @@
       (if (cl-xml-vocabularies/dom:gnode-p val t) ; any XNode took the arm above
           (cl-xml-vocabularies/dom:typed-value-of val)
           val)))
+
+;; The function library loads before this layer and keys a node by its
+;; atomized value (XSLT 3.0 §20.2.2): it asks *NODE-ATOMIZER*, declared there
+;; and filled here, with the symbol, so a wrapper encapsulating ATOMIZE is
+;; seen (internal record plan-0747, decision 1276; until then it looked ATOMIZE up by name).
+(setf cl-xml-vocabularies/fn::*node-atomizer* 'atomize)
 
 (defun %unatomizable-item-p (x)
   "Is X a map or a function item other than an array — an item ATOMIZE
@@ -2720,6 +2732,15 @@
   "True while evaluating an expression compiled from XSLT
    version<2.0 (backwards-compatible) scope.")
 
+(defun xpath-1.0-compat-in-force ()
+  "*XPATH-1.0-COMPAT* where this is called. The function library, which loads
+   before this layer, reads it for function-available's XSLT 1.0 set through
+   FN::*XPATH-1.0-COMPAT-READER*, filled below (internal record plan-0747, decision 1276;
+   until then it looked the variable up by name)."
+  *xpath-1.0-compat*)
+
+(setf cl-xml-vocabularies/fn::*xpath-1.0-compat-reader* 'xpath-1.0-compat-in-force)
+
 (defun coerce-fn-arg (value convention &optional fn-name position)
   "Apply CONVENTION's coercion to VALUE — strict XPath 2.0+ rules,
    or the XPath 1.0 compatibility conversions when
@@ -3520,6 +3541,16 @@
                         (prefix (format nil "~A:~A" prefix local))
                         (t local))))))
 
+(defun non-constructor-target-type-p (prefix local)
+  "Does the type name PREFIX:LOCAL name one of the three XS types no cast may
+   have for its target (+NON-CONSTRUCTOR-TARGET-TYPES+)? By its namespace, not
+   its local name alone: EXTRACT-SINGLE-TYPE's refusal and
+   CAST-TARGET-ITEM-TYPE-P's question are this one."
+  (and (member local +non-constructor-target-types+ :test #'string=)
+       (if prefix
+           (xsd-namespace-designator-p prefix)
+           (equal (%default-item-type-namespace) +xsd-namespace-uri+))))
+
 (defun extract-single-type (single-type-ir)
   "Return (values local-name optional-p) from a
    `(:single-type (:atomic-type prefix local) [:optional])` IR.
@@ -3553,10 +3584,7 @@
       ;; 2026-10-08 the local name alone decided, so a schema's own
       ;; `derivedType:NOTATION', a restriction of xs:NOTATION, was refused
       ;; as if it were xs:NOTATION (QT3 cbcl-cast-derived-001).
-      (when (and (member local +non-constructor-target-types+ :test #'string=)
-                 (if prefix
-                     (xsd-namespace-designator-p prefix)
-                     (equal (%default-item-type-namespace) +xsd-namespace-uri+)))
+      (when (non-constructor-target-type-p prefix local)
         (eval-error :XPST0080
                     "xs:~A is not a permitted target type for cast or castable"
                     local))
@@ -4253,6 +4281,11 @@
                           (cl-xml-vocabularies/xsd:make-qname uri local)))
         when found return found))
 
+;; fn:type-available, in the function library that loads before this layer,
+;; asks for an imported type through FN::*SCHEMA-TYPE-FINDER* (internal record plan-0747,
+;; decision 1276; until then it looked this function up by name).
+(setf cl-xml-vocabularies/fn::*schema-type-finder* 'find-in-scope-schema-type)
+
 (defun function-name-schema-type (name env)
   "The in-scope schema type a function-call NAME denotes, or NIL.
    Resolves the prefix the way the function-call path already does —
@@ -4662,6 +4695,21 @@
         ;; it (CAST-TO-XSD-LIST).
         (t (cast-value v type-name)))))))
 
+(defun composite-cast-operand (val type)
+  "The operand VAL of a cast to an array, map or record type, as its items,
+   coerced to TYPE, `array(*)' or `map(*)': spec:xpath-40#casting-to-array
+   “Casting to an Array Type”, `The input to the cast expression is first
+   coerced to the required type array(*)', and the same of a map and a record
+   type. An array or a map is itself; a JNode is taken by its content, which
+   is all the coercion rules do beyond that for either type
+   (%SPLICE-JNODES-FOR-ITEM-TYPE). The one door of cast, castable and the CSV
+   output method's input (CSV-INPUT). Until internal record plan-0748 nothing was coerced, and
+   `jtree([1]) cast as array(*)' was XPTY0004."
+  (let ((items (instance-of-items val)))
+    (if (%jnode-coercion-due-p items)
+        (%splice-jnodes-for-item-type items type)
+        items)))
+
 (defun cast-to-item-type (val target optional-p)
   "`VAL cast as TARGET' for a TARGET that is not a type name — the cast
    targets XPath 4.0 adds (2026-10-12, T5). spec:xpath-40#id-cast “Cast”: `The
@@ -4691,10 +4739,11 @@
          (extract-single-type (list :single-type alternative))))
      (let ((atom (cast-operand val "a choice or enumeration type" optional-p)))
        (and atom (cast-atom-to-alternatives atom target))))
-    (:array-test (cast-to-array-type val target optional-p))
-    (:map-test (cast-to-map-type val target optional-p))
+    (:array-test (cast-to-array-type (composite-cast-operand val '(:array-test)) target optional-p))
+    (:map-test (cast-to-map-type (composite-cast-operand val '(:map-test)) target optional-p))
     ;; a recursive named record type by its name too (2026-10-19)
-    ((:record-type :record-ref) (cast-to-record-type val target optional-p))
+    ((:record-type :record-ref)
+     (cast-to-record-type (composite-cast-operand val '(:map-test)) target optional-p))
     (t (eval-error :XPST0080 "~S is not a permitted target type for cast or castable"
                    target))))
 
@@ -4746,6 +4795,23 @@
                   (when (castable-expression-p atom single-type)
                     (return (apply-cast-expression atom single-type))))))))))
 
+(defun cast-target-item-type-p (item-type)
+  "Is ITEM-TYPE a valid cast target, as spec:xpath-40#casting-to-sequence-type
+   “Casting to a Sequence Type” asks of a member's, a value's or a field's item
+   type (`if T is a valid CastTarget')? A generalized atomic type is one but
+   for the three of spec:xpath-40#id-cast “Cast”, `the target type cannot be
+   xs:NOTATION, xs:anySimpleType, or xs:anyAtomicType'; an array, a map and a
+   record type are. Until internal record plan-0748 the three were tried, and `[<a/>] cast as
+   array(xs:anyAtomicType)' was the static XPST0080, through `castable' too."
+  (or (member (car item-type) '(:array-test :map-test))
+      ;; a recursive named one too (2026-10-19)
+      (record-type-p item-type)
+      (and (generalized-atomic-item-type-p item-type)
+           (notany (lambda (alternative)
+                     (and (eq (car alternative) :atomic-type)
+                          (non-constructor-target-type-p (second alternative) (third alternative))))
+                   (item-type-alternatives item-type)))))
+
 (defun cast-to-sequence-type (value seq-type)
   "VALUE, a member of an array or a value of a map being cast, cast to the
    sequence type SEQ-TYPE. spec:xpath-40#casting-to-sequence-type “Casting to a Sequence Type”:
@@ -4770,10 +4836,7 @@
           (let ((cast (loop for item in items
                             append (cond
                                      ((check-item-type item item-type) (list item))
-                                     ((or (generalized-atomic-item-type-p item-type)
-                                          (member (car item-type) '(:array-test :map-test))
-                                          ;; a recursive named one too (2026-10-19)
-                                          (record-type-p item-type))
+                                     ((cast-target-item-type-p item-type)
                                       (instance-of-items
                                        (apply-cast-expression item (list :single-type item-type))))
                                      (t (eval-error :XPTY0004 "cast: an item that does not match the required item type, which is not a cast target"))))))
@@ -5376,13 +5439,6 @@
       ;; Unknown type — trust apply-xs-constructor's decision.
       (t t))))
 
-(defun %note-jnode-cast (val)
-  "Note an operand VAL of a cast to a map, array or record type that holds a
-   JNode: it is to be taken by its content (spec:xpath-40#id-castable
-   “Castable”), and is not (internal record plan-0727)."
-  (when (%jnode-coercion-due-p val)
-    (cl-xml-vocabularies/dom:note-conformance :cast-of-jnode)))
-
 (defun castable-expression-p (val single-type-ir)
   "XPath `expr castable as type` — true iff apply-cast-expression
    would succeed.
@@ -5413,10 +5469,15 @@
   ;; castable-record-906), where `cast as' already judged the name first.
   (when (eq (car (second single-type-ir)) :atomic-type)
     (extract-single-type single-type-ir))
-  (if (or (member (car (second single-type-ir)) '(:array-test :map-test))
-          (record-type-p (second single-type-ir)))
-      (%note-jnode-cast val)
-      (setf val (cast-operand-atoms val)))
+  ;; UNDER 4.0 ATOMIZING IS PART OF THE QUESTION (internal record plan-0748): the cast below
+  ;; atomizes, and its failure answers false. spec:xpath-40#id-castable
+  ;; “Castable”: `An error that occurs while atomizing the operand of a
+  ;; castable expression now results in the expression returning false, not in
+  ;; an error' (PR 2777), so `{} castable as xs:integer' is false.
+  (unless (or (eq ck:*language-version* :4.0)
+              (member (car (second single-type-ir)) '(:array-test :map-test))
+              (record-type-p (second single-type-ir)))
+    (setf val (cast-operand-atoms val)))
   (handler-case
       (progn (apply-cast-expression val single-type-ir) t)
     ;; BY CLASS. This was a list of codes, and the list was extended
@@ -5955,39 +6016,38 @@
         (eval-path (list ir) env))))
 
 (defun eval-logical-ir (ir env)
-  "(:and A B) / (:or A B). XPath 3.1 §3.8: with XPath 1.0 compatibility
-   the tables REQUIRE the short-circuit — `false and <error>` is false,
-   `true or <error>` true. Outside it either answer is allowed and this
-   engine RAISES, by the documented law in engine-gaps (:and-false /
-   :or-true: both operands evaluated). Until 2026-09-19 1.0 mode raised
-   too: XSLT30TS backwards-034/-035 (`2 + 2 = 5 and 30 idiv $zero = 3`)
-   were FOAR0001 where the suite expects false / true.
+  "(:and A B) / (:or A B), in EVERY mode by one rule (decision 1269, David
+   2026-12-04; internal record plan-0743): left to right, A's effective boolean value first,
+   and B not evaluated at all when A decides — `false and <error>' is false,
+   `true or <error>' true, `false and <a recursion that never ends>' false.
 
-   Under :4.0 the short-circuit is the rule too. spec:xpath-40#id-logical-expressions “Logical Expressions” Logical
-   Expressions (spec:xquery-40#id-logical-expressions “Logical Expressions”): `an and expression returns false if the
-   first operand has an effective boolean value of false, whether or not
-   evaluation of the second operand raises an error; while an or
-   expression returns true if the first operand has an effective boolean
-   value of true, whether or not evaluation of the second operand raises an
-   error.' The second operand is then not evaluated at all, which also
-   ends a recursion the first operand guards (QT4 method-006, `$n = 0 or
-   $map =?> odd($n - 1)'; 2026-10-20, day item 03). The 3.1 law above is
-   unchanged."
-  (let ((and-p (eq (car ir) :and)))
-    ;; COND, not IF: the context table (src/xquery/context-table.lisp)
-    ;; anchors the mode's reader on the text `(if *xpath-1.0-compat*',
-    ;; which must stay unique in this file.
-    (cond
-      ((or *xpath-1.0-compat* (eq ck:*language-version* :4.0))
-       (let ((first (xt:xpath-effective-boolean-value (eval-xpath-ir (second ir) env))))
-         (cond ((and and-p (not first)) :false)
-               ((and (not and-p) first) :true)
-               (t (xt:xpath-bool (xt:xpath-effective-boolean-value
-                                  (eval-xpath-ir (third ir) env)))))))
-      (t
-       (let ((a (eval-xpath-ir (second ir) env))
-             (b (eval-xpath-ir (third ir) env)))
-         (if and-p (xt:xpath-and a b) (xt:xpath-or a b)))))))
+   The modes agree on it. With XPath 1.0 compatibility the tables of
+   spec:xpath-31#id-logical-expressions “Logical Expressions” (XPath 3.1
+   §3.8) REQUIRE it (XSLT30TS backwards-034/-035, `2 + 2 = 5 and 30 idiv
+   $zero = 3', false / true since 2026-09-19). Under :4.0
+   spec:xpath-40#id-logical-expressions “Logical Expressions”
+   (spec:xquery-40#id-logical-expressions “Logical Expressions”) requires
+   it: `an and expression returns false if the first operand has an
+   effective boolean value of false, whether or not evaluation of the
+   second operand raises an error' — QT4 method-006's `$n = 0 or $map =?>
+   odd($n - 1)' ends its recursion by it (2026-10-20). Under XPath 3.1 /
+   XQuery 3.1 otherwise either answer is conformant
+   (spec:xpath-31#id-handling-dynamic “Handling Dynamic Errors”: `expr1 and
+   expr2 may return the value false if either operand returns false, or
+   may raise a dynamic error if either operand raises'), and until
+   internal record plan-0743 this engine RAISED there, evaluating both operands (the
+   documented :and-false / :or-true law of engine-gaps). Decision 1269
+   chose the short-circuit for 3.1 too, so that one rule holds and a
+   stylesheet that guards its right operand by its left runs here as on
+   Saxon-HE (XT-Speedo's xquery-lexer-test, internal record plan-0729 F2: `count($xq-token)
+   eq 1 and $xq-token/@class eq 'whitespace''). An error in A is raised in
+   every mode: B never rescues it."
+  (let* ((and-p (eq (car ir) :and))
+         (first (xt:xpath-effective-boolean-value (eval-xpath-ir (second ir) env))))
+    (cond ((and and-p (not first)) :false)
+          ((and (not and-p) first) :true)
+          (t (xt:xpath-bool (xt:xpath-effective-boolean-value
+                             (eval-xpath-ir (third ir) env)))))))
 
 (defun static-prefix-bound-p (prefix env)
   "Does PREFIX name a namespace in the static context of ENV? Either source
@@ -6869,16 +6929,12 @@
                     (if (<= a b)
                         (seq:make-xpath-range :start a :end b)
                         nil))))))
-           ;; XPath 3.1 §3.8: with XPath 1.0 compatibility the tables
-           ;; REQUIRE the short-circuit — `false and <error>` is false,
-           ;; `true or <error>` true. Outside it either answer is
-           ;; allowed and this engine RAISES, by the documented law in
-           ;; engine-gaps (:and-false / :or-true: both operands
-           ;; evaluated). Until 2026-09-19 1.0 mode raised too: XSLT30TS
-           ;; backwards-034/-035 (`2 + 2 = 5 and 30 idiv $zero = 3`)
-           ;; were FOAR0001 where the suite expects false / true. Under
-           ;; :4.0 the short-circuit is the rule (spec:xpath-40#id-logical-expressions “Logical Expressions” Logical
-           ;; Expressions; EVAL-LOGICAL-IR, 2026-10-20).
+           ;; `and' / `or' short-circuit in every mode, left to right:
+           ;; the right operand is not evaluated when the left decides —
+           ;; required with XPath 1.0 compatibility (XPath 3.1 §3.8) and
+           ;; under :4.0 (spec:xpath-40#id-logical-expressions “Logical Expressions”), chosen for
+           ;; XPath 3.1 too by decision 1269 (internal record plan-0743), where the base
+           ;; raised (EVAL-LOGICAL-IR).
            ((:OR :AND) (eval-logical-ir ir env))
            (:IF (EVAL-IF-EXPRESSION IR ENV))
            (:FOR (EVAL-FOR (SECOND IR) (THIRD IR) ENV))
@@ -7991,6 +8047,40 @@
       (cl-xml-vocabularies/fn:xpath-function-item-name
        (eval-named-fn-ref (list :named-fn-ref name n) env)))))
 
+;;; The stylesheet-function protocol (internal record plan-0747, decision 1276). The evaluator
+;;; calls, references and partially applies stylesheet functions, which the
+;;; XSLT layer defines and which loads after this one; these generic
+;;; functions are what it asks, and the XSLT layer's methods (src/xslt/
+;;; instructions.lisp, beside CALL-USER-XSL-FUNCTION) answer for its
+;;; XSLT-FUNCTION and XSLT-STYLESHEET. Until internal record plan-0747 each was a FIND-SYMBOL
+;;; of an XSLT name — a call door's, at every stylesheet function call.
+(defgeneric stylesheet-function-call (fn args env)
+  (:documentation "Call the stylesheet function FN with ARGS, ENV the caller's (an optional parameter's default reads the caller's context value)."))
+
+(defgeneric stylesheet-function-tail-call (fn args env)
+  (:documentation "Run the stylesheet function FN with ARGS in the place of the running one, its call in tail position of that one's body (internal record plan-0729 H1)."))
+
+(defgeneric stylesheet-function-parameter-list (fn)
+  (:documentation "The names of the stylesheet function FN's parameters, as a keyword argument matches them (XSLT 4.0 optional parameters)."))
+
+(defgeneric stylesheet-function-arity-range (fn)
+  (:documentation "(values LOW HIGH): the arities the stylesheet function FN may be called with (XSLT 4.0 optional parameters)."))
+
+(defgeneric stylesheet-function-params (fn)
+  (:documentation "The stylesheet function FN's parameters, each (NAME . AS) with AS its declared sequence type's text or NIL (XSLT 3.0 §10.3.2)."))
+
+(defgeneric stylesheet-function-return-type (fn)
+  (:documentation "The stylesheet function FN's declared as= text, or NIL (XSLT 3.0 §10.3.3)."))
+
+(defgeneric stylesheet-function-name (fn)
+  (:documentation "The stylesheet function FN's expanded name, its name-symbol."))
+
+(defgeneric stylesheet-function-prefix (fn)
+  (:documentation "The prefix the stylesheet function FN's declaration wrote, or NIL."))
+
+(defgeneric stylesheet-user-functions (stylesheet)
+  (:documentation "STYLESHEET's table of stylesheet functions, keyed by name and arity, or NIL."))
+
 (defun %static-partial-target-signature (xsl-fn declared arity)
   "(values PARAMS RETURN KNOWN-P) of a static partial application's target
    when it is a stylesheet function XSL-FN or a host's DECLARED function
@@ -7998,18 +8088,17 @@
    parameter types at ARITY, the whole argument list's, and its return
    type, `item()*' where none is declared — read as the named function
    reference reads them (EVAL-NAMED-FN-REF's stylesheet arm, through the
-   XSLT accessors by name, so eval does not depend on the XSLT system; a
+   stylesheet-function protocol, so eval does not depend on the XSLT system; a
    declared item carries its own, DECLARED-FUNCTION-ITEM). Unknown for a
    built-in, whose signature its item's static form gives at the question
    (%PARTIAL-APPLICATION-SIGNATURE). internal record plan-0088 S7 (internal record plan-0085 Q3)."
   (cond
     (xsl-fn
-     (let* ((accessor (lambda (n) (find-symbol n "CL-XML-VOCABULARIES/XSLT")))
-            (params (funcall (funcall accessor "XSLT-FUNCTION-PARAMS") xsl-fn)))
+     (let ((params (stylesheet-function-params xsl-fn)))
        (if (<= arity (length params))
            (values (mapcar (lambda (p) (fn-seq-type-ir (or (cdr p) "item()*")))
                            (subseq params 0 arity))
-                   (fn-seq-type-ir (or (funcall (funcall accessor "XSLT-FUNCTION-RETURN-TYPE") xsl-fn)
+                   (fn-seq-type-ir (or (stylesheet-function-return-type xsl-fn)
                                        "item()*"))
                    t)
            (values nil nil nil))))
@@ -8794,6 +8883,33 @@
                   uri system system))
         "")))
 
+(defparameter +map-new-function-name+
+  (cl-xml-vocabularies/eqname:name-symbol
+    "Q{http://www.w3.org/2005/xpath-functions/map}new")
+  "The expanded name of map:new, the XSLT 3.0 drafts' map constructor
+   function, which the Recommendation does not have: what
+   PRE-RECOMMENDATION-FUNCTION-HINT asks of a name (internal record plan-0729 item 3).")
+
+(defun pre-recommendation-function-hint (name env)
+  "Text to append to the XPST0017 for an unresolved function NAME: when NAME
+   is map:new, the XSLT 3.0 drafts' map constructor function, which the
+   Recommendation does not have (F&O 3.1 §17.1 defines map:merge for it), a
+   sentence saying so, led by `declined:pre-recommendation-map-syntax'; else
+   the empty string. The MESSAGE only — the code stays XPST0017 (XPath 3.1
+   §3.1.5), the information an implementation may add to it (XPath 3.1
+   §2.3.2) naming the construct, as Saxon-HE 13.0 names `:=' (internal record plan-0729
+   item 3; docs/declined-features.md)."
+  ;; by name identity, the expanded name's symbol (as +XSL-ORIGINAL-FUNCTION-
+  ;; NAME+ is compared), never its parts as text (discipline guard I2); a
+  ;; prefixed or EQName call only — map:new has a prefix or a URI — its
+  ;; namespace as OPTIONAL-FUNCTION-LIBRARY-HINT finds it
+  (if (let ((uri (and (consp name) (eq (car name) :qfunc)
+                      (function-name-namespace-uri name env))))
+        (and uri (eq (cl-xml-vocabularies/eqname:name-symbol (format nil "Q{~A}~A" uri (third name)))
+                     +map-new-function-name+)))
+      "; declined:pre-recommendation-map-syntax — map:new is the XSLT 3.0 drafts' function, not the Recommendation's (use map:merge)"
+      ""))
+
 (defun refuse-unresolved-function (name env)
   "Refuse a static function call or reference to NAME that resolves to no
    function in the static context of ENV: XPST0081 when NAME's prefix is
@@ -8864,14 +8980,16 @@
                             (eq (car name) :qfunc))
                        :XTDE1425
                        :XPST0017)
-                   "unknown function: ~A~@[; ~A~]~A"
+                   "unknown function: ~A~@[; ~A~]~A~A"
                    (function-name-for-message name)
                    ;; fn:put, say, when its optional extension is off
                    (let ((local (fn-call-local-name name)))
                      (and local (optional-extension-hint :function local)))
                    ;; …naming the optional system when one provides the
                    ;; namespace (E1, 2026-10-23)
-                   (optional-function-library-hint name env)))))
+                   (optional-function-library-hint name env)
+                   ;; …and map:new as the drafts' (internal record plan-0729 item 3)
+                   (pre-recommendation-function-hint name env)))))
 
 (defun static-function-resolvable-p (name arity env)
   "True when a static function call to NAME with ARITY arguments resolves
@@ -9317,6 +9435,14 @@
   "Name-IR object -> (stylesheet fns count . ((arity fn . found-p) ...)).
    RESOLVE-XSL-FUNCTION's memo; see there.")
 
+(defvar *xsl-tail-call-sites* nil
+  "The argument lists of the calls in tail position of the stylesheet
+   function whose body is running (XSLT-FUNCTION-TAIL-SITES), bound by the
+   XSLT layer's APPLY-USER-XSL-FUNCTION around a body whose value is its
+   items, NIL around every other evaluation. A call whose argument list is
+   one of them is handed to TAIL-CALL-USER-XSL-FUNCTION, its arguments
+   evaluated with this NIL, rather than applied (internal record plan-0729 H1).")
+
 (defvar *xsl-function-memo-front* (make-array 9 :initial-element nil)
   "*XSL-FUNCTION-MEMO*'s last eight answers, read before the table
    (%MEMO-FRONT-GET; internal record plan-0676 R8): RESOLVE-XSL-FUNCTION asks at every
@@ -9370,24 +9496,12 @@
      (t (nav:resolve-lexical-qname
          (format nil "~A:~A" (second name) (third name)))))))
 
-(defun %xslt-user-functions-reader ()
-  "The symbol XSLT::XSLT-STYLESHEET-USER-FUNCTIONS names, the reader of a
-   compiled stylesheet's function table: found by name — this file loads
-   before the XSLT layer and cannot name it — the first time it is asked
-   for, then kept. RESOLVE-XSL-FUNCTION, asked at EVERY function call made
-   under a stylesheet, user-defined or not, found it with FIND-SYMBOL each
-   time: 302 string lookups in a transform of 200 calls (internal record plan-0676 R3). The
-   symbol is kept, not its function, so a redefinition is still the one
-   called; NIL (the XSLT layer not loaded) is not kept."
-  (let ((cell (load-time-value (vector nil))))
-    (or (svref cell 0)
-        (setf (svref cell 0)
-              (find-symbol "XSLT-STYLESHEET-USER-FUNCTIONS" "CL-XML-VOCABULARIES/XSLT")))))
-
 (defun resolve-xsl-function (name &optional arity)
   "Look up user-defined xsl:function by NAME, and by ARITY when the
-   caller knows it. Returns (values fn found-p). Uses find-symbol at
-   call time to avoid eval→xslt package circularity.
+   caller knows it. Returns (values fn found-p). Reads the stylesheet's
+   table through STYLESHEET-USER-FUNCTIONS, which the XSLT layer, loaded
+   after this one, answers (internal record plan-0747; until then a FIND-SYMBOL, kept once
+   since internal record plan-0676 R3).
 
    Name AND arity identify a function (XSLT 3.0 §10.3); the arity-keyed entry
    is tried first and the bare name is the fallback for callers that
@@ -9397,7 +9511,7 @@
     (unless ss (return-from resolve-xsl-function (values nil nil)))
     (unless (or (stringp name) (and (consp name) (eq (car name) :qfunc)))
       (return-from resolve-xsl-function (values nil nil)))
-    (let* ((fns (funcall (%xslt-user-functions-reader) ss))
+    (let* ((fns (stylesheet-user-functions ss))
            (count (if fns (hash-table-count fns) 0))
            ;; Memo by IDENTITY of the name IR — the same object at a
            ;; call site on every evaluation — valid while the same
@@ -9479,12 +9593,11 @@
    xsl:param to the corresponding ARG, then executes the body as an
    RTF-style sequence constructor. Returns the resulting value (or
    the RTF document for body-constructor functions).
-   Through the XSLT layer's CALL-USER-XSL-FUNCTION, which is handed ENV
-   — the caller's — because an XSLT 4.0 optional parameter's default
-   reads the caller's context value (2026-10-13, P1); until then ENV was
-   ignored here."
-  (funcall (find-symbol "CALL-USER-XSL-FUNCTION" "CL-XML-VOCABULARIES/XSLT")
-           fn args env))
+   Through STYLESHEET-FUNCTION-CALL, the XSLT layer's CALL-USER-XSL-FUNCTION
+   (its method), which is handed ENV — the caller's — because an XSLT 4.0
+   optional parameter's default reads the caller's context value
+   (2026-10-13, P1); until then ENV was ignored here."
+  (stylesheet-function-call fn args env))
 
 ;;; XSLT's registration into the shared channel. Registered from here
 ;;; rather than from the XSLT sources on purpose: the two functions
@@ -9497,15 +9610,25 @@
  :xslt
  (lambda (name arity) (resolve-xsl-function name arity))
  (lambda (fn arg-irs env)
-   (apply-xsl-function fn
-                       (mapcar (lambda (a) (eval-xpath-ir a env)) arg-irs)
-                       env))
+   ;; a call in tail position of the running function's body (its
+   ;; XSLT-FUNCTION-TAIL-SITES, bound by the XSLT layer): its arguments
+   ;; evaluated as any call's, then handed to the XSLT layer to run in the
+   ;; caller's place (internal record plan-0729 H1)
+   (if (and *xsl-tail-call-sites* (member arg-irs *xsl-tail-call-sites* :test #'eq))
+       (stylesheet-function-tail-call
+        fn
+        (let ((*xsl-tail-call-sites* nil))
+          (mapcar (lambda (a) (eval-xpath-ir a env)) arg-irs))
+        env)
+       (apply-xsl-function fn
+                           (mapcar (lambda (a) (eval-xpath-ir a env)) arg-irs)
+                           env)))
  nil
  ;; the parameter names a keyword argument matches (XSLT 4.0 optional
  ;; parameters, 2026-10-13 P1); defaults stay the XSLT layer's — see
  ;; XSL-FUNCTION-PARAMETER-LIST
  (lambda (fn)
-   (funcall (find-symbol "XSL-FUNCTION-PARAMETER-LIST" "CL-XML-VOCABULARIES/XSLT") fn)))
+   (stylesheet-function-parameter-list fn)))
 
 (defvar *inline-function-static-context* '()
   "(EXTENSION HEAD READER): a setting of the static context an inline
@@ -9980,9 +10103,7 @@
       ;; one optional parameter of two, function-40-022; 2026-10-13, P1).
       (when (and found-p
                  (multiple-value-bind (lo hi)
-                     (funcall (find-symbol "XSLT-FUNCTION-ARITY-RANGE"
-                                           "CL-XML-VOCABULARIES/XSLT")
-                              xsl-fn)
+                     (stylesheet-function-arity-range xsl-fn)
                    (not (<= lo arity hi))))
         (eval-error :XPST0017 "no function ~A#~D in the static context"
                     (function-name-for-message name) arity))
@@ -9999,30 +10120,30 @@
          ;; until 2026-09-16 found no signature for a stylesheet
          ;; function and answered the arity-only approximation, true,
          ;; for every typed test of the right arity (hof-032/033/034).
-         (let ((accessor (lambda (n) (find-symbol n "CL-XML-VOCABULARIES/XSLT"))))
+         (progn
            (cl-xml-vocabularies/fn:make-xpath-function-item
              ;; The name as an xs:QName carrying the DECLARATION's prefix
              ;; (XSLT-FUNCTION-PREFIX): fn:function-name(g:add#1), g and f
              ;; bound alike, is f:add (SaxonJ-HE 13.0; the Rust tier's
              ;; step 44, p44 fi07). Before, the `Q{uri}local' string lost
              ;; every prefix.
-             :name (let ((sym (funcall (funcall accessor "XSLT-FUNCTION-NAME") xsl-fn)))
+             :name (let ((sym (stylesheet-function-name xsl-fn)))
                      (cl-xml-vocabularies/fn:make-xpath-qname
                       (or (cl-xml-vocabularies/eqname:name-uri sym) "")
                       (symbol-name sym)
                       ;; none for XSLT 4.0's unprefixed, no-namespace
                       ;; function (function-40-021; X41c)
-                      (or (funcall (funcall accessor "XSLT-FUNCTION-PREFIX") xsl-fn) "")))
+                      (or (stylesheet-function-prefix xsl-fn) "")))
              :arity arity
              :param-types (mapcar (lambda (p) (fn-seq-type-ir (or (cdr p) "item()*")))
-                                  (subseq (funcall (funcall accessor "XSLT-FUNCTION-PARAMS") xsl-fn)
+                                  (subseq (stylesheet-function-params xsl-fn)
                                           0 arity))
              :return-type (fn-seq-type-ir
-                           (or (funcall (funcall accessor "XSLT-FUNCTION-RETURN-TYPE") xsl-fn)
+                           (or (stylesheet-function-return-type xsl-fn)
                                "item()*"))
              :equivalence (xsl-reference-equivalence
                            xsl-fn arity env
-                           (length (funcall (funcall accessor "XSLT-FUNCTION-PARAMS") xsl-fn)))
+                           (length (stylesheet-function-params xsl-fn)))
              :body (lambda (&rest args)
                      (let ((cl-xml-vocabularies/fn:*xpath-runtime* captured-rt))
                        ;; ENV, the reference's own: an optional parameter
@@ -12234,6 +12355,11 @@
           for position from 1
           collect (convert-fn-value value type position nil))))
 
+;; The function library's built-in records convert their fields' arguments
+;; through FN::*RECORD-FIELD-CONVERTER*, filled here (internal record plan-0747, decision
+;; 1276; until then it looked this function up by name).
+(setf cl-xml-vocabularies/fn::*record-field-converter* 'convert-record-field-arguments)
+
 ;;; The call door for a built-in's RESULT (issue #20 call 3).
 
 (defvar *safety* 1
@@ -12252,6 +12378,15 @@
        walk, and fn:hash's BLAKE3 beside its reference hash.
    It does not decide whether streamed validation holds a sink's output;
    the failure mode does (NAV:VALIDATION-HOLD-POLICY).")
+
+(defun safety-in-force ()
+  "*SAFETY* where this is called. DOM:CURRENT-SAFETY, the one reader every
+   system below this layer calls, reads it through DOM::*SAFETY-READER*,
+   filled below (internal record plan-0747, decision 1276; until then it looked the variable
+   up by name)."
+  *safety*)
+
+(setf cl-xml-vocabularies/dom::*safety-reader* 'safety-in-force)
 
 (defun %ir-mentions-record-p (ir)
   (and (consp ir)
@@ -13580,6 +13715,12 @@
           item))
     (error () nil)))
 
+;; fn:function-available, in the function library that loads before this
+;; layer, asks the same lookup fn:function-lookup uses, through
+;; FN::*NAMED-FUNCTION-LOOKUP* (internal record plan-0747, decision 1276; until then it looked
+;; this function up by name).
+(setf cl-xml-vocabularies/fn::*named-function-lookup* 'lookup-named-function-as-item)
+
 (defun %lookup-named-function-as-item (qname arity)
   "Returns (values item raw-function-or-nil)."
   (handler-case
@@ -14749,6 +14890,43 @@
             (when pair (push pair retained))))
         (setf retained (nreverse retained))
         (xm:map-from-pairs (append retained (remove-if (lambda (p) (member p retained)) pairs))))))
+
+(defun csv-input (items)
+  "ITEMS, the CSV output method's input, as (values ROWS COLUMNS): ROWS a list
+   of rows, each the list of its members' atomic items, COLUMNS the strings of
+   a map's columns entry. Signals what the cast signals.
+   spec:ser-40#input-to-csv-serialization “Input to CSV Serialization”: `A
+   single map that is castable to the record type record(rows as
+   array(xs:anyAtomicType)*, columns as xs:string*)', or `A sequence of arrays,
+   each of which is castable to the type array(xs:anyAtomicType)*'. So it is
+   this file's cast: an entry the record has not is dropped, an absent one is
+   empty (CAST-TO-RECORD-TYPE), and a JNode is taken by its content
+   (COMPOSITE-CAST-OPERAND).
+   A MEMBER is atomized and is one atomic item. The cast would refuse a node or
+   an array there, since xs:anyAtomicType is no cast target
+   (CAST-TARGET-ITEM-TYPE-P); the same section has its rows `after the required
+   coercion', whose rules atomize both, and that is read here, as QT4's
+   Serialization-csv-24, -27 and -30 read it (internal record plan-0748)."
+  (let ((items (composite-cast-operand items '(:map-test))))
+    (multiple-value-bind (rows columns)
+        (if (and items (null (rest items)) (xm:xdm-map-p (first items)))
+            (let ((record (cast-to-record-type
+                           items
+                           `(:record-type ("rows" (:seq-type (:array-test) :*))
+                                          ("columns" (:seq-type (:atomic-type ,+xsd-type-prefix+ "string") :*)))
+                           nil)))
+              (values (instance-of-items (xm:map-lookup record "rows"))
+                      (instance-of-items (xm:map-lookup record "columns"))))
+            (values items '()))
+      (values (loop for row in rows
+                    collect (loop for member across (the vector (first (instance-of-items
+                                                                        (cast-to-array-type (list row) '(:array-test) nil))))
+                                  for atoms = (cast-operand-atoms member)
+                                  unless (and atoms (null (rest atoms)))
+                                    do (eval-error :XPTY0004 "a member of a row is ~D atomic item~:P, not one"
+                                                   (length atoms))
+                                  collect (first atoms)))
+              columns))))
 
 (defun jnode-type-p (item-type)
   "Is ITEM-TYPE a JNode type's IR, (:jnode-type KEY SEQUENCE-TYPE)
@@ -17126,8 +17304,7 @@
       (let ((type (%xsd-type-of-annotation (car annotation) (cdr annotation))))
         (when (typep type 'cl-xml-vocabularies/xsd:xsd-complex-type)
           (loop for use in (cl-xml-vocabularies/xsd:effective-attribute-uses type)
-                for value = (or (cl-xml-vocabularies/xsd:attribute-use-default use)
-                                 (cl-xml-vocabularies/xsd:attribute-use-fixed use))
+                for value = (cl-xml-vocabularies/xsd:attribute-use-value-constraint use)
                 for decl = (cl-xml-vocabularies/xsd:attribute-use-decl use)
                 for q = (cl-xml-vocabularies/xsd:attribute-decl-qname decl)
                 for uri = (or (cl-xml-vocabularies/xsd:qname-namespace q) "")
@@ -23037,6 +23214,11 @@
         (progn (refuse-absent-record-field target key)
                (map-ns:|get| target key))
         (array-ns:|get| target key))))
+
+;; The function library's coercion door (FN::COERCE-TO-XPATH-FUNCTION) calls a
+;; map or an array through FN::*MAP-OR-ARRAY-CALLER*, filled here (internal record plan-0747,
+;; decision 1276; until then it looked this function up by name).
+(setf cl-xml-vocabularies/fn::*map-or-array-caller* 'call-map-or-array)
 
 (defun apply-dynamic-target (target args env)
   "Value-level dynamic invocation: TARGET applied to already-evaluated

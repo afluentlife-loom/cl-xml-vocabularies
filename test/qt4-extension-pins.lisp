@@ -126,6 +126,27 @@
     ;; internal record plan-0659: a renamed element's default namespace reaches no child
     ;; (it loads xquery-update)
     cl-xml-vocabularies/test::test-plan-0659-rename-default-namespace
+    ;; internal record plan-0733: each primitive's edit is the shared change layer's (it
+    ;; loads xquery-update)
+    cl-xml-vocabularies/test::test-plan-0733-xquf-on-the-layer
+    ;; internal record plan-0735: a text node emptied among other edits of one list (it
+    ;; loads xquery-update)
+    cl-xml-vocabularies/test::test-plan-0735-emptied-text-node
+    ;; internal record plan-0741: a list made of a change log's document told by it (it
+    ;; loads xquery-update and the web layer)
+    cl-xml-vocabularies/test::test-plan-0741-told-update-lists
+    ;; internal record plan-0746: the attributes a schema gives a tree typed in place,
+    ;; written (it loads xquery-update)
+    cl-xml-vocabularies/test::test-plan-0746-defaults-written
+    ;; internal record plan-0746: a revalidation inserts its defaults, told to a change log
+    ;; (it loads xquery-update and the web layer)
+    cl-xml-vocabularies/test::test-plan-0746-revalidation-told
+    ;; internal record plan-0753: a validated attribute's string value, at every door, and
+    ;; told (it loads xquery-update and the web layer)
+    cl-xml-vocabularies/test::test-plan-0753-normalized-attributes
+    ;; internal record plan-0753: an element's default or fixed value, inserted at every
+    ;; door, and told (it loads xquery-update and the web layer)
+    cl-xml-vocabularies/test::test-plan-0753-element-defaults
     ;; X1, X2: EXPath Binary and File 4.0 (CALL-WITH-FUNCTION-LIBRARY)
     cl-xml-vocabularies/test::test-xquery-reader-expath-binary-40
     cl-xml-vocabularies/test::test-xquery-reader-expath-file-40

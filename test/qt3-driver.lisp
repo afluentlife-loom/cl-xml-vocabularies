@@ -4590,6 +4590,28 @@
    these are optional systems, so a gap figure taken without them does not
    count them.")
 
+(defparameter +qt3-function-features+
+  '(("fn-invisible-xml" . "invisible-xml")
+    ("fn-load-xquery-module" . "load-xquery-module")
+    ("fn-transform-XSLT" . "transform"))
+  "The catalogue's features that are one fn: function's support, each with the
+   function's name (qt4tests' dependency_meanings.xml).")
+
+(defun qt3-function-feature-lacking-p (type value)
+  "Is the dependency TYPE / VALUE a feature that is one function's support
+   (+QT3-FUNCTION-FEATURES+) which this image does not define? Asked of a
+   satisfied=\"false\" dependency alone (QT3-CASE-APPLICABILITY): the case for a
+   processor without the function is this one's, and runs. The satisfied ones
+   run too and fail as the booked gap they are, where declining the feature
+   would skip them. Until internal record plan-0748 the image's having the function was taken
+   for granted, and QT4's fn-system-properties-supports-invisible-xml-false was
+   skipped as another processor's."
+  (let ((name (and (equal type "feature")
+                   (cdr (assoc value +qt3-function-features+ :test #'equal)))))
+    (and name
+         (let ((symbol (find-symbol name "com.afluentlife.fn")))
+           (not (and symbol (fboundp symbol)))))))
+
 (defun qt3-unmet-dependency (type value)
   "A keyword saying why this engine does NOT satisfy the QT3 <dependency>
    TYPE / VALUE, or NIL when it does — or when TYPE is one the harness does
@@ -4721,20 +4743,21 @@
                       (and (equal (first row) set-name) (equal (second row) name)))
                     +qt3-cases-kept-out+))))
 
-(defparameter +qt3-unicode-version-not-honoured+
-  '(("fn-lower-case" "fn-lower-case-19"
-     "case mapping is not versioned (sb-unicode, src/text/case-mapping.lisp), and the expected codepoints leave U+037F unmapped — Unicode 6.x's answer — where UnicodeData-7.0.0.txt maps U+037F to U+03F3")
-    ("fn-upper-case" "fn-upper-case-19"
-     "case mapping is not versioned (sb-unicode, src/text/case-mapping.lisp), and the expected codepoints leave U+03F3 unmapped — Unicode 6.x's answer — where UnicodeData-7.0.0.txt maps U+03F3 to U+037F"))
-  "Cases whose unicode-version dependency names a SHIPPED version the engine
-   still cannot run them at (U2, 2026-10-22): (SET-NAME CASE-NAME REASON).
-   They skipped as :UNICODE-VERSION before U2 and skip still, for the
-   reason given, read by QT3-CASE-APPLICABILITY beside the kept-out cases —
-   as :CASE-MAPPING-UNVERSIONED since internal record plan-0145 (2026-11-09), classed :gap
-   in test/cause-classes.lisp: case mapping not versioned is an engine gap,
-   not an environment the gate lacks.
-   Measured: both run and fail at 7.0.0 (lower-case 28 run 27 pass; upper-
-   case 29 run 28 pass).")
+(defparameter +qt3-unicode-version-contradicted+
+  '(("qt3" "fn-lower-case" "fn-lower-case-19"
+     "the case names Unicode 7.0 and its expected codepoints leave U+037F unmapped — Unicode 6's answer — where UnicodeData-7.0.0.txt maps U+037F to U+03F3")
+    ("qt3" "fn-upper-case" "fn-upper-case-19"
+     "the case names Unicode 7.0 and its expected codepoints leave U+03F3 unmapped — Unicode 6's answer — where UnicodeData-7.0.0.txt maps U+03F3 to U+037F"))
+  "Cases that expect another answer than the Unicode version they name gives,
+   so that no processor passes them at it: (CORPUS SET-NAME CASE-NAME REASON),
+   CORPUS the records' (*CASE-CORPUS*, qt3 when it is NIL). Skipped as
+   :UNICODE-VERSION-CONTRADICTED (QT3-CASE-APPLICABILITY), a defect of the
+   suite in test/cause-classes.lisp. QT4 corrected its copies in February 2024
+   (Set upper-case mapping of 1011 to 895, and the reverse), and they run and
+   pass there. Until internal record plan-0748 the table had no CORPUS, skipped QT4's as well,
+   and gave as the reason an engine gap, that case mapping is not versioned
+   (sb-unicode, src/text/case-mapping.lisp): true, and not why any case here
+   fails.")
 
 (defparameter +qt3-sub-tests-dropped+
   '(("fn-matches" "fn-matches-50" "xsd-version" "1.0" ("p888" "p889" "p890" "p891")
@@ -4861,14 +4884,14 @@
   ;; 2026-10-15): it is not run whatever its dependencies say.
   (when (qt3-case-kept-out tc)
     (return-from qt3-case-applicability :kept-out))
-  ;; …and a case whose unicode-version the engine cannot honour although
-  ;; it ships it (+QT3-UNICODE-VERSION-NOT-HONOURED+, U2 2026-10-22): its
-  ;; own keyword, an engine gap (internal record plan-0145, review H7; it shared
-  ;; :UNICODE-VERSION, :environment, with a version not shipped)
-  (when (find-if (lambda (row) (and (equal (first row) (qt3-attr (nav:parent-node tc) "name"))
-                                    (equal (second row) (qt3-attr tc "name"))))
-                 +qt3-unicode-version-not-honoured+)
-    (return-from qt3-case-applicability :case-mapping-unversioned))
+  ;; …and a case whose expectation is not the Unicode version's it names
+  ;; (+QT3-UNICODE-VERSION-CONTRADICTED+): the suite's defect, by corpus,
+  ;; since QT4 corrected its copies (internal record plan-0748)
+  (when (find-if (lambda (row) (and (equal (first row) (or *case-corpus* "qt3"))
+                                    (equal (second row) (qt3-attr (nav:parent-node tc) "name"))
+                                    (equal (third row) (qt3-attr tc "name"))))
+                 +qt3-unicode-version-contradicted+)
+    (return-from qt3-case-applicability :unicode-version-contradicted))
   ;;
   ;; A DEPENDENCY A DROP RULE ANSWERS is not read (+QT3-SUB-TESTS-DROPPED+,
   ;; decision 687): the case runs without the sub-tests that carry it.
@@ -4934,7 +4957,8 @@
            (let ((unmet (qt3-unmet-dependency type value)))
              (if (equal (qt3-attr dep "satisfied") "false")
                  (when (and (null unmet)
-                            (member type +qt3-modeled-dependency-types+ :test #'equal))
+                            (member type +qt3-modeled-dependency-types+ :test #'equal)
+                            (not (qt3-function-feature-lacking-p type value)))
                    (return :dependency-satisfied))
                  (when unmet (return unmet))))))))))
 
@@ -4944,6 +4968,8 @@
     ;; only an earlier edition satisfies is not
     ("misc/XMLEdition.xml" "XML11-c0-001" :xquery-only)
     ("misc/XMLEdition.xml" "XML10-4ed-Excluded-char-1" :xml-version)
+    ;; an expectation that is not the named Unicode version's (internal record plan-0748)
+    ("fn/lower-case.xml" "fn-lower-case-19" :unicode-version-contradicted)
     ;; satisfied="false", a feature this engine has: not for us
     ("fn/load-xquery-module.xml" "fn-load-xquery-module-905" :dependency-satisfied)
     ("fn/collection.xml" "collection-004" :dependency-satisfied)

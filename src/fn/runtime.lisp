@@ -285,6 +285,12 @@
    Same defect class as xn:*PARSE-XNUM-IMPLEMENTATION* (main f35c918);
    see memory narrative/late-bound-hook-reset-2026-08.")
 
+(defvar *evaluator-loaded-p* nil
+  "True once the evaluator (cl-xml-vocabularies/xpath-eval), which loads after
+   this layer, has loaded: it sets this. %UNINSTALLED-HOOK-ERROR reads it to
+   say which of its two causes holds. Until internal record plan-0747 (decision 1276) it
+   looked EVAL::EVALUATE-XPATH up by name.")
+
 (defun %uninstalled-hook-error (context hook-name)
   "Signal the error for a late-bound hook that is NIL, naming the cause
    instead of guessing at it.
@@ -298,8 +304,7 @@
   ;; handed to ~A: a `~` line-continuation is only a directive when the
   ;; string is the control, and the first cut of this function printed
   ;; its own tildes to the user.
-  (if (let ((s (find-symbol "EVALUATE-XPATH" "CL-XML-VOCABULARIES/EVAL")))
-        (and s (fboundp s)))
+  (if *evaluator-loaded-p*
       (error "~A: ~A is not installed, and the eval module IS loaded — ~
               so this is a load-order reset, not a missing system. ~
               Something re-ran the file defining the hook after eval ~
@@ -382,6 +387,13 @@
             (invoke))
           (invoke)))))
 
+(defvar *record-field-converter* nil
+  "The evaluator's EVAL::CONVERT-RECORD-FIELD-ARGUMENTS, (RECORD FIELD ARGS)
+   to ARGS converted to the field's declared types: its symbol, filled by
+   the evaluator, which loads after this layer; NIL without it, when the
+   arguments pass unconverted. Until internal record plan-0747 (decision 1276) looked up by
+   name.")
+
 (defun record-field-arguments (record field args)
   "ARGS, a call's arguments to FIELD of the built-in record RECORD (local
    names: \"random-number-generator-record\" \"take\"), each converted to the
@@ -398,12 +410,11 @@
    item unwrapped when it declares the expected types itself, and
    BUILTIN-RESULT-DOOR wraps nothing at *SAFETY* 0. Until internal record plan-0112,
    random-number-generator(1)?take('x') reached %RNG-TAKE and was a Lisp
-   TYPE-ERROR, by every route. The evaluator loads after this layer, so it
-   is found by name, and without it the arguments pass unconverted."
-  (let ((convert (find-symbol "CONVERT-RECORD-FIELD-ARGUMENTS" "CL-XML-VOCABULARIES/EVAL")))
-    (if (and convert (fboundp convert))
-        (funcall convert record field args)
-        args)))
+   TYPE-ERROR, by every route. The evaluator loads after this layer and
+   fills *RECORD-FIELD-CONVERTER*; without it the arguments pass unconverted."
+  (if *record-field-converter*
+      (funcall *record-field-converter* record field args)
+      args))
 
 (defmacro with-xpath-context ((&rest overrides) &body body)
   "Shallow-copy the current *xpath-runtime*, overwrite the named

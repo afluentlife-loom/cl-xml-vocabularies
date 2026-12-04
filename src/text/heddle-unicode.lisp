@@ -327,6 +327,13 @@
         (progv (list (find-symbol "*REGEX-CACHE*" "HEDDLE")) (list cache)
           (funcall thunk)))))
 
+(defvar *pattern-memo-clearer* nil
+  "A function of no arguments that empties the function library's compiled
+   pattern memo (FN::*COMPILE-PATTERN-MEMO*), filled by the library, which
+   loads after this file; NIL before it has. INSTALL-HEDDLE-UNICODE calls
+   it, since each memoised pattern holds the answers of the side that built
+   it. Until internal record plan-0747 (decision 1276) the memo was looked up by name.")
+
 (defparameter +heddle-unicode-encapsulations+
   '(("CHAR-PROPERTY-TEST" . heddle-property-test)
     ("CONTEXT-CHARSETS" . heddle-context-charsets))
@@ -356,10 +363,9 @@
   (setf heddle:*case-fold-provider* (and on #'seam-case-folds))
   (heddle:clear-regex-cache)
   (clrhash *version-regex-caches*)
-  ;; fn's memo, when fn is loaded (it loads after this file)
-  (let ((memo (and (find-package "CL-XML-VOCABULARIES/FN")
-                   (find-symbol "*COMPILE-PATTERN-MEMO*" "CL-XML-VOCABULARIES/FN"))))
-    (when (and memo (boundp memo)) (clrhash (symbol-value memo))))
+  ;; fn's memo, when fn is loaded (it loads after this file and fills
+  ;; *PATTERN-MEMO-CLEARER*; internal record plan-0747, until then looked up by name)
+  (when *pattern-memo-clearer* (funcall *pattern-memo-clearer*))
   on)
 
 (install-heddle-unicode t)

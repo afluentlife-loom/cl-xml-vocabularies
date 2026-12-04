@@ -62,6 +62,12 @@
    #:file-result-delivery
    #:zip-result-delivery
    #:serialize-piece-result
+   ;; Result events (result-delivery.lisp; internal record plan-0730): a result document's
+   ;; completion, and a result tree as the structured events it is
+   #:result-document-completed
+   #:result-completed-href #:result-completed-output #:result-completed-method
+   #:result-completed-events #:result-completed-octets #:result-completed-result
+   #:walk-result-events
    #:piece-serialisable-p
    ;; Prepared-stylesheet path (for callers compiling once, running many).
    #:transform-prepared
@@ -174,6 +180,16 @@
 
    Proclaimed here rather than in xslt.lisp (where TRANSFORM binds it)
    because EXEC-EVALUATE (instructions.lisp, loaded first) reads it.")
+
+(defun dynamic-evaluation-enabled-p ()
+  "Whether xsl:evaluate is enabled where this is called: the value of
+   *DYNAMIC-EVALUATION-ENABLED* in force. The function library, which loads
+   before this layer, reads it through FN::*DYNAMIC-EVALUATION-READER*, filled
+   below (internal record plan-0747, decision 1276; until then it looked the variable up by
+   name)."
+  *dynamic-evaluation-enabled*)
+
+(setf cl-xml-vocabularies/fn::*dynamic-evaluation-reader* 'dynamic-evaluation-enabled-p)
 
 (defvar *configured-schemas* nil
   "Schema vocabularies (XSD:WALK-XSD-PATHNAME's) the processor holds

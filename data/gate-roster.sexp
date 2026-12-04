@@ -36,6 +36,7 @@
  "code-dom-owners"
  "code-dom-schema"
  "code-dom-transform"
+ "code-graph-roots"   ; internal record plan-0747 S1, 2026-12-04: a label RUN-ALL reported, in a shard block, on no roster entry until then
  "coercion-kernel"
  "coercion-tests"
  "cold-compile-guard"
@@ -85,6 +86,7 @@
  "literate-parity"
  "literate-schema"
  "literate-server"   ; internal record plan-0674 (decision 1151): the literate code server's cells
+ "live-includes"   ; internal record plan-0734 (decision 1259): which includes an edit touches, and the event stream that names them
  "lossless-edit"
  "m1-derivation-clones"
  "m2-channel-coverage"
@@ -94,6 +96,7 @@
  "membrane-coverage"
  "mutation-differential"
  "name-grammar"   ; internal record plan-0412, 2026-11-21: data/name-grammar.sexp checked on load; new names not regular REPORTED against a frozen base, never failed
+ "name-lookups-resolve"   ; internal record plan-0747, 2026-12-04: every run-time name lookup of src/ resolved after the gate's full load
  "navigator-conformance"
  "navigator-name-symbols"   ; internal record plan-0370, 2026-11-18: every backend's names against NAMESPACE-HOME-P, 144 booked two-sided (132 since internal record plan-0382 struck the refused s-xml row), in a child
  "ncname-production"

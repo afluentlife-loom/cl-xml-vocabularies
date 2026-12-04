@@ -980,8 +980,10 @@
    asked for; a label on no roster entry asked for; a full run asks for the
    expected entries) and REPORT-UNREPORTED (a missing label pushed as (LABEL
    0 1 NIL) under a shard, named with the swallowed error that mentions it;
-   a :NOT-THIS-SHARD answer counting as reported; nothing pushed in a full
-   run). Repair B live: verify-everything's package shadows CL:LOAD, and its
+   a :NOT-THIS-SHARD answer counting as reported; in a full run pushed too
+   since internal record plan-0747, with the EXPECTED-SUITES total) and FAIL-STALE-LOADS (a
+   suite that ran although its own file's guarded load failed, failed once
+   more; internal record plan-0747). Repair B live: verify-everything's package shadows CL:LOAD, and its
    LOAD, under the binding RUN-ALL makes and guarded as RUN-ALL guards it —
    (handler-case (load F) (error () nil)) — keeps the error escaping a
    throwaway file with the file; one the file handles itself, and one
@@ -1016,13 +1018,36 @@
              (text (with-output-to-string (s)
                      (setf pushed (funcall report '("a" "z") '(("a" 1 0))
                                            :swallowed '(("other: unrelated" "/t/tools/other.lisp")) :stream s)))))
-        (cell "REPORT-UNREPORTED, a full run: nothing pushed (the roster fails it); the label named with every swallowed error when none mentions it"
-              (and (null pushed)
-                   (search "[z: asked of this run, reported no result — a guarded load swallowed: other: unrelated (loading /t/tools/other.lisp)]" text))))
+        ;; internal record plan-0747 (decision 1277): a whole gate pushes the missing label too —
+        ;; until then nothing was pushed here and the roster's one MISSING
+        ;; failure stood for every missing label
+        (cell (format nil "REPORT-UNREPORTED, a full run: the missing label pushed as a failure of its own (~s); named with every swallowed error when none mentions it" pushed)
+              (and (equal pushed '(("z" 0 1 nil)))
+                   (search "[z: asked of this run, reported no result — a guarded load swallowed: other: unrelated (loading /t/tools/other.lisp)]" text)))
+        (cell "REPORT-UNREPORTED: the EXPECTED-SUITES total — asked, reported, missing"
+              (search "EXPECTED-SUITES: 2 asked, 1 reported, 1 missing" text)))
       (let ((text (with-output-to-string (s)
                     (funcall report '("z") '() :swallowed '() :stream s))))
         (cell "REPORT-UNREPORTED: nothing swallowed, the label still named"
               (search "[z: asked of this run, reported no result — no error escaped a guarded load in this run]" text)))
+      (let* ((stale (%verify "FAIL-STALE-LOADS"))
+             (seen '(("simple-error: internal record plan-0747 cell — the reload signals" "/t/tools/y.lisp")
+                     ("simple-error: internal record plan-0747 cell — another file" "/t/tools/other.lisp")))
+             (out-results :unset)
+             (text (with-output-to-string (s)
+                     (setf out-results (funcall stale '(("y" 1 0) ("w" 2 0 nil) ("q" :not-this-shard))
+                                                :swallowed seen :stream s)))))
+        (cell (format nil "FAIL-STALE-LOADS: a suite that ran although its own file's load failed fails once more, no other (~s)" out-results)
+              (equal out-results '(("y" 1 1) ("w" 2 0 nil) ("q" :not-this-shard))))
+        (cell "FAIL-STALE-LOADS: its line names the suite, its file and the error"
+              (search "[y: ran, but the load of its own file /t/tools/y.lisp failed — simple-error: internal record plan-0747 cell — the reload signals: it ran on what that load left]" text))
+        (cell "FAIL-STALE-LOADS: nothing swallowed, nothing failed"
+              (equal (funcall stale '(("y" 1 0)) :swallowed '() :stream (make-broadcast-stream)) '(("y" 1 0))))
+        (cell "RUN-ALL, as loaded, calls FAIL-STALE-LOADS"
+              (progn (require :sb-introspect)
+                     (member (fdefinition stale)
+                             (funcall (find-symbol "FIND-FUNCTION-CALLEES" "SB-INTROSPECT")
+                                      (fdefinition (%verify "RUN-ALL")))))))
       (cell "RUN-ALL, as loaded, calls REPORT-UNREPORTED (repair A wired, read from its compiled callees)"
             (progn (require :sb-introspect)
                    (member (fdefinition report)

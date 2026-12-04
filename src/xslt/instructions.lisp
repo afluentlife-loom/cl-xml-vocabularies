@@ -1191,6 +1191,11 @@
       (let ((result (nav:item-sink-value sink)))
         (if (and (consp result) (null (cdr result))) (car result) result)))))
 
+(defmethod cl-xml-vocabularies/fn::apply-templates-in-context ((ctx transform-context) select options)
+  "fn:apply-templates, asked by the function library (which loads first and
+   declares the generic function) of the transform context it runs in."
+  (%fn-apply-templates select options ctx))
+
 (defun coerce-with-param-value (raw as-type)
   "Apply an xsl:with-param's OWN as= to the value it just produced.
 
@@ -2271,6 +2276,27 @@
           (or (xslt-stylesheet-output-spec (transform-context-stylesheet ctx))
               (make-xslt-output-spec)))))
 
+(defun %stp-tree-of (document)
+  "The validated piece DOCUMENT as the cxml-stp document a transform on the tree
+   sink hands out (the optional xslt-stp system): its children copied, each
+   attribute the schema gave by default among the copy's own. internal record plan-0753."
+  (let ((builder (make-stp-builder-or-refuse)))
+    (let ((nav:*sink* builder))
+      (dolist (child (nav:child-nodes document))
+        (append-copy-of builder child)))
+    (finish-result builder)))
+(defun %result-document-apart-builder (outer)
+  "The builder an href-less xsl:result-document's document is built apart
+   on, to be validated (XSLT 3.0 §25.4.2 Validating Document Nodes) before
+   it is copied into OUTER, the principal's sink: an STP tree for an STP
+   principal (STP-RESULT-BUILDER-P, whose method the optional xslt-stp
+   system adds), else
+   pieces — a piece principal's own kind, and for a caller's sink (an octet
+   sink, a tee: the streaming case) the engine's own tree. Until internal record plan-0738
+   a caller's sink asked for STP, so without that optional system the
+   instruction was refused whatever its document held."
+  (if (stp-result-builder-p outer) (make-stp-builder-or-refuse) (nav:make-piece-builder)))
+
 (defun %exec-principal-result-document (body validation effective-type ctx)
   "The href-less xsl:result-document: BODY's output goes to the CURRENT
    sink, the principal result's. Until 2026-09-06 its body streamed
@@ -2284,9 +2310,10 @@
   (cond
     ((or effective-type (member validation '(:strict :lax)))
      (let* ((outer (transform-context-builder ctx))
-            (sub-builder (if (nav:piece-builder-p outer)
-                             (nav:make-piece-builder)
-                             (make-stp-builder-or-refuse))))
+            ;; the engine's own tree whatever OUTER is — pieces, a caller's
+            ;; sink (internal record plan-0738) or an STP tree, which could hold none of
+            ;; what validation gives the nodes (internal record plan-0753)
+            (sub-builder (nav:make-piece-builder)))
        (let ((nav:*sink* sub-builder)
              (*document-content* (cons sub-builder nil))
              ;; The document built apart is the one sequence
@@ -2298,10 +2325,10 @@
                (construction-strips-p effective-type validation
                                       (eq validation :preserve))))
          (execute-body body ctx))
-       (let ((finished (finish-result sub-builder)))
-         (validate-document-node-or-fail finished validation effective-type
-                                         (transform-context-stylesheet ctx)
-                                         "xsl:result-document")
+       (let ((finished (validate-document-node-or-fail (finish-result sub-builder)
+                                                       validation effective-type
+                                                       (transform-context-stylesheet ctx)
+                                                       "xsl:result-document")))
          (dolist (child (nav:child-nodes finished))
            (append-copy-of outer child)))))
     ;; the principal result's document node, whose content the body
@@ -2323,14 +2350,24 @@
    The secondary tree is built on the SAME sink kind as the principal:
    a transform on pieces stays on pieces (the registry then holds the
    piece DOCUMENT node, which SERIALIZE-RESULT accepts), a transform on
-   the tree sink gets an STP document as before. Before 2026-08-18
+   the tree sink gets an STP document as before, and a transform on a
+   caller's sink (an octet sink, a tee) on pieces (internal record plan-0730). Before 2026-08-18
    every secondary was STP whatever the principal — the second of the
    three places STP still sat inside a piece transform (see
    rtf-onto-pieces-2026-08). SPEC is the document's effective output
    definition (%RESULT-DOCUMENT-SPEC): its item-separator governs this
    document's sequence normalization (§26.1 @secondary-normalization), not the principal's."
-  (let* ((piecep (nav:piece-builder-p (transform-context-builder ctx)))
-         (sub-builder (if piecep (nav:make-piece-builder) (make-stp-builder-or-refuse)))
+  (let* ((stp-p (stp-result-builder-p (transform-context-builder ctx)))
+         ;; STP only for an STP principal: a caller's sink (an octet sink,
+         ;; a tee — the streaming case) is no tree to match, and until
+         ;; internal record plan-0730 S1 it asked for STP, refusing every href'd result
+         (validated-p (or effective-type (member validation '(:strict :lax))))
+         ;; a document to be validated is built on pieces, which hold what
+         ;; validation gives its nodes, and an STP one made of it after
+         ;; (internal record plan-0753)
+         (sub-builder (if (and stp-p (not validated-p))
+                          (make-stp-builder-or-refuse)
+                          (nav:make-piece-builder)))
          (sub-ctx (copy-transform-context ctx)))
     ;; Share the registry across the sub-execution so a nested
     ;; xsl:result-document accumulates into the same map.
@@ -2368,14 +2405,16 @@
             (construction-strips-p effective-type validation
                                    (eq validation :preserve))))
       (execute-body body sub-ctx))
-    (let ((finished (finish-result sub-builder)))
-      ;; @validation / @type (§25.4.2 @validation-and-type): the child-list shape first
-      ;; (XTTE1550), then strict/lax through the document-level
-      ;; seam or type= through the element seam; strip and
-      ;; preserve are the no-ops they were.
-      (validate-document-node-or-fail finished validation effective-type
-                                      (transform-context-stylesheet ctx)
-                                      "xsl:result-document")
+    (let ((finished
+            ;; @validation / @type (§25.4.2 @validation-and-type): the child-list shape first
+            ;; (XTTE1550), then strict/lax through the document-level
+            ;; seam or type= through the element seam; strip and
+            ;; preserve are the no-ops they were.
+            (validate-document-node-or-fail (finish-result sub-builder) validation effective-type
+                                            (transform-context-stylesheet ctx)
+                                            "xsl:result-document")))
+      (when (and stp-p validated-p)
+        (setf finished (%stp-tree-of finished)))
       ;; The document's base URI is its output URI — XSLT 3.0 §25.1: the
       ;; absolutized href `is used as the base URI of the document node
       ;; at the root of the final result tree' (XSLT30TS
@@ -2630,6 +2669,10 @@
           (setf (gethash href registry)
                 (make-raw-serialized-result
                  :text (%serialize-result-document-json body spec ctx registry)))
+          ;; a secondary's completion (internal record plan-0730); the principal's is TRANSFORM's
+          (when (plusp (length href))
+            (signal-result-completed href (gethash href registry) (transform-context-stylesheet ctx)
+                                     :output (and format-avt (evaluate-avt format-avt ctx))))
           (return-from exec-result-document nil))
         ;; An EMPTY href (absent, or an AVT evaluating to "") names the
         ;; PRINCIPAL result document — the body's output goes into the
@@ -2677,7 +2720,10 @@
                          body href spec validation effective-type ctx registry)))
           (when overriding-p
             (note-result-output-spec finished spec))
-          (setf (gethash href registry) finished))))))
+          (setf (gethash href registry) finished)
+          ;; closed: its completion, the moment it is (internal record plan-0730)
+          (signal-result-completed href finished (transform-context-stylesheet ctx)
+                                   :output (and format-avt (evaluate-avt format-avt ctx))))))))
 
 ;; Defined HERE, before EXEC-SOURCE-DOCUMENT binds it, not in
 ;; accumulators.lisp (which loads after this file): a binding compiled
@@ -2734,10 +2780,10 @@
    document and xsl:merge-source, whose validation= and type= were
    captured and ignored until 2026-10-05."
   (if (or (member validation '(:strict :lax)) type)
-      (let ((copy (deep-copy-item doc (nav:base-uri doc))))
-        (validate-document-node-or-fail copy validation type
-                                        (transform-context-stylesheet ctx) where
-                                        :extra-schemas *configured-schemas*)
+      (let ((copy (validate-document-node-or-fail (deep-copy-item doc (nav:base-uri doc))
+                                                  validation type
+                                                  (transform-context-stylesheet ctx) where
+                                                  :extra-schemas *configured-schemas*)))
         ;; the PSVI tree holds no emptied whitespace node — before the
         ;; strip below, which clears the column the marks live in
         (setf copy (%discard-emptied-whitespace copy))
@@ -3058,18 +3104,12 @@
    kinds apart.
 
    EXTRA-SCHEMAS are vocabularies assessed beside the imported ones —
-   *CONFIGURED-SCHEMAS*, which the input-reading instructions pass."
-  (multiple-value-bind (violations root-found-p xsi-unresolved-p document-violations)
-      (xsd:validate-instance
-       result
-       (append (validation-schemas compiled) extra-schemas)
-       :mode mode
-       :annotate (lambda (node uri local)
-                   (cond ((nav:piece-node-p node)
-                          (nav:annotate-piece-node node uri local))
-                         ((nav:slice-node-p node)
-                          (nav:annotate-slice-node node uri local))))
-       :mark-insignificant-whitespace (schema-validation-insignificant-whitespace-hook))
+   *CONFIGURED-SCHEMAS*, which the input-reading instructions pass.
+
+   Returns the tree the instruction goes on with: RESULT with the values
+   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753)."
+  (multiple-value-bind (normalized defaults violations root-found-p xsi-unresolved-p document-violations)
+      (validate-collecting-values result (append (validation-schemas compiled) extra-schemas) :mode mode)
     (when (or violations document-violations)
       ;; The REAL 4-way split (§25.4.1.1) since arc 3 — this seam shipped
       ;; in slice 3 collapsing it to strict=1510 / lax=1512, which the
@@ -3085,7 +3125,8 @@
                         ((and (null violations) document-level-code)
                          document-level-code)
                         (t (schema-validity-error-code mode nil root-found-p)))
-                  (append violations document-violations)))))
+                  (append violations document-violations)))
+    (tree-with-validated-values result normalized defaults)))
 
 (defun construction-strips-p (effective-type effective-validation preserve-p)
   "Is a constructing instruction's own validation STRIP — XSLT 3.0
@@ -3136,8 +3177,13 @@
    and VALIDATE-RESULT-OR-FAIL applies the document-level code only
    when every violation is document-level (error-1555a: a duplicate
    xs:ID alone under xsl:result-document; copy-5011/5012 under
-   xsl:copy-of)."
-  (when (or effective-type (member effective-validation '(:strict :lax)))
+   xsl:copy-of).
+
+   Returns the document the instruction goes on with: DOC with the values
+   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753), DOC
+   itself when no validation is requested."
+  (if (not (or effective-type (member effective-validation '(:strict :lax))))
+    doc
     (let ((elements 0) (text-p nil))
       (dolist (child (nav:child-nodes doc))
         (case (nav:node-type child)
@@ -3152,7 +3198,7 @@
           (validate-constructed-node-or-fail
            (find-if (lambda (c) (eq (nav:node-type c) :element))
                     (nav:child-nodes doc))
-           nil effective-type compiled where)
+           nil effective-type compiled where :tree doc)
           (validate-result-or-fail doc compiled effective-validation where
                                    :document-level-code document-level-code
                                    :extra-schemas extra-schemas)))))
@@ -3197,6 +3243,73 @@
     (cond ((nav:piece-node-p node) (nav:mark-piece-node-insignificant node))
           ((nav:slice-node-p node) (nav:mark-slice-node-insignificant node)))))
 
+(defun validate-collecting-values (node schemas &rest validate-args)
+  "XSD:VALIDATE-INSTANCE of NODE against SCHEMAS with VALIDATE-ARGS, its types
+   annotated and its insignificant white space marked through the hooks above,
+   and the VALUES it gives nodes collected, none written: (values NORMALIZED
+   DEFAULTS) and then VALIDATE-INSTANCE's four. NORMALIZED is an alist of the
+   valid attributes whose [schema normalized value] is not the text written, and
+   that value (XDM 3.1 §6.3.4 Construction from a PSVI); DEFAULTS one of the
+   elements that take their declaration's default or fixed value, and it (XSD 1.1
+   Part 1 §3.3.4.3 Element Locally Valid (Element) clause 5.1). Each in document
+   order of the assessment. What every door validates by; what it does with the
+   values is TREE-WITH-VALIDATED-VALUES for a tree it hands out, and for a tree
+   others hold its own edits (XQ::REVALIDATE). internal record plan-0753."
+  (let ((normalized '()) (defaults '()))
+    (multiple-value-bind (violations root-found-p xsi-type-unresolved-p document-violations)
+        (let ((xsd:*element-value-constraint-hook*
+                (lambda (element value) (push (cons element value) defaults))))
+          (apply #'xsd:validate-instance node schemas
+                 :annotate (schema-validation-annotate-hook)
+                 :mark-insignificant-whitespace (schema-validation-insignificant-whitespace-hook)
+                 ;; an attribute the schema gave is no record to write: it
+                 ;; is made with its normalized value at each reading
+                 :normalize (lambda (attribute value)
+                              (when (or (nav:piece-node-p attribute) (nav:slice-node-p attribute))
+                                (push (cons attribute value) normalized)))
+                 validate-args))
+      (values (nreverse normalized) (nreverse defaults)
+              violations root-found-p xsi-type-unresolved-p document-violations))))
+
+(defun tree-with-validated-values (tree normalized defaults)
+  "TREE, a node just validated (VALIDATE-COLLECTING-VALUES) or the document of
+   one, with the values validation gives its nodes: each attribute of NORMALIZED
+   its schema normalized value, each element of DEFAULTS its default or fixed
+   value as a text node. XDM 3.1 §6.3.4 Construction from a PSVI, of an
+   attribute's string-value: `The [schema normalized value] PSVI property if that
+   exists.' XDM 3.1 §6.2.4 Construction from a PSVI: `where a fixed or default
+   value for an element is defined in the schema, and the element takes this
+   default value, a text node will be created to contain the value'. TREE itself
+   when there is neither, which is nearly always.
+
+   The attributes are written where they stand in a piece tree, which is the
+   caller's own (NAV:WRITE-PIECE-ATTRIBUTE-VALUE); a scaffold is never written,
+   and answers over a copy of its columns (NAV:SCAFFOLD-WITH-ATTRIBUTE-VALUES).
+   The defaults are put in by a deep copy that walks
+   (NAV:*COPY-ELEMENT-DEFAULT-TEXT*), its annotations riding it. An element is
+   known by its record, which the column copy keeps. internal record plan-0753; the defaults' copy
+   was VALIDATE-DOCUMENT-APPLYING-DEFAULTS' own until then."
+  (cond ((null normalized))
+        ((nav:slice-node-p (car (first normalized)))
+         (setf tree (nav:scaffold-with-attribute-values tree normalized)))
+        (t (loop for (attribute . value) in normalized
+                 do (nav:write-piece-attribute-value attribute value))))
+  (if (null defaults)
+      tree
+      (let ((values (make-hash-table :test 'eql)))
+        (flet ((key (n)
+                 (cond ((nav:piece-node-p n) (cl-xml-vocabularies/dom::pn-index n))
+                       ((nav:slice-node-p n) (nav:sn-index n))
+                       (t n))))
+          (loop for (element . value) in defaults
+                do (setf (gethash (key element) values) value))
+          (let ((copy (let ((nav:*copy-element-default-text* (lambda (element) (gethash (key element) values))))
+                        (deep-copy-item tree (nav:base-uri tree)))))
+            ;; still the temporary tree it was, with its document's entities
+            (when (nav:constructed-document-p tree)
+              (setf (nav:constructed-document-p copy) t))
+            (nav:carry-unparsed-entities tree copy))))))
+
 (defun validate-document-applying-defaults (node schemas &rest validate-args)
   "NODE validated against SCHEMAS (XSD:VALIDATE-INSTANCE with VALIDATE-ARGS,
    annotated through the hooks above), as (values RESULT VIOLATIONS
@@ -3204,44 +3317,38 @@
    document-level ones, duplicate IDs and IDREFs that name no ID, which
    are a caller's to judge by what it validated (a document node or an
    element; XQ:VALIDATION-ROOT-VIOLATIONS) and were dropped here until
-   2026-10-11. RESULT is NODE itself — validated IN PLACE — unless an
-   element took its declaration's default or fixed value (cvc-elt 5.1,
-   XSD:*ELEMENT-VALUE-CONSTRAINT-HOOK*); then it is a copy of NODE with
-   that value as the element's text node. XDM 3.1 §3.3.1.1: `where a fixed
-   or default value for an element is defined in the schema, and the
-   element takes this default value, a text node will be created to
-   contain the value'. The copy walks (NAV:*COPY-ELEMENT-DEFAULT-TEXT*)
-   and its annotations ride it; nothing defaulted, nothing is copied.
+   2026-10-11. RESULT is the validated tree with the values validation gives
+   it (TREE-WITH-VALIDATED-VALUES): NODE itself, annotated in place, unless a
+   value made a copy of it. NODE is the caller's own tree — one it has just
+   made or read — but for a scaffold, which is never written.
 
    The ONE owner of that shape (L1b, 2026-10-09): XQuery's validate
-   (EVAL-VALIDATE), a stylesheet's sourced documents
-   (:SOURCED-DOCUMENT-VALIDATOR, through FN::RECORD-DOCUMENT-URI) and the
+   (EVAL-VALIDATE), fn:xsd-validator, a stylesheet's sourced documents
+   (VALIDATED-SOURCED-DOCUMENT, through FN::RECORD-DOCUMENT-URI) and the
    QT3 driver's validated sources. A caller that hands the document out
    must hand out RESULT — the document cache stores it, so doc($u) is
    doc($u) holds of the defaulted tree. Copy rather than a materializer
    on the scaffold's readers: measured, a materializer needed a hook on
    12+ child/text/string-value fast paths and an identity for a node no
    scaffold record holds, for no corpus case (report-l1)."
-  (let ((defaults (make-hash-table :test 'equal)))
-    (flet ((key (n)
-             (cond ((nav:piece-node-p n)
-                    (cons (cl-xml-vocabularies/dom::pn-document n) (cl-xml-vocabularies/dom::pn-index n)))
-                   ((nav:slice-node-p n) (cons (nav:sn-document n) (nav:sn-index n)))
-                   (t n))))
-      (multiple-value-bind (violations root-found-p xsi-type-unresolved-p document-violations)
-          (let ((cl-xml-vocabularies/xsd:*element-value-constraint-hook*
-                  (lambda (element value) (setf (gethash (key element) defaults) value))))
-            (apply #'cl-xml-vocabularies/xsd:validate-instance node schemas
-                   :annotate (schema-validation-annotate-hook)
-                   :mark-insignificant-whitespace (schema-validation-insignificant-whitespace-hook)
-                   validate-args))
-        (declare (ignore xsi-type-unresolved-p))
-        (values (if (zerop (hash-table-count defaults))
-                    node
-                    (let ((nav:*copy-element-default-text*
-                            (lambda (element) (gethash (key element) defaults))))
-                      (deep-copy-item node (nav:base-uri node))))
-                violations root-found-p document-violations)))))
+  (multiple-value-bind (normalized defaults violations root-found-p xsi-type-unresolved-p document-violations)
+      (apply #'validate-collecting-values node schemas validate-args)
+    (declare (ignore xsi-type-unresolved-p))
+    (values (tree-with-validated-values node normalized defaults)
+            violations root-found-p document-violations)))
+
+(defun validated-sourced-document (doc schemas)
+  "DOC, a document a transformation reads, as it reads it under the imported
+   SCHEMAS: validated lax, with its values (VALIDATE-DOCUMENT-APPLYING-DEFAULTS).
+   A piece document is someone else's tree — a resolver's, a live document's — and
+   is annotated where it stands, as it always was, but its text is not written: one
+   whose attributes validation would normalize is copied, and the copy validated.
+   internal record plan-0753."
+  (multiple-value-bind (normalized defaults)
+      (validate-collecting-values doc schemas :mode :lax)
+    (if (and normalized (nav:piece-node-p doc))
+        (values (validate-document-applying-defaults (deep-copy-item doc (nav:base-uri doc)) schemas :mode :lax))
+        (tree-with-validated-values doc normalized defaults))))
 
 ;; fn:json-to-xml's `validate' option (fn::*JSON-TO-XML-VALIDATOR*):
 ;; the result validated, strictly, against F&O 3.1 C.2's schema for the
@@ -3326,27 +3433,28 @@
     (t "XTTE1515")))
 
 (defun validate-constructed-node-or-fail (node effective-validation effective-type
-                                          compiled where &key partial)
+                                          compiled where &key partial (tree node))
   "Validate NODE — an already-standalone element, either freshly
-   materialized (see WITH-VALIDATED-CONSTRUCTION) or an existing node
-   xsl:copy-of selected — against EFFECTIVE-TYPE (direct, xsl:*/@type)
+   materialized (see WITH-VALIDATED-CONSTRUCTION) or the copy
+   xsl:copy-of made — against EFFECTIVE-TYPE (direct, xsl:*/@type)
    or EFFECTIVE-VALIDATION (declaration lookup, xsl:*/@validation).
    Exactly one is non-nil in practice — the compiler's XTSE1505 check
    enforces it; this function trusts that and just prefers TYPE if
-   somehow both arrived. A no-op when neither is set.
+   somehow both arrived. TREE itself when neither is set.
 
    Signals the correctly-coded XTTE error (SCHEMA-VALIDITY-ERROR-CODE)
-   on failure.
+   on failure; else returns what the instruction goes on with: TREE, NODE or
+   the document it is the one element child of, with the values validation
+   gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753).
 
    PARTIAL: NODE is the content built BEFORE a nested validation
    failure interrupted its construction (WITH-VALIDATED-CONSTRUCTION,
    2026-09-06) — assessed as a PREFIX: a missing remainder is not a
    violation, a child the model does not admit is."
-  (when (or effective-type effective-validation)
-    (setf effective-type
-          (resolve-deferred-schema-type effective-type compiled where))
-    (multiple-value-bind (violations root-found-p xsi-unresolved-p)
-        (if effective-type
+  (if (not (or effective-type effective-validation))
+      tree
+      (let ((effective-type (resolve-deferred-schema-type effective-type compiled where)))
+        (multiple-value-bind (normalized defaults violations root-found-p xsi-unresolved-p)
             ;; The type= path stamps its annotation too — it validated
             ;; and left the node xs:untyped, so `<r xsl:type="T">' was
             ;; never `instance of element(*, T)' (XSLT30TS si-lre-105/
@@ -3360,27 +3468,20 @@
             ;; last, got 0" while validation="strict" on the same
             ;; content passed (XSLT30TS import-schema-074/080,
             ;; 2026-09-03).
-            (xsd:validate-instance
-             node (validation-schemas compiled) :type effective-type
-             :annotate (schema-validation-annotate-hook)
-             :mark-insignificant-whitespace
-             (schema-validation-insignificant-whitespace-hook)
-             :partial partial)
-            (xsd:validate-instance node (validation-schemas compiled)
-                                   :mode effective-validation
-                                   :annotate (schema-validation-annotate-hook)
-                                   :mark-insignificant-whitespace
-                                   (schema-validation-insignificant-whitespace-hook)
-                                   :partial partial))
-      (when violations
-        (xslt-error "~a: schema validity assessment failed (err:~a):~{~%  ~a~}"
-                    where
-                    (if xsi-unresolved-p
-                        "XTTE1510" ; §25.4.1.1 precondition — both modes
-                        (schema-validity-error-code effective-validation
-                                                    effective-type
-                                                    root-found-p))
-                    violations)))))
+            (apply #'validate-collecting-values node (validation-schemas compiled) :partial partial
+                   (if effective-type
+                       (list :type effective-type)
+                       (list :mode effective-validation)))
+          (when violations
+            (xslt-error "~a: schema validity assessment failed (err:~a):~{~%  ~a~}"
+                        where
+                        (if xsi-unresolved-p
+                            "XTTE1510"  ; §25.4.1.1 precondition — both modes
+                            (schema-validity-error-code effective-validation
+                                                        effective-type
+                                                        root-found-p))
+                        violations))
+          (tree-with-validated-values tree normalized defaults)))))
 
 (defun validate-constructed-attribute-value-or-fail (text uri local
                                                       effective-validation
@@ -3390,7 +3491,9 @@
    value — against EFFECTIVE-TYPE (direct) or EFFECTIVE-VALIDATION
    (lookup of the top-level xs:attribute declaration by the
    attribute's own name — built in arc 3; arc 2 shipped this path as
-   an honest refusal). A no-op when neither is set.
+   an honest refusal). Returns the type TEXT was validated against, NIL for
+   none, and the string the attribute has: its [schema normalized value] under
+   that type (XDM 3.1 §6.3.4 Construction from a PSVI; internal record plan-0753), else TEXT.
 
    XTTE1545 is checked FIRST and unconditionally, ahead of any facet
    check: an attribute can never be validated against a type derived
@@ -3443,28 +3546,29 @@
     ;; level constraints only; the suite's and Saxon's reading extends
     ;; it to a node validated with no parent, and that reading is
     ;; operative here (feedback_literal_rule_vs_suite).
-    (cond
-      (effective-type
-       (check-against effective-type type-code)
-       effective-type)
-      (effective-validation
-       (let ((decl (xsd:find-attribute-declaration
-                    uri local (validation-schemas compiled))))
-         (cond
-           ((and decl (xsd:attribute-decl-type decl))
-            (check-against (xsd:attribute-decl-type decl)
-                           (schema-validity-error-code effective-validation
-                                                       nil t))
-            (xsd:attribute-decl-type decl))
-           (decl nil) ; declared with no resolvable type: nothing to check
-           ((eq effective-validation :strict)
-            (xslt-error "~a: schema validity assessment failed ~
-                         (err:~a): no top-level attribute declaration ~
-                         for ~a"
-                        where
-                        (schema-validity-error-code :strict nil nil)
-                        local))
-           (t nil)))))))
+    (flet ((validated (ty code)
+             (check-against ty code)
+             (values ty (xsd:schema-normalized-value text ty))))
+      (cond
+        (effective-type (validated effective-type type-code))
+        (effective-validation
+         (let ((decl (xsd:find-attribute-declaration
+                      uri local (validation-schemas compiled))))
+           (cond
+             ((and decl (xsd:attribute-decl-type decl))
+              (validated (xsd:attribute-decl-type decl)
+                         (schema-validity-error-code effective-validation
+                                                     nil t)))
+             (decl (values nil text)) ; declared with no resolvable type: nothing to check
+             ((eq effective-validation :strict)
+              (xslt-error "~a: schema validity assessment failed ~
+                           (err:~a): no top-level attribute declaration ~
+                           for ~a"
+                          where
+                          (schema-validity-error-code :strict nil nil)
+                          local))
+             (t (values nil text)))))
+        (t (values nil text))))))
 
 (defun nested-validation-error-p (condition)
   "Is CONDITION a schema-validity failure raised by a construction
@@ -3520,16 +3624,13 @@
    is due is XTTE1510 on the person, not XTTE1512 on the familyname
    three children later)."
   (let* ((outer-builder (transform-context-builder ctx))
-         (piecep (nav:piece-builder-p outer-builder))
-         ;; A collecting sink (a typed variable's sequence sink, an
-         ;; xsl:map's item sink) materialises its own nodes through
-         ;; piece builders, so its validated element is built in one
-         ;; too: the STP sub-builder has no annotation port, and the
-         ;; validated node arrived xs:untyped in an `as="node()"'
-         ;; variable (XSLT30TS si-lre-111/112/115, 2026-09-03).
-         (sub-builder (if (or piecep (nav:sink-collecting-items-p outer-builder))
-                          (nav:make-piece-builder)
-                          (make-stp-builder-or-refuse)))
+         ;; On PIECES whatever the outer builder is: an STP tree has no
+         ;; annotation port, so what validation gives its nodes — a type, a
+         ;; default attribute, a normalized value — it could not hold
+         ;; (internal record plan-0753; a collecting sink's since 2026-09-03, when a validated
+         ;; node arrived xs:untyped in an `as="node()"' variable, XSLT30TS
+         ;; si-lre-111/112/115)
+         (sub-builder (nav:make-piece-builder))
          (nested-failure
            (let ((nav:*sink* sub-builder)
                  (nav:*construction-strips-annotations* nil))
@@ -3551,9 +3652,9 @@
         (error nested-failure))
       (unless element
         (xslt-error "~a: instruction constructed no element to validate" where))
-      (validate-constructed-node-or-fail element effective-validation effective-type
-                                         (transform-context-stylesheet ctx) where)
-      (append-copy-of outer-builder element))))
+      (append-copy-of outer-builder
+                      (validate-constructed-node-or-fail element effective-validation effective-type
+                                                         (transform-context-stylesheet ctx) where)))))
 
 ;;; ===================================================================
 ;;; xsl:iterate / xsl:break / xsl:next-iteration (XSLT 3.0 §14.1)
@@ -4851,6 +4952,22 @@
                  (second (first (seventh (first (xslt-template-body tm))))))
                 (every ok attributes)))))
 
+(defun %scope-handed-down-p (parent-scope scope element)
+  "Would ELEMENT, its in-scope namespaces SCOPE, have the same ones as the
+   child xsl:copy makes of it inside the one it makes of its parent, whose
+   are PARENT-SCOPE? Yes, unless the parent has a name ELEMENT lacks: a deep
+   copy keeps the lack, and xsl:copy hands the binding down (XSLT 3.0 §5.7.1
+   Constructing Complex Content; XSLT30TS namespace-3002, blitted until
+   internal record plan-0750) — but not a default to an element in no namespace. A scaffold
+   gives every element of one scope one list, and the caller asks EQ first."
+  (flet ((bound-p (name bindings)
+           (plusp (length (cdr (assoc name bindings :test #'string=))))))
+    (loop for (name) in parent-scope
+          always (or (bound-p name scope)
+                     (not (bound-p name parent-scope))
+                     (and (zerop (length name))
+                          (zerop (length (nav:namespace-uri element))))))))
+
 (defun subtree-copies-verbatim-p (node ctx mode)
   "Would recursing the identity body from NODE in MODE reproduce
    NODE's subtree exactly? Decided by dispatch, memoised.
@@ -4904,7 +5021,11 @@
                                 (identity-copy-template-p tm)
                                 (and (eq (nav:node-type n) :text)
                                      (built-in-rule-copies-text-p ctx mode)))))
-                        (walk (n)
+                        (walk-child (c scope)
+                          (let ((own (nav:in-scope-namespace-bindings c)))
+                            (and (or (eq own scope) (%scope-handed-down-p scope own c))
+                                 (walk c own))))
+                        (walk (n scope)
                           ;; Every ELEMENT the walk decides gets its
                           ;; verdict written as it is decided — YES and
                           ;; NO alike — so the inner xsl:copy calls that
@@ -4955,7 +5076,7 @@
                                          (nav:axis-attribute n) #'ok)
                                         (every (lambda (c)
                                                  (case (nav:node-type c)
-                                                   (:element (walk c))
+                                                   (:element (walk-child c scope))
                                                    (t (ok c))))
                                                (nav:child-nodes n)))))
                             (setf (gethash (cons n mode) memo) (if v :yes :no))
@@ -4966,7 +5087,7 @@
                                     while (and p (eq :element (nav:node-type p)))
                                     do (setf (gethash (cons p mode) memo) :no)))
                             v)))
-                 (walk node))))
+                 (walk node (nav:in-scope-namespace-bindings node)))))
         ;; A YES at this node implies YES for every descendant element;
         ;; the walk above already wrote those as it went. Nothing to do
         ;; but return.
@@ -5124,27 +5245,64 @@
        (identity-copy-body-p body)
        (subtree-copies-verbatim-p node ctx (transform-context-mode ctx))))
 
+(defun append-validated-attribute (builder uri local prefix value type)
+  "The attribute Q{URI}LOCAL, its string VALUE, added to BUILDER's open element
+   carrying TYPE, the xsd-type it was validated against (NIL for none: untyped).
+   XDM 3.1 §6.3.2's schema-type — on the piece sink, the one
+   with an annotation column, reached THROUGH a sequence sink
+   when a typed variable's body is what is being built
+   (import-schema-197/199; see NAV:OPEN-PIECE-BUILDER).
+   Under a strip construction no annotation — but §25.1 keeps the is-id
+   / is-idrefs property, so fn:id still finds it. Asked WITH the value: a list
+   or union type's answer is its typed value's, and there is no node
+   to ask yet, only the string it was validated as
+   (until 2026-10-12 the name alone was asked, and
+   `Q omicron' typed as a list of a union with
+   xs:IDREF kept no mark). Out of EXEC-XSL-ATTRIBUTE, for xsl:copy's validated
+   attribute too (internal record plan-0753)."
+  (append-attribute builder (or uri "") local prefix value)
+  (let ((pb (and type (nav:open-piece-builder builder)))
+        (q (and type (xsd:xsd-type-qname type))))
+    (when (and pb q)
+      (if nav:*construction-strips-annotations*
+          (let ((kind (nav:annotation-id-kind
+                       (cons (xsd:qname-namespace q) (xsd:qname-local q))
+                       nil value)))
+            (when kind
+              (nav:mark-current-attribute-id-kind pb (or uri "") local kind)))
+          (nav:annotate-current-attribute
+           pb (or uri "") local
+           (xsd:qname-namespace q) (xsd:qname-local q))))))
+
 (defun %copy-attribute-item (node builder ctx validated-p effective-validation effective-type)
   "xsl:copy of an attribute NODE: its whole copy, validated first when the
-   instruction asks for it. A function of its own so %COPY-SELECTED-ITEM
+   instruction asks for it, and then with the string and the type validation
+   gives it (APPEND-VALIDATED-ATTRIBUTE; internal record plan-0753: until then the text written,
+   untyped). A function of its own so %COPY-SELECTED-ITEM
    stays out of the complexity band (2026-10-06, when the namespace-node
    arm joined it)."
-  (let ((value (nav:string-value node)))
-    (when validated-p
-      (validate-constructed-attribute-value-or-fail
-        value (or (nav:namespace-uri node) "") (nav:local-name node)
-        effective-validation effective-type
-        (transform-context-stylesheet ctx) "xsl:copy"
-        ;; a COPIED attribute's type= failure is XTTE1510 — Saxon
-        ;; EE 12.3, every variant of the 2026-10-06 probe
-        ;; (~/play/saxon-ee-probes/si-copy-117), as XSLT30TS
-        ;; si-copy-117 expects; xsl:attribute keeps XTTE1540
-        :type-code "XTTE1510"))
-    (append-attribute builder
-                      (nav:namespace-uri node)
-                      (nav:local-name node)
-                      (extract-prefix (nav:qualified-name node))
-                      value)))
+  (let ((uri (nav:namespace-uri node)) (local (nav:local-name node))
+        (prefix (extract-prefix (nav:qualified-name node)))
+        (value (nav:string-value node)))
+    (if validated-p
+        (multiple-value-bind (type normal)
+            (validate-constructed-attribute-value-or-fail
+             value (or uri "") local
+             effective-validation effective-type
+             (transform-context-stylesheet ctx) "xsl:copy"
+             ;; a COPIED attribute's type= failure is XTTE1510 — Saxon
+             ;; EE 12.3, every variant of the 2026-10-06 probe
+             ;; (~/play/saxon-ee-probes/si-copy-117), as XSLT30TS
+             ;; si-copy-117 expects; xsl:attribute keeps XTTE1540
+             :type-code "XTTE1510")
+          (if (and (typep builder 'nav:sequence-sink) (nav:sink-collecting-items-p builder))
+              ;; an item of its own: parentless, with its type
+              (append-item builder
+                           (%detached-attribute
+                            (lambda ()
+                              (append-validated-attribute nav:*sink* uri local prefix normal type))))
+              (append-validated-attribute builder uri local prefix normal type)))
+        (append-attribute builder uri local prefix value))))
 
 (defun %copy-selected-item (node instr ctx)
   "Shallow-copy NODE, once EXEC-COPY has resolved which item xsl:copy
@@ -5548,10 +5706,11 @@
   ;; by xsl:copy\"; SaxonJ-HE 13.0).
   (cond
     (validated-p
-     (let ((doc (nav:carry-unparsed-entities node (evaluate-rtf body ctx))))
-       (validate-document-node-or-fail doc effective-validation effective-type
-                                       (transform-context-stylesheet ctx)
-                                       "xsl:copy")
+     (let ((doc (validate-document-node-or-fail
+                 (nav:carry-unparsed-entities node (evaluate-rtf body ctx))
+                 effective-validation effective-type
+                 (transform-context-stylesheet ctx)
+                 "xsl:copy")))
        (cond
          ((nav:sink-collecting-items-p builder) (append-item builder doc))
          ((text-builder-p builder) (append-text builder (nav:string-value doc)))
@@ -5583,55 +5742,58 @@
    node annotated. A document node's copy is validated through its
    element children, the ones the attributes `apply directly' to."
   (let ((copy (%copy-of-deep-copy item copy-accumulators-p)))
-    (when (and copy (nav:node-p copy))
-      (case (nav:node-type copy)
-        ((:element :attribute)
-         (copy-of-validate-item copy effective-type effective-validation ctx))
-        ;; §25.4.2: a copied document node is validated AS a document —
-        ;; the child-list shape, then its single element child — not
-        ;; element by element (which accepted two roots, 2026-09-04).
-        (:document
-         (copy-of-validate-item copy effective-type effective-validation ctx))))
-    copy))
+    ;; §25.4.2: a copied document node is validated AS a document —
+    ;; the child-list shape, then its single element child — not
+    ;; element by element (which accepted two roots, 2026-09-04).
+    (if (and copy (nav:node-p copy)
+             (member (nav:node-type copy) '(:element :attribute :document)))
+        (copy-of-validate-item copy effective-type effective-validation ctx)
+        copy)))
 
 (defun copy-of-validate-item (item effective-type effective-validation ctx)
-  "§25.4.1 type=/validation= applied to ONE item xsl:copy-of is about to
-   copy. Extracted 2026-09-01 so the emit route and the sequence-
+  "§25.4.1 type=/validation= applied to ITEM, the copy of ONE item xsl:copy-of
+   is about to contribute; returns what it contributes, ITEM with the values
+   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753).
+   Extracted 2026-09-01 so the emit route and the sequence-
    constructor route validate IDENTICALLY rather than similarly — the
    file's standing rule that a shared helper makes two routes agree by
    construction instead of by coincidence."
-  (cond
-    ((and (nav:node-p item) (eq (nav:node-type item) :element))
+  (ecase (nav:node-type item)
+    (:element
      (validate-constructed-node-or-fail
-       item effective-validation effective-type
-       (transform-context-stylesheet ctx) "xsl:copy-of"))
+      item effective-validation effective-type
+      (transform-context-stylesheet ctx) "xsl:copy-of"))
     ;; A copied DOCUMENT node is validated as one (§25.4.2): the shape
     ;; test, then its single element child.
-    ((and (nav:node-p item) (eq (nav:node-type item) :document))
+    (:document
      (validate-document-node-or-fail
-       item effective-validation effective-type
-       (transform-context-stylesheet ctx) "xsl:copy-of"))
-    ((and (nav:node-p item) (eq (nav:node-type item) :attribute))
-     ;; The validated COPY carries the type it was validated against
-     ;; (§11.9.2: the attributes "determine the type annotation that the
-     ;; new copy of an element or attribute node will carry") — until
-     ;; 2026-09-06 the value was checked and the copy left untyped, so
-     ;; `as="schema-attribute(my:nationality)+"' over a strict copy-of
-     ;; of attributes refused its own result (as-3601, the day
-     ;; templates gained their as=).
-     (let ((ty (validate-constructed-attribute-value-or-fail
-                (nav:string-value item)
-                (or (nav:namespace-uri item) "") (nav:local-name item)
-                effective-validation effective-type
-                (transform-context-stylesheet ctx) "xsl:copy-of"
-                ;; XTTE1510 for a copied attribute's type= failure, as
-                ;; xsl:copy (Saxon EE 12.3 probe; si-copy-of-117)
-                :type-code "XTTE1510")))
+      item effective-validation effective-type
+      (transform-context-stylesheet ctx) "xsl:copy-of"))
+    ;; The validated COPY carries the type it was validated against
+    ;; (§11.9.2: the attributes "determine the type annotation that the
+    ;; new copy of an element or attribute node will carry") — until
+    ;; 2026-09-06 the value was checked and the copy left untyped, so
+    ;; `as="schema-attribute(my:nationality)+"' over a strict copy-of
+    ;; of attributes refused its own result (as-3601, the day
+    ;; templates gained their as=).
+    (:attribute
+     (multiple-value-bind (ty value)
+         (validate-constructed-attribute-value-or-fail
+          (nav:string-value item)
+          (or (nav:namespace-uri item) "") (nav:local-name item)
+          effective-validation effective-type
+          (transform-context-stylesheet ctx) "xsl:copy-of"
+          ;; XTTE1510 for a copied attribute's type= failure, as
+          ;; xsl:copy (Saxon EE 12.3 probe; si-copy-of-117)
+          :type-code "XTTE1510")
        (when (and ty (typep ty 'xsd:xsd-type))
          (let ((q (xsd:xsd-type-qname ty)))
            (when q
              (funcall (schema-validation-annotate-hook) item
-                      (or (xsd:qname-namespace q) "") (xsd:qname-local q)))))))))
+                      (or (xsd:qname-namespace q) "") (xsd:qname-local q))))
+         (when (nav:piece-node-p item)
+           (nav:write-piece-attribute-value item value))))
+     item)))
 
 (defun %detached-attribute (emit)
   "The PARENTLESS attribute node EMIT makes — EMIT a thunk that sends one
@@ -7224,40 +7386,14 @@
                         ;; §5.7.2: the body form's default is ZERO-LENGTH.
                         (if separator-avt (evaluate-avt separator-avt ctx) "")))))
               (builder (transform-context-builder ctx)))
-         (let ((validated-type
-                 (and (or effective-type effective-validation)
-                      (validate-constructed-attribute-value-or-fail
-                       value (or ns "") local effective-validation effective-type
-                       (transform-context-stylesheet ctx) "xsl:attribute"
-                       :type-code (attribute-type-error-code builder)))))
-           (append-attribute builder (or ns "") local prefix value)
-           ;; The attribute carries the type it was validated against
-           ;; (XDM 3.1 §6.3.2's schema-type) — on the piece sink, the one
-           ;; with an annotation column, reached THROUGH a sequence sink
-           ;; when a typed variable's body is what is being built
-           ;; (import-schema-197/199; see NAV:OPEN-PIECE-BUILDER).
-           (let ((pb (and validated-type (nav:open-piece-builder builder))))
-             (when pb
-               (let ((q (xsd:xsd-type-qname validated-type)))
-                 (when q
-                   (if nav:*construction-strips-annotations*
-                       ;; Strip: no annotation — but §25.1 keeps the is-id
-                       ;; / is-idrefs property, so fn:id still finds it.
-                       ;; Asked WITH the value: a list or union type's
-                       ;; answer is its typed value's, and there is no node
-                       ;; to ask yet, only the string it was validated as
-                       ;; (until 2026-10-12 the name alone was asked, and
-                       ;; `Q omicron' typed as a list of a union with
-                       ;; xs:IDREF kept no mark).
-                       (let ((kind (nav:annotation-id-kind
-                                    (cons (xsd:qname-namespace q) (xsd:qname-local q))
-                                    nil value)))
-                         (when kind
-                           (nav:mark-current-attribute-id-kind
-                            pb (or ns "") local kind)))
-                       (nav:annotate-current-attribute
-                        pb (or ns "") local
-                        (xsd:qname-namespace q) (xsd:qname-local q)))))))))))))
+         (if (or effective-type effective-validation)
+             (multiple-value-bind (type normal)
+                 (validate-constructed-attribute-value-or-fail
+                  value (or ns "") local effective-validation effective-type
+                  (transform-context-stylesheet ctx) "xsl:attribute"
+                  :type-code (attribute-type-error-code builder))
+               (append-validated-attribute builder ns local prefix normal type))
+             (append-attribute builder (or ns "") local prefix value)))))))
 
 (defun make-detached-attribute (instr ctx)
   "An xsl:attribute instruction as a FREE-STANDING attribute node —
@@ -7577,8 +7713,8 @@
     (rtf-result rtf)))
 
 (defun %message-error-code (spec ctx)
-  "The FN:XPATH-QNAME an xsl:message's error-code SPEC names, or NIL for
-   the default XTMM9000: SPEC is NIL, a QName resolved at compile time, or
+  "The FN:XPATH-QNAME an xsl:message's or xsl:assert's error-code SPEC names,
+   or NIL for the instruction's default (XTMM9000, XTMM9001): SPEC is NIL, a QName resolved at compile time, or
    (:DYNAMIC AVT BINDINGS), evaluated now and parsed by
    PARSE-MESSAGE-ERROR-CODE against the instruction's namespaces — a value
    that is no EQName, or whose prefix is unbound, is the default (§23.1;
@@ -7588,8 +7724,10 @@
          (values (parse-message-error-code (evaluate-avt (second spec) ctx) (third spec))))
         (t spec)))
 
-(defun %recovered-message-content (select-ir body ctx)
-  "BUILD-MESSAGE-CONTENT, recovering from a dynamic error in it. XSLT 3.0
+(defun %recovered-message-content (select-ir body ctx &optional (instruction "xsl:message"))
+  "BUILD-MESSAGE-CONTENT, recovering from a dynamic error in it, for an
+   xsl:message and for the xsl:assert whose test is false (INSTRUCTION, what
+   the report calls it; XSLT 3.0 §23.2 Assertions has xsl:message's rules). XSLT 3.0
    §23.1: \"any dynamic error that occurs while evaluating the select
    expression or the contained sequence constructor … does not cause the
    transformation to fail; at worst, it means that no message is output,
@@ -7597,11 +7735,15 @@
    error that occurred\". The recovered message is the error's report.
    Until 2026-10-06 the error escaped and failed the transform (XSLT30TS
    message-0404: 100 div 0; message-0408/0409: a map or a function in
-   the content)."
+   the content). Until 2026-12-04 the report went into the RESULT, where the
+   xsl:message stands, and the message was empty: APPEND-TEXT writes to
+   NAV:*SINK*, not to the builder it is handed, and none was bound here (those
+   cases assert /out, true of both; internal record plan-0740)."
   (handler-case (build-message-content select-ir body ctx)
     (error (c)
-      (let ((rtf (make-rtf-builder)))
-        (append-text rtf (format nil "error evaluating xsl:message content: ~a" c))
+      (let* ((rtf (make-rtf-builder))
+             (nav:*sink* rtf))
+        (append-text rtf (format nil "error evaluating ~a content: ~a" instruction c))
         (rtf-result rtf)))))
 
 (defun exec-xsl-message (instr ctx)
@@ -7654,31 +7796,34 @@
    XTMM9001 inside fn:transform (internal record plan-0003 S6, QT4 fn-transform-91).")
 
 (defun exec-assert (instr ctx)
-  "(:xsl-assert test-ir select-ir error-code-qname body)
+  "(:xsl-assert test-ir select-ir error-code body)
 
-   XSLT 3.0 §12.2. TEST-IR holds (as an effective boolean value) ⇒
+   XSLT 3.0 §23.2 Assertions. TEST-IR holds (as an effective boolean value) ⇒
    the instruction contributes NOTHING — an empty sequence, exactly
    like a passed xsl:if whose branch was the empty case. TEST-IR
    fails ⇒ raise XPATH-USER-ERROR (the SAME condition fn:error
    raises, so xsl:try/catch's existing errors= matching needs no
-   changes to select for it) identified by ERROR-CODE-QNAME, default
-   err:XTMM9001 (F&O's own default, spelled once as a literal
-   MAKE-XPATH-QNAME rather than threading a compile-time default
-   through the IR — the default belongs to WHAT gets raised, not to
-   what the compiler had to decide). The message is SELECT's value if
-   given, else the instruction's own content — BUILD-MESSAGE-CONTENT,
-   shared with xsl:message, is the single place that rule lives.
+   changes to select for it). `the effect of the instruction is governed
+   by the rules for evaluation of an xsl:message instruction with the same
+   select attribute, error-code attribute, and contained sequence
+   constructor, and with the value terminate=\"yes\"', so the two functions
+   are xsl:message's: %RECOVERED-MESSAGE-CONTENT builds the content, whose
+   own error is told in the description and is never what is raised, and
+   %MESSAGE-ERROR-CODE reads ERROR-CODE, an attribute value template. The
+   default is err:XTMM9001, what is raised here and not what the compiler
+   had to decide. Until 2026-12-05 an error in the content escaped as
+   itself and error-code was taken for a literal name (internal record plan-0755).
 
    With assertions disabled (*XSL-ASSERTIONS-ENABLED* NIL) the
    instruction contributes nothing and TEST-IR is not evaluated."
-  (destructuring-bind (tag test-ir select-ir error-code-qname body) instr
+  (destructuring-bind (tag test-ir select-ir error-code body) instr
     (declare (ignore tag))
     (unless (or (not *xsl-assertions-enabled*)
                 (xpath-truthy-p (let ((*stream-usage* :inspection))
                                   (eval-xpath-in-context test-ir ctx))))
-      (let* ((doc (build-message-content select-ir body ctx))
+      (let* ((doc (%recovered-message-content select-ir body ctx "xsl:assert"))
              (text (nav:string-value doc))
-             (code (or error-code-qname
+             (code (or (%message-error-code error-code ctx)
                        (cl-xml-vocabularies/fn:make-xpath-qname
                          cl-xml-vocabularies/fn:+xqt-errors-uri+
                          "XTMM9001" "err"))))
@@ -7842,7 +7987,8 @@
             (loop for item in items
                   for pos from 1
                   do (run-item item pos size)))
-          (map-selected-items select-ir ctx #'run-item)))))
+          ;; its body, to judge a climbing select (internal record plan-0731 H11)
+          (map-selected-items select-ir ctx #'run-item body)))))
 
 ;;; ===================================================================
 ;;; xsl:for-each-group (XSLT 2.0 §14)
@@ -10020,6 +10166,52 @@
     (let ((*temporary-output-state* t))
       (collect-constructor-items body ctx))))
 
+;;; The xsl:key protocol the function library declares (src/fn/context.lisp,
+;;; internal record plan-0747, decision 1276): fn:key, fn:map-for-key and their index ask
+;;; these of an XSLT-KEY and the XSLT-STYLESHEET that holds it, where until
+;;; internal record plan-0747 they looked each name up at call time.
+(defmethod cl-xml-vocabularies/fn::key-declaration-name ((decl xslt-key))
+  (xslt-key-name decl))
+
+(defmethod cl-xml-vocabularies/fn::key-declaration-composite-p ((decl xslt-key))
+  (xslt-key-composite decl))
+
+(defmethod cl-xml-vocabularies/fn::key-declaration-backwards-p ((decl xslt-key))
+  (xslt-key-backwards decl))
+
+(defmethod cl-xml-vocabularies/fn::key-declaration-collation ((decl xslt-key))
+  (xslt-key-collation decl))
+
+(defmethod cl-xml-vocabularies/fn::key-declaration-matches-p ((decl xslt-key) node env)
+  (pattern-matches-p (xslt-key-match decl) node env))
+
+(defmethod cl-xml-vocabularies/fn::key-declaration-namespace-nodes-p ((decl xslt-key))
+  ;; a pattern whose innermost step is not a plain element/attribute name
+  ;; test: PATTERN-DISPATCH-KEYS answers :GENERIC
+  (eq :generic (pattern-dispatch-keys (xslt-key-match decl))))
+
+(defmethod cl-xml-vocabularies/fn::key-declaration-value ((decl xslt-key) node stylesheet)
+  ;; the key specifier with NODE as the context item and the transform's
+  ;; globals in scope: a sequence constructor through EVALUATE-KEY-BODY,
+  ;; else the use expression (XSLT 3.0 §20.2.1)
+  (let ((globals *xslt-global-vars*)
+        (body (xslt-key-body decl)))
+    (if body
+        (evaluate-key-body body node globals stylesheet)
+        (xeval:eval-xpath-ir (xslt-key-use-ir decl)
+                             (xeval:make-environment :context-item node :variables globals)))))
+
+(defmethod cl-xml-vocabularies/fn::key-match-environment ((stylesheet xslt-stylesheet))
+  ;; the match patterns' predicates see the transform's globals (key-061)
+  (xeval:make-environment :variables *xslt-global-vars*))
+
+(defmethod cl-xml-vocabularies/fn::stylesheet-key-declarations ((stylesheet xslt-stylesheet))
+  (xslt-stylesheet-key-decls stylesheet))
+
+(defmethod cl-xml-vocabularies/fn::stylesheet-document ((stylesheet xslt-stylesheet))
+  ;; fn:document('') and fn:doc('') (FN::STYLESHEET-SOURCE-DOCUMENT)
+  (xslt-stylesheet-source-document stylesheet))
+
 (defun xdm-item-populated-p (item)
   "XSLT 3.0's definition of a 'populated' item, used by xsl:where-
    populated to decide what survives — measured against the W3C
@@ -10487,20 +10679,22 @@
                        &optional effective-type effective-validation preserve-p)
       instr
     (declare (ignore tag))
-    (let ((doc (evaluate-rtf body ctx base-uri
-                             :strips-annotations
-                             (construction-strips-p effective-type effective-validation
-                                                    preserve-p)))
+    (let ((doc
+            ;; §25.4.2 @shape-test: the shape test and the single element child's
+            ;; validation, before the document goes anywhere.
+            (validate-document-node-or-fail
+             (evaluate-rtf body ctx base-uri
+                           :strips-annotations
+                           (construction-strips-p effective-type effective-validation
+                                                  preserve-p))
+             effective-validation effective-type
+             (transform-context-stylesheet ctx)
+             "xsl:document"
+             ;; §25.4.2's @own-code own code for a document
+             ;; whose only fault is document-level
+             ;; (duplicate xs:ID; validation-1602).
+             :document-level-code "XTTE1555"))
           (builder (transform-context-builder ctx)))
-      ;; §25.4.2 @shape-test: the shape test and the single element child's
-      ;; validation, before the document goes anywhere.
-      (validate-document-node-or-fail doc effective-validation effective-type
-                                      (transform-context-stylesheet ctx)
-                                      "xsl:document"
-                                      ;; §25.4.2's @own-code own code for a document
-                                      ;; whose only fault is document-level
-                                      ;; (duplicate xs:ID; validation-1602).
-                                      :document-level-code "XTTE1555")
       (cond
         ((nav:sink-collecting-items-p builder) (append-item builder doc))
         ((text-builder-p builder) (append-text builder (nav:string-value doc)))
@@ -10900,14 +11094,14 @@
                                          supplied)))))))))
 
 (defun %apply-user-xsl-function-in-role (fn args)
-  "%APPLY-USER-XSL-FUNCTION-BODY in FN's schema role
+  "%APPLY-USER-XSL-FUNCTION-CHAIN in FN's schema role
    (CALL-IN-COMPONENT-SCHEMA-ROLE; spec:xslt-40#multiple-schemas “Multiple Schemas”, internal record plan-0048). No closure
    is made unless FN has a role or a role is in force: the call every
    stylesheet without roles makes is the one it made before."
   (if (or (xslt-function-schema-role-scope fn) *schema-role-scope*)
       (call-in-component-schema-role (xslt-function-schema-role-scope fn) (xslt-function-home fn)
-                                     (lambda () (%apply-user-xsl-function-body fn args)))
-      (%apply-user-xsl-function-body fn args)))
+                                     (lambda () (%apply-user-xsl-function-chain fn args)))
+      (%apply-user-xsl-function-chain fn args)))
 
 (defun apply-user-xsl-function (fn &rest args)
   "Invoke the stylesheet function FN with ARGS (%APPLY-USER-XSL-FUNCTION-
@@ -10948,8 +11142,135 @@
               (setf (gethash (copy-list args) memo)
                     (%apply-user-xsl-function-in-role fn args)))))))
 
+(defmacro with-xsl-tail-calls ((fn) &body body)
+  "BODY — the stylesheet function FN's body, evaluated for its items — with
+   FN's calls in tail position (XSLT-FUNCTION-TAIL-SITES) run in FN's place:
+   such a call reached in BODY throws its request
+   (TAIL-CALL-USER-XSL-FUNCTION), which is then BODY's value. A function
+   with no such call pays one slot read (internal record plan-0729 H1)."
+  (let ((sites (gensym "SITES")) (thunk (gensym "BODY")))
+    `(let ((,sites (xslt-function-tail-sites ,fn)))
+       (flet ((,thunk () ,@body))
+         (if ,sites
+             (let ((cl-xml-vocabularies/eval::*xsl-tail-call-sites* ,sites))
+               (catch '%xsl-tail-call (,thunk)))
+             (,thunk))))))
+
+(defun xsl-tail-call-request-p (value)
+  "Is VALUE a tail call's request, (%XSL-TAIL-CALL FN . ARGS) — which no
+   XDM value is (internal record plan-0729 H1)?"
+  (and (consp value) (eq (car value) '%xsl-tail-call)))
+
+(defun tail-call-user-xsl-function (fn args env)
+  "A call on the stylesheet function FN with the evaluated ARGS, made in
+   tail position of the running function's body (the eval door's
+   declared-function applier asks, by *XSL-TAIL-CALL-SITES*): thrown to
+   that body's WITH-XSL-TAIL-CALLS as a request, which
+   %APPLY-USER-XSL-FUNCTION-CHAIN runs in the caller's place — when the call
+   is a plain one. A call that supplies fewer arguments than FN has
+   parameters (an XSLT 4.0 default to fill), on a function whose calls are
+   memoized (§10.3.2) or in a schema role, is applied as any call is
+   (CALL-USER-XSL-FUNCTION), keeping its frame (internal record plan-0729 H1)."
+  (if (and (= (length args) (length (xslt-function-params fn)))
+           (not (member 'omitted-optional-argument args :test #'eq))
+           (not (and (plusp (hash-table-count *function-memoizable*))
+                     (gethash fn *function-memoizable*)))
+           (not (or (xslt-function-schema-role-scope fn) *schema-role-scope*)))
+      (throw '%xsl-tail-call (list* '%xsl-tail-call fn args))
+      (call-user-xsl-function fn args env)))
+
+;;; The stylesheet-function protocol the evaluator declares (src/eval/
+;;; eval.lisp, internal record plan-0747, decision 1276): a call, a tail call, a named
+;;; reference and a partial application of a stylesheet function ask these
+;;; of an XSLT-FUNCTION and its XSLT-STYLESHEET, where until internal record plan-0747 they
+;;; looked each XSLT name up at call time.
+(defmethod xeval::stylesheet-function-call ((fn xslt-function) args env)
+  (call-user-xsl-function fn args env))
+
+(defmethod xeval::stylesheet-function-tail-call ((fn xslt-function) args env)
+  (tail-call-user-xsl-function fn args env))
+
+(defmethod xeval::stylesheet-function-parameter-list ((fn xslt-function))
+  (xsl-function-parameter-list fn))
+
+(defmethod xeval::stylesheet-function-arity-range ((fn xslt-function))
+  (xslt-function-arity-range fn))
+
+(defmethod xeval::stylesheet-function-params ((fn xslt-function))
+  (xslt-function-params fn))
+
+(defmethod xeval::stylesheet-function-return-type ((fn xslt-function))
+  (xslt-function-return-type fn))
+
+(defmethod xeval::stylesheet-function-name ((fn xslt-function))
+  (xslt-function-name fn))
+
+(defmethod xeval::stylesheet-function-prefix ((fn xslt-function))
+  (xslt-function-prefix fn))
+
+(defmethod xeval::stylesheet-user-functions ((stylesheet xslt-stylesheet))
+  (xslt-stylesheet-user-functions stylesheet))
+
+(defun coerce-function-result-for-as (result return-type fn-name)
+  "RESULT, an xsl:function's result, converted to its declared RETURN-TYPE
+   (or as it is, with none): XSLT 3.0 §10.3.3 Function Result applies the
+   function conversion rules, a failure `a type error [err:XTTE0780]'.
+   The one owner of that conversion, for %APPLY-USER-XSL-FUNCTION-BODY's
+   own value, for a caller whose value was a tail call's (%XSL-TAIL-CALLS,
+   internal record plan-0729 H1) and for the streamed walk's conversion of an inlined body
+   (:XSLT-CONVERT, internal record plan-0731 H5). Never given a tail call's request."
+  (if return-type
+      (handler-case (let ((*as-conversion-code* "XTTE0780"))
+                      (coerce-param-value-for-as result return-type))
+        (xslt-error (c)
+          (xslt-error "xsl:function ~A result: ~A" fn-name c)))
+      result))
+
+(defun %xsl-tail-calls (fn request)
+  "The value of FN, whose body's value was the tail call REQUEST: the callee
+   run by %APPLY-USER-XSL-FUNCTION-BODY in FN's place, its own tail call in
+   its place, until one gives a value; then each caller's declared result
+   type applied to that value, the innermost first, as each would have
+   applied it to its callee's value (XSLT 3.0 §10.3). A run of callers of
+   one result type converts once — a value converted to a type converts to
+   it unchanged — so a chain of a million calls between two functions of
+   one type keeps one caller, not a million. Each callee takes one level of
+   the depth guard, as the caller did, and returns it before the next
+   (internal record plan-0729 H1)."
+  (let ((callers (list fn)))
+    (loop
+      (let* ((callee (second request))
+             (value (%apply-user-xsl-function-body callee (cddr request))))
+        (unless (xsl-tail-call-request-p value)
+          (return
+            (let ((done (xslt-function-return-type callee)))
+              (dolist (caller callers value)
+                (let ((type (xslt-function-return-type caller)))
+                  (when (and type (not (equal type done)))
+                    (setf value (coerce-function-result-for-as value type (xslt-function-name caller))
+                          done type)))))))
+        (unless (equal (xslt-function-return-type callee)
+                       (xslt-function-return-type (car callers)))
+          (push callee callers))
+        (setf request value)))))
+
+(defun %apply-user-xsl-function-chain (fn args)
+  "APPLY-USER-XSL-FUNCTION's work, uncached: FN's value over ARGS
+   (%APPLY-USER-XSL-FUNCTION-BODY), and when FN's body ended in a call in
+   tail position (XSLT-FUNCTION-TAIL-SITES), that call's value, run in
+   FN's place (%XSL-TAIL-CALLS) — so a function that recurses in tail
+   position runs at one depth, as XT-Speedo's xquery-lexer-test needs and
+   Saxon-HE 13.0 does (internal record plan-0729 H1, L6)."
+  (let ((value (%apply-user-xsl-function-body fn args)))
+    (if (xsl-tail-call-request-p value)
+        (%xsl-tail-calls fn value)
+        value)))
+
 (defun %apply-user-xsl-function-body (fn args)
-  "APPLY-USER-XSL-FUNCTION's work, uncached.
+  "APPLY-USER-XSL-FUNCTION's work, uncached, for one function: its value,
+   or — when its body reached one of its XSLT-FUNCTION-TAIL-SITES — the
+   tail call's request (XSL-TAIL-CALL-REQUEST-P), its own result type not
+   yet applied, which %APPLY-USER-XSL-FUNCTION-CHAIN runs in its place.
    Invoke an xslt-function FN with ARGS. Binds each declared param
    positionally (coerced per its as= type), then:
    - body = single xsl:sequence/select → raw XPath value (preserves
@@ -10999,6 +11320,9 @@
          ;; its local variables are evaluated on first reference
          ;; (*LAZY-FUNCTION-LOCALS*; XSLT 3.0 §9.9, param-0301)
          (*lazy-function-locals* t)
+         ;; no call is in tail position but where a branch below says so:
+         ;; a caller's sites end where this body begins (internal record plan-0729 H1)
+         (cl-xml-vocabularies/eval::*xsl-tail-call-sites* nil)
          ;; §3.5.2: a function from another package runs with ITS
          ;; package's globals, as a template does (EXECUTE-TEMPLATE-BODY)
          ;; — not the caller's. Until 2026-09-26 only its NAMES resolved
@@ -11068,7 +11392,8 @@
                 (let ((ctx (make-transform-context :vars vars
                                                    :stylesheet stylesheet
                                                    :context-node node)))
-                  (eval-xpath-in-context select ctx))))
+                  (with-xsl-tail-calls (fn)
+                    (eval-xpath-in-context select ctx)))))
              ;; §10.3.3 / §9.3: with an as=, the result is the SEQUENCE
              ;; the constructor produced, at INSTRUCTION granularity,
              ;; whatever the instructions are. The old guard here was
@@ -11123,7 +11448,8 @@
                      ;; own `as="schema-attribute(…)"' refused the
                      ;; result (XSLT30TS match-287, 2026-09-06).
                      (items (let ((nav:*construction-strips-annotations* nil))
-                              (collect-constructor-items body ctx))))
+                              (with-xsl-tail-calls (fn)
+                                (collect-constructor-items body ctx)))))
                 ;; Engine convention: singleton sequences travel unwrapped.
                 (if (and (consp items) (null (cdr items)))
                     (car items)
@@ -11188,14 +11514,12 @@
     ;; as="xs:integer" becomes a real integer) and cardinality
     ;; (audit residue #10: the return as= was previously DROPPED at
     ;; compile time, so `f:r() instance of xs:integer` was false).
-    (let ((return-type (xslt-function-return-type fn)))
-      (if return-type
-          (handler-case (let ((*as-conversion-code* "XTTE0780"))
-                          (coerce-param-value-for-as result return-type))
-            (xslt-error (c)
-              (xslt-error "xsl:function ~A result: ~A"
-                          (xslt-function-name fn) c)))
-          result))))
+    ;; (COERCE-FUNCTION-RESULT-FOR-AS) — not yet when the value is a tail
+    ;; call's request: the callee's value is converted, then this
+    ;; function's (%XSL-TAIL-CALLS)
+    (if (xsl-tail-call-request-p result)
+        result
+        (coerce-function-result-for-as result (xslt-function-return-type fn) (xslt-function-name fn)))))
 
 (setf cl-xml-vocabularies/eval::*xsl-original-resolver*
       (lambda (arity)

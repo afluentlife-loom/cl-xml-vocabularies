@@ -752,7 +752,9 @@ root case; `identity-across-operations` for forwarding.
   clear the cached string. No structure changes; no card entry; a
   document that has only been content-edited reports every run clean
   (law `content-repoint-is-structure-free`). Empty content on a text
-  node deletes it.
+  node deletes it — at once, or, for an editor that defers its text
+  merge (NORMALISE NIL), when it merges (`pd-normalise-text`); until
+  then the node is in its place, empty.
 
 ---
 
@@ -766,7 +768,7 @@ they exist. Change one, change both.
 | Function | Contract |
 |---|---|
 | `(pd-from-scaffold scaffold-root) → piece document node` | Enter edit mode: whole-document blit into a fresh piece-document; identity on a piece node. O(records), zero content copies. |
-| `(pd-replace-children parent &key from to with) → inserted nodes` | THE primitive. Replace PARENT's children in the inclusive range `[from, to]` (child nodes; NIL = open end; both NIL = all) with the nodes of WITH (a list of nodes from any backend, or a document node whose children are the fragment). Copies in (blit for slice-nodes, walk-copy otherwise), merges text at seams, records PARENT in the card table, returns the new piece-node handles. |
+| `(pd-replace-children parent &key from to with) → inserted nodes` | THE primitive. Replace PARENT's children in the inclusive range `[from, to]` (child nodes; NIL = open end; both NIL = all; a node that is no child of PARENT is refused, nothing edited) with the nodes of WITH (a list of nodes from any backend, or a document node whose children are the fragment). Copies in (blit for slice-nodes, walk-copy otherwise), merges text at seams, records PARENT in the card table, returns the new piece-node handles. |
 | `(pd-delete-node node)` | `replace-children(parent, node, node, ())`. |
 | `(pd-insert-before ref with)` / `(pd-insert-after ref with)` / `(pd-append-child parent with)` | Derived forms. |
 | `(pd-set-attribute element prefix local uri value) → attribute node` | Replace the same `(uri, local)` in place, reviving it if tombstoned (`kind := 2`) — position preserved, handle EQ-preserved, NO card entry; else append a new record to `late-attributes`, with a card entry for ELEMENT. Never creates a duplicate (§4.9, measured). |

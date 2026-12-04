@@ -2650,11 +2650,12 @@
 
 (defun predeclared-namespace-uri (prefix)
   "The URI XQuery 3.1 §2.1.1 Static Context predeclares for PREFIX (xml,
-   xs, xsi, fn, math, map, array, err, local), or NIL. The table is
-   XQX::+XQX-PREDECLARED-NAMESPACES+, the one the reader's
-   FUNCTION-NAME-NAMESPACE already resolves through; it is defined in a
-   file loaded after this one, hence SYMBOL-VALUE."
-  (cdr (or (assoc prefix (symbol-value 'cl-xml-vocabularies/xqueryx::+xqx-predeclared-namespaces+)
+   xs, xsi, fn, math, map, array, err, local), or NIL. The table is DOM's
+   standard namespaces' :xquery rows, which XQX::+XQX-PREDECLARED-NAMESPACES+
+   (the one the reader's FUNCTION-NAME-NAMESPACE resolves through) holds;
+   asked of DOM, which loads first, since internal record plan-0747 (decision 1276) — until
+   then SYMBOL-VALUE of that constant, defined in a file loaded after this."
+  (cdr (or (assoc prefix (cl-xml-vocabularies/dom:standard-namespaces :xquery)
                   :test #'string=)
            ;; and under 4.0 xq, output (XQUERY-PREDECLARED-NAMESPACES, 2026-10-15)
            (assoc prefix (xquery-predeclared-namespaces) :test #'string=))))

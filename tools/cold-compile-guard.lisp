@@ -497,7 +497,15 @@
             ;; LOAD of a file hides its own forward references): fork 0
             ;; LOADs it as its cell, then derives the set.
             (require :sb-posix)
+            ;; Every fork is a copy of this heap. Having compiled every system
+            ;; this image holds up to 1.8 GB, 187 MB of it alive, and a fork
+            ;; whose own collection had to copy that died of it (`Heap
+            ;; exhausted', or `misuse of mprotect()'; internal record plan-0741 S4): collected
+            ;; here, once, for all of them.
+            (sb-ext:gc :full t)
             (let ((t0 (get-internal-real-time))
+                  (heap (sb-kernel:dynamic-usage))
+                  (ends '())
                   (guard-file "tools/cold-compile-guard.lisp"))
               (labels ((result-path (id) (format nil "~Atool-~D.sexp" ,scratch id))
                        (cell (file)
@@ -548,10 +556,17 @@
                                                                          :if-exists :supersede)
                                                         (with-standard-io-syntax (prin1 value o)))))
                                                    (sb-ext:exit :code 0 :abort t))
-                                                 (push (list pid (get-internal-real-time)) running))))
+                                                 (push (list pid (get-internal-real-time) (car job)) running))))
                                     (sleep 0.05)
                                     (dolist (r running)
-                                      (cond ((plusp (uiop:symbol-call :sb-posix :waitpid (first r) wnohang))
+                                      (cond ((multiple-value-bind (pid status)
+                                                 (uiop:symbol-call :sb-posix :waitpid (first r) wnohang)
+                                               (when (plusp pid)
+                                                 ;; waitpid's word: a signal's number, or 256 times the exit code
+                                                 (push (cons (third r) (if (zerop (logand status 127))
+                                                                           (format nil "exit ~D" (ash status -8))
+                                                                           (format nil "signal ~D" (logand status 127))))
+                                                       ends)))
                                              (setf running (remove r running)))
                                             ((> (- (get-internal-real-time) (second r))
                                                 (* 600 internal-time-units-per-second))
@@ -570,7 +585,9 @@
                                    for i from 1 collect (cons i f))))
                   (if (null files)
                       (format t "~&~A tools-failed the set of tools/ files the gate LOADs was not derived (fork 0: ~A)~%"
-                              ,*marker* (if head (or (first (first head)) "no set") "reported nothing"))
+                              ,*marker* (if head
+                                            (or (first (first head)) "no set")
+                                            (format nil "reported nothing, ~A" (cdr (assoc 0 ends)))))
                       (progn
                         (format t "~&~A tools ~D~%" ,*marker* (length files))
                         (finish-output)
@@ -581,8 +598,8 @@
                           (let ((c (if (zerop (car job)) (first head) (fetch (car job)))))
                             (format t "~&~A tool ~A~%" ,*marker* (cdr job))
                             (cond ((null c)
-                                   (format t "~&~A tool-broken ~A | its fork reported nothing (died, or killed at 600 s)~%"
-                                           ,*marker* (cdr job)))
+                                   (format t "~&~A tool-broken ~A | its fork reported nothing (~A; signal 9 is this guard's, at 600 s)~%"
+                                           ,*marker* (cdr job) (cdr (assoc (car job) ends))))
                                   ((first c)
                                    (format t "~&~A tool-broken ~A | ~A~%" ,*marker* (cdr job) (first c))))
                             (dolist (w (and c (second c)))
@@ -591,6 +608,10 @@
                                         ,*marker* (cdr job) (second w) (third w))))))))
                   (format t "~&~A tools-done ~,1F~%" ,*marker*
                           (/ (float (- (get-internal-real-time) t0)) internal-time-units-per-second))
+                  ;; what the forks were given, and what a collection leaves
+                  (sb-ext:gc :full t)
+                  (format t "~&~A fork-heap ~D | ~D~%" ,*marker*
+                          (round heap 1048576) (round (sb-kernel:dynamic-usage) 1048576))
                   (finish-output))))
             ;; System-less instrument sources, compiled (not merely
             ;; loaded) so the undefined-variable analysis actually runs.
@@ -645,10 +666,11 @@
    TOOLS, the third check's report: a plist of :COUNT (the derived set's
    size, NIL if it was not derived), :FILES (those reported), :WARNINGS
    ((FILE FROM TEXT) per full WARNING), :BROKEN ((FILE . MESSAGE)),
-   :FAILED (why the set was not derived) and :SECONDS."
+   :FAILED (why the set was not derived), :SECONDS and :HEAP, (GIVEN LEFT) in
+   MB: what the forks inherited and what a full collection then left."
   (let ((pin nil) (warnings '()) (lexicals '()) (broken '()) (done nil) (current nil)
         (tool-count nil) (tool-files '()) (tool-warnings '()) (tool-broken '())
-        (tool-failed nil) (tool-seconds nil))
+        (tool-failed nil) (tool-seconds nil) (fork-heap nil))
     (with-input-from-string (in out)
       (loop for line = (read-line in nil) while line
             do (let ((p (search *marker* line)))
@@ -669,6 +691,8 @@
                            ((string= kind "tools-done")
                             (setf tool-seconds (ignore-errors
                                                 (let ((*read-eval* nil)) (read-from-string arg)))))
+                           ((string= kind "fork-heap")
+                            (setf fork-heap (mapcar (lambda (f) (parse-integer f :junk-allowed t)) fields)))
                            ((string= kind "tool") (push arg tool-files))
                            ((string= kind "tool-broken")
                             (push (cons (first fields) (format nil "~{~A~^ | ~}" (rest fields)))
@@ -683,7 +707,7 @@
     (values pin (nreverse warnings) done (nreverse broken)
             (list :count tool-count :files (nreverse tool-files)
                   :warnings (nreverse tool-warnings) :broken (nreverse tool-broken)
-                  :failed tool-failed :seconds tool-seconds)
+                  :failed tool-failed :seconds tool-seconds :heap fork-heap)
             (nreverse lexicals))))
 
 (defun warning-contexts (out)
@@ -807,7 +831,8 @@
    the file it came from and its text, however many cells met it (an
    undefined variable in *ALLOWLIST* excepted), each file whose LOAD
    signalled or whose fork reported nothing, plus one if the set was not
-   derived or not every file of it was reported."
+   derived or not every file of it was reported. One cell more: the heap the
+   forks inherit was collected first (internal record plan-0741 S4)."
   (let* ((systems (resolved-systems systems))
          (src (source-directory))
          (scratch (scratch-directory))
@@ -868,15 +893,20 @@
                                                      :test #'equal :from-end t))
                     (tool-lexical (count-if (lambda (d) (lexical-binding-text-p (second d)))
                                             tool-defects))
+                    ;; a quarter over what a collection leaves; uncollected it
+                    ;; was 1.6 to 9.7 times that (internal record plan-0741 S4)
+                    (heap-ok (destructuring-bind (&optional given left) (getf tools :heap)
+                               (and given left (<= given (* 5/4 left)))))
                     (tool-fail (+ (length tool-defects) (length tool-broken)
-                                  (if tool-complete 0 1)))
+                                  (if tool-complete 0 1)
+                                  (if heap-ok 0 1)))
                     ;; After the cold child, which is what leaves the
                     ;; scratch cache warm enough for this to cost seconds.
                     (isolation (multiple-value-list
                                 (run-isolation src scratch systems)))
                     (iso-ok (first isolation))
                     (iso-failures (second isolation))
-                    (pass (+ cold-pass iso-ok tool-pass))
+                    (pass (+ cold-pass iso-ok tool-pass (if heap-ok 1 0)))
                     (fail (+ cold-fail (length iso-failures) tool-fail))
                     (seconds (/ (float (- (get-internal-real-time) start))
                                 internal-time-units-per-second)))
@@ -916,6 +946,15 @@
                (dolist (f iso-failures)
                  (format t "~&  does not compile from its own declared dependencies: ~A~%    ~A~%"
                          (car f) (cdr f)))
+               (unless heap-ok
+                 (format t "~&  the forks were given a heap not collected first: ~{~A MB, and a full collection leaves ~A MB~}~%"
+                         (or (getf tools :heap) '("not reported" "?"))))
+               ;; a fork the runtime killed: what the runtime said, wherever in
+               ;; the child's output it fell
+               (when (or tool-broken (getf tools :failed))
+                 (loop for (line next) on (uiop:split-string out :separator '(#\Newline))
+                       when (search "fatal error encountered in SBCL" line)
+                         do (format t "~&  ~A ~A~%" line next)))
                (unless tool-complete
                  (format t "~&  tools/ files the gate LOADs: ~:[~D derived, ~D reported~;not derived~2*~]~@[ — ~A~]~%"
                          (null tool-count) tool-count (length tool-files) (getf tools :failed)))

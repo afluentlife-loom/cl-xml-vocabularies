@@ -3858,36 +3858,6 @@
              (values (or (element-in-scope-default-namespace elem) "")
                      name))))))
 
-(defun compile-error-code-eqname (name elem)
-  "Resolve xsl:assert/@error-code — Q{uri}local, prefix:local, or a
-   bare NCName — to an FN:XPATH-QNAME (the same struct fn:error's own
-   $code argument uses, so XSL-ASSERT can raise the identical
-   XPATH-USER-ERROR condition xsl:try/catch already knows how to
-   match). Unlike a `type=` EQName (EQNAME-URI-AND-LOCAL-FOR-TYPE), an
-   error code has no default-type-namespace fallback to reach for — a
-   bare name simply means no namespace, the ordinary EQName rule."
-  (cond
-    ((and (> (length name) 1) (string= "Q{" name :end2 2))
-     (let ((close (position #\} name)))
-       (unless close
-         (xslt-compile-error
-           "XTSE0010 — malformed Q{}name in error-code: ~s" name))
-       (cl-xml-vocabularies/fn:make-xpath-qname
-         (cl-xml-vocabularies/eqname:normalize-braced-uri (subseq name 2 close))
-         (subseq name (1+ close)))))
-    (t (let ((colon (position #\: name)))
-         (if colon
-             (let* ((prefix (subseq name 0 colon))
-                    (local (subseq name (1+ colon)))
-                    (uri (cdr (assoc prefix (element-static-namespace-bindings elem)
-                                     :test #'equal))))
-               (unless uri
-                 (xslt-compile-error
-                   "XTSE0010 — error-code ~s uses prefix ~s, which is not ~
-                    bound in an in-scope namespace declaration" name prefix))
-               (cl-xml-vocabularies/fn:make-xpath-qname uri local prefix))
-             (cl-xml-vocabularies/fn:make-xpath-qname "" name))))))
-
 (defun parse-message-error-code (s bindings)
   "(values QNAME STATUS) for an xsl:message error-code value S — STATUS
    :OK with an FN:XPATH-QNAME, :INVALID when S is no EQName (`not a
@@ -3938,7 +3908,8 @@
             (and d (plusp (length d)) (list (list "" d))))))
 
 (defun message-error-code-spec (avt elem)
-  "xsl:message/@error-code (XSLT 3.0 §23.1), an AVT whose effective value
+  "xsl:message/@error-code (XSLT 3.0 §23.1), and xsl:assert's, which has its
+   rules but for the default code (XSLT 3.0 §23.2 Assertions): an AVT whose effective value
    `is expected to be an EQName. If no error code is specified, or if the
    effective value is not a valid EQName, the error code will have local
    part XTMM9000'. A CONSTANT AVT resolves here: a QName; NIL (the default)
@@ -9172,7 +9143,41 @@
                      ;; §10.3: inside the body each param HAS its as= type.
                      :variable-types (%param-static-types params)))
                   (dolist (target targets)
-                    (setf (xslt-function-body target) body)))))))))))
+                    (setf (xslt-function-body target) body
+                          (xslt-function-tail-sites target) (function-tail-sites body))))))))))))
+
+(defun function-tail-sites (body)
+  "The calls a stylesheet function's compiled BODY makes in TAIL POSITION,
+   each by its argument list (the IR the eval door's declared-function
+   applier is handed, the same cons at every evaluation): an xsl:sequence
+   whose select is one static call with arguments, reached from the body
+   through nothing but xsl:choose branches and xsl:if bodies, each the LAST
+   instruction of its sequence constructor and every instruction before it
+   an xsl:variable — so that the call's value is the body's whole value,
+   and the function's value is the callee's.
+
+   XSLT 3.0 §7.2 names a tail position for xsl:iterate alone and requires
+   no evaluation strategy; §4.7 leaves the depth a recursion may reach to
+   the implementation. A call in such a position is run in its caller's
+   place (APPLY-USER-XSL-FUNCTION), so a function that recurses once an
+   item — the XT-Speedo xquery-lexer-test's lexer, once a character of
+   61,516 — takes one level of the control stack, not one a call; Saxon-HE
+   13.0, a black box, does the same (internal record plan-0729 H1, s1-saxon-tail.txt).
+   NIL for a body with no such call."
+  (let ((last (car (last body))))
+    (when (and (consp last)
+               (every (lambda (i) (and (consp i) (eq (car i) :variable))) (butlast body)))
+      (case (car last)
+        (:xsl-sequence
+         (let ((ir (second last)))
+           ;; the select's static-context wrappers, as the compiler writes them
+           (loop with wrappers = '(:static-base-uri :default-element-namespace :in-scope-namespaces)
+                 while (and (consp ir) (member (car ir) wrappers))
+                 do (setf ir (third ir)))
+           (and (consp ir) (eq (car ir) :call) (cddr ir) (list (cddr ir)))))
+        (:if (function-tail-sites (third last)))
+        (:choose (loop for branch in (cdr last)
+                       append (function-tail-sites (if (eq (car branch) :when) (third branch) (second branch)))))))))
 
 (defun compile-key-declaration (elem)
   "Compile an `<xsl:key name=... match=... use=.../>` declaration whole:
@@ -12779,7 +12784,7 @@
               (error-code-avt (attr-avt elem nil "error-code")))
          (list :xsl-message select-ir terminate-avt body
                (and error-code-avt (message-error-code-spec error-code-avt elem)))))
-      ;; --- XSLT 3.0 §12.2 xsl:assert ---
+      ;; --- xsl:assert, XSLT 3.0 §23.2 Assertions ---
       ;; A diagnostic instruction whose whole job IS developer
       ;; tooling — context-item-enforcement-2026-08 stage 4's other
       ;; half, alongside the invocation trail: TEST holds (assertion
@@ -12789,8 +12794,8 @@
       ;; err:XTMM9001), whose message is SELECT's value if given, else
       ;; the instruction's own sequence-constructor content — the
       ;; identical select-or-body shape xsl:message already has, so
-      ;; both route through the SAME message-building helper
-      ;; (BUILD-MESSAGE-TEXT, instructions.lisp). `use-when` needs no
+      ;; both route through the SAME helpers (%RECOVERED-MESSAGE-CONTENT
+      ;; and %MESSAGE-ERROR-CODE, instructions.lisp). `use-when` needs no
       ;; handling here: XSLT 3.0 §3.13's generic static-inclusion pass
       ;; already strips a false-use-when element before ANY per-
       ;; instruction compile clause ever sees it.
@@ -12799,11 +12804,11 @@
               (test-ir (compile-xpath test-s))
               (select-s (attr-value elem nil "select"))
               (select-ir (when select-s (compile-xpath select-s)))
-              (error-code-s (attr-value elem nil "error-code"))
-              (error-code-qname
-                (and error-code-s (compile-error-code-eqname error-code-s elem)))
+              (error-code-avt (attr-avt elem nil "error-code"))
+              (error-code
+                (and error-code-avt (message-error-code-spec error-code-avt elem)))
               (body (compile-sequence-constructor elem)))
-         (list :xsl-assert test-ir select-ir error-code-qname body)))
+         (list :xsl-assert test-ir select-ir error-code body)))
       ((eq local-sym (xsl-elt "processing-instruction"))
        (let ((name-avt (required-attribute-avt elem "name" "xsl:processing-instruction"))
              (sep-avt (attr-avt elem nil "separator"))
@@ -13643,22 +13648,6 @@
       (xslt-error "XTSE0020 — xsl:inherit-namespaces=~s is not yes or no" raw))
     (xsl-boolean-attr raw t)))
 
-(defun %note-undeclared-default (elem)
-  "Note the literal result element ELEM when it is prefixed and its
-   xmlns=\"\" undeclares the default namespace of the literal result element
-   around it: the undeclaration is kept, where XSLT 3.0 §11.1.3 (Namespace
-   Nodes for Literal Result Elements) has the parent's namespace nodes
-   copied to it (internal record plan-0727; the cause `inherited-default-over-undeclaration'
-   of test/cause-classes.lisp)."
-  (let ((parent (nav:parent-node elem)))
-    (flet ((default-of (e) (or (nav:namespace-uri-for-prefix e "") "")))
-      (when (and parent (eq (nav:node-type parent) :element)
-                 (find #\: (nav:qualified-name elem))
-                 (not (xsl-element-p parent))
-                 (plusp (length (default-of parent)))
-                 (zerop (length (default-of elem))))
-        (cl-xml-vocabularies/dom:note-conformance :undeclared-default)))))
-
 (defun compile-literal-result-element (elem)
   "Compile ELEM as a literal result element. Per XSLT 2.0 §11.1, ALL
    attributes in the xsl: namespace are excluded from the output —
@@ -13689,7 +13678,6 @@
          ;; LRE-attached spelling of the same seam xsl:element/
          ;; attribute/copy/copy-of take as plain `type`/`validation`.
          (v (validation-attributes elem :literal-result-element)))
-    (%note-undeclared-default elem)
     (list :literal-result-element ns local attrs children use-sets
           ;; The element's OWN prefix. Without it `<b:b xmlns:b="uri:b"/>`
           ;; came out as `<b xmlns="uri:b"/>`: same expanded name,
@@ -13797,7 +13785,8 @@
       (loop for binding in (nav:in-scope-namespace-bindings elem)
             for uri = (cdr binding)
             when (or (member uri targets :test #'equal)
-                     (not (or (equal uri +xsl-namespace+)
+                     (not (or (zerop (length uri)) ; xmlns="", no namespace node
+                              (equal uri +xsl-namespace+)
                               (member uri excluded :test #'equal)
                               (member uri extension :test #'equal))))
               collect binding))))

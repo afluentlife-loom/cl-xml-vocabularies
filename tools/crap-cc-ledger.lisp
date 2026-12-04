@@ -1,10 +1,10 @@
 ;;;; GENERATED — rows are emitted; do not edit numbers upward by hand.
 ;;;; Comments BESIDE a row are preserved across regeneration (HARVEST-LEDGER-ANNOTATIONS) — write the reason for a raise here.
-;;;; measured 2026-12-01 16:10 UTC, commit 067965ae3, files-read 377, files-total 391, threshold 20
+;;;; measured 2026-12-04 15:54 UTC, commit e3003196d, files-read 382, files-total 398, threshold 20
 
 (setf *cc-ledger-provenance*
-      '(:MEASURED "2026-12-01 16:10 UTC" :COMMIT "067965ae3" :FILES-READ 377
-        :FILES-TOTAL 391 :THRESHOLD 20))
+      '(:MEASURED "2026-12-04 15:54 UTC" :COMMIT "e3003196d" :FILES-READ 382
+        :FILES-TOTAL 398 :THRESHOLD 20))
 
 (setf *cc-ceilings*
       '(        ;; scan left the closure for SCAN-DOCTYPE-DECLARATION and the
@@ -265,7 +265,6 @@
         ("src/sparql/eval/eval.lisp ATOMIZE-FOR-XPATH" . 28)
         ("src/fn/json.lisp JSON-READ-STRING" . 28)
         ("src/eval/eval.lisp POSITION-RANGE" . 28)
-        ("src/xslt/xslt.lisp TRANSFORM" . 27)
         ("src/xsd/lexical-classifier.lisp CLASSIFY-LEXICAL" . 27)
         ("src/types/registry.lisp XPATH-TYPE-OF" . 27)
         ("src/typed-math/arithmetic.lisp BINARY/" . 27)
@@ -279,6 +278,7 @@
         ;; 13 sites, by test-xquery-reader-plan-0076-s3-message-lexical-forms.
         ("src/fn/string.lisp MESSAGE-VALUE" . 27)
         ("src/eval/eval.lisp PRE-CONVERT-FOR-CAST" . 27)
+        ("src/xslt/xslt.lisp TRANSFORM" . 26)
         ;; NEW 2026-09-09 (narrative/streamed-execution-2026-09): the
         ;; streamed path walk — XSLT 3.0 §19's steps run as fronts over
         ;; the open-element frames, with FOUR deliveries (transmission,
@@ -397,7 +397,6 @@
         ("src/rdf/rdfxml.lisp EMIT-STP-ELEMENT-INTO" . 22)
         ("src/rdf/ntriples.lisp PARSE-IRI" . 22)
         ("src/eval/eval.lisp DESCRIBE-XDM-VALUE" . 22)
-        ("src/dom/octet-sink.lisp %SINK-COPY (octet-sink t)" . 22)
         ;; NEW entry (2026-08-30): entered the band at 24 in the same
         ;; change, and for the same reason — the as= result path now
         ;; collects items instead of flattening through an RTF, and the
@@ -412,7 +411,9 @@
         ;; return type now collects items, the sequence-friendly disjunct
         ;; gone — the sort cases above no longer needed the RTF (measured
         ;; over 18 sets, sort among them).
-        ("src/xslt/instructions.lisp %APPLY-USER-XSL-FUNCTION-BODY" . 21)
+        ;; %APPLY-USER-XSL-FUNCTION-BODY left the band 2026-12-03 (internal record plan-0731
+        ;; H5: its result conversion is COERCE-FUNCTION-RESULT-FOR-AS, which
+        ;; the streamed walk's conversion calls too; the ratchet's STALE).
         ("src/sparql/parser/main.lisp SP-PARSE-GROUP-PATTERN" . 21)
         ("src/sparql/parser/main.lisp REWRITE-PROJECTION-EXPR-AGGREGATES" . 21)
         ("src/sparql/eval/eval.lisp NUMERIC-COERCE-ONE" . 21)
@@ -424,7 +425,8 @@
         ;; 2026-10-10): one arm for an ARRAY operand, atomized to its
         ;; members (XPath 3.1 §2.4.2; QT3 ArrayTest-028). The arms are
         ;; the operand-preparation cases the docstring lists, one each.
-        ("src/eval/eval.lisp %ATOMIZE-FOR-ARITHMETIC-1" . 21)))
+        ("src/eval/eval.lisp %ATOMIZE-FOR-ARITHMETIC-1" . 21)
+        ("src/dom/octet-sink.lisp %SINK-COPY (octet-sink t)" . 21)))
 
 ;;;; ORPHANED ANNOTATIONS — the rows these described are no longer over threshold.
 ;;;; Kept because deleting a reason is not the generator's call; delete by hand when it is settled.

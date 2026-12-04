@@ -331,6 +331,16 @@
    first and missed: a stylesheet with several `matches()` literals
    evaluated in alternation thrashed it, and the profile did not move.")
 
+(defun clear-compile-pattern-memo ()
+  "Empty *COMPILE-PATTERN-MEMO*. The Unicode seam (src/text/heddle-unicode.lisp,
+   which loads before this file) calls it through TEXT::*PATTERN-MEMO-CLEARER*,
+   filled below, when it changes which side answers heddle's Unicode
+   questions (internal record plan-0747, decision 1276; until then it looked the memo up by
+   name)."
+  (clrhash *compile-pattern-memo*))
+
+(setf cl-xml-vocabularies/text::*pattern-memo-clearer* 'clear-compile-pattern-memo)
+
 (defun compile-pattern (pattern flags &key (captures t))
   "Compile an XPath regex pattern with flags string.
 

@@ -324,7 +324,9 @@
    and REAL then runs for the caller alone."
   (let ((annotate (getf keys :annotate))
         (mark (getf keys :mark-insignificant-whitespace))
-        (rest (%without keys '(:annotate :mark-insignificant-whitespace)))
+        ;; the caller's alone: the reference walk hands no value (internal record plan-0753)
+        (normalize (getf keys :normalize))
+        (rest (%without keys '(:annotate :mark-insignificant-whitespace :normalize)))
         (na '()) (nm '()) (condition nil))
     (multiple-value-bind (ref ra rm) (%reference node vocabularies rest)
       (multiple-value-bind (stream-class stream)
@@ -338,6 +340,7 @@
                                 :mark-insignificant-whitespace (lambda (n)
                                                                  (push n nm)
                                                                  (when mark (funcall mark n)))
+                                :normalize normalize
                                 rest))
                       (error (e) (setf condition e) (list :refused (princ-to-string e)))))
                (class (or stream-class (%class (list ref ra rm) (list new (reverse na) nm)))))

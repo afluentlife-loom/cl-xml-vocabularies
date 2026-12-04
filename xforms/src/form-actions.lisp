@@ -98,6 +98,15 @@
       (and (attr action "ref")
            (fm-nodes fm (attr action "ref") ctx :event (fm-event-context event) :on-error :binding :target action))))
 
+(defun write-value-and-flag (fm node value)
+  "VALUE written in NODE, then the flags a setvalue sets, \"for recalculate,
+   revalidate and refresh\" (XForms 1.1 §10.2), on NODE's model — asked for
+   before the write, since a text node given \"\" is eliminated by it and has
+   none after (internal record plan-0736)."
+  (let ((model (node-model fm node)))
+    (write-node-value fm node value)
+    (apply #'set-flags model '(:recalculate :revalidate :refresh))))
+
 ;;; ── setvalue (XForms 1.1 §10.2) ──────────────────────────────────────
 
 (defun action-setvalue (fm action ctx event)
@@ -112,8 +121,7 @@
                      (if x
                          (fm-string fm x node :in-scope ctx :event (fm-event-context event) :on-error :value)
                          (or (attr action "text") "")))))
-        (write-node-value fm node value)
-        (apply #'set-flags (node-model fm node) '(:recalculate :revalidate :refresh))))))
+        (write-value-and-flag fm node value)))))
 
 ;;; ── Repeats around a structural change (XForms 1.1 §9.3.3) ──────────
 
@@ -184,46 +192,166 @@
                    (fm-nodes fm x ctx :event (fm-event-context event))
                    (and nodes (last nodes))))))
 
-(defun insert-one (fm clone location sibling-p position)
+(defun root-deleted (root insert)
+  "An element cloned beside the root element ROOT: \"the instance root element is
+   deleted before the cloned node is inserted at the target location\" (XForms 1.1
+   §10.3), which is beside the node given, and that node stays (decision 1278: it
+   took that node's place, internal record plan-0745 F6). Each is one edit of the layer, told as
+   such; the answer is INSERT's CHANGE with ROOT among what it took out, so that a
+   clone it deleted is no instance data (STANDING-CLONES), and the batch has the
+   insert alone, as when the root element is the node given."
+  (let* ((deleted (dom:apply-change :delete root))
+         (change (funcall insert)))
+    (and change
+         (make-instance 'dom:change :kind (dom:change-kind change) :target (dom:change-target change)
+                                    :parent (dom:change-parent change) :inserted (dom:change-inserted change)
+                                    :removed (append (and deleted (dom:change-removed deleted)) (dom:change-removed change))))))
+
+(defun insert-one (fm clone location sibling-p position &optional following (merge t))
   "Insert a copy of CLONE at its target location (XForms 1.1 §10.3): as a
-   sibling of LOCATION before or after it, or into LOCATION as parent.
-   Returns the inserted node, or NIL when \"the target location is
-   undefined\" or the node type conflicts."
+   sibling of LOCATION before or after it, or into LOCATION as parent; an
+   element beside a child of an instance's root node in place of the root
+   element (ROOT-DELETED; internal record plan-0749: it took that child's place), and a
+   comment or processing instruction at the root element after it (decision
+   1278: it was dropped);
+   FOLLOWING, when CLONE is text, the text nodes cloned next, put in with it
+   (TEXT-RUNS). The rules that choose the edit are here; the edit is
+   DOM:APPLY-CHANGE's, an attribute of the name updated in place at once, and
+   its text merged at once unless MERGE is NIL or it goes before a location: a
+   merge would take the place of the clones still to come (INSERT-CLONES).
+   Returns the CHANGE, its first inserted node the one inserted, or NIL when
+   \"the target location is undefined\" or the node type conflicts."
   (declare (ignore fm))
-  (let ((ltype (nav:node-type location)) (ctype (nav:node-type clone)))
-    (cond ((and sibling-p (member ltype '(:attribute :document))) nil)
-          ((and sibling-p (eq ctype :attribute)) nil)
-          ((and sibling-p (null (ir-parent-node location))) nil)
-          ((and sibling-p (eq (nav:node-type (nav:parent-node location)) :document))
-           ;; the document element as location: the root is replaced
-           (when (eq ctype :element)
-             (first (dom:pd-replace-children (nav:parent-node location) :from location :to location :with (list clone)))))
-          (sibling-p
-           (first (if (string= position "before")
-                      (dom:pd-insert-before location (list clone))
-                      (dom:pd-insert-after location (list clone)))))
-          ((eq ltype :document)
-           (if (eq ctype :element)
-               (let ((root (nav:document-element location)))
-                 (first (dom:pd-replace-children location :from root :to root :with (list clone))))
-               (first (dom:pd-replace-children location :from (first (nav:child-nodes location)) :to nil
-                                                        :with (cons clone (nav:child-nodes location))))))
-          ((not (eq ltype :element)) nil)
-          ((eq ctype :attribute)
-           (let ((q (nav:qualified-name clone)))
-             (dom:pd-set-attribute location (let ((c (position #\: q))) (and c (subseq q 0 c)))
-                                   (nav:local-name clone) (nav:namespace-uri clone) (nav:string-value clone))))
-          ((nav:child-nodes location)
-           (first (dom:pd-insert-before (first (nav:child-nodes location)) (list clone))))
-          (t (first (dom:pd-append-child location (list clone)))))))
+  (let ((ltype (nav:node-type location)) (ctype (nav:node-type clone)) (clones (cons clone following)))
+    (flet ((edit (kind target &optional (content clones))
+             (dom:apply-change kind target :content content :merge (and merge (not (eq kind :insert-before))))))
+      (cond ((and sibling-p (member ltype '(:attribute :document))) nil)
+            ((and sibling-p (eq ctype :attribute)) nil)
+            ((and sibling-p (null (ir-parent-node location))) nil)
+            ((and sibling-p (eq (nav:node-type (nav:parent-node location)) :document))
+             ;; the root element as location, or a node beside it: an element
+             ;; deletes the root element and goes to the target location
+             (let ((root (nav:document-element (nav:parent-node location))))
+               (case ctype
+                 (:element
+                  (if (eq location root)
+                      (edit :replace-node location)
+                      (root-deleted root (lambda ()
+                                           (edit (if (string= position "before") :insert-before :insert-after)
+                                                 location)))))
+                 ((:comment :processing-instruction)
+                  ;; a root node's child too (XML 1.0 §2.8, Misc); at the root
+                  ;; element position "is ignored" and the text names no side:
+                  ;; after it, position's default (decision 1278)
+                  (edit (if (and (not (eq location root)) (string= position "before")) :insert-before :insert-after)
+                        location)))))
+            (sibling-p (edit (if (string= position "before") :insert-before :insert-after) location))
+            ((eq ltype :document)
+             (if (eq ctype :element)
+                 (edit :replace-node (nav:document-element location))
+                 (edit :replace-element-content location (append clones (nav:child-nodes location)))))
+            ((not (eq ltype :element)) nil)
+            ((eq ctype :attribute) (edit :insert-attributes location))
+            (t (edit :insert-into-as-first location))))))
 
 (defun ir-parent-node (node) (nav:parent-node node))
+
+(defun text-runs (origin)
+  "ORIGIN as lists, each a node and, when it is text, the text nodes cloned
+   next: their clones will be one text node, so they are one edit. An
+   attribute between two of them takes no place among the children."
+  (let ((runs '()) (open nil))
+    (dolist (node origin (nreverse runs))
+      (let ((kind (nav:node-type node)))
+        (if (and open (eq kind :text))
+            (setf (rest (last open)) (list node))
+            (let ((run (list node)))
+              (push run runs)
+              (unless (eq kind :attribute)
+                (setf open (and (eq kind :text) run)))))))))
+
+(defun node-apart (node)
+  "A copy of NODE, an element or an attribute, in a tree of its own."
+  (first (dom:change-inserted
+          (dom:apply-change (if (eq (nav:node-type node) :attribute) :insert-attributes :insert-into-as-last)
+                            (element-node "copy" nil) :content (list node)))))
+
+(defun runs-as-they-stand (runs location sibling-p)
+  "RUNS (TEXT-RUNS), each node an insert's earlier clones would change put as a
+   copy made now: \"Each node in the origin node-set is cloned\" before any clone
+   is inserted (XForms 1.1 §10.3). Such a node is an element that holds the place
+   of the insert, or an attribute of the parent the insert is into, whose value a
+   clone of its name replaces. The first run is copied before anything is changed,
+   and what no edit reaches is copied as it is inserted (internal record plan-0745)."
+  (if (null (rest runs))
+      runs
+      (let ((holders (loop for n = (if sibling-p (nav:parent-node location) location) then (nav:parent-node n)
+                           while n collect n)))
+        (flet ((changed-p (node)
+                 (case (nav:node-type node)
+                   (:element (member node holders))
+                   (:attribute (and (not sibling-p) (eq (nav:parent-node node) location))))))
+          (cons (first runs)
+                (loop for run in (rest runs)
+                      collect (if (changed-p (first run)) (list (node-apart (first run))) run)))))))
+
+(defun insert-clones (fm origin location sibling-p position)
+  "Each node of ORIGIN cloned as it stood before the first went in
+   (RUNS-AS-THEY-STAND) and inserted, \"in the order they were cloned\" (XForms
+   1.1 §10.3): the CHANGEs, a run of text clones one. After a location
+   or into a parent the first goes to its target location and each later one
+   after the one before it (internal record plan-0742: at the one location each stood before
+   the last, the reverse of XForms 1.1's Appendix B.8); before a location each
+   goes there. At the root element each element takes the place of the one before
+   it, \"the instance root element is deleted before the cloned node is inserted\"
+   (XForms 1.1 §10.3), so the last stays (internal record plan-0745: the first did), and so
+   beside a node beside the root element, where the first deleted the root
+   element (internal record plan-0749). No text node stands beside another (XDM 3.1 §6.7.1), so what
+   several clones put off is merged once, after the last of them: merged at
+   each, it took a text location away from the clones after the first
+   (internal record plan-0739), or a text clone beyond the text it stands before."
+  (let* ((runs (runs-as-they-stand (text-runs origin) location sibling-p))
+         (alone (null (rest (remove :attribute runs :key (lambda (run) (nav:node-type (first run)))))))
+         (previous nil)
+         (place location)
+         (changes (loop for (clone . following) in runs
+                        for change = (if (and previous (not (eq (nav:node-type clone) :attribute)))
+                                         (insert-one fm clone previous t "after" following nil)
+                                         (insert-one fm clone place sibling-p position following alone))
+                        when (and change (dom:change-inserted change))
+                          collect change
+                          and do (case (dom:change-kind change)
+                                   ((:insert-after :insert-into-as-first)
+                                    (setf previous (first (last (dom:change-inserted change)))))
+                                   (:replace-node
+                                    (when (eq (dom:change-target change) place)
+                                      (setf place (first (dom:change-inserted change))))
+                                    ;; the one before it was the root element
+                                    ;; beside a node (ROOT-DELETED, internal record plan-0749)
+                                    (when (eq (dom:change-target change) previous)
+                                      (setf previous (first (dom:change-inserted change)))))))))
+    (dom:merge-changed-text
+     (remove-if-not (lambda (change)
+                      (member (dom:change-kind change)
+                              (if alone '(:insert-before) '(:insert-before :insert-after :insert-into-as-first))))
+                    changes))
+    changes))
+
+(defun standing-clones (changes inserted)
+  "INSERTED, the nodes CHANGES put in, without those a later one of CHANGES took
+   out again: a clone at the root element that the next one replaced. It is one of
+   the nodes inserted (XForms 1.1 §10.3) and no instance data."
+  (let ((removed (loop for c in changes append (dom:change-removed c))))
+    (if removed
+        (remove-if (lambda (n) (member n removed)) inserted)
+        inserted)))
 
 (defun action-insert (fm action ctx event)
   "XForms 1.1 §10.3, step by step: the Node Set Binding in the insert
    context; terminate on an empty one without context, or with a context
    that is not an element; the origin; the insert location (AT); the readonly
-   test; each origin node cloned in order to its target location; the four
+   test; each origin node cloned in order to its target location, the clones'
+   xsd:ID values made unique (MAKE-IDS-UNIQUE); the four
    flags; xforms-insert with its context information, the repeat indexes
    updated as it reaches the instance's parent in the capture phase."
   (let* ((nodes (action-nodes fm action ctx event))
@@ -239,17 +367,21 @@
              (parent (if nodes (nav:parent-node location) location)))
         (when (and parent (member (nav:node-type parent) '(:element :attribute)) (readonly-p fm parent))
           (return-from action-insert nil))
-        (let ((inserted (remove nil (mapcar (lambda (o) (insert-one fm o location (and nodes t)
-                                                                    (or (attr action "position") "after")))
-                                            origin))))
+        (let* ((changes (insert-clones fm origin location (and nodes t) (or (attr action "position") "after")))
+               (inserted (mapcar (lambda (c) (first (dom:change-inserted c))) changes))
+               (standing (standing-clones changes inserted)))
           (when inserted
-            (let ((model (node-model fm (first inserted))))
+            (let ((model (node-model fm (first standing))))
+              ;; a schema's judgement is made afresh (P5): by an id() in a bind
+              ;; that is asked which clones are IDs, and again after their
+              ;; values moved, at revalidate or the next id() (internal record plan-0739)
+              (setf (fm-model-schema-stale model) t)
+              (make-ids-unique fm standing)
               (apply #'set-flags model +deferred-flags+)
-              ;; a schema's judgement is made afresh at revalidate (P5)
               (setf (fm-model-full-recalc model) t (fm-model-schema-stale model) t))
-            (dolist (n inserted) (record-change fm :inserted n))
+            (dolist (c changes) (record-change fm :inserted nil c))
             (update-indexes-after-insert fm inserted)
-            (dispatch-event fm "xforms-insert" (instance-element-of fm (first inserted))
+            (dispatch-event fm "xforms-insert" (instance-element-of fm (first standing))
                             :context (list (cons "inserted-nodes" inserted)
                                            (cons "origin-nodes" (if (action-expression action "origin") origin '()))
                                            (cons "insert-location-node" (list location))
@@ -271,10 +403,15 @@
              (not (and (member (nav:node-type parent) '(:element)) (readonly-p fm parent)))
              (not (readonly-p fm node))))))
 
-(defun delete-node (node)
-  (if (eq (nav:node-type node) :attribute)
-      (dom:pd-remove-attribute (nav:parent-node node) node)
-      (dom:pd-delete-node node)))
+(defun delete-nodes (nodes)
+  "Each of NODES taken from its tree (XForms 1.1 §10.4: \"each node in the
+   Node Set Binding node-set is deleted\"), its CHANGE, one for one, NIL for
+   a node given twice. The text on both sides of them is merged once, after
+   the last: merged at each, it took a text node still to be deleted into one
+   that stays, or one that stays into one still to be deleted (internal record plan-0736)."
+  (let ((changes (mapcar (lambda (node) (dom:apply-change :delete node :merge nil)) nodes)))
+    (dom:merge-changed-text changes)
+    changes))
 
 (defun action-delete (fm action ctx event)
   "XForms 1.1 §10.4: the Node Set Binding in the delete context (absent,
@@ -292,7 +429,9 @@
       (let ((target (instance-element-of fm (first doomed)))
             (model (node-model fm (first doomed)))
             (before (runtime-repeats fm)))
-        (dolist (n doomed) (delete-node n) (record-change fm :deleted n))
+        (loop for n in doomed
+              for change in (delete-nodes doomed)
+              do (record-change fm :deleted n change))
         (apply #'set-flags model +deferred-flags+)
         ;; a schema's judgement is made afresh at revalidate (P5)
         (setf (fm-model-full-recalc model) t (fm-model-schema-stale model) t)
@@ -423,8 +562,7 @@
    thrown\")."
   (if (readonly-p fm node)
       :ignored-readonly
-      (progn (write-node-value fm node value)
-             (apply #'set-flags (node-model fm node) '(:recalculate :revalidate :refresh))
+      (progn (write-value-and-flag fm node value)
              t)))
 
 (defun form-model-set-value (fm value bind-key &optional in)

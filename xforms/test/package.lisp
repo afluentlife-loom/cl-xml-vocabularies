@@ -17,6 +17,8 @@
   (:import-from #:cl-xml-vocabularies/test
                 #:check #:skip-check #:reset-counts #:report
                 #:call-watching-reloads
+                ;; the web layer, loaded by XF11 (internal record plan-0741)
+                #:load-without-reload
                 #:reader-cell-ir #:ir-equal #:pf1-error-or-value-matches-p
                 ;; the catalogue's records for the gate's case register (internal record plan-0658)
                 #:with-case-records #:note-case #:note-case-value)

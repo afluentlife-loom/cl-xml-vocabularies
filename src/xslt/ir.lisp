@@ -715,7 +715,11 @@
   (streamability nil)
   (body nil :type list)
   ;; spec:xslt-40#multiple-schemas “Multiple Schemas”: as XSLT-TEMPLATE's (internal record plan-0048 S4)
-  (schema-role-scope nil))
+  (schema-role-scope nil)
+  ;; The argument lists of the calls BODY makes in tail position, its
+  ;; result's only items (FUNCTION-TAIL-SITES, set with BODY): the calls
+  ;; APPLY-USER-XSL-FUNCTION runs in this one's place (internal record plan-0729 H1)
+  (tail-sites nil :type list))
 
 (defstruct xslt-key
   "xsl:key declaration. MATCH is a compiled PATTERN. The key specifier

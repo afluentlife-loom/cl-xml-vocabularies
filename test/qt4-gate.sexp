@@ -285,7 +285,7 @@
                             "fn-location-003" "fn-location-004"
                             "fn-location-005") :skip 0
    :reason "5 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 4 a function does not resolve; 1 another error raised")
-  ("fn/lower-case.xml" :fail nil :skip 1
+  ("fn/lower-case.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/lowest.xml" :fail nil :skip 0
    :reason "clean")
@@ -414,9 +414,8 @@
   ("fn/seconds-from-time.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/serialize.xml" :fail ("serialize-csv-002" "serialize-csv-003"
-                             "serialize-csv-006" "serialize-csv-007"
                              "serialize-xml-157" "serialize-xml-165") :skip 8
-   :reason "6 failing when booked (2026-11-21, Intel, play/intel-xuf: internal record plan-0432 (decision 703(a)) on main 5d57b752): 2 a dynamic error raised; 4 a wrong answer; 3 of them +XPATH-LITERAL-CHARACTER-REFERENCE-BOOKINGS+ (corpus vs XPath 4.0: an XP40+ case writes an XML character reference in an XPath string literal, and spec:xpath-40#id-introduction “Introduction” says `XQuery expands predefined entity references and character references and XPath does not'; read as XQuery each passes, day2 item 06). Hand (X40, 2026-10-17): serialize-xml-157 is corpus vs draft (David 2026-10-17: follow the draft): the XPath route has no character references in string literals, and SEPM0016 is the REC's answer; serialize-html-008 and -009 unbooked 2026-11-23 (internal record plan-0429, decision 701: the html method has no XML version, so a C0 control under HTML5 is a reference; html-version 4.01, a ratio, is an xs:decimal)")
+   :reason "4 failing when booked (2026-12-04, WSL, play/wsl-cen: internal record plan-0748 S3 (decision 1275) on a8aed86fa): 3 a wrong answer; 1 a dynamic error raised; 3 of them +XPATH-LITERAL-CHARACTER-REFERENCE-BOOKINGS+ (corpus vs XPath 4.0: an XP40+ case writes an XML character reference in an XPath string literal, and spec:xpath-40#id-introduction “Introduction” says `XQuery expands predefined entity references and character references and XPath does not'; read as XQuery each passes, day2 item 06). Hand (X40, 2026-10-17): serialize-xml-157 is corpus vs draft (David 2026-10-17: follow the draft): the XPath route has no character references in string literals, and SEPM0016 is the REC's answer; serialize-html-008 and -009 unbooked 2026-11-23 (internal record plan-0429, decision 701: the html method has no XML version, so a C0 control under HTML5 is a reference; html-version 4.01, a ratio, is an xs:decimal)")
   ("fn/siblings.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/slice.xml" :fail nil :skip 0
@@ -460,8 +459,8 @@
   ("fn/system-properties.xml" :fail ("fn-system-properties-supports-binary-library"
                                      "fn-system-properties-supports-dtd-attribute-typing"
                                      "fn-system-properties-supports-file-library"
-                                     "fn-system-properties-supports-invisible-xml") :skip 12
-   :reason "5 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 5 a wrong answer; fn-system-properties-supports-xinclude unbooked 2026-11-26 (decision 894, internal record plan-0542: an image with the XInclude system has an XInclude processor behind fn:doc's and fn:parse-xml's xinclude option, FN::*XINCLUDE-HOOK*)")
+                                     "fn-system-properties-supports-invisible-xml") :skip 11
+   :reason "4 failing when booked (2026-12-04, WSL, play/wsl-cen: internal record plan-0748 S2 (decision 1275) on a8aed86fa): 4 a wrong answer; fn-system-properties-supports-xinclude unbooked 2026-11-26 (decision 894, internal record plan-0542: an image with the XInclude system has an XInclude processor behind fn:doc's and fn:parse-xml's xinclude option, FN::*XINCLUDE-HOOK*)")
   ("fn/tail.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/take-while.xml" :fail nil :skip 0
@@ -506,7 +505,7 @@
    :reason "clean")
   ("fn/update.xml" :fail ("fn-update-mixed-009") :skip 0
    :reason "1 failing when booked (2026-11-30, Intel, play/intel-nsd: internal record plan-0659 S2 (decision 1122) on b17c59d1): 1 a wrong answer")
-  ("fn/upper-case.xml" :fail nil :skip 1
+  ("fn/upper-case.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/uri-collection.xml" :fail ("uri-collection-011" "uri-collection-012"
                                   "uri-collection-013") :skip 1
@@ -901,18 +900,14 @@
    :reason "clean")
   ("prod/ButWithExpr.xml" :fail nil :skip 0
    :reason "clean")
-  ("prod/CastableExpr.xml" :fail ("CastableAs653b" "CastableAs654b"
-                                  "CastableAs666a" "CastableAs668a") :skip 14
-   :reason "4 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 2 a dynamic error raised; 2 a wrong answer")
-  ("prod/CastableExpr.composite.xml" :fail ("castable-array-012"
-                                            "castable-map-008"
-                                            "castable-record-007") :skip 0
-   :reason "3 failing when booked (2026-11-21, Intel, play/intel-xuf: internal record plan-0432 (decision 703(a)) on main 5d57b752): 3 a wrong answer; castable-record-906 unbooked 2026-11-23 (internal record plan-0429, decision 701: the target's name judged before the operand, XPST0051 for a name that names nothing under 4.0)")
+  ("prod/CastableExpr.xml" :fail ("CastableAs653b" "CastableAs654b") :skip 14
+   :reason "2 failing when booked (2026-12-04, WSL, play/wsl-cen: internal record plan-0748 S3 (decision 1275) on a8aed86fa): 2 a wrong answer")
+  ("prod/CastableExpr.composite.xml" :fail nil :skip 0
+   :reason "clean; castable-record-906 unbooked 2026-11-23 (internal record plan-0429, decision 701: the target's name judged before the operand, XPST0051 for a name that names nothing under 4.0)")
   ("prod/CastExpr.xml" :fail nil :skip 48
    :reason "clean")
-  ("prod/CastExpr.composite.xml" :fail ("cast-array-012" "cast-map-008"
-                                        "cast-record-007") :skip 0
-   :reason "3 failing when booked (2026-11-21, Intel, play/intel-xuf: internal record plan-0432 (decision 703(a)) on main 5d57b752): 3 a dynamic error raised; cast-record-906 unbooked 2026-11-23 (internal record plan-0429, decision 701: under 4.0 a cast target that names nothing is XPST0051)")
+  ("prod/CastExpr.composite.xml" :fail nil :skip 0
+   :reason "clean; cast-record-906 unbooked 2026-11-23 (internal record plan-0429, decision 701: under 4.0 a cast target that names nothing is XPST0051)")
   ("prod/CastExpr.derived.xml" :fail nil :skip 3
    :reason "clean")
   ("prod/CastExpr.schema.xml" :fail nil :skip 0
@@ -1071,8 +1066,8 @@
    :reason "clean")
   ("prod/PathExpr.xml" :fail nil :skip 4
    :reason "clean")
-  ("prod/PathExpr.J.xml" :fail ("PathExpr-J-422" "PathExpr-J-479") :skip 0
-   :reason "2 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 1 a wrong answer; 1 a dynamic error raised")
+  ("prod/PathExpr.J.xml" :fail ("PathExpr-J-422") :skip 0
+   :reason "1 failing when booked (2026-12-04, WSL, play/wsl-cen: internal record plan-0748 S3 (decision 1275) on a8aed86fa): 1 a dynamic error raised")
   ("prod/ParenthesizedExpr.xml" :fail nil :skip 0
    :reason "clean")
   ("prod/PositionalVar.xml" :fail nil :skip 0
@@ -1174,11 +1169,8 @@
    :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 1 syntax refused; 1 of them +XQUERY-RAW-C1-CONTROL-BOOKINGS+ (the case holds a raw C1 control in XQuery text under 4.0 and expects it read as a character, where spec:xquery-40#extra-grammatical-constraints “Extra-grammatical Constraints” says control characters are permitted `only if written as character references' and `It is RECOMMENDED that implementations should follow the XML 1.1 rules in this respect'; this engine takes the RECOMMENDED and not the MAY, David 2026-11-15, decision 435, internal record plan-0246 S2)")
   ("ser/method-adaptive.xml" :fail ("Serialization-adaptive-37a") :skip 40
    :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 1 a wrong answer")
-  ("ser/method-csv.xml" :fail ("Serialization-csv-24" "Serialization-csv-27"
-                               "Serialization-csv-30" "Serialization-csv-31"
-                               "Serialization-csv-32" "Serialization-csv-33"
-                               "Serialization-csv-916") :skip 0
-   :reason "7 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 6 a dynamic error raised; 1 an error the case expects is not raised")
+  ("ser/method-csv.xml" :fail ("Serialization-csv-916") :skip 0
+   :reason "1 failing when booked (2026-12-04, WSL, play/wsl-cen: internal record plan-0748 S3 (decision 1275) on a8aed86fa): 1 an error the case expects is not raised")
   ("ser/method-html.xml" :fail ("Serialization-html-64" "Serialization-html-65") :skip 3
    :reason "2 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record plan-0479 (decision 773) on main f098de17): 2 a wrong answer")
   ("ser/method-json.xml" :fail nil :skip 5

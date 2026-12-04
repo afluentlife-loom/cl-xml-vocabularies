@@ -1482,6 +1482,14 @@
                         (if (%document-with-element-test-p (third ir))
                             (values :roaming :free-ranging nil)
                             (general-rules-over (list (second ir)) '(:transmission)))))
+    ;; The XSLT streaming inliner's function conversion of a node argument
+    ;; or result, (:xslt-convert E SEQ-TYPE …) (an IR extension the XSLT
+    ;; evaluator registers; internal record plan-0731 H5): the value itself, checked, as
+    ;; treat's — E transmitted
+    (:xslt-convert . ,(lambda (ir)
+                        (if (%document-with-element-test-p (third ir))
+                            (values :roaming :free-ranging nil)
+                            (general-rules-over (list (second ir)) '(:transmission)))))
     ;; XSLT 3.0 §19.8.8.4
     (:union        . ,(lambda (ir) (stream-type-of-set-op (second ir) (third ir))))
     (:intersect    . ,(lambda (ir) (stream-type-of-set-op (second ir) (third ir) :intersect)))
